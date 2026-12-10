@@ -1,0 +1,826 @@
+import {
+  missionDateKey,
+  missionWeekKey,
+  makeDailyMissions,
+  makeWeeklyMissions,
+  SPECIES,
+  TYPES,
+  SHINIES,
+  SPECIALS,
+  getSpecies,
+  puffleId,
+  TRAILS,
+  BIOMES,
+  RARITIES,
+  EGGS,
+} from './catalog.js';
+import { ACHIEVEMENTS, achievementTier } from './achievements.js';
+
+/** Determine the current season based on the month. */
+export function currentSeason() {
+  const month = new Date().getMonth(); // 0-11
+  const seasons = [
+    { id: 'winter', name: 'Winter Festival', months: [11, 0, 1], sky: '#cfe8ff', fog: '#d8ecff', grass: '#e8f4ff', reward: { coins: 200, blossoms: 10, keys: 1 }, emoji: '❄️' },
+    { id: 'spring', name: 'Spring Bloom', months: [2, 3, 4], sky: '#ffe0f4', fog: '#f0e6ff', grass: '#e8ffe0', reward: { coins: 200, blossoms: 10, keys: 1 }, emoji: '🌸' },
+    { id: 'summer', name: 'Summer Splash', months: [5, 6, 7], sky: '#bfe9ff', fog: '#d0f0ff', grass: '#e0ffe8', reward: { coins: 200, blossoms: 10, keys: 1 }, emoji: '☀️' },
+    { id: 'autumn', name: 'Autumn Harvest', months: [8, 9, 10], sky: '#ffe8d0', fog: '#ffe0c0', grass: '#ffe8c0', reward: { coins: 200, blossoms: 10, keys: 1 }, emoji: '🍂' },
+  ];
+  return seasons.find((s) => s.months.includes(month)) || null;
+}
+
+const KEY = 'sprite-hollow-run.v2';
+
+export const HABITAT_UPGRADES = [
+  { name: 'Wildflower Clearing', coins: 0, blossoms: 0 },
+  { name: 'Puffle Cottage', coins: 250, blossoms: 10 },
+  { name: 'Crystal Garden', coins: 700, blossoms: 25 },
+  { name: 'Cloudtop Village', coins: 1800, blossoms: 60 },
+  { name: 'Sprite Hollow', coins: 4500, blossoms: 120 },
+  { name: 'Enchanted Sanctuary', coins: 10000, blossoms: 250 },
+];
+
+/**
+ * Every level is paid for in cherry blossoms (Spirit Gems). The price starts
+ * small and climbs faster the deeper you go: the first levels cost a run or
+ * two, the last ones cost a handful of good runs.
+ */
+export const realmUnlockPrice = (index) => {
+  if (index < 1) return { currency: 'blossoms', amount: 0 };
+  const step = index - 1;
+  return { currency: 'blossoms', amount: Math.round(4 + step * 2 + step * step * 0.15) };
+};
+
+export const realmUnlockCost = (index) => realmUnlockPrice(index).amount;
+
+/** Days since the epoch, used by the every-other-day Plinko drop. */
+export const plinkoDay = () => Math.floor(Date.now() / 86400000);
+
+const fresh = () => ({
+  v: 3,
+  coins: 0,
+  blossoms: 0,
+  keys: 1,
+  boosters: 1,
+  shards: 0,
+  dust: 0,
+  crystals: 0,
+  fragments: 0,
+  prestige: 0,
+  achievements: [],
+  best: 0,
+  bestScore: 0,
+  runs: 0,
+  gates: 0,
+  mastery: {},
+  levelBadges: {},
+  realm: 0,
+  // Every realm is open: the run is one endless path through all of them.
+  // The first three levels are open. The rest cost cherry blossoms, or come
+  // free from the Plinko board.
+  unlockedRealms: [0, 1, 2],
+  startRealm: 0,
+  courseMode: 'rolling',
+  courseModeVersion: 1,
+  team: [],
+  pets: {},
+  eggs: { common: 0, rare: 0, epic: 0, legendary: 0 },
+  habitatLevel: 0,
+  wild: {},
+  species: ['special.sprinklepuff', 'nature.common', 'candy.common'],
+  selectedSpecies: 'special.sprinklepuff',
+  trails: ['sakura'],
+  selectedTrail: 'sakura',
+  boards: ['petal'],
+  selectedBoard: 'petal',
+  floors: [],
+  doorSkin: 'auto',
+  doorSkins: [],
+  giftDate: '',
+  giftStreak: 0,
+  giftStreakDate: '',
+  missionsDate: '',
+  missions: [],
+  weeklyMissionsDate: '',
+  weeklyMissions: [],
+  leaderboards: [],
+  seasonClaimed: '',
+  achievements: {},
+  daysPlayed: [],
+  timeOfDay: 'day',
+  controlMode: 'drag',
+  followSpeed: 12,
+  showButtons: true,
+  musicStyle: 'rock',
+  weatherEnabled: true,
+  timePlayed: 0,
+  totalCoins: 0,
+  totalDistance: 0,
+  visitedRealms: [0],
+  milestones: {},
+  entries: [],
+  memorySolved: 0,
+  ghost: null,
+  // The pastel candy-cloud look is the default for a new player.
+  uiTheme: 'sakura',
+  uiFont: 'fredoka',
+});
+
+export class Save {
+  constructor() {
+    this.data = this.load();
+    this.ensureDaily();
+    this.ensureWeekly();
+  }
+
+  load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return fresh();
+      const saved = JSON.parse(raw);
+      const d = { ...fresh(), ...saved };
+      const maxLegacyRealm = Math.min(BIOMES.length - 1, Math.max(0, Math.floor(Number(saved.realm) || 0)));
+      // Older saves kept every realm open: keep that, and let new players open
+      // the trail with cherry blossoms or a Plinko drop.
+      if (!Array.isArray(saved.unlockedRealms) || !saved.unlockedRealms.length) {
+        d.unlockedRealms = BIOMES.map((_, index) => index);
+      } else {
+        d.unlockedRealms = saved.unlockedRealms.filter((i) => Number.isInteger(i) && i >= 0 && i < BIOMES.length);
+        if (!d.unlockedRealms.length) d.unlockedRealms = [0, 1, 2];
+        d.unlockedRealms.sort((a, b) => a - b);
+      }
+      d.realm = Math.max(maxLegacyRealm, d.unlockedRealms[d.unlockedRealms.length - 1] || 0);
+      if (!d.unlockedRealms.includes(d.startRealm)) d.startRealm = 0;
+      // drop ids from the old flat puffle roster so the collection stays valid
+      d.species = (d.species || []).filter((id) => typeof id === 'string' && id.includes('.'));
+      if (!d.species.length) d.species = ['special.sprinklepuff'];
+      if (!d.species.includes(d.selectedSpecies)) d.selectedSpecies = d.species[0];
+      d.team = (d.team || []).filter((id) => d.species.includes(id));
+      d.floors = Array.isArray(saved.floors) ? saved.floors.filter((id) => typeof id === 'string') : [];
+      d.doorSkins = Array.isArray(saved.doorSkins) ? saved.doorSkins.filter((id) => typeof id === 'string') : [];
+      const eggs = d.eggs && typeof d.eggs === 'object' ? d.eggs : {};
+      d.eggs = { ...fresh().eggs };
+      for (const tier of Object.keys(d.eggs)) d.eggs[tier] = Math.max(0, Math.floor(Number(eggs[tier]) || 0));
+      d.boosters = Math.max(0, Math.floor(Number(d.boosters) || 0));
+      const habitatLevel = Number(d.habitatLevel);
+      d.habitatLevel = Number.isFinite(habitatLevel)
+        ? Math.min(HABITAT_UPGRADES.length - 1, Math.max(0, Math.floor(habitatLevel)))
+        : 0;
+      d.giftStreak = Math.max(0, Math.floor(Number(d.giftStreak) || 0));
+      if (!['biomes', 'rolling'].includes(d.courseMode) || saved.courseModeVersion !== 1) {
+        d.courseMode = 'rolling';
+      }
+      d.courseModeVersion = 1;
+      // The ghost is a pace recording: keep it only if it still has samples.
+      const ghost = d.ghost;
+      d.ghost = ghost && Array.isArray(ghost.s) && Array.isArray(ghost.l) && ghost.s.length > 1
+        ? {
+          d: Math.max(0, Math.floor(Number(ghost.d) || 0)),
+          s: ghost.s.slice(-1600).map(Number),
+          l: ghost.l.slice(-1600).map(Number),
+          species: typeof ghost.species === 'string' ? ghost.species : d.selectedSpecies,
+        }
+        : null;
+      return d;
+    } catch {
+      return fresh();
+    }
+  }
+
+  persist() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(this.data));
+    } catch {
+      /* storage unavailable */
+    }
+  }
+
+  get d() {
+    return this.data;
+  }
+
+  isRealmUnlocked(index) {
+    return this.data.unlockedRealms.includes(index);
+  }
+
+  unlockRealm(index) {
+    if (!Number.isInteger(index) || index < 1 || index >= BIOMES.length || this.isRealmUnlocked(index)) return false;
+    const nextIndex = (this.data.unlockedRealms[this.data.unlockedRealms.length - 1] || 0) + 1;
+    if (index !== nextIndex) return false;
+    const price = realmUnlockPrice(index);
+    if (!this.spend(price.amount, price.currency)) return false;
+    this.data.unlockedRealms.push(index);
+    this.data.realm = Math.max(this.data.realm || 0, index);
+    this.persist();
+    return true;
+  }
+
+  /** A level won in the memory game: the next sealed portal opens for free. */
+  unlockNextFree() {
+    const next = (this.data.unlockedRealms[this.data.unlockedRealms.length - 1] || 0) + 1;
+    if (next >= BIOMES.length) return null;
+    this.data.unlockedRealms.push(next);
+    this.data.realm = Math.max(this.data.realm || 0, next);
+    this.data.memorySolved = (this.data.memorySolved || 0) + 1;
+    this.persist();
+    return next;
+  }
+
+  /** Remember which Puffle was beside you when a level began. */
+  noteEntry(level, speciesId) {
+    if (!speciesId) return;
+    this.data.entries = [...(this.data.entries || []), { level, species: speciesId, at: Date.now() }].slice(-8);
+    this.persist();
+  }
+
+  ensureDaily() {
+    const today = missionDateKey();
+    if (
+      this.data.missionsDate !== today ||
+      !this.data.missions.length ||
+      this.data.missions.some((mission) => mission.type === 'boss' || !mission.reward?.boosters)
+    ) {
+      this.data.missionsDate = today;
+      this.data.missions = makeDailyMissions(today);
+      this.persist();
+    }
+  }
+
+  ensureWeekly() {
+    const week = missionWeekKey();
+    if (this.data.weeklyMissionsDate !== week || !Array.isArray(this.data.weeklyMissions) || this.data.weeklyMissions.some((mission) => mission.type === 'boss')) {
+      this.data.weeklyMissionsDate = week;
+      this.data.weeklyMissions = makeWeeklyMissions(week);
+      this.persist();
+    }
+  }
+
+  canAfford(price, currency) {
+    return this.data[currency] >= price;
+  }
+
+  spend(price, currency) {
+    if (!this.canAfford(price, currency)) return false;
+    this.data[currency] -= price;
+    this.persist();
+    return true;
+  }
+
+  /** Shop trade: pay one currency, receive another. */
+  exchange(gain, amount, cost, currency = 'coins') {
+    if (!['coins', 'blossoms', 'keys', 'crystals', 'shards'].includes(gain)) return false;
+    if (!(amount > 0) || !(cost > 0)) return false;
+    if (!this.spend(cost, currency)) return false;
+    this.data[gain] = (this.data[gain] || 0) + amount;
+    this.persist();
+    return true;
+  }
+
+  buy(kind, item) {
+    const list = kind === 'species' ? this.data.species : kind === 'trail' ? this.data.trails : kind === 'floor' ? this.data.floors : this.data.boards;
+    // Fur skins are sold for gems and the Out of Time set for crystals; every
+    // other special is a Plinko prize only.
+    if (kind === 'species' && item.id.startsWith('special.') && !item.furSkin && !item.outOfTime && !list.includes(item.id)) return false;
+    if (list.includes(item.id)) return false;
+    if (!this.spend(item.price, item.currency)) return false;
+    list.push(item.id);
+    this.select(kind, item.id);
+    this.persist();
+    return true;
+  }
+
+  owns(kind, id) {
+    const list = kind === 'species' ? this.data.species : kind === 'trail' ? this.data.trails : kind === 'floor' ? this.data.floors : this.data.boards;
+    return list.includes(id);
+  }
+
+  /** Locked floors only join the random pool after this returns true. */
+  floorOwned(name) {
+    return (this.data.floors || []).includes(name);
+  }
+
+  /** The door and building skin: one of the four, or 'auto' for one per level. */
+  setDoorSkin(id) {
+    this.data.doorSkin = id || 'auto';
+    this.persist();
+  }
+
+  /** True when the player owns a door and building skin. */
+  ownsDoorSkin(id) {
+    return (this.data.doorSkins || []).includes(id);
+  }
+
+  /** Buy a door and building skin once with gems, then wear it. */
+  buyDoorSkin(item) {
+    if (!item || !item.id || item.id === 'auto') return false;
+    if (this.ownsDoorSkin(item.id)) {
+      this.setDoorSkin(item.id);
+      return true;
+    }
+    if (!this.spend(item.price, item.currency)) return false;
+    this.data.doorSkins = [...(this.data.doorSkins || []), item.id];
+    this.setDoorSkin(item.id);
+    return true;
+  }
+
+  select(kind, id) {
+    if (!this.owns(kind, id)) return;
+    if (kind === 'species') this.data.selectedSpecies = id;
+    else if (kind === 'trail') this.data.selectedTrail = id;
+    else if (kind === 'board') this.data.selectedBoard = id;
+    else return;
+    this.persist();
+  }
+
+  grant(reward = {}) {
+    for (const k of ['coins', 'blossoms', 'keys', 'shards', 'dust', 'crystals', 'boosters', 'fragments']) {
+      if (reward[k]) this.data[k] = (this.data[k] || 0) + reward[k];
+    }
+    this.persist();
+  }
+
+  /** Add a wild puffle to the collection (no charge — you caught it). */
+  catchPuffle(id) {
+    if (id.startsWith('special.')) return false;
+    if (!this.data.species.includes(id)) {
+      this.data.species.push(id);
+      this.data.wild[id] = (this.data.wild[id] || 0) + 1;
+      this.persist();
+      return true;
+    }
+    this.data.wild[id] = (this.data.wild[id] || 0) + 1;
+    this.persist();
+    return false;
+  }
+
+  /** Plinko drop: award a new special, or stars when the special collection is complete. */
+  /** Spend one star booster on a random colourway you have never seen. */
+  openBooster() {
+    if ((this.data.boosters || 0) < 1) return null;
+    this.data.boosters -= 1;
+    const rarityPool = ['rare', 'rare', 'epic', 'epic', 'legendary', 'legendary', 'mythic', 'ancient', 'divine', 'cosmic', 'celestial', 'hollowborn', 'eternal'];
+    let id = null;
+    for (let i = 0; i < 90 && !id; i++) {
+      const type = TYPES[Math.floor(Math.random() * TYPES.length)];
+      const rarity = rarityPool[Math.floor(Math.random() * rarityPool.length)];
+      const shiny = Math.random() < 0.8 ? SHINIES[Math.floor(Math.random() * SHINIES.length)] : null;
+      const candidate = puffleId(type.id, rarity, shiny?.id || '');
+      if (!this.data.species.includes(candidate)) id = candidate;
+    }
+    if (!id) {
+      const unowned = SPECIES.filter((s) => !this.data.species.includes(s.id));
+      if (unowned.length) id = unowned[Math.floor(Math.random() * unowned.length)].id;
+    }
+    if (!id) {
+      this.data.coins += 300;
+      this.persist();
+      return { name: '300 Stars', coins: 300 };
+    }
+    this.data.species.push(id);
+    this.persist();
+    return { id, name: getSpecies(id).name };
+  }
+
+  /** True when the every-other-day free drop is ready. */
+  plinkoReady() {
+    const last = this.data.lastPlinkoDay || 0;
+    return last === 0 || plinkoDay() - last >= 2;
+  }
+
+  /** Whole days until the next free drop. Zero means it is ready now. */
+  plinkoDaysLeft() {
+    const last = this.data.lastPlinkoDay || 0;
+    if (!last) return 0;
+    return Math.max(0, 2 - (plinkoDay() - last));
+  }
+
+  /** The free Plinko drop: one prize, then the board rests for two days. */
+  freePlinkoDrop() {
+    if (!this.plinkoReady()) return { kind: 'cooldown', days: this.plinkoDaysLeft() };
+    this.data.lastPlinkoDay = plinkoDay();
+    const result = this.plinkoDrop();
+    this.persist();
+    return result;
+  }
+
+  /** One Plinko drop. The board has seven prizes: stars, gems, crystals, a
+   *  revive token, an egg, a random special puffle, or a whole new level. */
+  plinkoDrop() {
+    const lockedRealms = BIOMES.map((_, i) => i).filter((i) => !this.isRealmUnlocked(i));
+    const roll = Math.random();
+    let kind = 'coins';
+    if (roll >= 0.9 && lockedRealms.length) kind = 'realm';
+    else if (roll >= 0.84) kind = 'puffle';
+    else if (roll >= 0.7) kind = 'egg';
+    else if (roll >= 0.58) kind = 'keys';
+    else if (roll >= 0.44) kind = 'crystals';
+    else if (roll >= 0.26) kind = 'blossoms';
+
+    if (kind === 'realm') {
+      const index = lockedRealms[0];
+      this.data.unlockedRealms.push(index);
+      this.data.realm = Math.max(this.data.realm || 0, index);
+      this.persist();
+      return { kind, index, name: BIOMES[index].name };
+    }
+    if (kind === 'coins') {
+      const amount = 120 + Math.floor(Math.random() * 280);
+      this.data.coins += amount;
+      this.persist();
+      return { kind, amount };
+    }
+    if (kind === 'blossoms') {
+      const amount = 4 + Math.floor(Math.random() * 12);
+      this.data.blossoms += amount;
+      this.persist();
+      return { kind, amount };
+    }
+    if (kind === 'crystals') {
+      const amount = 1 + Math.floor(Math.random() * 3);
+      this.data.crystals = (this.data.crystals || 0) + amount;
+      this.persist();
+      return { kind, amount };
+    }
+    if (kind === 'keys') {
+      this.data.keys = (this.data.keys || 0) + 1;
+      this.persist();
+      return { kind, amount: 1 };
+    }
+    if (kind === 'egg') {
+      const r = Math.random();
+      const tier = r < 0.55 ? 'common' : r < 0.8 ? 'rare' : r < 0.94 ? 'epic' : 'legendary';
+      this.addEgg(tier);
+      return { kind, tier };
+    }
+
+    // Out of Time puffles are bought in the collection, so they stay out of
+    // the Plinko prize pool.
+    const specials = SPECIES.filter((s) => s.id.startsWith('special.') && !s.outOfTime);
+    if (!specials.length) return { kind: 'coins', amount: 200 };
+    // Plinko skins are won on this board and nowhere else, so while any are
+    // still missing they take half of the puffle prizes.
+    const skins = specials.filter((s) => s.plinkoOnly && !this.data.species.includes(s.id));
+    const base = skins.length && Math.random() < 0.5 ? skins : specials;
+    const unowned = base.filter((s) => !this.data.species.includes(s.id));
+    const pool = unowned.length ? unowned : base;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const isNew = !this.data.species.includes(pick.id);
+    if (isNew) {
+      this.data.species.push(pick.id);
+    } else {
+      this.data.coins += 100;
+    }
+    this.persist();
+    return { kind: 'puffle', id: pick.id, name: pick.name, isNew, duplicateCoins: isNew ? 0 : 100 };
+  }
+
+  petXp(id) {
+    return this.data.pets[id]?.xp || 0;
+  }
+
+  addPetXp(id, amount) {
+    if (!this.data.pets[id]) this.data.pets[id] = { xp: 0 };
+    this.data.pets[id].xp += amount;
+    this.persist();
+    return this.data.pets[id].xp;
+  }
+
+  toggleTeam(id) {
+    const team = this.data.team;
+    const i = team.indexOf(id);
+    if (i >= 0) team.splice(i, 1);
+    else if (team.length < 5) team.push(id);
+    else return false;
+    this.persist();
+    return true;
+  }
+
+  addEgg(tier = 'common') {
+    if (!Object.hasOwn(this.data.eggs, tier)) return false;
+    this.data.eggs[tier] += 1;
+    this.persist();
+    return true;
+  }
+
+  hatchEgg(tier) {
+    const rarityPools = {
+      common: ['common', 'uncommon'],
+      rare: ['rare', 'epic'],
+      epic: ['epic', 'legendary'],
+      legendary: ['legendary', 'mythic', 'ancient', 'divine', 'cosmic', 'celestial', 'hollowborn', 'eternal', 'creator'],
+    };
+    const rarities = rarityPools[tier];
+    if (!rarities || !this.data.eggs[tier]) return null;
+    // A tier opens a random egg from the hundred-egg catalog whose variant fits
+    // the tier, so what hatches is a real egg from a real realm.
+    const eggPool = EGGS.filter((e) => rarities.includes(e.rarity));
+    const eggSpecies = new Set((eggPool.length ? eggPool : EGGS).map((e) => e.speciesId));
+    const candidates = SPECIES.filter((s) => eggSpecies.has(s.id));
+    if (!candidates.length) return null;
+
+    this.data.eggs[tier] -= 1;
+    const unowned = candidates.filter((s) => !this.data.species.includes(s.id));
+    const pick = (unowned.length ? unowned : candidates)[Math.floor(Math.random() * (unowned.length || candidates.length))];
+    const isNew = !this.data.species.includes(pick.id);
+    if (isNew) this.data.species.push(pick.id);
+    else {
+      this.data.wild[pick.id] = (this.data.wild[pick.id] || 0) + 1;
+    this.data.coins += 50 + RARITIES[pick.rarity].tier * 25;
+    }
+    this.persist();
+    return {
+    id: pick.id,
+    name: pick.name,
+    isNew,
+    tier,
+    duplicateCoins: isNew ? 0 : 50 + RARITIES[pick.rarity].tier * 25,
+    };
+  }
+
+  upgradeHabitat() {
+    const next = HABITAT_UPGRADES[this.data.habitatLevel + 1];
+    if (!next || !this.canAfford(next.coins, 'coins') || !this.canAfford(next.blossoms, 'blossoms')) return false;
+    this.data.coins -= next.coins;
+    this.data.blossoms -= next.blossoms;
+    this.data.habitatLevel += 1;
+    this.persist();
+    return true;
+  }
+
+  claimGift() {
+    const today = missionDateKey();
+    if (this.data.giftDate === today) return null;
+    const previousDate = this.data.giftStreakDate || this.data.giftDate;
+    const previous = previousDate ? new Date(`${previousDate}T00:00:00`) : null;
+    const current = new Date(`${today}T00:00:00`);
+    const consecutive = previous && Math.round((current - previous) / 86400000) === 1;
+    this.data.giftStreak = consecutive ? this.data.giftStreak + 1 : 1;
+    this.data.giftStreakDate = today;
+    this.data.giftDate = today;
+    const streak = this.data.giftStreak;
+    // Every check-in hands over an egg; longer streaks hand over better ones.
+    const eggTier = streak % 7 === 0 ? 'legendary' : streak % 3 === 0 ? 'epic' : 'common';
+    const reward = {
+      coins: 100 + 10 * Math.min(streak, 7),
+      blossoms: 5 + (streak % 7 === 0 ? 5 : 0),
+      crystals: 1 + (streak % 7 === 0 ? 2 : 0),
+      keys: 1,
+      egg: eggTier,
+      streak,
+    };
+    // seasonal bonus during seasonal events
+    const season = currentSeason();
+    if (season) reward.blossoms += 3;
+    this.grant(reward);
+    this.addEgg(eggTier);
+    return reward;
+  }
+
+  /** Keep the fastest pace as a ghost to race on later runs. */
+  recordGhost(distance, samples, lanes, species) {
+    if (!Array.isArray(samples) || samples.length < 4) return false;
+    const prior = this.data.ghost;
+    if (prior && prior.d >= distance) return false;
+    const keep = Math.min(samples.length, 1600);
+    this.data.ghost = {
+      d: Math.floor(distance),
+      s: samples.slice(0, keep),
+      l: (Array.isArray(lanes) ? lanes : []).slice(0, keep),
+      species: typeof species === 'string' ? species : this.data.selectedSpecies,
+    };
+    this.persist();
+    return true;
+  }
+
+  /** Record a run result into the local leaderboard (top 10 by distance). */
+  recordRun(entry) {
+    if (!this.data.leaderboards) this.data.leaderboards = [];
+    this.data.leaderboards.push({
+      species: entry.species,
+      distance: Math.floor(entry.distance),
+      score: Math.floor(entry.score),
+      coins: entry.coins,
+      gates: entry.gates,
+      date: new Date().toISOString().slice(0, 10),
+    });
+    this.data.leaderboards.sort((a, b) => b.distance - a.distance || b.score - a.score);
+    this.data.leaderboards = this.data.leaderboards.slice(0, 10);
+    this.persist();
+  }
+
+  /** Claim seasonal reward once per season. */
+  claimSeason() {
+    const season = currentSeason();
+    if (!season) return null;
+    if (this.data.seasonClaimed === season.id) return null;
+    this.data.seasonClaimed = season.id;
+    this.grant(season.reward);
+    this.persist();
+    return season;
+  }
+
+  seasonAvailable() {
+    const season = currentSeason();
+    if (!season) return false;
+    return this.data.seasonClaimed !== season.id;
+  }
+
+  /** Record a day played for the Days Played achievement. */
+  recordDayPlayed() {
+    const today = missionDateKey();
+    if (!this.data.daysPlayed) this.data.daysPlayed = [];
+    if (!this.data.daysPlayed.includes(today)) {
+      this.data.daysPlayed.push(today);
+      this.persist();
+    }
+  }
+
+  /** Get achievement progress for a given achievement id. */
+  achievementProgress(id) {
+    const d = this.data;
+    switch (id) {
+      case 'highscore': return Math.max(d.bestScore || 0, d.best || 0);
+      case 'rollos': return this.ownedTypeIds().length;
+      case 'variants': return (d.species || []).filter((s) => s.includes('.') && !s.startsWith('special.')).length;
+      case 'specials': return (d.species || []).filter((s) => s.startsWith('special.')).length;
+      case 'coins': return (d.totalCoins || d.coins || 0);
+      case 'days': return (d.daysPlayed || []).length;
+      default: return 0;
+    }
+  }
+
+  /** Check all achievements and return newly completed tiers. */
+  checkAchievements() {
+    if (!this.data.achievements) this.data.achievements = {};
+    const completed = [];
+    for (const ach of ACHIEVEMENTS) {
+      const progress = this.achievementProgress(ach.id);
+      const tier = achievementTier(ach, progress);
+      const prev = this.data.achievements[ach.id] || -1;
+      if (tier > prev) {
+        this.data.achievements[ach.id] = tier;
+        for (let t = prev + 1; t <= tier; t++) {
+          completed.push({ achievement: ach, tier: t, label: ach.tiers[t].label });
+        }
+      }
+    }
+    if (completed.length) this.persist();
+    return completed;
+  }
+
+  /** Unique Rollo types owned (at least one variant of the type). */
+  ownedTypeIds() {
+    const ids = new Set();
+    for (const id of this.data.species || []) {
+      if (typeof id !== 'string' || id.startsWith('special.')) continue;
+      ids.add(id.split('.')[0]);
+    }
+    return [...ids].filter((id) => TYPES.some((t) => t.id === id));
+  }
+
+  visitedRealmCount() {
+    return (this.data.visitedRealms || []).length;
+  }
+
+  /** Lifetime collection completion across every track. */
+  completion() {
+    const d = this.data;
+    const rollos = TYPES.length ? this.ownedTypeIds().length / TYPES.length : 0;
+    const variantsOwned = (d.species || []).filter((s) => s.includes('.') && !s.startsWith('special.')).length;
+    const variants = Math.min(1, variantsOwned / 60);
+    const specialsOwned = (d.species || []).filter((s) => s.startsWith('special.')).length;
+    const specials = SPECIALS.length ? specialsOwned / SPECIALS.length : 0;
+    const trails = TRAILS.length ? (d.trails || []).length / TRAILS.length : 0;
+    const realms = BIOMES.length ? this.visitedRealmCount() / BIOMES.length : 0;
+    let tiers = 0;
+    for (const ach of ACHIEVEMENTS) tiers += Math.max(0, (d.achievements?.[ach.id] ?? -1) + 1);
+    const achievements = (ACHIEVEMENTS.length * 5) ? tiers / (ACHIEVEMENTS.length * 5) : 0;
+    const groups = { rollos, variants, specials, trails, realms, achievements };
+    const pct = Math.round((rollos + variants + specials + trails + realms + achievements) / 6 * 100);
+    return { pct, groups, counts: { rollos: this.ownedTypeIds().length, rollosTotal: TYPES.length, variants: variantsOwned, specials: specialsOwned, specialsTotal: SPECIALS.length, trails: (d.trails || []).length, trailsTotal: TRAILS.length, realms: this.visitedRealmCount(), realmsTotal: BIOMES.length, tiers, tiersTotal: ACHIEVEMENTS.length * 5 } };
+  }
+
+  /** Collection milestones: reward the player as completion grows. */
+  checkMilestones() {
+    const { pct } = this.completion();
+    if (!this.data.milestones) this.data.milestones = {};
+    const table = [
+      { at: 10, reward: { coins: 250 }, label: '10% Collection' },
+      { at: 25, reward: { coins: 600, blossoms: 5 }, label: '25% Collection' },
+      { at: 50, reward: { coins: 1200, blossoms: 12, keys: 1 }, label: '50% Collection' },
+      { at: 75, reward: { coins: 2500, blossoms: 25, keys: 2 }, label: '75% Collection' },
+      { at: 100, reward: { coins: 6000, blossoms: 60, keys: 5 }, label: '100% Collection' },
+    ];
+    const earned = [];
+    for (const m of table) {
+      if (pct >= m.at && !this.data.milestones[m.at]) {
+        this.data.milestones[m.at] = true;
+        this.data.totalCoins = (this.data.totalCoins || 0) + (m.reward.coins || 0);
+        this.data.coins = (this.data.coins || 0) + (m.reward.coins || 0);
+        this.data.blossoms = (this.data.blossoms || 0) + (m.reward.blossoms || 0);
+        this.data.keys = (this.data.keys || 0) + (m.reward.keys || 0);
+        earned.push(m);
+      }
+    }
+    if (earned.length) this.persist();
+    return earned;
+  }
+
+  /** Remember which realms the player has reached. */
+  visitRealm(index) {
+    if (!this.data.visitedRealms) this.data.visitedRealms = [];
+    if (!this.data.visitedRealms.includes(index)) {
+      this.data.visitedRealms.push(index);
+      this.persist();
+    }
+  }
+
+  giftAvailable() {
+    return this.data.giftDate !== missionDateKey();
+  }
+
+  /** Cycle through time of day options. */
+  /** Preferred steering style: drag, arrows or tilt. */
+  setControl(mode) {
+    if (!['drag', 'arrows', 'tilt'].includes(mode)) return this.d.controlMode || 'drag';
+    this.d.controlMode = mode;
+    this.persist();
+    return mode;
+  }
+
+  /** How quickly the Puffle chases the finger (4 = floaty, 24 = snappy). */
+  setFollowSpeed(speed) {
+    const next = Math.round(Number(speed));
+    if (!Number.isFinite(next)) return this.d.followSpeed || 12;
+    this.d.followSpeed = Math.min(24, Math.max(4, next));
+    this.persist();
+    return this.d.followSpeed;
+  }
+
+  setWeatherEnabled(enabled) {
+    this.d.weatherEnabled = !!enabled;
+    this.persist();
+    return this.d.weatherEnabled;
+  }
+
+  /** Show the on-screen jump / slide / arrow buttons during a run. */
+  setShowButtons(enabled) {
+    this.d.showButtons = !!enabled;
+    this.persist();
+    return this.d.showButtons;
+  }
+
+  /** Rock or calm: the soundtrack every level is played in. */
+  setMusicStyle(style) {
+    this.d.musicStyle = style === 'calm' ? 'calm' : 'rock';
+    this.persist();
+    return this.d.musicStyle;
+  }
+
+  /** Collect the little badge a level hands over the first time you clear it. */
+  awardBadge(realmId) {
+    if (!realmId) return false;
+    this.d.levelBadges = this.d.levelBadges || {};
+    if (this.d.levelBadges[realmId]) return false;
+    this.d.levelBadges[realmId] = Date.now();
+    this.persist();
+    return true;
+  }
+
+  badgeCount() {
+    return Object.keys(this.d.levelBadges || {}).length;
+  }
+
+  /** Add seconds of played time to the lifetime profile. */
+  addPlayTime(seconds) {
+    const s = Math.max(0, Math.round(seconds || 0));
+    if (!s) return;
+    this.d.timePlayed = (this.d.timePlayed || 0) + s;
+  }
+
+  cycleTimeOfDay() {
+    const options = ['day', 'sunset', 'night'];
+    const idx = options.indexOf(this.data.timeOfDay || 'day');
+    this.data.timeOfDay = options[(idx + 1) % options.length];
+    this.persist();
+    return this.data.timeOfDay;
+  }
+
+  missionProgress(type, amount, { max = false } = {}) {
+    this.ensureDaily();
+    this.ensureWeekly();
+    const finished = [];
+    for (const missions of [this.data.missions, this.data.weeklyMissions]) {
+      for (const m of missions) {
+        if (m.done || m.type !== type) continue;
+        m.progress = max ? Math.max(m.progress, amount) : m.progress + amount;
+        if (m.progress >= m.target) {
+          m.done = true;
+          this.grant(m.reward);
+          finished.push(m);
+        }
+      }
+    }
+    if (finished.length) this.persist();
+    return finished;
+  }
+}
