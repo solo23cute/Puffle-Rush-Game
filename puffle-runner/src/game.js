@@ -299,7 +299,10 @@ export class Game {
     }
     this.puffleTint = null;
     if (this.puffle) disposePuffle(this.puffle);
-    const speciesModel = species.id === 'dog' ? this.playerModel : null;
+    // Candy characters carry their own GLB model; Barkin uses the imported Puffle.
+    const speciesModel = species.model
+      ? this.characterModels?.[species.model] || null
+      : species.id === 'dog' ? this.playerModel : null;
     this.puffle = buildPuffle(species, speciesModel);
     this.puffle.aura.userData.baseColor = this.puffle.aura.material.color.getHex();
     this.scene.add(this.puffle.pivot);

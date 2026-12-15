@@ -8638,6 +8638,17 @@ fieldTex.wrapS = THREE.RepeatWrapping;
 fieldTex.wrapT = THREE.RepeatWrapping;
 fieldTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 const playerModel = await loadPuffleModel();
+// The Candy Rush characters load in the background. The map fills as each
+// GLB arrives, and a species without its model yet uses the built-in body.
+const characterModels = {};
+const CHARACTER_FILES = ['bunny', 'blue_puffle', 'crystal_creature', 'donut_sphere', 'fluffy_creature', 'galaxy_ram',
+  'penguin', 'pink_fluffy', 'puffle', 'puffle2', 'puffle_copy', 'puffle_new'];
+for (const name of CHARACTER_FILES) {
+  new GLTFLoader()
+    .loadAsync(`/assets/characters/${name}.glb`)
+    .then((gltf) => { characterModels[name] = gltf.scene; })
+    .catch((error) => console.error(`[assets] Could not load ${name}.glb`, error));
+}
 
 /**
  * Keep the painted sky's own cloud colours and only lift its shadows a little,
@@ -11306,6 +11317,7 @@ const game = new Game({
   onBiome: setBiomeTheme,
   keyboard: desktopPreview,
   playerModel,
+  characterModels,
 });
 
 applyControlMode(save.d.controlMode || 'drag');

@@ -1053,6 +1053,8 @@ export const SPRINKLEPUFF = special(
   { price: 0, currency: 'coins', rainbow: true, magnetised: true, skill: 'Rainbow Bounce', accessory: 'prime', starter: true }
 );
 
+import { CANDY_CHARACTERS } from './candyCharacters.js';
+
 export const SPECIALS = [
   SPRINKLEPUFF,
   special('frogadier', 'Frogadier Puffle', 'nature', { a: '#dfffbf', b: '#3fb03a', fluff: '#8fe06a', belly: '#f4ffe0', cheek: '#ffb03c', iris: '#2f7a2a', crystal: '#c6ff7a', aura: '#8fff9a' }, 'legendary', 'Lily-pad landings only.'),
@@ -1627,6 +1629,11 @@ const REALM_SPECIALS = {
 };
 // One realm special for every realm in the table above; the hand-placed
 // specials in SPECIALS sit alongside them.
+// The Candy Rush characters, playable as Puffle species.
+for (const c of CANDY_CHARACTERS) {
+  SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, c.pal, c.rarity, c.blurb, { model: c.model }));
+}
+
 const specialsNeeded = Object.keys(REALM_SPECIALS).length;
 for (let i = 0; i < specialsNeeded; i += 1) {
   const b = BIOMES[(i * 7 + 5) % BIOMES.length];

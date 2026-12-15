@@ -175,14 +175,14 @@ export const PLAN_COURSES = {
   ]),
 };
 export const PLAN_META = {
-  pastelcloudway: { speed: 18, length: 442, props: ['castle', 'cloud', 'lollipop', 'moon', 'sun'] },
-  berryswirl: { speed: 22, length: 544, props: ['castle', 'cloud', 'lollipop'] },
+  pastelcloudway: { speed: 18, length: 442, props: ['castle', 'cloud', 'lollipop', 'moon', 'sun', 'cottage', 'cottonTree', 'iceCone'] },
+  berryswirl: { speed: 22, length: 544, props: ['castle', 'cloud', 'lollipop', 'cottage', 'cottonTree', 'iceCone'] },
   starlightcrochet: { speed: 25, length: 646, props: ['moon', 'sun', 'cloud'] },
-  sugarrush: { speed: 29, length: 748, props: ['castle', 'cloud', 'lollipop', 'sun'] },
-  bubblegumbayou: { speed: 20, length: 480, props: ['cloud', 'lollipop', 'castle'] },
+  sugarrush: { speed: 29, length: 748, props: ['castle', 'cloud', 'lollipop', 'sun', 'cottage', 'cottonTree', 'iceCone'] },
+  bubblegumbayou: { speed: 20, length: 480, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
   neonnectar: { speed: 23, length: 560, props: ['moon', 'sun', 'cloud'] },
   opaltundra: { speed: 26, length: 650, props: ['moon', 'cloud', 'sun'] },
-  cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud'] },
+  cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud', 'cottage', 'cottonTree', 'iceCone'] },
   lagoonlace: { speed: 21, length: 500, props: ['cloud', 'moon', 'lollipop', 'castle'] },
   peachparfait: { speed: 24, length: 590, props: ['sun', 'cloud', 'castle'] },
   mintmeridian: { speed: 27, length: 680, props: ['sun', 'moon', 'cloud', 'lollipop'] },
@@ -194,8 +194,8 @@ export const PLAN_META = {
   pearlpier: { speed: 34, length: 830, props: ['sun', 'moon', 'cloud', 'castle'] },
   glitterswirl: { speed: 36, length: 850, props: ['sun', 'cloud', 'castle', 'lollipop'] },
   iridescent: { speed: 22, length: 500, props: ['moon', 'cloud', 'sun'] },
-  candymoon: { speed: 25, length: 590, props: ['moon', 'cloud', 'castle'] },
-  candyfloss: { speed: 28, length: 660, props: ['moon', 'sun', 'cloud', 'castle'] },
+  candymoon: { speed: 25, length: 590, props: ['moon', 'cloud', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
+  candyfloss: { speed: 28, length: 660, props: ['moon', 'sun', 'cloud', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
 };
 
 /** The obstacles a plan level can place, and the pickup it drops. */

@@ -8779,6 +8779,61 @@ export class World {
         swirl.scale.set(1.05, 1.05, 1.05);
         swirl.position.z = 0.2;
         prop.add(swirl);
+      } else if (kind === 'cottage') {
+        // A gingerbread cottage with a frosted roof, sprinkles and lit windows,
+        // as in the Candy Rush art.
+        const walls = new THREE.Mesh(boxGeo, M.candyCream);
+        walls.scale.set(2.2, 1.6, 1.8);
+        walls.position.y = 0.8;
+        prop.add(walls);
+        const roof = new THREE.Mesh(coneGeo, M.candy);
+        roof.scale.set(2.6, 1.3, 2.3);
+        roof.position.y = 2.2;
+        roof.rotation.y = Math.PI / 4;
+        prop.add(roof);
+        for (const wx of [-0.6, 0.6]) {
+          const win = new THREE.Mesh(boxGeo, M.gold);
+          win.scale.set(0.5, 0.6, 0.06);
+          win.position.set(wx, 0.9, 0.92);
+          prop.add(win);
+        }
+        const door = new THREE.Mesh(boxGeo, M.caramel);
+        door.scale.set(0.5, 0.9, 0.08);
+        door.position.set(0, 0.45, 0.93);
+        prop.add(door);
+      } else if (kind === 'cottonTree') {
+        // A cotton-candy tree with fluffy crowns and string lights.
+        const trunk = new THREE.Mesh(cylGeo, M.caramel);
+        trunk.scale.set(0.22, 2.2, 0.22);
+        trunk.position.y = -0.2;
+        prop.add(trunk);
+        for (let p = 0; p < 4; p += 1) {
+          const puff = new THREE.Mesh(foliageGeo, p % 2 ? M.cotton : M.candyCloud);
+          puff.scale.set(rand(1.1, 1.5), rand(0.9, 1.2), rand(1.1, 1.4));
+          puff.position.set(rand(-0.9, 0.9), rand(1.0, 1.8), rand(-0.6, 0.6));
+          prop.add(puff);
+        }
+        for (let l = 0; l < 5; l += 1) {
+          const bulb = new THREE.Mesh(icoGeo, l % 2 ? M.gold : M.crystal);
+          bulb.scale.setScalar(0.14);
+          bulb.position.set(rand(-1.1, 1.1), rand(0.2, 1.4), rand(-0.8, 0.8));
+          prop.add(bulb);
+        }
+      } else if (kind === 'iceCone') {
+        // An ice cream cone tower with a scoop of pink frosting on top.
+        const cone = new THREE.Mesh(coneGeo, M.caramel);
+        cone.scale.set(1.3, 3.2, 1.3);
+        cone.rotation.x = Math.PI;
+        cone.position.y = -0.6;
+        prop.add(cone);
+        const scoop = new THREE.Mesh(foliageGeo, M.candyCream);
+        scoop.scale.set(1.1, 0.9, 1.1);
+        scoop.position.y = 1.6;
+        prop.add(scoop);
+        const cherry = new THREE.Mesh(icoGeo, M.candy);
+        cherry.scale.setScalar(0.22);
+        cherry.position.y = 2.4;
+        prop.add(cherry);
       } else if (kind === 'moon') {
         const moon = new THREE.Mesh(ringGeo, M.gold);
         moon.scale.set(1.6, 1.6, 1.6);
