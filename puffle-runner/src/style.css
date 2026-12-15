@@ -5706,3 +5706,6 @@ html[data-font='mono'] body {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+
+/* START GAME label: solid white with a heavy wine outline so it reads on the pink button. */
+#title .candy-start { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: 3px #7a0a33; paint-order: stroke fill; text-shadow: 0 4px 0 #7a0a33, 0 0 14px rgba(255, 220, 120, 0.7); }
