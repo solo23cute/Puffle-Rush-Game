@@ -263,9 +263,9 @@ export class Game {
     this.camLook = new THREE.Vector3(0, 1.0, 0);
 
     this.setSpecies(this.save.d.selectedSpecies);
-    this.buildPets();
     this.buildRide();
-    this.resetRun();
+    // Pets and the pace ghost are built after the title shows, or on PLAY.
+    this.resetRun({ ghost: false });
     this.ui.setWallet(this.save.d);
     this.ui.setBest(this.save.d.best, this.save.d.bestScore);
     this.ui.hideHud();
@@ -548,7 +548,7 @@ export class Game {
 
   /* ── run lifecycle ─────────────────────────────────────────── */
 
-  resetRun() {
+  resetRun({ ghost = true } = {}) {
     const startRealm = Math.min(this.save.d.startRealm || 0, BIOMES.length - 1);
     this.biome = startRealm;
     // The plan stage this run starts on, for the stage name and the jump feel.
@@ -576,10 +576,14 @@ export class Game {
     this.rescueCd = 0;
     this.finished = false;
     // No camera sweep on entry: the run starts at once.
-    this.disposeGhost();
     this.ghostBanished = false;
     this.ghostWarned = false;
-    this.initGhost();
+    if (ghost) {
+      this.disposeGhost();
+      this.initGhost();
+    } else {
+      this.ghostRec = { t: 0, s: [], l: [] };
+    }
     if (this.dirtFlower) this.dirtFlower.visible = false;
     if (this.slideTube) this.slideTube.visible = false;
     if (this.slideGlow) this.slideGlow.visible = false;
@@ -826,6 +830,8 @@ export class Game {
     this.move.state = 'run';
     this.move.t = 0;
     this.ui.toast(`LEVEL ${this.stageNo} · ${BIOMES[this.biome].name.toUpperCase()}`, 'good');
+    // A quick tap on PLAY can beat the idle pet build; finish it here.
+    if (!this.pets) this.buildPets();
     this.snapCamera();
   }
 

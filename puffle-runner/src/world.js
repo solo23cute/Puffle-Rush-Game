@@ -1379,8 +1379,8 @@ export class World {
       transparent: true,
       depthWrite: false,
     });
-    this.setBiome(0);
-    this.reset();
+    // Biome setup and the first track build happen in Game.resetRun(), right
+    // after boot. Doing them here too built the first world twice.
   }
 
   /* ── lifecycle ─────────────────────────────────────────────── */

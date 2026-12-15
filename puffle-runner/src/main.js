@@ -8728,14 +8728,17 @@ const loadPuffleModel = async (name = 'puffle-confetti.glb') => {
     return null;
   }
 };
-const [skyTex, sparkleTex, grassTex, fieldTex] = await Promise.all([
+// Start the character model and all boot textures together, so the model file
+// never waits behind them.
+const whiteModelRequest = loadPuffleModel('puffle-white2.glb');
+const [skyTex, sparkleTex, grassTex, fieldTex, launcherWallTex] = await Promise.all([
   loadTexture('sky-islands.webp', gradientFallback),
   loadTexture('sparkle.webp', () => softCircleTexture(128, 0.5)),
   loadTexture('island-grass.webp', grassFallback),
   loadTexture('field-grass.webp', grassFallback),
+  // The rainbow brick wall skin for the cannon and the other launchers.
+  loadTexture('launcher-wall.jpg', () => null),
 ]);
-// The rainbow brick wall skin for the cannon and the other launchers.
-const launcherWallTex = await loadTexture('launcher-wall.jpg', () => null);
 if (launcherWallTex) {
   launcherWallTex.wrapS = THREE.RepeatWrapping;
   launcherWallTex.wrapT = THREE.RepeatWrapping;
@@ -8752,13 +8755,11 @@ fieldTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 // New character files only. The old sprite-puffle.glb is not used at all.
 // The white character file is the model every Puffle wears. It replaces the
 // old Confetti model; the Confetti and Glitter files are not loaded at all.
-// Wait only a short time for the model file. If it is slow (some Android
-// WebViews stall on the fetch), the built-in Puffle keeps the game playable,
-// and the model swaps in as soon as it arrives.
-const whiteModelRequest = loadPuffleModel('puffle-white2.glb');
+// Do not hold the title screen for the model file. The built-in Puffle shows
+// at once and the model swaps in when it arrives.
 let whiteModel = await Promise.race([
   whiteModelRequest,
-  new Promise((resolve) => setTimeout(() => resolve(null), 3500)),
+  new Promise((resolve) => setTimeout(() => resolve(null), 600)),
 ]);
 // The result screen draws the player with the old Confetti name, so that name
 // now points at the white model too.
@@ -8778,10 +8779,10 @@ const loadCharacterModels = async () => {
       characterModels[name] = model;
       refreshCandyCharacter?.(name);
     }
-    await new Promise((resolve) => setTimeout(resolve, 80));
+    await new Promise((resolve) => setTimeout(resolve, 120));
   }
 };
-setTimeout(loadCharacterModels, 1200);
+setTimeout(loadCharacterModels, 3000);
 let applyLateWhiteModel = null;
 whiteModelRequest.then((model) => {
   if (!model || model === whiteModel) return;
@@ -8794,43 +8795,50 @@ whiteModelRequest.then((model) => {
 });
 
 /**
- * Keep the painted sky's own cloud colours and only lift its shadows a little,
- * so the pink and blue clouds still read under each realm's soft tint.
+ * The shared island sky. It is painted at 2048 wide on first use, with a white
+ * overlay that lifts the shadows. No pixel read-back happens at boot.
  */
-const vividSky = (source) => {
-  const image = source?.image;
-  if (!image?.width) return source;
-  // The sky art arrives at 4096 wide. Halve it before the pixel pass: the dome
-  // never needs more than 2048, and a 4096 canvas read-back stalls Android WebView.
-  const scale = Math.min(1, 2048 / Math.max(image.width, 1));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(image.width * scale));
-  canvas.height = Math.max(1, Math.round(image.height * scale));
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return source;
-  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const data = frame.data;
-  for (let i = 0; i < data.length; i += 4) {
-    // Lift every channel toward white by the same fraction: shadows open up
-    // but the hues of the painted clouds stay exactly where the art put them.
-    data[i] += (255 - data[i]) * 0.12;
-    data[i + 1] += (255 - data[i + 1]) * 0.12;
-    data[i + 2] += (255 - data[i + 2]) * 0.12;
-  }
-  ctx.putImageData(frame, 0, 0);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = source.wrapS;
-  texture.wrapT = source.wrapT;
-  return texture;
+const paintIslandSky = (ctx, width, height) => {
+  const image = skyTex?.image;
+  if (!image?.width) return;
+  ctx.drawImage(image, 0, 0, width, height);
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(0, 0, width, height);
 };
-const skyBase = vividSky(skyTex);
+const skyBase = lazySkyTexture(paintIslandSky, 2048, 1024, { wash: 0 });
 // The washed copy is used by the realms that have no painted sky of their own.
 let skyFallbackTex = skyBase;
-// Lucky Galaxy keeps its own painted sky, straight from the art.
-const luckySkyTex = await loadTexture('sky-lucky.webp', gradientFallback);
-const luckySkyBase = washedTexture(luckySkyTex.image, null, 0.7);
+// Set once the sky mesh exists, for the late images below.
+let skyMesh = null;
+// Lucky Galaxy keeps its own painted sky. The picture loads in the background
+// and is painted only if that realm is shown, so boot pays nothing for it.
+const luckySkyArt = { image: null };
+const luckySkyBase = lazySkyTexture((ctx, width, height) => {
+  const image = luckySkyArt.image;
+  if (image?.width) {
+    ctx.drawImage(image, 0, 0, width, height);
+    return;
+  }
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, '#3a2a78');
+  bg.addColorStop(0.55, '#b86ad0');
+  bg.addColorStop(1, '#ffd0ee');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+}, 2048, 1024, { wash: 0.7 });
+luckySkyBase.wrapS = THREE.RepeatWrapping;
+luckySkyBase.wrapT = THREE.RepeatWrapping;
+loadTexture('sky-lucky.webp', gradientFallback).then((tex) => {
+  luckySkyArt.image = tex.image || null;
+  const art = luckySkyBase.userData.sky;
+  if (art?.painted && luckySkyArt.image) {
+    art.painted = false;
+    if (skyMesh?.material.map === luckySkyBase) {
+      paintSkyTexture(luckySkyBase);
+      skyMesh.material.needsUpdate = true;
+    }
+  }
+});
 // Sugarcloud Castle's own sky: a lavender to pink dusk, a wide pastel rainbow,
 // cloud banks, a crocheted sun, a crescent moon and candy stars.
 const paintSugarcloudSky = (ctx, width, height) => {
@@ -11026,6 +11034,7 @@ const sky = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ map: skyBase, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false })
 );
 scene.add(sky);
+skyMesh = sky;
 
 /* ── pastel sky art ─────────────────────────────────────────────
    From pastel_sky_level.json: a knitted crescent moon, a sun with petals,
@@ -11436,7 +11445,9 @@ const REALM_SKY = {
 // different pictures but share the pastel rainbow colours. The wash now
 // happens when the sky is first painted, not for every sky on boot.
 // Realms with no painted sky of their own use the shared island sky.
-skyFallbackTex = washedTexture(skyBase.image, null, 0.7);
+skyFallbackTex = lazySkyTexture(paintIslandSky, 2048, 1024, { wash: 0.7 });
+skyFallbackTex.wrapS = THREE.RepeatWrapping;
+skyFallbackTex.wrapT = THREE.RepeatWrapping;
 if (sky.material.map === skyBase) {
   sky.material.map = skyFallbackTex;
   sky.material.needsUpdate = true;
@@ -11780,8 +11791,8 @@ const trimWorldFrustum = () => {
   }
 };
 
-// Load the skin pictures once, so each model is painted on its first frame.
-preloadModelSkins();
+// Load the skin pictures after the title is up, so boot stays light.
+setTimeout(preloadModelSkins, 2500);
 // Shop cards for the model skins show the real character wearing the skin.
 ui.handlers.modelFor = (key) => {
   // Every Puffle is the new 3D model file, dressed in the coat of its skin.
@@ -12602,3 +12613,7 @@ window.__sprite = {
 };
 
 requestAnimationFrame(frame);
+// Build the hidden team pets after the title shows, not during boot.
+setTimeout(() => {
+  if (!game.pets) game.buildPets();
+}, 1200);
