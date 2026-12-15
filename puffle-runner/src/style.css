@@ -5743,3 +5743,39 @@ html[data-font='mono'] body {
     );
   -webkit-text-stroke: 0.04em rgba(255, 255, 255, 0.6);
 }
+
+/* ---- Brick wall: running-bond bricks with mortar and bevel, drifting down through each letter. ---- */
+.brand h1 .tl::after {
+  background-image:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(255, 255, 255, 0.85) 50%,
+      rgba(255, 255, 255, 0) 58%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 52' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='square'%3E%3Cpath d='M0 0H100M0 26H100M0 0V26M50 0V26M25 26V52M75 26V52' stroke='%235c1c10' stroke-opacity='.85' stroke-width='5'/%3E%3Cpath d='M0 3H100M0 29H100M3 3V23M53 3V23M28 29V49M78 29V49' stroke='%23ffffff' stroke-opacity='.55' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(
+      180deg,
+      #fff 0%,
+      var(--top) 9%,
+      var(--top) 24%,
+      var(--mid) 44%,
+      var(--mid) 52%,
+      var(--bot) 78%,
+      var(--edge) 100%
+    );
+  background-size: 260% 100%, 1em 0.52em, 100% 100%;
+  background-position: 150% 0, 0 0, 0 0;
+  background-repeat: no-repeat, repeat, no-repeat;
+  -webkit-text-stroke: 0.04em rgba(255, 255, 255, 0.6);
+  animation: brickFall 1.6s linear infinite;
+}
+
+@keyframes brickFall {
+  from { background-position: 150% 0, 0 0, 0 0; }
+  to   { background-position: -60% 0, 0 0.52em, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand h1 .tl::after { animation: none; }
+}
