@@ -4232,3 +4232,81 @@ html[data-font='mono'] body {
 .stat b {
   color: #7a2f5c;
 }
+
+/* Candy skin for the shop, Character Lab, Plinko, Daily Awards and level
+   select sheets: a candy-frame sheet, a ribbon title and candy cards. */
+.sheet {
+  background:
+    linear-gradient(180deg, #fff8fc 0%, #ffe6f2 100%);
+  border: 6px solid #ffd45c;
+  box-shadow:
+    inset 0 0 0 3px #ff8fc4,
+    0 10px 0 #c9417f,
+    0 18px 30px rgba(120, 30, 90, 0.35);
+  border-radius: 26px;
+}
+
+.sheet-head {
+  padding-top: 18px;
+}
+
+.sheet-title {
+  display: inline-block;
+  padding: 6px 20px 8px;
+  font-family: "Fredoka", system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(180deg, #ff9ccb 0%, #ff5fa6 100%);
+  border: 4px solid #ffd45c;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #c9417f, 0 0 0 3px #ff8fc4;
+  text-shadow: 0 2px 0 #b52a6e;
+}
+
+.sheet-wallet .chip {
+  background: linear-gradient(180deg, #fffdf6 0%, #fff1d6 100%);
+  border: 2px solid #ffd45c;
+  color: #7a2f5c;
+  font-weight: 600;
+}
+
+.close-btn {
+  background: linear-gradient(180deg, #ffe066 0%, #ffb830 100%);
+  color: #7a2f5c;
+  border: 3px solid #fff;
+  box-shadow: 0 3px 0 #d98a10;
+}
+
+.tabs button {
+  background: linear-gradient(180deg, #fff6fb 0%, #ffe1f0 100%);
+  color: #8a2f63;
+  border: 2px solid #ffd45c;
+  box-shadow: 0 3px 0 #e7b53c;
+}
+
+.tabs button.active {
+  background: linear-gradient(180deg, #ff8cc4 0%, #ef5c9d 100%);
+  color: #fff;
+  border-color: #ffd45c;
+  box-shadow: 0 4px 0 #b52a6e, 0 0 0 2px #ff8fc4;
+}
+
+.card {
+  border: 3px solid var(--edge, #ffd45c);
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, var(--tint, #fdeef6) 150%);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--edge, #ffc2e2) 70%, #7a2f5c), 0 0 0 2px #fff inset;
+}
+
+.card:not(.locked):hover {
+  transform: translateY(-2px);
+}
+
+.card.selected {
+  border-color: #ffd45c;
+  box-shadow: 0 5px 0 #c9417f, 0 0 0 3px #ffd45c, 0 0 18px rgba(255, 212, 92, 0.7);
+}
