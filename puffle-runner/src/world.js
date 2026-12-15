@@ -122,6 +122,10 @@ const addCandyGlow = (group, tex, color, sx = 2.8, sy = 2.2, y = 1.0, opacity = 
 };
 const smileGeo = new THREE.TorusGeometry(0.13, 0.03, 8, 16, Math.PI);
 const caneHookGeo = new THREE.TorusGeometry(0.24, 0.1, 8, 16, Math.PI);
+// Donut arch: a half ring of dough that stands across the lane.
+const donutArchGeo = new THREE.TorusGeometry(1, 0.42, 14, 36, Math.PI);
+// Peppermint disc: a striped wheel standing on its edge, like a rolling mint.
+const peppermintGeo = new THREE.CylinderGeometry(1, 1, 0.12, 40);
 const eggMarkGeo = new THREE.OctahedronGeometry(0.14, 0);
 const lampGeo = new THREE.SphereGeometry(0.2, 10, 8);
 const foliageGeo = new THREE.SphereGeometry(1, 14, 12);
@@ -8075,6 +8079,49 @@ export class World {
       plinth.scale.set(Math.min(width, 1.95) + 0.15, 0.2, 1);
       plinth.position.y = 0.1;
       g.add(plinth);
+    } else if (kind === 'donutArch') {
+      // A glazed donut arch across the lane: hop over it or change lane.
+      height = 1.25;
+      const half = Math.min(width, 2.6) / 2;
+      const arch = new THREE.Mesh(donutArchGeo, M.caramel);
+      arch.scale.set(half, half, 0.9);
+      arch.position.set(0, 0, 0);
+      arch.castShadow = true;
+      g.add(arch);
+      // Pink icing along the top of the ring, with sprinkles.
+      const icing = new THREE.Mesh(donutArchGeo, M.candy);
+      icing.scale.set(half * 0.98, half * 0.98, 1.02);
+      icing.position.set(0, 0, 0.05);
+      g.add(icing);
+      for (let i = 0; i < 9; i += 1) {
+        const a = (i / 8) * Math.PI;
+        const sprinkle = new THREE.Mesh(boxGeo, [M.gumball, M.candyCream, M.crystal][i % 3]);
+        sprinkle.scale.set(0.12, 0.05, 0.05);
+        sprinkle.position.set(Math.cos(a) * half * 0.98, Math.sin(a) * half * 0.98, 0.42);
+        sprinkle.rotation.z = a + Math.PI / 2;
+        g.add(sprinkle);
+      }
+      addDeckShadow(g, width * 0.7, 0.5);
+    } else if (kind === 'peppermint') {
+      // A peppermint disc on its edge: jump it or change lane.
+      height = 1.85;
+      const disc = new THREE.Mesh(peppermintGeo, M.candyCream);
+      disc.scale.set(0.9, 1.0, 1.0);
+      disc.rotation.x = Math.PI / 2;
+      disc.position.y = 0.95;
+      disc.castShadow = true;
+      g.add(disc);
+      // Alternate red swirls on each face, so it reads as a striped mint.
+      for (let i = 0; i < 8; i += 1) {
+        const stripe = new THREE.Mesh(peppermintGeo, i % 2 ? M.candy : M.candyCream);
+        stripe.scale.set(0.9, 0.9 / 8, 1.0);
+        stripe.rotation.x = Math.PI / 2;
+        stripe.rotation.z = (i / 8) * Math.PI;
+        stripe.position.set(0, 0.95, 0.07);
+        g.add(stripe);
+      }
+      addDeckShadow(g, 1.5, 0.5);
+      addCandyGlow(g, this.tex.sparkle, 0xff6fb4, 3.2, 3.2, 1.0, 0.8);
     } else if (kind === 'pit') {
       height = 0;
       // The Candy Cane Forest's pits are molten lava, not empty holes.
