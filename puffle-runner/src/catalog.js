@@ -12,11 +12,14 @@ import {
   TYPE_BY_ID,
   SHINIES,
   SHINY_BY_ID,
+  ABILITIES,
+  ABILITY_IDS,
   STAGES,
   SKILLS,
   WEATHERS,
   CURRENCIES,
   SPECIALS,
+  ORB_PACK,
   getSpecies,
   getPuffle,
   puffleId,
@@ -47,11 +50,14 @@ export {
   TYPE_BY_ID,
   SHINIES,
   SHINY_BY_ID,
+  ABILITIES,
+  ABILITY_IDS,
   STAGES,
   SKILLS,
   WEATHERS,
   CURRENCIES,
   SPECIALS,
+  ORB_PACK,
   getSpecies,
   getPuffle,
   puffleId,
@@ -118,12 +124,95 @@ export const TRAILS = [
   { id: 'sunfall', name: 'Sunfall Trail', price: 800, currency: 'coins', colors: [0xb6ff4a, 0xffd24a, 0xff9a2a, 0xffe6a8] },
 ].map((trail) => ({ ...trail, effect: TRAIL_EFFECTS[trail.id] }));
 
-export const BOARDS = [
+// The four boards the player can buy.
+const SHOP_BOARDS = [
   { id: 'petal', name: 'Petal Board', price: 0, currency: 'coins', deck: '#ffb3d4', rim: '#ff5f9e', glow: '#ffd0e6' },
   { id: 'cloud', name: 'Cloud Board', price: 500, currency: 'coins', deck: '#e6f7ff', rim: '#8fd0ff', glow: '#ffffff' },
   { id: 'crystal', name: 'Crystal Board', price: 1200, currency: 'coins', deck: '#dcc4ff', rim: '#8f5fff', glow: '#e8d8ff' },
   { id: 'aurora', name: 'Aurora Board', price: 2500, currency: 'coins', deck: '#a8fff0', rim: '#3fd0d6', glow: '#c6fff6' },
 ];
+
+const hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0').slice(-6);
+
+/** A floor skin name as a board name: 'candyTile' reads as 'Candy Tile'. */
+const prettySkinName = (name) =>
+  name
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+/**
+ * Every floor skin in the game, by name. The names match the floor skins in
+ * world.js, so a floor board wears the same picture as the floor under it.
+ */
+export const FLOOR_SKIN_NAMES = [
+  'gummy', 'sugar', 'rainbow', 'nebula', 'pixel', 'ember', 'light', 'rose', 'wood',
+  'blush', 'iridescent', 'caustics', 'sunlitSea', 'candyTile', 'gumdrop', 'gummyBear',
+  'goldStar', 'gingham', 'bokeh', 'redStreak', 'leopard', 'butterfly', 'halftone',
+  'redCloud', 'rainbowDrip', 'pastelChecker', 'puffyStar', 'gummyHeart', 'sweetShop',
+  'pastelFruit', 'galaxySwirl', 'kawaii', 'crochet', 'teddy', 'butterflyGlow', 'bubble',
+  'nebulaWash', 'starCloud', 'pastelBurst', 'rainbowSpiral', 'candyCuddle', 'candyFruit',
+  'candyStar', 'rainbowGummy', 'marshmallowSwirl', 'buttercream', 'rainbowRoad',
+  'crochetRainbow', 'starDust', 'rainbowNebula', 'glitterWave', 'vaporCloud', 'puzzle',
+  'toyBrick', 'rainbowBrick', 'bubbleGlitter', 'rainbowMist', 'moonCloud', 'lightRibbon',
+  'gemSparkle', 'swirlBow', 'violetNebula', 'flutterDust', 'petalFrost', 'glossStar',
+  'rainbowBeam', 'glitterSpiral', 'cosmicJelly', 'mallowGlitter', 'pearlBubble',
+  'glitterSilk', 'leopardPastel', 'tieDyePop', 'checkerGloss', 'wishCloud', 'lullabyStar',
+  'prismSmoke', 'spectrumCloud', 'opalGlass', 'silkMarble', 'wishStarTile', 'sashStar',
+  'sorbetFluff', 'rainbowSwirlGlow', 'moonStarGlow', 'planetPuff', 'orchidDream',
+  'bubbleGlow', 'starShine', 'glitterMarble', 'pastelRay', 'jigsawPastel',
+  'brickStudsPastel', 'rainbowBrickGlow', 'checkerSoft', 'pastelSky', 'toyBlockPop',
+  'toyTrain', 'toyBalloon', 'toyDino', 'toyRocket', 'toyCrayon', 'toyRobot', 'toyKite',
+  'toyBall', 'toyBubbles', 'violetNebulaDrift', 'deepStarField', 'rainbowGalaxyBand',
+  'marbledNebulaCloud', 'pastelCloudway', 'berrySwirlFloor', 'crochetCosmos', 'sugarRush',
+  'bubblegumBayou', 'neonNectar', 'opalTundra', 'cinnamonSpire', 'lagoonLace',
+  'peachParfait', 'mintMeridian', 'violetVortex', 'roseReef', 'lemonLane', 'frostFern',
+  'amberAutumn', 'pearlPier', 'glitterSwirl', 'iridescentRibbon', 'candyMoonDrift',
+  'candyflossNebula', 'starglitterGalaxy', 'gummyStarSky', 'fruitParadeGloss',
+  'woolCosmos', 'mallowSwirl', 'creamRainbow', 'woolRainbow', 'cuddleCloud',
+  // The six coats the player sent pictures for: mossy bark, a violet galaxy,
+  // candy cane, iridescent chrome, steampunk brass and gold coins.
+  'coat-moss', 'coat-galaxy', 'coat-candycane', 'coat-chrome', 'coat-steam', 'coat-coins',
+  'coat-cloud', 'coat-biolum',
+];
+
+/**
+ * One free board for every Puffle skin. The deck takes the Puffle's own body
+ * colour, the rim its fluff colour and the glow its aura, so each skin rides
+ * a board in its own colours.
+ */
+const SKIN_BOARDS = SPECIES.map((s) => ({
+  id: `skin-${s.id}`,
+  name: `${s.name} Board`,
+  price: 0,
+  currency: 'coins',
+  deck: hex(s.body?.[0] ?? 0xffb3d4),
+  rim: hex(s.body?.[1] ?? 0xff5f9e),
+  glow: hex(s.aura ?? s.fluff ?? 0xffd0e6),
+  skin: true,
+}));
+
+/**
+ * One free board for every floor skin. The deck takes the floor's own picture,
+ * so the board wears the same pattern as the floor under it.
+ */
+const FLOOR_BOARDS = FLOOR_SKIN_NAMES.map((name) => ({
+  id: `floor-${name}`,
+  name: `${prettySkinName(name)} Board`,
+  price: 0,
+  currency: 'coins',
+  deck: '#f4e6ff',
+  rim: '#c6a8ff',
+  glow: '#ffffff',
+  floor: name,
+}));
+
+export const BOARDS = [...SHOP_BOARDS, ...SKIN_BOARDS, ...FLOOR_BOARDS];
+
+/** The boards sold in the shop; every other board is free. */
+export const SHOP_BOARD_IDS = SHOP_BOARDS.map((b) => b.id);
+
+/** True when the board is free to use, so it needs no buying. */
+export const isFreeBoard = (id) => !SHOP_BOARD_IDS.includes(id);
 
 export const MISSION_POOL = [
   { type: 'blossoms', label: 'Collect {n} crystals', targets: [30, 45, 60], reward: { coins: 70, boosters: 1 } },

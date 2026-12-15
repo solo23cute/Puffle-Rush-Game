@@ -8,6 +8,7 @@ import {
   capForRealm,
   getSpecies,
   getTrail,
+  ABILITY_IDS,
   getBoard,
   rollWild,
   stageForXp,
@@ -15,6 +16,8 @@ import {
 import { buildPuffle, disposePuffle, animatePuffle } from './puffle.js';
 import { softCircleTexture } from './shapes.js';
 import { LANE_W, TRACK_HALF, slideStripeTexture } from './world.js';
+import { FEVER, Fever } from './fever.js';
+import { stageForRealm, isStageRealm, nextStage } from './stages.js';
 
 /* What each thing smacks you with when you bump into it. Pure cosmetics: the
  * splats never hurt, they just cover the screen for a moment. */
@@ -38,8 +41,8 @@ const BASE_SPEED = 10.4;
 // Height the zip cable hangs above whatever the trail is doing under it.
 const ZIP_HEIGHT = 3.3;
 /* Treehouse ride tube: how clear it is, and where its short window sits. */
-const SLIDE_TUBE_OPACITY = 0.14;
-const SLIDE_GLOW_OPACITY = 0.06;
+const SLIDE_TUBE_OPACITY = 0.52;
+const SLIDE_GLOW_OPACITY = 0.16;
 const SLIDE_TUBE_LEAD = 0.3; // seconds ahead of the rider the tube starts
 const SLIDE_TUBE_WINDOW = 0.7; // seconds of slide drawn ahead of the rider
 const SLIDE_TUBE_FADE = 0.55; // last seconds of the ride where it fades out
@@ -77,6 +80,14 @@ const REALM_PUFFLES = {
   iridescent: { name: 'Ribbon Puffle', tint: 0xc6f0ff, speed: 1.04, jump: 1.12 },
   candymoon: { name: 'Moon Puffle', tint: 0xffc0e8, jump: 1.14 },
   candyfloss: { name: 'Floss Puffle', tint: 0xd8c8ff, speed: 1.05, jump: 1.08 },
+  starglitter: { name: 'Starglitter Puffle', tint: 0xffb8ec, speed: 1.05, jump: 1.1 },
+  gummystars: { name: 'Gummy Star Puffle', tint: 0xc8b8ff, jump: 1.12, roll: 1.04 },
+  fruitparade: { name: 'Fruit Puffle', tint: 0xffc8d8, speed: 1.04, roll: 1.06 },
+  woolcosmos: { name: 'Wool Puffle', tint: 0xffe0b0, jump: 1.14 },
+  mallowswirl: { name: 'Mallow Puffle', tint: 0xffb8e0, jump: 1.1, roll: 1.04 },
+  creamrainbow: { name: 'Cream Puffle', tint: 0xffe8c0, speed: 1.04, jump: 1.1 },
+  woolrainbow: { name: 'Rainbow Wool Puffle', tint: 0xffd0c0, speed: 1.05, jump: 1.12 },
+  cuddlecloud: { name: 'Cuddle Puffle', tint: 0xffd0ec, jump: 1.13, roll: 1.03 },
   silkveil: { name: 'Silk Puffle', tint: 0xc8a8ff, speed: 1.04, jump: 1.08 },
   starwish: { name: 'Wish Puffle', tint: 0x9ad8ff, jump: 1.14 },
   rainbowveil: { name: 'Veil Puffle', tint: 0xb0a0ff, speed: 1.06, roll: 1.08 },
@@ -99,11 +110,16 @@ const MAX_SPEED = 18;
 const RUN_START_S = 12;
 const STAGE_LENGTH = 520;
 const JUMP_V = 9.3;
+
+/** Fits any angle into -PI..PI, so a walk turn uses the short way round. */
+const wrapPi = (a) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
 // Movement moves: roll, dash and roll jump. Times are seconds, spin values
 // are radians per second (1080° and 1440°).
 // A roll is a short dodge: about 10 m at base speed, so it never locks you in
 // long enough to miss the next hazard.
 const MOVE_ROLL = { duration: 0.7, speed: 1.45, spin: Math.PI * 6 };
+// Sonic Rush roll: a swipe down bursts the pace, then it eases back.
+const RUSH_ROLL = { duration: 1.15, burst: 1.62, floor: 1.18, decay: 0.45, spin: 26 };
 // A dash is one quick burst. It lifts the run to a set speed, a little above
 // the run's own top speed, so the track never runs faster than it can be read.
 const MOVE_DASH = { duration: 1, speed: 20 };
@@ -120,25 +136,12 @@ const MOVE_SPIN = { duration: 0.55, spin: Math.PI * 8, radius: 2.4 };
 // times, and the extra metres land on the score at touchdown. `airCoin` and
 // `airGem` are the air-loot multipliers for pickups taken in flight.
 const RIDES = {
-  cannon: { charge: 0.35, height: 6.5, air: 3.5, pace: 1.6, lens: 8, name: 'RAINBOW CANNON', miles: 3, airCoin: 2, airGem: 3 },
-  catapult: { charge: 0.3, height: 9.5, air: 2.6, pace: 2, lens: 10, name: 'CATAPULT', miles: 3, airCoin: 2, airGem: 3 },
-  bungee: { charge: 0.28, height: 11.5, air: 2.5, pace: 1.8, lens: 9, name: 'BUNGEE BOUNCE', miles: 3, airCoin: 2, airGem: 3 },
+  cannon: { charge: 0.42, height: 7.4, air: 3.4, pace: 1.7, lens: 18, name: 'RAINBOW CANNON', miles: 3, airCoin: 2, airGem: 3 },
+  catapult: { charge: 0.36, height: 10.2, air: 2.7, pace: 2.05, lens: 18, name: 'CATAPULT', miles: 3, airCoin: 2, airGem: 3 },
+  bungee: { charge: 0.34, height: 12.0, air: 2.5, pace: 1.85, lens: 16, name: 'BUNGEE BOUNCE', miles: 3, airCoin: 2, airGem: 3 },
 };
-const RIDE_RECOVER = 0.2;
+const RIDE_RECOVER = 0.3;
 
-// Companion clones: they trail the Puffle in a formation and copy its pose.
-const COMPANION_MAX = 8;
-const COMPANION_START = 1;
-const COMPANION_UNLOCK = 1000;
-const COMPANION_BEHIND = 2.5;
-// A wide fan: the clones spread over most of the deck so each one reads.
-const COMPANION_UNIT = 0.9;
-const COMPANION_SPREAD = 4.6;
-const COMPANION_ROW = 1.8;
-const COMPANION_FORMATIONS = {
-  V: [[0, 0], [-2, -1], [2, -1], [-4, -2], [4, -2], [-6, -3], [6, -3], [0, -4]],
-  Line: [[-7, 0], [-5, 0], [-3, 0], [-1, 0], [1, 0], [3, 0], [5, 0], [7, 0]],
-};
 const SPRING_V = 12.8;
 const LAUNCH_STYLES = {
   candy: ['paddle', 'slingshot'],
@@ -195,13 +198,16 @@ export class Game {
   constructor(env) {
     Object.assign(this, env);
     this.state = 'title';
+    /** The new 3D model file: every Puffle wears it, plain, with no skin.
+     *  A Candy Rush character brings its own GLB model from this.characterModels. */
+    this.characterModel = (species) =>
+      (species?.model && this.characterModels?.[species.model]) ||
+      this.playerModel || this.puffleModels?.white || this.puffleModels?.confetti || null;
     // run | dash | roll | rollJump
     this.move = { state: 'run', t: 0, baseFov: 0 };
     // The launcher ride: charge, flight, landing.
     this.launchRide = { active: false, phase: 'run', t: 0, fov: 0, kind: 'cannon', cfg: RIDES.cannon, credit: 0, loot: { coins: 0, gems: 0 } };
     this.speedLineT = 0;
-    this.companions = [];
-    this.companionFormation = 'V';
     this.input = { left: false, right: false };
     // Finger / mouse follow: a lateral target the Puffle eases toward.
     this.follow = { active: false, target: 0, speed: 12 };
@@ -243,6 +249,7 @@ export class Game {
     this.turnArmedT = 0;
     this.launchT = 0;
     this.launchStyle = '';
+    this.launchBlast = false;
     this.launchBurst = false;
     this.pollenTick = 0;
     this.candyBurstTick = 0;
@@ -268,13 +275,17 @@ export class Game {
     this.snapCamera();
     this.bindVisibility();
     // Desktop users get keyboard controls; touch controls remain available.
+    // Pause and start keys always work; the rest of the keyboard is only for
+    // the desktop preview.
+    this.bindMenuKeys();
     if (this.keyboard) this.bindKeyboard();
   }
 
   titleState() {
+    const wearer = this.wearer ? this.wearer(this.save.d.selectedSpecies) : getSpecies(this.save.d.selectedSpecies);
     return {
-      speciesName: getSpecies(this.save.d.selectedSpecies).name,
-      species: getSpecies(this.save.d.selectedSpecies),
+      speciesName: wearer.name,
+      species: wearer,
       best: this.save.d.best,
       bestScore: this.save.d.bestScore,
       coins: this.save.d.coins,
@@ -287,9 +298,11 @@ export class Game {
 
   /* ── character ─────────────────────────────────────────────── */
 
-  setSpecies(id) {
-    const species = getSpecies(id);
-    if (this.puffle && this.puffle.speciesId === species.id) return;
+  setSpecies(id, speciesOverride = null, force = false) {
+    const species = speciesOverride || getSpecies(id);
+    // The worn skin also counts: the same Puffle with a new skin is a new look.
+    const look = species.id + '|' + (species.modelSkin || '') + '|' + (species.coatPicture || '');
+    if (!force && this.puffle && this.puffle.speciesId === look) return;
     if (this.shadow) {
       this.scene.remove(this.shadow);
       this.shadow.material.map?.dispose?.();
@@ -299,8 +312,11 @@ export class Game {
     }
     this.puffleTint = null;
     if (this.puffle) disposePuffle(this.puffle);
-    const speciesModel = species.id === 'dog' ? this.playerModel : null;
-    this.puffle = buildPuffle(species, speciesModel);
+    // Every Puffle is the new 3D model file. A Candy Rush character uses its own GLB.
+    this.puffle = buildPuffle(species, this.characterModel(species));
+    this.puffle.speciesId = look;
+    // A coat picture skin also lies on the floor of every realm.
+    this.world?.setPlayerCoat?.(species.coatPicture || '');
     this.puffle.aura.userData.baseColor = this.puffle.aura.material.color.getHex();
     this.scene.add(this.puffle.pivot);
     this.puffle.pivot.position.set(this.player?.x || 0, this.player?.y || 0, this.player?.z || 0);
@@ -354,6 +370,9 @@ export class Game {
       this.capMesh = null;
     }
     if (!this.puffle || !def) return;
+    // A Puffle that wears its own crown mark keeps it: a realm hat would hide
+    // the flame, the ice, the bolt or the leaf.
+    if (this.puffle.headMark) return;
     const mat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(def.color),
       emissive: new THREE.Color(def.glow),
@@ -376,8 +395,8 @@ export class Game {
     );
     gem.position.y = 0.49;
     group.add(gem);
+    // Straight on the head, not tilted.
     group.position.set(0, 0.86, 0.02);
-    group.rotation.z = 0.07;
     this.puffle.inner.add(group);
     this.capMesh = group;
   }
@@ -405,12 +424,23 @@ export class Game {
     const colors = getBoard(this.save.d.selectedBoard);
     if (this.boardMesh) {
       this.boardMesh.parent?.remove(this.boardMesh);
-      this.boardMesh.traverse((o) => o.geometry?.dispose?.());
+      this.boardMesh.traverse((o) => {
+        o.geometry?.dispose?.();
+        // A floor board paints its own deck picture, so free that too.
+        if (o.material?.map && o.material.map !== this.world?.textures?.gummyGround) o.material.map.dispose?.();
+      });
     }
     const group = new THREE.Group();
+    // A floor board wears the floor's own picture on its deck.
+    const floorTex = colors.floor ? this.floorTexture?.(colors.floor) : null;
     const deck = new THREE.Mesh(
       new THREE.BoxGeometry(1.25, 0.09, 0.62),
-      new THREE.MeshStandardMaterial({ color: colors.deck, roughness: 0.35, metalness: 0.15 })
+      new THREE.MeshStandardMaterial({
+        color: floorTex ? 0xffffff : colors.deck,
+        map: floorTex || null,
+        roughness: 0.35,
+        metalness: 0.15,
+      })
     );
     deck.position.y = 0.04;
     group.add(deck);
@@ -521,10 +551,14 @@ export class Game {
   resetRun() {
     const startRealm = Math.min(this.save.d.startRealm || 0, BIOMES.length - 1);
     this.biome = startRealm;
+    // The plan stage this run starts on, for the stage name and the jump feel.
+    this.stage = isStageRealm(startRealm) ? stageForRealm(startRealm) : null;
     this.world.setBiome(startRealm);
     this.applyRealmCap(startRealm);
     this.applyRealmPuffle();
     this.world.setCourseMode(this.save.d.courseMode);
+    // The pastel look the player picked for every level.
+    this.world.setPastelLook(this.save.d.pastelLook || 'auto');
     this.world.reset();
     this.lavaRescue = null;
     this.treeRide = null;
@@ -571,9 +605,12 @@ export class Game {
       vy: 0,
     };
     this.coins = 0;
+    this.gems = 0;
+    // Every coin and gate leaves part of the path behind as diamond dust.
+    this.diamonds = 0;
     this.coinRemainder = 0;
     this.blossoms = 0;
-    this.banked = { coins: 0, blossoms: 0, gates: 0, shards: 0, crystals: 0, dist: 0 };
+    this.banked = { coins: 0, gems: 0, blossoms: 0, gates: 0, shards: 0, crystals: 0, dist: 0 };
     this.pickupPoints = 0;
     this.score = 0;
     this.distance = 0;
@@ -595,11 +632,29 @@ export class Game {
     this.weatherT = 0;
     this.wildT = 200;
     this.skill = getSpecies(this.save.d.selectedSpecies).skill || 'Double Jump';
+    // The chosen Puffle's own element ability, from hollow.js.
+    this.ability = ABILITY_IDS.includes(getSpecies(this.save.d.selectedSpecies).ability)
+      ? getSpecies(this.save.d.selectedSpecies).ability
+      : 'rainbow';
+    this.abilityT = 0;
+    this.abilityCd = 0;
+    this.abilityGlow = { fire: 0xff6a1a, ice: 0x8fe6ff, electric: 0xfff06a, nature: 0x8aff9a, shadow: 0x8a5cf5, rainbow: 0xff8fd0 };
+    this.phaseT = 0;
+    this.slamQueued = false;
+    this.holdT = 0;
+    this.heldSinceJump = false;
+    this.slamLock = false;
+    this.pendingJumps = 0;
     this.teamed = (this.save.d.team || []).slice(0, 5);
     this.board = { active: false, t: 0, used: false };
     this.gateCount = 0;
+    // Keep the Holo Fever charge when a run is restarted after a hit.
+    this.fever = this.fever || new Fever();
+    this.fever.reset();
     this.revived = false;
     this.runTime = 0;
+    this.mysteryNextS = 140;
+    this.plinkoNextS = 700;
     this.timeCredited = 0;
     this.zipRide = { active: false, t: 0, biome: 0 };
     this.zipCableT = 0;
@@ -651,6 +706,9 @@ export class Game {
 
     this.save.visitRealm(startRealm);
     this.onBiome?.(BIOMES[startRealm], true);
+    // The theme settles once the run mode and stage are set, so a rolling run
+    // or a picked look shows its own sky from the first frame.
+    this.themeSettle?.();
 
     if (this.puffle) {
       this.puffle.pivot.position.set(0, 0, 0);
@@ -690,6 +748,12 @@ export class Game {
    * ran, some fling you several realms ahead: the trail is never predictable.
    */
   rollPortalTarget() {
+    // The four plan stages run in order, all the way round, like the plan's
+    // campaign. A portal never skips or goes back.
+    if (isStageRealm(this.biome)) {
+      this.portalTrick = null;
+      return nextStage(stageForRealm(this.biome)).realm;
+    }
     const roll = Math.random();
     if (roll < 0.2) {
       const back = 1 + Math.floor(Math.random() * 2);
@@ -706,15 +770,30 @@ export class Game {
     return this.nextLevelIndex();
   }
 
+  /** How hard this level pulls down. A stage sets its own pull and jump. */
+  get gravity() {
+    return this.stage ? GRAVITY * (-this.stage.gravity / 44) : GRAVITY;
+  }
+
+  /** The jump speed of this level. A stage with low gravity jumps softer. */
+  get jumpSpeed() {
+    return this.stage ? JUMP_V * (this.stage.jumpForce / 17.2) : JUMP_V;
+  }
+
   stageState() {
     const nextGate = this.world.gates.find((gate) => !gate.passed && gate.s >= this.player.s);
     const end = nextGate?.s ?? this.levelStartS + this.levelLength;
     const length = Math.max(1, end - this.levelStartS);
     return {
       stage: this.stageNo || this.biome + 1,
-      stageName: this.save.d.courseMode === 'rolling'
-        ? `Rolling Rush · ${BIOMES[this.biome].name}`
-        : BIOMES[this.biome].name,
+      // The plan stage number and name, for the HUD tag and the result banner.
+      planStage: this.stage ? this.stage.n : 0,
+      planStageName: this.stage ? this.stage.name : '',
+      stageName: this.stage
+        ? this.stage.name
+        : this.save.d.courseMode === 'rolling'
+          ? `Rolling Rush · ${BIOMES[this.biome].name}`
+          : BIOMES[this.biome].name,
       stageProgress: THREE.MathUtils.clamp((this.player.s - this.levelStartS) / length, 0, 1),
       portalDist: Math.max(0, Math.ceil(end - this.player.s)),
       floorName: this.world.sectionSkin?.name || '',
@@ -743,6 +822,7 @@ export class Game {
     // The Lucky Galaxy always sends you in through the lucky horseshoe.
     if (BIOMES[this.biome].id === 'luckygalaxy') this.launchStyle = 'horseshoe';
     this.launchT = 0;
+    this.launchBlast = false;
     this.launchBurst = false;
     this.launchBounce = 0;
     this.buildLaunchProp(this.launchStyle);
@@ -890,6 +970,7 @@ export class Game {
     const style = this.launchStyle;
     const donutLaunch = style === 'donut';
     const boardLaunch = style === 'board';
+    const cannonLaunch = style === 'cannon';
     const cannonballLaunch = style === 'cannonball';
     const rocketLaunch = style === 'rocket';
     const boomerangLaunch = style === 'boomerang';
@@ -897,57 +978,154 @@ export class Game {
       ? 2.4
       : boardLaunch
         ? 1.9
-        : cannonballLaunch
-          ? 1.3
-          : rocketLaunch
-            ? 1.15
-            : boomerangLaunch
-              ? 1.7
-              : 1.05;
+        : cannonLaunch
+          ? 1.5
+          : cannonballLaunch
+            ? 1.4
+            : rocketLaunch
+              ? 1.25
+              : boomerangLaunch
+                ? 1.7
+                : 1.05;
+    const baseFov = this.camBaseFov || this.lensFov || this.camera.fov;
+    if (this.launchT === 0) this.launchBlast = false;
     this.launchT = Math.min(1, this.launchT + dt / duration);
     const t = this.launchT;
-    const eased = t * t * (3 - 2 * t);
-    const reach = donutLaunch ? 18 : boardLaunch ? 14 : cannonballLaunch ? 13 : rocketLaunch ? 11 : boomerangLaunch ? 16 : 9;
-    p.s = donutLaunch ? RUN_START_S + t * 18 : RUN_START_S + eased * reach;
-    const ground = this.world.groundHeight(p.s, p.lanePos);
-    if (donutLaunch || boardLaunch) {
-      const bounce = Math.sin(t * Math.PI * 3);
-      const bounceHeight = boardLaunch ? 3.5 : 2.8;
-      p.y = ground + bounce * bounce * bounceHeight * (1 - 0.45 * t);
-      if (this.launchBounce < 3 && t >= (this.launchBounce + 0.5) / 3) {
-        this.launchBounce++;
-        this.particles.burst(p.x, p.y, p.z, 10, {
-          colors: [0xff8fc2, 0xffd36e, 0xffffff],
-          speed: 2.5,
-          size: 0.6,
-          life: 0.55,
-          gravity: -1.8,
-        });
+    const startGround = this.world.groundHeight(RUN_START_S, 0);
+    const reach = donutLaunch ? 18 : boardLaunch ? 14 : cannonLaunch ? 17 : cannonballLaunch ? 15 : rocketLaunch ? 11 : boomerangLaunch ? 16 : 9;
+    let fovTarget = baseFov;
+    if (cannonLaunch) {
+      // Wind up low, then fire: a hard kick, a fast arc, and a wide lens.
+      const WIND = 0.15;
+      if (t < WIND) {
+        const k = t / WIND;
+        p.s = RUN_START_S - k * k * 1.6;
+        p.y = startGround + 0.08;
+        p.lanePos = 0;
+        this.squash = 0.7 + 0.04 * Math.sin(k * Math.PI);
+        fovTarget = baseFov - 6 * k;
+      } else {
+        const u = (t - WIND) / (1 - WIND);
+        if (!this.launchBlast) {
+          this.launchBlast = true;
+          this.shake = Math.max(this.shake, 0.85);
+          this.audio.play('jump', { rate: 0.42, gain: 1 });
+          this.particles.burst(p.x, startGround + 0.5, p.z, 42, {
+            colors: [0xffffff, 0xffd6ee, 0xffd36e, 0x8ff0ff],
+            speed: 8,
+            size: 1.1,
+            life: 0.85,
+            gravity: -2.4,
+          });
+        }
+        p.s = RUN_START_S - 1.6 * Math.pow(1 - u, 4) + (1 - (1 - Math.pow(1 - u, 2.6))) * 18.6;
+        p.y = startGround + Math.sin(Math.min(1, u * 0.98) * Math.PI) * 4.6 * (1 - 0.22 * u);
+        p.lanePos = 0;
+        this.squash = 1.3 - 0.3 * u;
+        fovTarget = baseFov + 20 * Math.exp(-u * 2.6) + 3 * Math.sin(Math.PI * u);
+        if (u > 0.04 && Math.random() < dt * 55) {
+          this.particles.burst(p.x + (Math.random() - 0.5) * 1.2, p.y + 0.5 + Math.random(), p.z, 2, {
+            colors: [0xffffff, 0xffd6ee, 0xffe9a8],
+            speed: 2.2,
+            size: 0.42,
+            life: 0.38,
+            gravity: 0,
+          });
+        }
       }
     } else if (cannonballLaunch) {
       // Fired out of the cannon, curled up inside a rolling iron ball.
-      p.y = ground + Math.sin(t * Math.PI) * 3.3;
-      p.lanePos = 0;
-    } else if (rocketLaunch) {
-      // Straight up, a hang at the top, then a steep drop onto the trail.
-      p.y = ground + Math.sin(Math.PI * Math.pow(t, 0.62)) * 7.3;
-      p.lanePos = 0;
-      if (Math.random() < dt * 70) {
-        this.particles.burst(p.x, p.y - 0.3, p.z, 2, {
-          colors: [0xffb347, 0xff7a4a, 0xffe9b0],
-          speed: 2.4,
-          size: 0.5,
-          life: 0.5,
-          gravity: -0.6,
-        });
+      const WIND = 0.12;
+      if (t < WIND) {
+        const k = t / WIND;
+        p.s = RUN_START_S - k * 0.9;
+        p.y = startGround + 0.08;
+        p.lanePos = 0;
+        this.squash = 0.78;
+        fovTarget = baseFov - 5 * k;
+      } else {
+        const u = (t - WIND) / (1 - WIND);
+        if (!this.launchBlast) {
+          this.launchBlast = true;
+          this.shake = Math.max(this.shake, 0.7);
+          this.audio.play('jump', { rate: 0.5, gain: 1 });
+          this.particles.burst(p.x, startGround + 0.5, p.z, 34, {
+            colors: [0xd8f6ff, 0xffffff, 0xffd36e],
+            speed: 6.5,
+            size: 1,
+            life: 0.8,
+            gravity: -2.2,
+          });
+        }
+        p.s = RUN_START_S - 0.9 * Math.pow(1 - u, 4) + (1 - (1 - Math.pow(1 - u, 2.4))) * 14.2;
+        p.y = startGround + Math.sin(u * Math.PI) * 3.7;
+        p.lanePos = 0;
+        fovTarget = baseFov + 18 * Math.exp(-u * 2.6);
+        if (Math.random() < dt * 34) {
+          this.particles.burst(p.x, p.y + 0.3, p.z, 2, {
+            colors: [0xffd36e, 0xffffff],
+            speed: 2,
+            size: 0.42,
+            life: 0.4,
+            gravity: 0,
+          });
+        }
       }
-    } else if (boomerangLaunch) {
-      // The boomerang swings wide and carries the Puffle back onto the lane.
-      p.y = ground + Math.sin(Math.PI * t) * 2.9;
-      p.lanePos = Math.sin(t * Math.PI * 2) * 1.9;
     } else {
-      p.y = ground + Math.sin(t * Math.PI) * (style === 'geyser' ? 3.2 : 2.45);
+      p.s = donutLaunch ? RUN_START_S + t * 18 : RUN_START_S + t * t * (3 - 2 * t) * reach;
+      const ground = this.world.groundHeight(p.s, p.lanePos);
+      if (donutLaunch || boardLaunch) {
+        const bounce = Math.sin(t * Math.PI * 3);
+        const bounceHeight = boardLaunch ? 3.5 : 2.8;
+        p.y = ground + bounce * bounce * bounceHeight * (1 - 0.45 * t);
+        if (this.launchBounce < 3 && t >= (this.launchBounce + 0.5) / 3) {
+          this.launchBounce++;
+          this.particles.burst(p.x, p.y, p.z, 14, {
+            colors: [0xff8fc2, 0xffd36e, 0xffffff],
+            speed: 3,
+            size: 0.7,
+            life: 0.55,
+            gravity: -1.8,
+          });
+        }
+        fovTarget = baseFov + 8 * Math.sin(Math.PI * t);
+      } else if (rocketLaunch) {
+        // Straight up, a hang at the top, then a steep drop onto the trail.
+        p.y = ground + Math.sin(Math.PI * Math.pow(t, 0.62)) * 7.3;
+        p.lanePos = 0;
+        fovTarget = baseFov + 14 * Math.sin(Math.PI * Math.min(1, t * 1.1));
+        if (Math.random() < dt * 70) {
+          this.particles.burst(p.x, p.y - 0.3, p.z, 2, {
+            colors: [0xffb347, 0xff7a4a, 0xffe9b0],
+            speed: 2.4,
+            size: 0.5,
+            life: 0.5,
+            gravity: -0.6,
+          });
+        }
+        if (!this.launchBlast && t > 0.06) {
+          this.launchBlast = true;
+          this.shake = Math.max(this.shake, 0.55);
+          this.particles.burst(p.x, startGround + 0.4, p.z, 26, {
+            colors: [0xffb347, 0xffffff, 0xff7a4a],
+            speed: 6,
+            size: 0.9,
+            life: 0.7,
+            gravity: -1.6,
+          });
+        }
+      } else if (boomerangLaunch) {
+        // The boomerang swings wide and carries the Puffle back onto the lane.
+        p.y = ground + Math.sin(Math.PI * t) * 2.9;
+        p.lanePos = Math.sin(t * Math.PI * 2) * 1.9;
+        fovTarget = baseFov + 8 * Math.sin(Math.PI * t);
+      } else {
+        p.y = ground + Math.sin(t * Math.PI) * (style === 'geyser' ? 3.2 : 2.45);
+        fovTarget = baseFov + (style === 'geyser' ? 14 : 8) * Math.sin(Math.PI * t);
+      }
     }
+    this.camera.fov = THREE.MathUtils.damp(this.camera.fov, fovTarget, 11, dt);
+    this.camera.updateProjectionMatrix();
     p.vy = 0;
     p.grounded = false;
     p.speed = BASE_SPEED;
@@ -972,6 +1150,17 @@ export class Game {
       p.lane = 0;
       this.distance = p.s - RUN_START_S + this.rideCredit;
       this.syncPlayer();
+      this.camera.fov = baseFov;
+      this.camera.updateProjectionMatrix();
+      this.squash = 0.86;
+      this.shake = Math.max(this.shake, 0.22);
+      this.particles.burst(p.x, p.y + 0.1, p.z, 16, {
+        colors: [0xffffff, 0xffd6ee, 0xffe9a8],
+        speed: 2.6,
+        size: 0.6,
+        life: 0.5,
+        gravity: -1.8,
+      });
       this.clearLaunchProp();
       this.world.clearLaunchRig();
       this.state = 'playing';
@@ -1025,6 +1214,40 @@ export class Game {
     }
   }
 
+  /** A mid-run Plinko drop: pause the run, play the existing board, reward, resume. */
+  triggerInRunPlinko() {
+    if (this.state !== 'playing') return;
+    this.state = 'plinko';
+    this.audio.pauseMusic();
+    this.ui.toast('PLINKO · IN-RUN DROP', 'good');
+    this.ui.openPlinko();
+    const finish = () => {
+      this.ui.closePlinko();
+      if (this.state === 'plinko') {
+        this.state = 'playing';
+        this.audio.resumeMusic();
+      }
+    };
+    (async () => {
+      const result = this.save.freePlinkoDrop();
+      if (!result || result.kind === 'cooldown') {
+        this.ui.failPlinko();
+        setTimeout(finish, 1400);
+        return;
+      }
+      try {
+        await this.ui.animatePlinko(result);
+      } catch (error) {
+        console.error('[plinko] in-run drop failed', error);
+        this.ui.failPlinko();
+        setTimeout(finish, 1400);
+        return;
+      }
+      this.ui.refreshWallet(this.save.d);
+      setTimeout(finish, 1600);
+    })();
+  }
+
   /** Cross the finish banner: a real run ends here, with its results. */
   finishRun() {
     if (this.state !== 'playing' || this.finished) return;
@@ -1057,6 +1280,7 @@ export class Game {
       score: this.score,
       coins: this.coins,
       gates: this.gateCount,
+      speed: this.topSpeed || 0,
     });
     if (this.ghostRec && this.distance > 30) {
       this.save.recordGhost(this.distance, this.ghostRec.s, this.ghostRec.l, this.save.d.selectedSpecies);
@@ -1076,6 +1300,8 @@ export class Game {
     const d = this.save.d;
     d.coins += this.coins - this.banked.coins;
     d.blossoms += this.blossoms - this.banked.blossoms;
+    // Diamonds are earned in a run but pay into the crystal bank.
+    d.crystals = (d.crystals || 0) + (this.gems - (this.banked.gems || 0));
     d.gates += this.gateCount - this.banked.gates;
     d.shards = (d.shards || 0) + (this.shards - this.banked.shards);
     // Every 600 m of running mints one Cosmic Crystal.
@@ -1092,6 +1318,7 @@ export class Game {
       coins: this.coins,
       blossoms: this.blossoms,
       gates: this.gateCount,
+      gems: Math.max(this.banked.gems || 0, this.gems || 0),
       shards: this.shards,
       crystals: Math.max(this.banked.crystals || 0, crystalsEarned),
       dist: this.banked.dist || 0,
@@ -1120,6 +1347,8 @@ export class Game {
     this.world.clearAhead(p.s - 2, 16);
     this.syncPlayer();
     p.invuln = 2.6;
+    // A short flash on the first hit only, not the whole grace period.
+    p.hitFlash = 0;
     this.state = 'playing';
     this.overShown = false;
     this.ui.hideOver();
@@ -1223,96 +1452,6 @@ export class Game {
     this.requestJump();
   }
 
-  /** How many clones the distance has unlocked: 1, then 1 more each 1000 m. */
-  companionsWanted() {
-    return Math.min(
-      COMPANION_MAX,
-      COMPANION_START + Math.floor(Math.max(0, this.distance) / COMPANION_UNLOCK)
-    );
-  }
-
-  addCompanion() {
-    if (!this.puffle || !this.puffle.inner) return;
-    const group = new THREE.Group();
-    const body = this.puffle.inner.clone(true);
-    const ghosts = new Map();
-    body.traverse((o) => {
-      if (!o.isMesh || !o.material) return;
-      o.castShadow = false;
-      let ghost = ghosts.get(o.material);
-      if (!ghost) {
-        ghost = o.material.clone();
-        ghost.transparent = true;
-        ghost.opacity = 0.85;
-        ghost.depthWrite = false;
-        ghosts.set(o.material, ghost);
-      }
-      o.material = ghost;
-    });
-    group.add(body);
-    const p = this.player;
-    group.position.set(p.x, p.y, p.z);
-    this.scene.add(group);
-    this.companions.push({
-      group,
-      body,
-      x: p.x,
-      y: p.y,
-      z: p.z,
-      s: p.s,
-      lat: 0,
-      trailT: Math.random() * 0.2,
-    });
-  }
-
-  /** Clone count, formation, pose copy, trails and collection help. */
-  stepCompanions(dt) {
-    if (!this.puffle || !this.puffle.inner) return;
-    const active = this.state === 'playing' || this.state === 'launching';
-    const need = active ? this.companionsWanted() : 0;
-    while (this.companions.length < need) this.addCompanion();
-    while (this.companions.length > need) {
-      const gone = this.companions.pop();
-      this.scene.remove(gone.group);
-    }
-    if (!this.companions.length) return;
-    const p = this.player;
-    const slots = COMPANION_FORMATIONS[this.companionFormation] || COMPANION_FORMATIONS.V;
-    const ground = this.world.groundHeight(p.s, p.lanePos);
-    const hop = p.y - ground;
-    this.companions.forEach((c, i) => {
-      const [side, back] = slots[i] || [0, 0];
-      const s = p.s - COMPANION_BEHIND - Math.abs(back) * COMPANION_ROW;
-      const f = this.world.frameAt(s);
-      const lateral = THREE.MathUtils.clamp(side * COMPANION_UNIT, -COMPANION_SPREAD, COMPANION_SPREAD);
-      c.s = s;
-      c.lat = lateral;
-      const tx = f.x + f.right[0] * lateral;
-      const tz = f.z + f.right[1] * lateral;
-      const ty = this.world.groundHeight(s, lateral) + hop * 0.55 + Math.sin(this.time * 3 + i) * 0.05;
-      c.x = THREE.MathUtils.damp(c.x, tx, 12, dt);
-      c.y = THREE.MathUtils.damp(c.y, ty, 12, dt);
-      c.z = THREE.MathUtils.damp(c.z, tz, 12, dt);
-      c.group.position.set(c.x, c.y, c.z);
-      c.group.rotation.y = Math.PI - f.yaw;
-      // Synced poses: the clone copies exactly the pose the player is in.
-      c.body.rotation.copy(this.puffle.inner.rotation);
-      c.body.position.copy(this.puffle.inner.position);
-      c.body.scale.copy(this.puffle.inner.scale);
-      c.trailT -= dt;
-      if (c.trailT <= 0) {
-        c.trailT = 0.09;
-        this.particles.burst(c.x, c.y + 0.45, c.z + 0.25, 2, {
-          colors: [0xff8fd0, 0xffd36e, 0x8fe6ff, 0xc6a8ff],
-          speed: 0.9,
-          size: 0.34,
-          life: 0.5,
-          gravity: -0.4,
-        });
-      }
-    });
-  }
-
   stepMove(dt) {
     const p = this.player;
     const m = this.move;
@@ -1333,6 +1472,8 @@ export class Game {
     // Every move is invincible. A roll also keeps a low profile, so it ducks
     // the same bars that a slide ducks.
     p.invuln = Math.max(p.invuln, 0.12);
+    // A move keeps the Puffle solid on screen: it is not a hit.
+    p.hitFlash = 0;
     if (m.state !== 'dash') p.slide = Math.max(p.slide, 0.12);
     // A roll jump comes back down into the roll.
     if (m.state === 'rollJump' && p.grounded) {
@@ -1371,9 +1512,14 @@ export class Game {
     c.t = 0;
     c.credit = 0;
     c.loot = { coins: 0, gems: 0 };
-    c.fov = this.camera.fov;
-    // The flight pulls the lens wider than the run's own, so the arc reads.
-    c.airFov = Math.max(85, c.fov + c.cfg.lens);
+    c.fov = this.camBaseFov || this.camera.fov;
+    // The lens pulls in while the launcher charges, then kicks wide on firing.
+    c.chargeFov = Math.max(48, c.fov - 7);
+    c.airFov = Math.min(112, Math.max(90, c.fov + c.cfg.lens));
+    c.airFovKick = Math.min(118, c.airFov + 12);
+    c.kick = 0;
+    c.chargeBurst = false;
+    c.landT = 0;
     p.invuln = c.cfg.charge + c.cfg.air + RIDE_RECOVER;
     // The airborne spin gives the flight its tumble for free.
     this.move.state = 'spin';
@@ -1414,11 +1560,47 @@ export class Game {
     p.invuln = Math.max(p.invuln, 0.2);
     const runSpeed = BASE_SPEED + Math.min(MAX_SPEED - BASE_SPEED, this.distance / 300);
     if (c.phase === 'charge') {
+      // Anticipation: crouch, rumble, and pull the lens in before the shot.
+      const k = Math.min(1, c.t / c.cfg.charge);
+      this.squash = 0.72 + 0.05 * Math.sin(c.t * 46) * k;
+      this.shake = Math.max(this.shake, 0.04 + 0.16 * k * k);
+      this.camera.fov = THREE.MathUtils.damp(this.camera.fov, c.chargeFov ?? c.fov - 7, 9, dt);
+      this.camera.updateProjectionMatrix();
+      // Sparks pull in toward the Puffle, so the charge reads on screen.
+      if (Math.random() < dt * 55) {
+        const a = Math.random() * Math.PI * 2;
+        const r = 1.8 + Math.random() * 1.4;
+        this.particles.spawn(
+          p.x + Math.cos(a) * r,
+          p.y + 0.3 + Math.random() * 1.2,
+          p.z + Math.sin(a) * r,
+          -Math.cos(a) * 3.2,
+          0.6,
+          -Math.sin(a) * 3.2,
+          Math.random() < 0.5 ? 0xffffff : this.world.biome.crystal,
+          0.38,
+          0.3,
+          0.35,
+          0.9
+        );
+      }
       if (c.t >= c.cfg.charge) {
         c.phase = 'air';
         c.t = 0;
-        this.shake = Math.max(this.shake, 0.4);
-        this.audio.play('jump', { rate: 0.8, gain: 0.9 });
+        c.kick = 1;
+        this.squash = 1.34;
+        this.shake = Math.max(this.shake, 0.82);
+        this.audio.play('jump', { rate: 0.45, gain: 1 });
+        this.audio.play('jump', { rate: 1.25, gain: 0.55 });
+        this.particles.burst(p.x, p.y + 0.25, p.z, 44, {
+          colors: [0xffffff, 0xffd6ee, 0xffd36e, 0x8ff0ff, this.world.biome.crystal],
+          speed: 8.5,
+          size: 1.05,
+          life: 0.9,
+          gravity: -2.2,
+        });
+        this.camera.fov = Math.min(120, (c.airFovKick ?? 100) + 4);
+        this.camera.updateProjectionMatrix();
       }
       return;
     }
@@ -1436,21 +1618,31 @@ export class Game {
       p.y = ground + Math.sin(Math.PI * t) * c.cfg.height * (1 - 0.15 * t);
       p.vy = 0;
       p.grounded = false;
-      this.camera.fov = THREE.MathUtils.damp(this.camera.fov, c.airFov || 85, 5, dt);
+      // Lens kicks wide at the blast, then eases down as the arc tops out.
+      const fovTarget = t < 0.22
+        ? (c.airFovKick ?? c.airFov ?? 90)
+        : THREE.MathUtils.lerp(c.airFovKick ?? c.airFov ?? 90, (c.airFov ?? 90) - 4, Math.min(1, (t - 0.22) / 0.35));
+      this.camera.fov = THREE.MathUtils.damp(this.camera.fov, fovTarget, 9, dt);
       this.camera.updateProjectionMatrix();
-      if (Math.random() < dt * 26) {
-        this.particles.burst(p.x, p.y - 0.2, p.z + 0.3, 2, {
+      // Air streaks and puff trail, so the speed of the flight reads.
+      if (Math.random() < dt * 46) {
+        this.particles.burst(p.x + (Math.random() - 0.5) * 1.4, p.y - 0.2 + Math.random() * 0.7, p.z + 0.4, 2, {
           colors: [0xffffff, 0xffd6ee, 0xbfe9ff],
-          speed: 1.2,
-          size: 0.55,
-          life: 0.6,
-          gravity: 0.4,
+          speed: 1.8,
+          size: 0.5,
+          life: 0.5,
+          gravity: 0.2,
         });
       }
+      if (Math.random() < dt * 18) {
+        this.particles.spawn(p.x, p.y + 0.2, p.z, 0, 0, 0, 0xffffff, 0.55, 0.28, 1.3, 1);
+      }
+      this.shake = Math.max(this.shake, 0.08 * (1 - t));
       this.collectPickups();
       if (c.t >= c.cfg.air) {
         c.phase = 'land';
         c.t = 0;
+        c.landT = 0;
         this.ui.hideRide();
         // Pay the flight bonus once, as a round number, so the score reads.
         const bonus = Math.round(c.credit);
@@ -1468,28 +1660,32 @@ export class Game {
             gems: loot.gems,
           });
         }
-        this.squash = 1.22;
-        this.shake = Math.max(this.shake, 0.28);
-        this.particles.burst(p.x, p.y + 0.1, p.z, 16, {
-          colors: [0xffffff, 0xffd6ee, 0x8ff0ff],
-          speed: 3,
-          size: 0.6,
-          life: 0.5,
-          gravity: -1.5,
+        this.squash = 1.26;
+        this.shake = Math.max(this.shake, 0.42);
+        this.particles.burst(p.x, p.y + 0.15, p.z, 26, {
+          colors: [0xffffff, 0xffd6ee, 0x8ff0ff, 0xffd36e],
+          speed: 4.2,
+          size: 0.72,
+          life: 0.6,
+          gravity: -1.8,
         });
       }
       return;
     }
-    // Landing: a quick bounce, then the run goes on.
+    // Landing: a springy little settle, then the run goes on.
     p.s += runSpeed * dt;
     this.distance = p.s - RUN_START_S + this.rideCredit;
     this.syncPlayer();
-    p.y = this.world.groundHeight(p.s, p.lanePos);
-    p.grounded = true;
+    const ground = this.world.groundHeight(p.s, p.lanePos);
+    const lt = Math.min(1, c.t / RIDE_RECOVER);
+    p.y = ground + Math.abs(Math.sin(lt * Math.PI * 2)) * 0.2 * (1 - lt);
+    p.grounded = lt > 0.5;
     p.vy = 0;
-    this.camera.fov = THREE.MathUtils.damp(this.camera.fov, c.fov, 8, dt);
+    this.camera.fov = THREE.MathUtils.damp(this.camera.fov, c.fov, 11, dt);
     this.camera.updateProjectionMatrix();
     if (c.t >= RIDE_RECOVER) {
+      p.y = ground;
+      p.grounded = true;
       c.active = false;
       c.phase = 'run';
       this.camera.fov = c.fov;
@@ -1512,12 +1708,136 @@ export class Game {
     if (this.state !== 'playing') return;
     if (x) this.changeLane(x);
     if (y < 0) {
+      // Two swipes up in quick succession are the double jump: the first
+      // swipe jumps, the second one jumps again in the air.
+      // A double swipe up on the ground is remembered: the first swipe jumps,
+      // the second one jumps again a moment later in the air.
+      const now = this.runTime || 0;
+      const twice = now - (this.lastUpSwipe || -9) < 0.42;
+      this.lastUpSwipe = now;
+      if (twice) {
+        // A double swipe up is the double jump. On the ground the first swipe
+        // already jumped, so the second jump comes a moment later.
+        if (this.player.grounded) this.pendingJumps = 1;
+        else this.requestJump();
+        return;
+      }
       // A swipe up out of a roll becomes a roll jump.
       if (!this.startMove('rollJump')) this.requestJump();
     } else if (y > 0) {
-      // A swipe down is a roll; it ducks exactly like a slide if it cannot roll.
+      // In the air a swipe down is the ground slam; on the ground it is a
+      // roll that ducks like a slide when it cannot roll.
+      if (!this.player.grounded) {
+        this.slamQueued = true;
+        return;
+      }
       if (!this.startMove('roll')) this.requestSlide();
+      this.diveQueued = true;
     }
+  }
+
+  /**
+   * The ability button: the chosen Puffle's element move. Each has a short
+   * effect and a cooldown, so it is a decision, not a button to hold.
+   */
+  useAbility() {
+    if (this.state !== 'playing' || this.abilityCd > 0) return false;
+    this.abilityCd = 6;
+    this.abilityT = 1.6;
+    const p = this.player;
+    const say = (text) => this.ui.toast(text, 'good');
+    switch (this.ability) {
+      case 'fire':
+        this.fireT = 2.4;
+        this.power.roll = Math.max(this.power.roll, 1.4);
+        say('FIRE DASH');
+        break;
+      case 'ice':
+        this.slowT = Math.max(this.slowT, 2.6);
+        say('FREEZE');
+        break;
+      case 'electric':
+        this.electricT = 2.2;
+        p.invuln = Math.max(p.invuln, 1.4);
+        say('LIGHTNING BOOST');
+        break;
+      case 'nature':
+        this.power.megaCoin = Math.max(this.power.megaCoin, 4);
+        say('COIN GROWTH');
+        break;
+      case 'shadow':
+        this.phaseT = 3.2;
+        say('PHASE');
+        break;
+      default: {
+        // Rainbow: one built-in power at random.
+        const picks = ['shield', 'boost', 'magnet', 'doubleRewards', 'slowmo', 'glide'];
+        const pickKind = picks[Math.floor(Math.random() * picks.length)];
+        this.power[pickKind] = Math.max(this.power[pickKind] || 0, 5);
+        say('RAINBOW · ONE POWER!');
+      }
+    }
+    this.audio.play('jump', { rate: 1.5, gain: 0.7 });
+    this.particles.burst(p.x, p.y + 0.5, p.z, 20, {
+      colors: [0xffffff, 0xffd6ee, 0x8fe6ff, 0xffd34a],
+      speed: 4,
+      size: 0.8,
+      life: 0.6,
+      gravity: -1,
+    });
+    return true;
+  }
+
+  /** Open a mystery box: one good thing, picked at random. */
+  openMystery() {
+    const roll = Math.random();
+    let gain = 0;
+    const say = (text) => this.ui.toast(text, 'good');
+    if (roll < 0.3) {
+      gain = 40 + Math.floor(Math.random() * 60);
+      this.coins += gain;
+      say(`MYSTERY BOX · +${gain} STARS`);
+    } else if (roll < 0.55) {
+      this.blossoms += 2;
+      gain = 2;
+      say('MYSTERY BOX · +2 CRYSTALS');
+    } else if (roll < 0.75) {
+      const kinds = ['magnet', 'shield', 'boost', 'slowmo', 'doubleRewards'];
+      const kind = kinds[Math.floor(Math.random() * kinds.length)];
+      this.power[kind] = Math.max(this.power[kind] || 0, 8);
+      say('MYSTERY BOX · A POWER!');
+    } else if (roll < 0.9) {
+      this.save.d.keys = (this.save.d.keys || 0) + 1;
+      this.save.persist();
+      say('MYSTERY BOX · +1 KEY');
+    } else {
+      // Five fragments make a rare egg, so a box can always be worth the grab.
+      const have = (this.save.d.eggFragments || 0) + 1;
+      this.save.d.eggFragments = have;
+      if (have >= 5) {
+        this.save.d.eggFragments = 0;
+        this.save.addEgg('rare');
+        say('5 EGG FRAGMENTS · RARE EGG!');
+      } else {
+        say(`MYSTERY BOX · EGG FRAGMENT ${have}/5`);
+      }
+    }
+    this.save.d.boxesOpened = (this.save.d.boxesOpened || 0) + 1;
+    // The box counts as a pickup, so it pays points and the combo.
+    this.addCombo();
+    this.pickupPoints += 50 * this.mult;
+    this.announceMissions(this.save.missionProgress('pickups', 1));
+    this.ui.refreshWallet?.(this.save.d);
+    this.power.mysteryBox = 0;
+    const p = this.player;
+    this.particles.burst(p.x, p.y + 0.6, p.z, 26, {
+      colors: [0xffd34a, 0xb08bff, 0x8fe6ff, 0xffffff],
+      speed: 4.5,
+      size: 0.9,
+      life: 0.8,
+      gravity: -1,
+    });
+    this.audio.play('coin', { rate: 1.3, gain: 0.9 });
   }
 
   changeLane(dir) {
@@ -1617,6 +1937,22 @@ export class Game {
    * Desktop-preview controls. Never bound in the shipped mobile build, where
    * steering, jump, slide and the special live on the touch controls.
    */
+  /** Escape and P pause or resume; Enter starts on the title and after death. */
+  bindMenuKeys() {
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      const k = e.key.toLowerCase();
+      if (k === 'escape' || k === 'p') {
+        this.togglePause();
+        return;
+      }
+      if (k === 'enter') {
+        if (this.state === 'title') this.start();
+        else if (this.state === 'dead' && this.overShown) this.start();
+      }
+    });
+  }
+
   bindKeyboard() {
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
@@ -1643,11 +1979,12 @@ export class Game {
         this.deployBoard();
       } else if (k === 'f') {
         this.useSpecial();
-      } else if (k === 'escape' || k === 'p') {
-        this.togglePause();
-      } else if (k === 'enter') {
-        if (this.state === 'title') this.start();
-        else if (this.state === 'dead' && this.overShown) this.start();
+      } else if (k === 'e') {
+        e.preventDefault();
+        if (!e.repeat) this.activateDash();
+      } else if (k === 'q') {
+        e.preventDefault();
+        if (!e.repeat) this.speedBoost();
       }
     });
 
@@ -1661,6 +1998,20 @@ export class Game {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && this.state === 'playing') this.togglePause();
     });
+  }
+
+  /** Dash Mode: a 5-second burst at double speed, from the rolling runner. */
+  activateDash() {
+    if (this.state !== 'playing') return;
+    this.dashModeT = 5;
+    this.ui.toast('DASH MODE!', 'good');
+  }
+
+  /** Speed boost: +8 speed for 3 seconds, from the roller rush controller. */
+  speedBoost() {
+    if (this.state !== 'playing') return;
+    this.speedBoostT = 3;
+    this.ui.toast('SPEED BOOST!', 'good');
   }
 
   /* ── update ────────────────────────────────────────────────── */
@@ -1732,6 +2083,11 @@ export class Game {
 
   step(dt) {
     const p = this.player;
+    if (this.plinkoNextS != null && p.s > this.plinkoNextS) {
+      this.plinkoNextS += 1200;
+      this.triggerInRunPlinko();
+      return;
+    }
     if (this.launchRide.active) {
       this.stepLaunchRide(dt);
       return;
@@ -1744,6 +2100,13 @@ export class Game {
 
     for (const k of Object.keys(this.power)) {
       if (this.power[k] > 0) this.power[k] = Math.max(0, this.power[k] - dt);
+    }
+    // A mystery box every 220 m: pick it up for a random prize.
+    this.mysteryNextS ??= 140;
+    if (p.s > this.mysteryNextS) {
+      this.mysteryNextS += 220;
+      const lane = Math.floor(Math.random() * 3) - 1;
+      this.world.addPickup('mystery', p.s + 26, lane, 1.15);
     }
     if (this.power.freeze > 0) this.slowT = Math.max(this.slowT, 0.05);
     if (this.power.invisible > 0) p.invuln = Math.max(p.invuln, 0.15);
@@ -1774,7 +2137,50 @@ export class Game {
       }
     }
 
+    // Perfect landing: the button or finger is still down as the Puffle comes
+    // in to land, so the boost is given before the touchdown is resolved.
+    // The press that starts the jump counts too, so a quick jab works; a
+    // finger still down as the Puffle comes down always counts.
+    if (this.abilityT > 0) this.abilityT = Math.max(0, this.abilityT - dt);
+    if (this.abilityCd > 0) this.abilityCd = Math.max(0, this.abilityCd - dt);
+    if (this.phaseT > 0) this.phaseT = Math.max(0, this.phaseT - dt);
+    if (this.electricT > 0) this.electricT = Math.max(0, this.electricT - dt);
+    if (this.fireT > 0) this.fireT = Math.max(0, this.fireT - dt);
+    // An activated ability paints the Puffle in its element colour for a moment.
+    if (this.abilityT > 0 && this.puffle?.material) {
+      // The built-in Puffle skins glow through their own face material.
+      const glowMat = this.puffle.faceMat || this.puffle.material;
+      glowMat?.emissive?.set(this.abilityGlow[this.ability] || 0xffffff);
+      if (glowMat && glowMat.emissiveIntensity !== undefined) {
+        glowMat.emissiveIntensity = Math.max(glowMat.emissiveIntensity || 0, 0.3 * this.abilityT);
+      }
+    }
+    // Ground slam: every low hazard in the lane, both sides of the landing
+    // spot, breaks for a moment after the slam.
+    if (this.slamT > 0) {
+      this.slamT = Math.max(0, this.slamT - dt);
+      const pl = this.player;
+      if (pl.grounded) {
+        for (const o of this.world.obstacles) {
+          if (o.cleared || o.kind === 'pit' || o.height > 1.5) continue;
+          const ds = o.s - pl.s;
+          if (ds > 2.6 || ds < -2.6) continue;
+          if (o.lane !== null && Math.abs(o.lane * LANE_W - pl.lanePos) > LANE_W * 0.7) continue;
+          this.smash(o);
+        }
+      }
+    }
+    if (this.pendingJumps > 0) {
+      this.pendingJumps -= 1;
+      this.jumpQueued = true;
+    }
     let speed = BASE_SPEED + Math.min(MAX_SPEED - BASE_SPEED, this.distance / 300);
+    if (this.boostT > 0) {
+      this.boostT = Math.max(0, this.boostT - dt);
+      speed *= 1.12;
+    }
+    if (this.ability === 'electric' && this.electricT > 0) speed *= 1.1;
+    if (this.ability === 'fire' && this.fireT > 0) speed *= 1.08;
     if (this.skill === 'Speed Dash') speed *= 1.05;
     // The realm's native Puffle runs at its own pace.
     if (this.realmSkill) speed *= this.realmSkill.speed || 1;
@@ -1785,6 +2191,9 @@ export class Game {
     if (this.power.dash > 0) speed *= 1.1;
     if (this.power.rocket > 0) speed *= 1.5;
     if (this.power.roll > 0) speed *= 1.14;
+    if (this.fever.active) speed *= FEVER.speed;
+    // A Sonic Rush roll bursts the pace, then eases back to the run speed.
+    if (this.rushRoll && this.rushRoll > 1.001) speed *= this.rushRoll;
     if (this.move.state === 'roll') speed *= MOVE_ROLL.speed;
     // The dash lifts the run to the top speed and no further.
 
@@ -1815,11 +2224,25 @@ export class Game {
     // The dash adds pace after every run boost, so it still bites far into a
     // level. Its own speed is the ceiling, which keeps the track readable.
     if (this.move.state === 'dash') speed = Math.max(speed, MOVE_DASH.speed);
+    // Dash Mode: 5 seconds at double speed.
+    if (this.dashModeT > 0) {
+      this.dashModeT = Math.max(0, this.dashModeT - dt);
+      speed *= 2;
+    }
+    if (this.speedBoostT > 0) {
+      this.speedBoostT = Math.max(0, this.speedBoostT - dt);
+      speed += 8;
+    }
     if (this.slowT > 0) {
       this.slowT -= dt;
       speed *= 0.66;
     }
+    // A stage with low gravity runs a little slower through the air, like the
+    // plan's floaty cosmos: the long hop stays easy to steer.
+    if (this.stage && !p.grounded) speed *= Math.min(1, 1 + (this.stage.gravity + 44) / 120);
     p.speed = speed;
+    // The fastest speed of the run, saved with the leaderboard entry.
+    this.topSpeed = Math.max(this.topSpeed || 0, speed);
 
     const prevS = p.s;
     p.s += speed * dt;
@@ -1900,12 +2323,18 @@ export class Game {
     } else {
       if (this.jumpQueued) {
         this.jumpQueued = false;
+        this.pendingJumps = 0;
+        this.queuedJumpHold = this.jumpHeld;
         if (gliding) {
           p.vy = Math.max(p.vy, 4.5);
         } else if (p.grounded || p.jumps < this.maxJumps()) {
-          p.vy = this.power.spring > 0 ? SPRING_V : JUMP_V * (this.realmSkill?.jump || 1);
+          p.vy = this.power.spring > 0 ? SPRING_V : this.jumpSpeed * (this.realmSkill?.jump || 1);
           p.grounded = false;
           p.jumps += 1;
+          // A jump starts the perfect-landing hold: keep the finger or the
+          // button down and the landing pays a momentum boost.
+          this.heldSinceJump = !!this.jumpHeld;
+          this.holdT = 0;
           p.slide = Math.min(p.slide, 0.1);
           this.squash = 1.14;
           this.audio.play('jump', { rate: 1 + Math.random() * 0.08, gain: 0.7 });
@@ -1945,7 +2374,7 @@ export class Game {
         p.grounded = false;
         p.jumps = 1;
       } else if (!p.grounded) {
-        p.vy -= GRAVITY * (this.cap === 'glide' ? 0.72 : 1) * dt;
+        p.vy -= this.gravity * (this.cap === 'glide' ? 0.72 : 1) * dt;
         p.y += p.vy * dt;
         const groundY = this.world.groundHeight(p.s, p.lanePos);
         if (p.y <= groundY) {
@@ -1990,8 +2419,17 @@ export class Game {
     if (this.slideQueued) {
       this.slideQueued = false;
       if (p.grounded && p.slide <= 0 && !gliding) {
-        p.slide = 0.55;
+        // Sonic Rush roll: a burst of pace, a spin ball, and a low profile.
+        p.slide = RUSH_ROLL.duration;
+        this.rushRoll = RUSH_ROLL.burst;
         this.squash = 0.72;
+        this.particles.burst(p.x, p.y + 0.4, p.z + 0.3, 12, {
+          colors: [0x38bdf8, 0xa855f7, 0xffffff],
+          speed: 3.2,
+          size: 0.5,
+          life: 0.45,
+          gravity: -1,
+        });
         this.particles.burst(p.x, p.y + 0.15, p.z, 8, {
           colors: [0xffffff, 0xffd6ee],
           speed: 1.8,
@@ -2001,11 +2439,24 @@ export class Game {
         });
       }
     }
-    if (this.diveQueued) {
+          if (this.diveQueued) {
       this.diveQueued = false;
       if (p.grounded && p.slide <= 0) {
         p.slide = 0.5;
         p.dive = 0.5;
+      }
+    }
+    // Ground slam: a swipe down in the air drives the Puffle straight into the
+    // ground and smashes every low hazard in the lane on the way.
+    if (this.slamQueued) {
+      this.slamQueued = false;
+      if (!p.grounded) {
+        p.vy = -24;
+        this.slamLock = true;
+        this.ui.toast('GROUND SLAM!', 'good');
+        this.audio.play('jump', { rate: 0.55, gain: 0.8 });
+      } else {
+        this.requestDive();
       }
     }
     // Loop slides: the Puffle rides up into the candy loop and slides down
@@ -2085,9 +2536,16 @@ export class Game {
       }
     }
     if (p.slide > 0) p.slide = Math.max(0, p.slide - dt);
+    // The roll burst falls back to a gentle roll speed, then to normal.
+    if (p.slide > 0) {
+      this.rushRoll = Math.max(RUSH_ROLL.floor, (this.rushRoll || 1) - dt * RUSH_ROLL.decay);
+    } else {
+      this.rushRoll = THREE.MathUtils.damp(this.rushRoll || 1, 1, 8, dt);
+    }
     if (p.dive > 0) p.dive = Math.max(0, p.dive - dt);
 
     if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+    if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
 
     // combo decay
     if (this.comboT > 0) {
@@ -2126,16 +2584,30 @@ export class Game {
       this.ui.setPowers(this.power);
     }
 
+    // Holo Fever runs on its own clock: it fills in the HUD and bursts.
+    const wasFever = this.fever.active;
+    this.fever.update(dt);
+    if (wasFever && !this.fever.active) this.ui.toast('FEVER OVER', '');
+    // Gold coins during the fever, the realm's own coin colours after it.
+    this.world.setFeverLook(this.fever.active);
+
     this.score =
       Math.floor(this.distance) * 4 + this.pickupPoints + this.gateCount * 250 + this.shards * 400;
+    if (this.fever.active) this.score += this.pickupPoints;
     this.ui.setHud({
       coins: this.coins,
+      gems: this.gems || 0,
       blossoms: this.blossoms,
       score: this.score,
       mult: this.mult,
+      fever: this.fever ? this.fever.level : 0,
+      feverOn: this.fever ? this.fever.active : false,
       dist: Math.floor(this.distance),
+      speed: this.player.speed || 0,
       board: this.board.active ? 'active' : this.board.used ? 'used' : 'ready',
       powers: this.power,
+      ability: this.ability,
+      abilityCd: this.abilityCd,
       ...this.stageState(),
     });
 
@@ -2149,6 +2621,9 @@ export class Game {
   }
 
   maxJumps() {
+    // Double swipe up: the second jump is an upgrade, and the Double Jump
+    // power unlocks it for the run.
+    if (this.doubleJumpUnlocked) return 999;
     if (this.power.infiniteJump > 0) return 999;
     const base = this.skill === 'Double Jump' || this.skill === 'Celestial Flight' ? 2 : 1;
     const withCap = this.cap === 'glide' ? Math.max(2, base) : base;
@@ -2164,6 +2639,10 @@ export class Game {
     }
     if (next === prev) return;
     this.mode = next;
+    // The hop turn is the Puffle's own. The root carries the amount the pivot
+    // is not already holding, so the two never cancel out.
+    this.yaw = 0;
+    this.puffle.root.rotation.y = Math.PI - (this.player?.faceYaw || 0);
     if (next === 'zip' || next === 'cart') this.follow.active = false;
     const p = this.player;
     if (next === 'zip') {
@@ -2200,12 +2679,55 @@ export class Game {
   land() {
     const p = this.player;
     const impact = Math.min(1, Math.abs(p.vy) / 12);
+    // Perfect landing: a held finger or button on touchdown gives a short
+    // speed boost and adds to the combo.
+    if (this.heldSinceJump && this.jumpHeld) {
+      this.boostT = Math.max(this.boostT || 0, 1.2);
+      this.addCombo();
+      this.pickupPoints += 60;
+      this.ui.toast('PERFECT LANDING', 'good');
+      this.particles.burst(p.x, p.y + 0.15, p.z, 16, {
+        colors: [0xffffff, 0xfff0b8, 0x8fe6ff],
+        speed: 3.4,
+        size: 0.7,
+        life: 0.6,
+        gravity: -1,
+      });
+    }
+    this.heldSinceJump = false;
+    if (this.slamLock) {
+      this.slamLock = false;
+      for (const o of this.world.obstacles) {
+        if (o.cleared || o.kind === 'pit' || o.height > 1.5) continue;
+        const ds = o.s - p.s;
+        if (ds > 2.2 || ds < -1.6) continue;
+        if (o.lane !== null && Math.abs(o.lane * LANE_W - p.lanePos) > LANE_W * 0.6) continue;
+        this.smash(o);
+      }
+      // A bigger slam hit: more sparks and a longer camera thud.
+      this.particles.burst(p.x, p.y + 0.2, p.z, 40, {
+        colors: [0xffffff, 0xffd6ee, 0xffd34a, 0x9cf6ff],
+        speed: 7,
+        size: 1,
+        life: 0.6,
+        gravity: -2,
+      });
+      this.shake = Math.max(this.shake, 0.55);
+      this.audio.play('jump', { rate: 0.45, gain: 1 });
+      p.grounded = true;
+      p.vy = 0;
+      return;
+    }
+    // Landing in the air cancels a queued extra jump: the double jump needs
+    // an airborne swipe.
+    this.pendingJumps = 0;
     p.vy = 0;
     this.squash = 1 - impact * 0.24;
+    this.shake = Math.max(this.shake, impact * 0.16);
     if (impact > 0.35) {
-      this.particles.burst(p.x, p.y + 0.08, p.z, 8, {
-        colors: [0xffffff, 0xd9f7e4],
-        speed: 1.8,
+      this.particles.burst(p.x, p.y + 0.08, p.z, 10, {
+        colors: [0xffffff, 0xffd6ee, 0xd9f7e4],
+        speed: 2.1,
         size: 0.55,
         life: 0.45,
         gravity: -1.5,
@@ -2385,6 +2907,11 @@ export class Game {
 
       // Bulldoze: low hazards get flattened instead of ending the run.
       if (this.power.bulldoze > 0 && !o.passUnder && o.height <= 1.9) {
+        this.smash(o);
+        return;
+      }
+      // A Sonic Rush roll smashes low hurdles on the way through.
+      if (p.slide > 0 && !o.passUnder && o.height <= 1.2) {
         this.smash(o);
         return;
       }
@@ -2581,34 +3108,42 @@ export class Game {
     const p = this.player;
     this.faceSplat(this.splatMaterialFor(o));
     o.cleared = true;
-    // Bounced candy keeps rolling away instead of popping out of existence.
+    // Bounce pads stay on the track and spring back. Candy rolls away. Only
+    // broken props pop out of sight.
+    const isPad = o.kind.startsWith('bounce');
     if (o.rideable) o.rolling = true;
+    else if (isPad) o.bounceAnim = 0.5;
     else o.mesh.visible = false;
+    // Every bounce is a clear, readable arc: same lift on every pad, so the
+    // next landing and the coins above it are easy to learn and predict.
     const bounceVelocity = {
-      bounceIce: 12.2,
-      bounceCrystal: 11.6,
-      bounceCloud: 9.4,
-      bounceMushroom: 11.2,
-      bounceSand: 10.1,
+      bounceIce: 12.4,
+      bounceCrystal: 12.2,
+      bounceCloud: 11.8,
+      bounceMushroom: 12,
+      bounceSand: 11.8,
       bounceVent: 12.8,
-      bounceRune: 10.8,
-      bouncePortal: 11.8,
-      bounceWater: 10.8,
-      bounceGumdrop: 11.6,
-      bounceRainbowPad: 12.4,
-      bounceGumball: 12.1,
-      bounceLollipop: 10.9,
-      bounceAlienGummy: 13.2,
-      gummyBear: 12.6,
-      gumball: 9.9,
-      boulder: 10.6,
-      tree: 9.8,
-    }[o.kind] || 10.8;
+      bounceRune: 12.2,
+      bouncePortal: 12.4,
+      bounceWater: 12,
+      bounceGumdrop: 12.2,
+      bounceRainbowPad: 12.8,
+      bounceGumball: 12.4,
+      bounceLollipop: 12,
+      bounceAlienGummy: 12.8,
+      gummyBear: 12.4,
+      gumball: 12,
+      boulder: 11.8,
+      tree: 12,
+    }[o.kind] || 12;
     p.vy = Math.max(p.vy, bounceVelocity);
-    if (this.power.spring > 0) p.vy *= 1.18;
+    if (this.power.spring > 0) p.vy *= 1.15;
+    // A held jump on a pad adds a little extra lift.
+    if (this.jumpHeld) p.vy *= 1.07;
     p.grounded = false;
     p.jumps = 0;
-    p.invuln = Math.max(p.invuln, 0.65);
+    // A bouncy pad is not a hit: the Puffle keeps its full look on the way up.
+    p.hitFlash = 0;
     if (o.kind === 'gumball') {
       // send the ball rolling away from the hit
       o.pushVel = (p.lanePos >= 0 ? -1 : 1) * 10;
@@ -2631,7 +3166,8 @@ export class Game {
       p.lanePos = p.lane * LANE_W;
       this.shake = 0.28;
     }
-    this.squash = 1.18;
+    this.squash = 1.22;
+    this.shake = Math.max(this.shake, isPad ? 0.24 : 0.16);
     this.addCombo();
     const biomeColor = this.world.biome.crystal;
     const colors = o.kind === 'bounceIce'
@@ -2641,16 +3177,14 @@ export class Game {
         : o.kind === 'bounceVent'
           ? [0xff6538, 0xffd36e, 0xffffff]
           : [biomeColor, 0xffffff, 0xffd36e];
-    this.particles.burst(p.x, p.y + 0.35, p.z, 22, {
+    this.particles.burst(p.x, p.y + 0.35, p.z, 26, {
       colors,
-      speed: 4.2,
-      size: 0.8,
+      speed: 4.4,
+      size: 0.82,
       life: 0.7,
       gravity: -2.5,
     });
     this.audio.play('jump', { rate: o.kind === 'bounceIce' ? 1.35 : 1.05, gain: 0.9 });
-    // Now and then the pad throws you right into a coaster or a flight.
-    if (this.state === 'playing' && !this.padRide && Math.random() < 0.34) this.startPadRide();
     const bounceText = {
       bounceIce: 'ICE SPRING!',
       bounceWater: 'SPLASH BOUNCE!',
@@ -2773,6 +3307,7 @@ export class Game {
     p.vy = 0;
     p.grounded = false;
     this.buildSlideTube();
+    if (this.pastelSkyArt) this.pastelSkyArt.visible = false;
     this.ui.toast('TREEHOUSE · LOOP SLIDE', 'good');
     this.audio.play('jump', { rate: 1.2, gain: 0.9 });
     this.particles.burst(p.x, p.y + 0.6, p.z, 26, {
@@ -2806,6 +3341,11 @@ export class Game {
     p.y = this.world.groundHeight(p.s) + 3.2 + Math.sin(angle) * 2.4;
     this.lean = Math.sin(angle) * 0.4;
     this.squash = 1 + Math.sin(angle) * 0.06;
+    // The slide pulls the lens a little wider and adds a light rumble.
+    const treeFov = (this.camBaseFov || this.camera.fov) + 12;
+    this.camera.fov = THREE.MathUtils.damp(this.camera.fov, treeFov, 5, dt);
+    this.camera.updateProjectionMatrix();
+    this.shake = Math.max(this.shake, 0.035 + 0.02 * Math.abs(Math.sin(angle * 2)));
     // Only a short run of the tube is drawn, a little ahead of the rider. The
     // window moves every frame, so the tube slides smoothly instead of jumping,
     // and the last of it fades out so the tube never pops off at the chute.
@@ -2901,7 +3441,7 @@ export class Game {
     // The tube wears the level's own skin: the shell colour for the base and
     // the door colour for the bright bands, so it matches the treehouse.
     const rideSkin = this.world.treehouseSkin ? this.world.treehouseSkin() : null;
-    const doorC = new THREE.Color(rideSkin ? rideSkin.door.color.getHex() : 0xff3f9a);
+    const doorC = new THREE.Color(rideSkin ? rideSkin.doorHex || rideSkin.door.color : 0xff3f9a);
     const shellC = new THREE.Color(rideSkin ? rideSkin.shell : 0xff9ed8);
     const glowC = new THREE.Color(rideSkin ? rideSkin.shellGlow : 0xff5fb4);
     const stripeTex = slideStripeTexture(shellC.getHex(), doorC.getHex(), 14, true);
@@ -3457,10 +3997,13 @@ export class Game {
       || this.magnetised
       || this.launchRide.active
       || this.move.state === 'roll'
-      || this.move.state === 'dash';
+      || this.move.state === 'dash'
+      || this.fever.active;
     const reachS = magnet ? 2.4 : 0.95;
     const reachX = magnet ? 2.3 : 0.9;
     const reachY = magnet ? 2.3 : 1.25;
+    // Holo Fever pulls from a while away, like the plan's wide magnet.
+    const feverS = magnet ? reachS : FEVER.magnet * 0.5;
     if (this.power.pollenBurst > 0 && this.pollenTick <= 0) {
       this.pollenTick = 0.55;
       for (const pk of this.world.pickups) {
@@ -3471,23 +4014,12 @@ export class Game {
     }
     for (const pk of this.world.pickups) {
       if (pk.taken) continue;
-      if (Math.abs(pk.s - p.s) > reachS) continue;
+      // Fever pulls coins from a longer way down the road itself.
+      if (Math.abs(pk.s - p.s) > (this.fever.active ? Math.max(reachS, feverS) : reachS)) continue;
       if (Math.abs(pk.lane * LANE_W - p.lanePos) > reachX) continue;
       // Compare against the pickup's world height, not its deck offset.
       if (Math.abs(pk.baseY - (p.y + 0.6)) > reachY) continue;
       this.collect(pk);
-    }
-    // The clones sweep up loot too, so the wide fan still pays out.
-    if (!this.companions.length) return;
-    for (const pk of this.world.pickups) {
-      if (pk.taken || pk.kind === 'power') continue;
-      for (const c of this.companions) {
-        if (Math.abs(pk.s - (c.s ?? p.s)) > 1.15) continue;
-        if (Math.abs(pk.lane * LANE_W - (c.lat ?? 0)) > 1.05) continue;
-        if (Math.abs(pk.baseY - (c.y + 0.6)) > 1.3) continue;
-        this.collect(pk);
-        break;
-      }
     }
   }
 
@@ -3512,6 +4044,11 @@ export class Game {
       });
       this.ui.refreshWallet?.(this.save.d);
       this.ui.toast(`CAP · ${def.name.toUpperCase()}`, 'good');
+      return;
+    }
+
+    if (pk.kind === 'mystery') {
+      this.openMystery();
       return;
     }
 
@@ -3635,6 +4172,15 @@ export class Game {
       const wholeCoins = Math.floor(payout);
       this.coinRemainder = payout - wholeCoins;
       this.coins += Math.max(1, Math.round(wholeCoins * (this.cap === 'sugar' ? 1.5 : 1)));
+      // Diamonds drop from every paid coin while the fever burns.
+      if (this.fever.active) this.gems += 1;
+      // One diamond every four coins of the run.
+      this.diamonds += 1;
+      while (this.diamonds >= 4) {
+        this.diamonds -= 4;
+        this.gems += 1;
+      }
+      if (this.fever.add(FEVER.chargePerCoin)) this.ui.toast('HOLO FEVER!', 'good');
       if (mega > 1) {
         this.particles.burst(at.x, at.y, at.z, 14, {
           colors: [0xffd34a, 0xfff3b0, 0xffffff],
@@ -4033,6 +4579,9 @@ export class Game {
       if (g.passed || p.s < g.s) continue;
       g.passed = true;
       this.gateCount += 1;
+      this.gems += 2;
+      this.diamonds = (this.diamonds || 0) + 2;
+      if (this.fever.add(FEVER.chargePerGate)) this.ui.toast('HOLO FEVER!', 'good');
       this.levelStartS = g.s;
       const nextGate = this.world.gates.find((gate) => !gate.passed && gate.s > g.s);
       this.levelLength = nextGate ? nextGate.s - g.s : STAGE_LENGTH;
@@ -4081,7 +4630,8 @@ export class Game {
     this.ghostRec = { t: 0, s: [], l: [] };
     const g = this.save.d.ghost;
     if (!g || !Array.isArray(g.s) || g.s.length < 4) return;
-    const handle = buildPuffle(getSpecies(g.species || this.save.d.selectedSpecies));
+    const ghostSpecies = getSpecies(g.species || this.save.d.selectedSpecies);
+    const handle = buildPuffle(ghostSpecies, this.characterModel(ghostSpecies));
     if (handle.shadow) handle.shadow.visible = false;
     handle.pivot.traverse((o) => {
       if (o.material) {
@@ -4225,6 +4775,7 @@ export class Game {
   /** Step through an open portal: same run, new level, straight into it. */
   enterLevel(index, badge = null) {
     this.biome = index;
+    this.stage = isStageRealm(index) ? stageForRealm(index) : null;
     this.realm = index;
     this.stageNo = (this.stageNo || 1) + 1;
     this.save.noteEntry(this.stageNo, this.save.d.selectedSpecies);
@@ -4374,6 +4925,9 @@ export class Game {
       const bonusCoins = Math.floor(this.distance / 8);
       this.blossoms += bonusBlossoms;
       this.coins += bonusCoins;
+      // The bank was paid at the moment of the hit, before this bonus, so the
+      // bonus is paid now instead of being lost.
+      this.bankRun();
       // Clear the level banner and the run HUD so neither sits on the results.
       this.ui.clearRealmShift?.();
       this.ui.hideHud();
@@ -4384,6 +4938,9 @@ export class Game {
         score: this.score,
         gates: this.gateCount,
         newBest: this.newBest,
+        best: this.save.d.best,
+        bestScore: this.save.d.bestScore,
+        bankCoins: this.save.d.coins,
         revive: this.deathReason !== 'fall' && !this.revived && this.save.d.keys > 0,
         keys: this.save.d.keys,
         missions: this.save.d.missions,
@@ -4467,7 +5024,8 @@ export class Game {
     this.pets = [];
     this.teamed = (this.save.d.team || []).slice(0, 5);
     for (const id of this.teamed) {
-      const pet = buildPuffle(getSpecies(id));
+      const petSpecies = getSpecies(id);
+      const pet = buildPuffle(petSpecies, this.characterModel(petSpecies));
       pet.root.scale.setScalar(0.38);
       pet.pivot.visible = false;
       this.scene.add(pet.pivot);
@@ -4492,6 +5050,7 @@ export class Game {
           continue;
         }
         const a = this.time * 0.9 + i * 1.35;
+      // Lanes and turns move side to side, so the orbit stays in two planes.
         const side = i % 2 === 0 ? -1 : 1;
         const ring = 1.25 + Math.floor(i / 2) * 0.4;
         pet.pivot.visible = true;
@@ -4513,7 +5072,6 @@ export class Game {
     // Face the menu camera while idle; turn down the track once the run starts.
     this.puffle.pivot.rotation.y =
       this.state === 'title' ? -p.faceYaw : Math.PI - p.faceYaw;
-    this.stepCompanions(dt);
 
     const cartOn = this.mode === 'cart';
     this.cart.visible = cartOn;
@@ -4550,7 +5108,9 @@ export class Game {
       this.move.state === 'roll'
       || this.move.state === 'rollJump'
       || this.move.state === 'spin';
-    const rolling = (this.power.roll > 0 || moveRoll) && activeRun;
+    // A Sonic Rush roll is a spin ball too: the body tumbles and the glow shows.
+    const rushRolling = p.slide > 0 && p.grounded && this.mode === 'run' && activeRun;
+    const rolling = ((this.power.roll > 0 || moveRoll) && activeRun) || rushRolling;
     const running = this.state === 'playing' && p.grounded && p.slide <= 0;
     if (rolling && p.grounded && this.state === 'playing') {
       this.skidT -= dt;
@@ -4560,28 +5120,42 @@ export class Game {
       }
     }
     this.updateSkids(dt);
+    // The Club Penguin hop: the Puffle bounces on every stride, stretches at
+    // the top of the bounce and squashes wide on landing.
+    const hopPhase = running && !rolling ? Math.abs(Math.sin(this.time * 12)) : 0;
+    const hop = running && !rolling ? hopPhase * 0.28 : 0;
+    const hopSquash = running && !rolling ? (hopPhase - 0.5) * 0.16 : 0;
     animatePuffle(this.puffle, dt, this.time, {
       moving: running ? (p.speed || 0) * 0.75 : 0,
       airborne: activeRun && !p.grounded,
       rolling,
+      hop,
+      squash: hopSquash,
+      // The crest nods on the ground, but not while the fever spins the ball.
+      crest: running && !this.fever.active ? 0.14 : 0,
     });
 
     const sliding = p.slide > 0;
     const targetLean = -this.steer * 0.09 + (sliding ? 0.25 : 0);
     this.lean = THREE.MathUtils.damp(this.lean, targetLean, 8, dt);
     // While rolling the Puffle tips into the corners and wobbles as it spins.
-    const rollTip = rolling ? Math.sin(this.time * 7.5) * 0.09 + this.steer * 0.16 : 0;
+    let rollTip = rolling ? Math.sin(this.time * 7.5) * 0.09 + this.steer * 0.16 : 0;
     this.rollTip = THREE.MathUtils.damp(this.rollTip || 0, rollTip, 8, dt);
     this.puffle.root.rotation.z = this.lean + this.rollTip;
 
-    const roll = running && this.mode === 'run' ? Math.sin(this.time * Math.min(20, p.speed * 1.4)) * 0.1 : 0;
-    const targetTilt = this.power.glide > 0 ? -0.18 : p.grounded ? roll : -0.12;
+    // A small step bob only: a bigger tilt made the Puffle look slanted.
+    const roll = running && this.mode === 'run' ? Math.sin(this.time * Math.min(20, p.speed * 1.4)) * 0.035 : 0;
+    const targetTilt = this.power.glide > 0 ? -0.1 : p.grounded ? roll : -0.06;
     this.tilt = THREE.MathUtils.damp(this.tilt, targetTilt, 9, dt);
     const fullTurn = Math.PI * 2;
     if (rolling) {
       const rollRate = (this.realmSkill?.roll || 1);
-      const spinRate = this.move.state === 'roll'
-        ? MOVE_ROLL.spin
+      // A ground roll spins at the speed the deck passes under it, so the ball
+      // grips the track instead of sliding along it like a walking body.
+      const spinRate = rushRolling
+        ? RUSH_ROLL.spin
+        : this.move.state === 'roll'
+        ? Math.max(MOVE_ROLL.spin, Math.min(44, (p.speed || 0) / 0.62))
         : this.move.state === 'rollJump'
           ? MOVE_ROLL_JUMP.spin
           : this.move.state === 'spin'
@@ -4620,13 +5194,32 @@ export class Game {
       if (Math.abs(this.rollAngle - nearestRest) < 0.01) this.rollAngle = 0;
     }
     this.puffle.root.rotation.x = this.tilt + this.rollAngle;
+    // Holo Fever: the fluffy Puffle spins about its own middle, a fuzzy ball.
+    if (this.fever.active && this.mode === 'run' && !sliding && !rolling) {
+      this.feverSpin = ((this.feverSpin || 0) + dt * 11) % fullTurn;
+      this.puffle.inner.rotation.x = this.feverSpin;
+    } else {
+      this.feverSpin = THREE.MathUtils.damp(this.feverSpin || 0, 0, 14, dt);
+      this.puffle.inner.rotation.x = this.feverSpin;
+      // Keep the leftover spin on the ball, not on the pivot, so the unwind
+      // is smooth and the Puffle never flips upside down on landing.
+      const rest = Math.round(this.feverSpin / (Math.PI * 2)) * Math.PI * 2;
+      if (Math.abs(this.feverSpin - rest) > Math.PI) this.feverSpin = rest;
+    }
 
     // A rolling body has to ride on top of the deck, not pivot through it:
     // lifting by r(1-cosθ) keeps the ball resting on the ground all the way round.
     const liftTarget = rolling ? 0.62 * (1 - Math.cos(this.rollAngle)) : 0;
     this.rollLift = THREE.MathUtils.damp(this.rollLift || 0, liftTarget, 14, dt);
 
-    this.puffle.inner.rotation.y = this.yaw;
+    // The inner body carries the fever spin, so the walk turn goes on the root.
+    // A turn is split: the pivot holds the track heading, the root the rest.
+    const pivotYaw = this.state === 'title' ? -p.faceYaw : Math.PI - p.faceYaw;
+    // The Puffle faces down the track, a little into the lane it moves toward.
+    // Straight down the track: a turn no longer slants the body.
+    const wantRootYaw = this.state === 'title' || !activeRun ? 0 : wrapPi(Math.PI - pivotYaw);
+    this.yaw = THREE.MathUtils.damp(this.yaw, wantRootYaw, 10, dt);
+    this.puffle.root.rotation.y = this.yaw;
 
     const slidingSquash = sliding && !rolling ? 0.62 : p.dive > 0 ? 0.72 : 1;
     this.squash = THREE.MathUtils.damp(this.squash, slidingSquash, 14, dt);
@@ -4646,6 +5239,9 @@ export class Game {
         });
       }
     }
+
+    // A run's own grace period is not a hit: no blink at the start.
+    if (p.invuln > 0 && p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt);
 
     // Sonic zoom: the Puffle turns yellow as the speed builds.
     const sonicOn = this.power.sonic > 0 && activeRun;
@@ -4686,6 +5282,13 @@ export class Game {
       (this.power.tidalFloat > 0 ? 0.25 : 0) +
       (this.power.roll > 0 ? 0.34 + Math.sin(this.time * 14) * 0.08 : 0)
     );
+    // Sonic Rush roll: the lens pulls wide while the spin ball rolls.
+    const rushOn = p.slide > 0 && p.grounded && this.state === 'playing';
+    const fovTarget = (this.camBaseFov || this.camera.fov) + (rushOn ? 8 : 0);
+    if (Math.abs(this.camera.fov - fovTarget) > 0.05) {
+      this.camera.fov = THREE.MathUtils.damp(this.camera.fov, fovTarget, 8, dt);
+      this.camera.updateProjectionMatrix();
+    }
 
     const orbit = this.puffle.orbit;
     for (let i = 0; i < orbit.children.length; i++) {
@@ -4694,7 +5297,9 @@ export class Game {
       orbit.children[i].rotation.set(0.4, -a, 0.2);
     }
 
-    const blink = p.invuln > 0 && this.state === 'playing';
+    // Blink only when a hit really removes control. The start-of-run grace
+    // used to make the Puffle flash on and off, which read as a broken model.
+    const blink = p.invuln > 0 && p.hitFlash > 0 && this.state === 'playing';
     this.puffle.pivot.visible = !blink || Math.floor(this.time * 16) % 2 === 0;
     this.puffle.crystal.rotation.y += dt * 1.2;
 
@@ -4704,6 +5309,34 @@ export class Game {
         this.boardMesh.position.y = 0.02 + Math.sin(this.time * 6) * 0.02;
         this.boardMesh.rotation.z = -this.steer * 0.04;
       }
+    }
+
+    // Rainbow speed trail: cycle the Puffle colour through the rainbow while
+    // running, from the rolling runner snippet.
+    const runningTrail = this.state === 'playing' && this.player.grounded && this.player.slide <= 0;
+    if (runningTrail) {
+      this.rainbowTrailT = (this.rainbowTrailT || 0) - dt;
+      if (this.rainbowTrailT <= 0) {
+        this.rainbowTrailT = 0.1;
+        const colors = ['#ff0000', '#ff8800', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff'];
+        this.rainbowColorIndex = ((this.rainbowColorIndex || 0) + 1) % colors.length;
+        const hex = colors[this.rainbowColorIndex];
+        if (this.puffle?.root) {
+          this.puffle.root.traverse((o) => {
+            if (o.isMesh && o.material?.color) {
+              if (!o.userData.rainbowBase) o.userData.rainbowBase = '#' + o.material.color.getHexString();
+              o.material.color.set(hex);
+            }
+          });
+        }
+      }
+    } else if (this.puffle?.root) {
+      // Back to the Puffle's own colours when not running.
+      this.puffle.root.traverse((o) => {
+        if (o.isMesh && o.material?.color && o.userData.rainbowBase) {
+          o.material.color.set(o.userData.rainbowBase);
+        }
+      });
     }
   }
 
@@ -4720,9 +5353,15 @@ export class Game {
   }
 
   snapCamera() {
+    // The run lens stays the game's own lens, and a dash or roll only pulls
+    // it a few degrees wider from there.
+    this.camBaseFov = this.lensFov || this.camera.fov;
+    this.camera.fov = this.camBaseFov;
     const t = this.cameraTargets();
     this.camPos.copy(t.pos);
     this.camLook.copy(t.look);
+    this.camRoll = 0;
+    this.prevLanePos = this.player.lanePos;
     this.camera.position.copy(this.camPos);
     this.camera.lookAt(this.camLook);
   }
@@ -4745,6 +5384,9 @@ export class Game {
     // Portrait is the only layout, so pull back and lift the camera to keep the
     // whole causeway width framed in a tall view.
     const portrait = (this.camera.aspect || 1) < 1;
+    // In a tall view the eye stays on the middle of the causeway, so the team
+    // can run in view beside the runner in any lane.
+    this.cameraShift = portrait ? 0 : p.lanePos;
     const back = (zip ? 7.6 : 6.6) * (portrait ? 1.12 : 1);
     const up = (zip ? 3.0 : 2.9) * (portrait ? 1.55 : 1);
     const ahead = portrait ? 13 : 14;
@@ -4754,9 +5396,9 @@ export class Game {
     const eyeY = ceiling !== null ? Math.min(eyeBase, ceiling - 0.6) : eyeBase;
     return {
       pos: new THREE.Vector3(
-        p.x - f.fwd[0] * back + f.right[0] * (portrait ? 0.16 : 0.35),
+        p.x - f.fwd[0] * back + f.right[0] * (portrait ? 0.16 : 0.35 + this.cameraShift * 0.4),
         eyeY,
-        p.z - f.fwd[1] * back + f.right[1] * (portrait ? 0.16 : 0.35)
+        p.z - f.fwd[1] * back + f.right[1] * (portrait ? 0.16 : 0.35 + this.cameraShift * 0.4)
       ),
       look: new THREE.Vector3(
         p.x + f.fwd[0] * ahead,
@@ -4794,6 +5436,16 @@ export class Game {
       this.camera.position.y += (Math.random() - 0.5) * s;
     }
     this.camera.lookAt(this.camLook);
+
+    // A small roll into a lane change, so a steer feels like a lean.
+    if (this.state === 'playing' || this.state === 'launching') {
+      const p = this.player;
+      const vx = dt > 0 ? (p.lanePos - (this.prevLanePos ?? p.lanePos)) / dt : 0;
+      this.prevLanePos = p.lanePos;
+      const rollTarget = THREE.MathUtils.clamp(-vx * 0.012, -0.07, 0.07);
+      this.camRoll = THREE.MathUtils.damp(this.camRoll || 0, rollTarget, 6, dt);
+      this.camera.rotateZ(this.camRoll + THREE.MathUtils.clamp(-this.lean * 0.05, -0.04, 0.04));
+    }
 
     // Bounce Back: the camera swings across the trail and back, over and over,
     // so the whole map rocks left to right while the swing lasts.

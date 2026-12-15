@@ -3,6 +3,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { BIOMES } from './catalog.js';
 import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
+import { stageForRealm, isStageRealm } from './stages.js';
+import { buildDreamDeck, decorateDreamPiece, buildDreamSky } from './dream-world.js';
 
 /**
  * A lane-based endless causeway for the Puffle Rush worlds.
@@ -15,7 +17,9 @@ import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 export const LANE_W = 2.75;
 // A wide street: three running lanes, plus shoulder on both sides, and corners
 // loose enough to sweep through instead of clipping the scenery.
-export const TRACK_HALF = 6.2;
+// A wide deck: the three running lanes stay in the middle, and the team runs
+// on the open sides instead of crowding the runner.
+export const TRACK_HALF = 8.2;
 const CORNER_R = 8.6;
 const QUARTER = Math.PI / 2;
 const GEN_AHEAD = 245;
@@ -59,6 +63,59 @@ const pastelBiome = (b) => {
   }
   return out;
 };
+
+/* Pastel page dressing: the twisted candy rails beside a rolling road, and the
+   pearly lip between its lanes. Shared by every road piece. */
+const PASTEL_RAIL_COLORS = [0xff9ec7, 0xfff2a6, 0xa8f0d8, 0xa6d8ff];
+const rushRailMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 95, specular: 0xffffff });
+const rushLipMat = new THREE.MeshPhongMaterial({ color: 0xe9d6f7, emissive: 0xd8b4fe, emissiveIntensity: 0.22, shininess: 90 });
+const PASTEL_RAINBOW = [0xff9ec7, 0xffcfa3, 0xfff5a8, 0xb5f5d1, 0xa6e1ff, 0xd3b5ff];
+// Woollen sky crafts from the pastel page: sun, petals, moon and planets.
+const yarnSunMat = new THREE.MeshStandardMaterial({ color: 0xffeab5, emissive: 0xffd57e, emissiveIntensity: 0.35, roughness: 0.95 });
+const yarnMoonMat = new THREE.MeshStandardMaterial({ color: 0xfff2cf, emissive: 0xffeec2, emissiveIntensity: 0.3, roughness: 0.95 });
+const yarnPlanetMat = new THREE.MeshStandardMaterial({ color: 0xffcfdf, emissive: 0xffffff, emissiveIntensity: 0.2, roughness: 0.9 });
+/** A five-point star, for the pastel page's shooting stars and star props. */
+const pastelStarGeo = (() => {
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i += 1) {
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const r = i % 2 === 0 ? 0.72 : 0.34;
+    if (i === 0) shape.moveTo(Math.cos(a) * r, -Math.sin(a) * r);
+    else shape.lineTo(Math.cos(a) * r, -Math.sin(a) * r);
+  }
+  shape.closePath();
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.08, bevelSegments: 3 });
+  geo.center();
+  return geo;
+})();
+/** The rainbow swirl on a lollipop, painted once. */
+const pastelSwirlMat = new THREE.MeshPhongMaterial({ shininess: 110, specular: 0xffffff, map: (() => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  const cols = ['#ff85b3', '#ffb978', '#fff08a', '#95f0bd', '#87d8ff', '#d5a8ff'];
+  for (let r = 126, k = 0; r > 0; r -= 14, k += 1) {
+    ctx.fillStyle = cols[k % cols.length];
+    ctx.beginPath();
+    ctx.arc(128, 128, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  for (let a = 0; a < Math.PI * 8; a += 0.15) {
+    const rad = a * 4.8;
+    const x = 128 + Math.cos(a) * rad;
+    const y = 128 + Math.sin(a) * rad;
+    if (a === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+})() });
 
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 40);
@@ -609,6 +666,38 @@ const REALM_ARCHITECTURE = {
     walls: [M.cosmic, M.candyCream], bands: M.candy, roof: 'cone', roofMat: M.cotton,
     trim: M.gold, glow: M.gold, floors: [1, 2], fh: [1.3, 1.85], size: [2.3, 3.1], gap: 14, curb: false,
   },
+  starglitter: {
+    walls: [M.candyCream, M.candy], bands: M.candyCloud, roof: 'dome', roofMat: M.candy,
+    trim: M.gold, glow: M.gold, floors: [1, 2], fh: [1.3, 1.85], size: [2.4, 3.2], gap: 14, curb: false,
+  },
+  gummystars: {
+    walls: [M.cloud, M.candyCream], bands: M.crystal, roof: 'spire', roofMat: M.crystal,
+    trim: M.gold, glow: M.crystal, floors: [1, 3], fh: [1.35, 1.9], size: [2.3, 3.1], gap: 14, curb: true,
+  },
+  fruitparade: {
+    walls: [M.candyCream, M.snow], bands: M.candyCloud, roof: 'cone', roofMat: M.cotton,
+    trim: M.gold, glow: M.gold, floors: [1, 2], fh: [1.25, 1.75], size: [2.2, 3.0], gap: 13, curb: true,
+  },
+  woolcosmos: {
+    walls: [M.cotton, M.cosmic], bands: M.candy, roof: 'dome', roofMat: M.cosmic,
+    trim: M.gold, glow: M.crystal, floors: [1, 2], fh: [1.3, 1.85], size: [2.2, 3.0], gap: 13, curb: false,
+  },
+  mallowswirl: {
+    walls: [M.candyCream, M.candy], bands: M.candyCloud, roof: 'cone', roofMat: M.cotton,
+    trim: M.crystal, glow: M.crystal, floors: [1, 2], fh: [1.25, 1.8], size: [2.3, 3.0], gap: 14, curb: true,
+  },
+  creamrainbow: {
+    walls: [M.snow, M.candyCream], bands: M.candyCloud, roof: 'stepped', roofMat: M.candy,
+    trim: M.gold, glow: M.crystal, floors: [1, 3], fh: [1.3, 1.85], size: [2.4, 3.1], gap: 14, curb: true,
+  },
+  woolrainbow: {
+    walls: [M.candyCream, M.cotton], bands: M.coral, roof: 'dome', roofMat: M.cotton,
+    trim: M.gold, glow: M.gold, floors: [1, 2], fh: [1.35, 1.9], size: [2.3, 3.1], gap: 14, curb: false,
+  },
+  cuddlecloud: {
+    walls: [M.cloud, M.candyCream], bands: M.candy, roof: 'cone', roofMat: M.candy,
+    trim: M.gold, glow: M.crystal, floors: [1, 2], fh: [1.25, 1.75], size: [2.2, 2.9], gap: 13, curb: true,
+  },
   silkveil: {
     walls: [M.cosmic, M.rock], bands: M.neon, roof: 'spire', roofMat: M.crystal,
     trim: M.neon, glow: M.crystal, floors: [1, 3], fh: [1.3, 1.8], size: [2.2, 3.0], gap: 13, curb: false,
@@ -905,6 +994,15 @@ const WATER_SKIN_BIOMES = new Set(['ocean', 'coral', 'saltflat', 'biolum', 'mang
 const SWEET_PRINT_BIOMES = new Set(['candy', 'cake', 'donut', 'chocolate', 'lollipop', 'gummy', 'caneforest', 'chocolatelava', 'cottoncandy', 'bubblegum', 'marshmallow', 'icecream', 'cupcake', 'taffy', 'jelly', 'soda']);
 // Candy-cloud hazards from the pastel sky level: they can turn up on any level.
 const PASTEL_HAZARDS = ['citrusWheel', 'caneHurdle', 'caneBar', 'cloudBlocker', 'citrusWheel'];
+// The pastel look of the four plan stages. Every level can wear it, and the
+// player picks the look from the LEVELS panel.
+const PASTEL_LOOKS = [
+  { id: 'pastel', name: 'Candy Dream', skyTop: 0x1b0d4a, skyMid: 0x3f1f7c, skyBot: 0x8a57bd, fog: 0x7a52b2, track: [0xffd4e9, 0xffe8c8, 0xd8f7eb, 0xd4ecff, 0xecd6ff], rail: [0xff6fae, 0xffd84a, 0x7ff0e0, 0xa8d0ff], accent: 0x9fe9ff },
+  { id: 'berry', name: 'Dream Berry', skyTop: 0x241050, skyMid: 0x52257f, skyBot: 0x9a5cc6, fog: 0x8659be, track: [0xffc2d4, 0xffd8be, 0xfff1c9, 0xffcfd2, 0xf3c4fb], rail: [0xff62c8, 0xffe47a, 0xff8fb0, 0xc9a0ff], accent: 0xff9ee8 },
+  { id: 'cosmos', name: 'Dream Cosmos', skyTop: 0x170b40, skyMid: 0x382070, skyBot: 0x7a4fc0, fog: 0x6e4aa8, track: [0xd8b4fe, 0xa5f3fc, 0xfbcfe8, 0xc7d2fe, 0x99f6e4], rail: [0xc084fc, 0x6ff0ff, 0xff7cd8, 0x93c5fd], accent: 0x8fe8ff },
+  { id: 'sugar', name: 'Dream Sugar', skyTop: 0x200f52, skyMid: 0x4a237f, skyBot: 0x9a5ac8, fog: 0x8358bc, track: [0xa5f3fc, 0xfbcfe8, 0xfde68a, 0xbbf7d0, 0xddd6fe], rail: [0x6ff0ff, 0xff5fd8, 0xffe47a, 0xc084fc], accent: 0xffe48a },
+];
+export const pastelLook = (id) => PASTEL_LOOKS.find((l) => l.id === id) || null;
 const GOLD_SKIN_BIOMES = new Set(['luckygalaxy', 'temple', 'creator']);
 const GINGHAM_SKIN_BIOMES = new Set(['dream', 'sakura', 'berry', 'lavender', 'candy']);
 const BOKEH_SKIN_BIOMES = new Set(['neon', 'rift', 'galaxy', 'starlit', 'luckygalaxy']);
@@ -943,6 +1041,14 @@ const LEAD_FLOORS = {
   iridescent: 'iridescentRibbon',
   candymoon: 'candyMoonDrift',
   candyfloss: 'candyflossNebula',
+  starglitter: 'starglitterGalaxy',
+  gummystars: 'gummyStarSky',
+  fruitparade: 'fruitParadeGloss',
+  woolcosmos: 'woolCosmos',
+  mallowswirl: 'mallowSwirl',
+  creamrainbow: 'creamRainbow',
+  woolrainbow: 'woolRainbow',
+  cuddlecloud: 'cuddleCloud',
 };
 const FLOWER_MATS = [0xffffff, 0xffe6f2, 0xffb2d6, 0xa8d2ff, 0xc7b4ff, 0xfff0b0].map(
   (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0 })
@@ -1029,6 +1135,16 @@ export class World {
     });
     this.fieldTexture = textures.field || null;
     this.grassy = false;
+    // The six coat pictures the player sent. Each one wraps its own floor copy,
+    // so a skin can be lifted off the floor again without touching the others.
+    this.coatFloorTex = {};
+    for (const [name, tex] of Object.entries(textures.coatFloorTex || {})) {
+      if (!tex || !tex.clone) continue;
+      this.coatFloorTex[name] = tex.clone();
+      this.coatFloorTex[name].needsUpdate = true;
+    }
+    /** The coat pictures on the floor this realm wears, by their names. */
+    this.floorCoats = [];
     // Neon glow shared by every platform in every realm: a bright rim, the
     // light that spills off the slab sides, and the halos over the edges.
     this.glowMat = new THREE.MeshBasicMaterial({
@@ -1070,6 +1186,9 @@ export class World {
     // Dark realms get a stronger glow, so the trail still stands out.
     this.glowBoost = 1;
     this.groundSkins = [
+      // The player's own coat pictures, on the floor of every realm.
+      ...Object.entries(this.coatFloorTex)
+        .map(([name, tex]) => ({ name: `coat-${name}`, tex, white: true, coat: true, for: UNIVERSAL_SKIN_BIOMES })),
       textures.gummyGround ? { name: 'gummy', tex: textures.gummyGround, lift: 0.3, for: SWEET_SKIN_BIOMES } : null,
       textures.sugarGround ? { name: 'sugar', tex: textures.sugarGround, lift: 0.66, for: SWEET_SKIN_BIOMES } : null,
       textures.rainbowGround ? { name: 'rainbow', tex: textures.rainbowGround, white: true, for: RAINBOW_SKIN_BIOMES } : null,
@@ -1201,6 +1320,14 @@ export class World {
       textures.iridescentRibbonGround ? { name: 'iridescentRibbon', tex: textures.iridescentRibbonGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
       textures.candyMoonDriftGround ? { name: 'candyMoonDrift', tex: textures.candyMoonDriftGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
       textures.candyflossNebulaGround ? { name: 'candyflossNebula', tex: textures.candyflossNebulaGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.starglitterGalaxyGround ? { name: 'starglitterGalaxy', tex: textures.starglitterGalaxyGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.gummyStarSkyGround ? { name: 'gummyStarSky', tex: textures.gummyStarSkyGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.fruitParadeGlossGround ? { name: 'fruitParadeGloss', tex: textures.fruitParadeGlossGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.woolCosmosGround ? { name: 'woolCosmos', tex: textures.woolCosmosGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.mallowSwirlGround ? { name: 'mallowSwirl', tex: textures.mallowSwirlGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.creamRainbowGround ? { name: 'creamRainbow', tex: textures.creamRainbowGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.woolRainbowGround ? { name: 'woolRainbow', tex: textures.woolRainbowGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.cuddleCloudGround ? { name: 'cuddleCloud', tex: textures.cuddleCloudGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
     ].filter(Boolean);
     this.biomeSkin = null;
     this.biomeId = '';
@@ -1212,7 +1339,10 @@ export class World {
     this.allGroundSkins = this.groundSkins;
     this.floorUnlocked = () => true;
     this.floorMood = 'day';
-    this.universalSkins = this.groundSkins.filter((skin) => skin.for === UNIVERSAL_SKIN_BIOMES);
+    // The player's own coat pictures are not picked for a level on their own;
+    // they are put on the floor by the skin you wear (see setPlayerCoat).
+    this.universalSkins = this.groundSkins.filter((skin) => skin.for === UNIVERSAL_SKIN_BIOMES && !skin.coat);
+    this.playerCoatSkin = null;
     this.skinFloorMats = new Map();
     this.sectionSkin = null;
     this.nextFloorChange = 0;
@@ -1276,7 +1406,7 @@ export class World {
     this.meltMountains = [];
     for (const t of this.treeSlides || []) this.root.remove(t.group);
     this.treeSlides = [];
-    this.nextTreeSlide = 95;
+    this.nextTreeSlide = 60;
     this.nextSplit = 240;
     this.clearLaunchRig();
     this.nextPower = 175;
@@ -1418,6 +1548,12 @@ export class World {
     const id = this.biome.id;
     const FM = this.floraMats;
     if (!FM) return;
+    // The pastel road keeps its sides soft: a lollipop, a candy cane, a star
+    // or a berry, never the realm's own rocks and plants.
+    if (this.courseMode === 'rolling') {
+      this.addPastelProp(scenery, x, z, side);
+      return;
+    }
     const put = (mesh, mat, px, py, pz) => {
       mesh.material = mat;
       mesh.position.set(px, py, pz);
@@ -1625,11 +1761,18 @@ export class World {
     const b = pastelBiome(raw);
     this.biomeRaw = raw;
     this.biome = b;
+    // One of the plan stages owns its own sky, track and rails.
+    this.stage = isStageRealm(index) ? stageForRealm(index) : null;
+    // The rolling road art: bright candy land, or the pastel cloud castle.
+    this.dreamArt = this.stage && this.stage.art === 'cloud' ? 'cloud' : 'candy';
     // Four realms follow a written course of items, one row per distance.
     this.plan = PLAN_COURSES[b.id] || null;
     this.planCursor = 0;
-    // The plan also sets the pace and the length of its own level.
-    this.planMeta = PLAN_META[b.id] || null;
+    // The plan also sets the pace and the length of its own level. A stage
+    // stage wins: its length, pace and props come from the stage list.
+    this.planMeta = this.stage
+      ? { speed: this.stage.speed, length: this.stage.length, props: PLAN_META[b.id]?.props }
+      : PLAN_META[b.id] || null;
     // Full plan speed: the fastest levels run at the pace written for them.
     // One floor picture now stretches over four road tiles, so the art runs
     // for about 18 m before it starts again.
@@ -1638,8 +1781,17 @@ export class World {
     // Tuned pace: a plan speed of 22 runs at 1.0. The fastest level (34) runs
     // at about 1.55, so the top end stays readable on a phone.
     this.planSpeed = this.planMeta ? this.planMeta.speed / 22 : 1;
+    // A stage runs at its own pace; its plan speed matches that pace.
+    if (this.stage) this.planSpeed = this.stage.speed / 26;
     // A new level entry rechecks the day and hour, so time floors come and go.
     this.refreshFloorSkins();
+    // The pastel look paints the rails in its own four colours.
+    const look = this.currentPastelLook();
+    if (look) {
+      M.rail.color.set(look.rail[0]).lerp(WHITE, 0.12);
+      M.rim.color.set(look.rail[1]).lerp(WHITE, 0.3);
+      M.pathEdge.color.set(look.rail[2] || look.accent);
+    }
     if (!this.floraMats) {
       this.floraMats = {
         a: std(0xffffff),
@@ -1666,6 +1818,8 @@ export class World {
     // the flower stays bright but never fades into the pastel ground.
     const hue = blossomHsl.s >= 0.22 ? blossomHsl.h : leafHsl.h;
     this.coinMat.color.setHSL(hue, Math.min(0.9, Math.max(0.45, leafHsl.s)), 0.74);
+    this.feverLook = false;
+    this.coinColorBeforeFever = null;
     this.biomeIndex = index;
     this.biomeId = b.id;
     this.rideMode = null;
@@ -1742,6 +1896,11 @@ export class World {
         this.grassMaterial.color.set(0xffffff);
       }
     }
+    // A worn coat picture lies on top of the floor, in every realm.
+    if (this.playerCoatSkin) {
+      this.grassMaterial.map = this.playerCoatSkin.tex;
+      this.grassMaterial.color.set(0xffffff);
+    }
     this.grassMaterial.needsUpdate = true;
     // The run starts on the level floor, then rolls new floors as you go.
     // The pastel runway realms keep their own floor for this first stretch.
@@ -1778,10 +1937,48 @@ export class World {
     }
   }
 
+  /** Holo Fever turns the drop coins to gold and back when it ends. */
+  setFeverLook(on) {
+    if (!this.coinMat) return;
+    if (on === this.feverLook) return;
+    this.feverLook = !!on;
+    if (on) {
+      this.coinColorBeforeFever = this.coinMat.color.clone();
+      this.coinMat.color.set(0xffd34a);
+    } else if (this.coinColorBeforeFever) {
+      this.coinMat.color.copy(this.coinColorBeforeFever);
+    }
+  }
+
   setCourseMode(mode = 'biomes') {
     this.courseMode = mode === 'rolling' ? 'rolling' : 'biomes';
+    // The pastel page sky belongs to the rolling road only.
+    if (this.courseMode !== 'rolling' && this.pastelSkyGroup) this.pastelSkyGroup.visible = false;
+    else if (this.pastelSkyGroup) this.pastelSkyGroup.visible = true;
+    this.paintRushRails();
     this.updateCourseMaterials();
   }
+
+  /**
+   * The pastel look for every level: a stage sky, its track colours and its
+   * rails. 'auto' keeps the four plan stages on their own look and gives every
+   * other level the first pastel look.
+   */
+  setPastelLook(id = 'auto') {
+    this.pastelLookId = id || 'auto';
+    this.pastel = id === 'auto' ? null : pastelLook(id);
+    if (this.biome) {
+      this.setBiome(this.biomeIndex || 0);
+    }
+  }
+
+  /** The look this level wears now. */
+  currentPastelLook() {
+    if (this.pastel) return this.pastel;
+    const n = this.stage ? this.stage.n : 0;
+    return pastelLook(n === 1 || n === 5 ? 'pastel' : n === 2 ? 'berry' : n === 3 || n === 6 ? 'cosmos' : 'sugar') || PASTEL_LOOKS[0];
+  }
+
 
   clearLaunchRig() {
     if (!this.launchRig) return;
@@ -2090,7 +2287,8 @@ export class World {
       farland: [0x168fd2, 0x48cb76, 0x8859e8],
       spaghetti: [0xe8c05d, 0xc6533f, 0xf4dfa0],
     };
-    const colors = palettes[b.id] || [0x75d9ff, 0xff92cc, 0xffd66e];
+    const look = this.currentPastelLook();
+    const colors = look ? look.track : palettes[b.id] || [0x75d9ff, 0xff92cc, 0xffd66e];
     // The lane tiles wear the floor picture of this level, so the floor the
     // player picked is the one they see under their feet while running.
     const skin = this.sectionSkin || this.biomeSkin;
@@ -2533,6 +2731,11 @@ export class World {
     const skin = {
       wall: tint(base.wall), band: tint(base.band), trim: tint(base.trim),
       glow: tint(base.glow), door: tint(base.door), roof: tint(base.roof),
+      // A plain door colour for code that only needs the hex, like the
+      // slide stripes and the portal light.
+      doorHex: tint(base.door).color.getHex(),
+      // Three.js colour offsetHSL returns a new colour; it does not change
+      // the original. Keep the plain hex so the glass shell can read it.
       shell: shell.getHex(), shellGlow: shell.clone().offsetHSL(0.02, 0.25, -0.18).getHex(),
     };
     this.skinCache.set(id, skin);
@@ -2564,57 +2767,100 @@ export class World {
     // fwd is [x, z]: index 1 is the z part. Index 2 was undefined, so the
     // treehouse turned NaN and the whole slide stayed invisible.
     group.rotation.y = Math.atan2(f.fwd[0], f.fwd[1]);
-    const [stripe, base] = this.caneColours();
-    // The level's own skin, so no two levels open the same door.
+    const [stripe] = this.caneColours();
+    // The level's own skin picks the door and shell colours, so no two levels
+    // open the same door.
     const skin = this.treehouseSkin();
-    // Two candy posts holding the house over the track.
+    const cream = M.candyCream;
+    const pink = new THREE.MeshStandardMaterial({ color: 0xffa8da, roughness: 0.5, emissive: 0x5a2548, emissiveIntensity: 0.32 });
+    const wafer = new THREE.MeshStandardMaterial({ color: 0xd79a5c, roughness: 0.72 });
+    const lit = new THREE.MeshStandardMaterial({ color: 0xfff0bd, emissive: 0xffb347, emissiveIntensity: 1.35, roughness: 0.4 });
+    const put = (geometry, material, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0, shadow = false) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      mesh.rotation.set(rx, ry, rz);
+      mesh.castShadow = shadow;
+      mesh.name = 'treeslide';
+      group.add(mesh);
+      return mesh;
+    };
+    // Two frosted candy-cane posts holding the treehouse over the track.
+    const postX = TRACK_HALF + 0.5;
     for (const side of [-1, 1]) {
-      const post = new THREE.Mesh(cylGeo, skin.wall);
-      post.scale.set(0.36, 4.4, 0.36);
-      post.position.set(side * (TRACK_HALF + 0.5), 2.1, 0);
-      post.castShadow = true;
-      post.name = 'treeslide';
-      group.add(post);
-      const candy = new THREE.Mesh(cylGeo, skin.band);
-      candy.scale.set(0.42, 4.2, 0.42);
-      candy.position.set(side * (TRACK_HALF + 0.5), 2.1, 0.1);
-      candy.rotation.z = side * 0.03;
-      candy.name = 'treeslide';
-      group.add(candy);
+      put(cylGeo, skin.wall, side * postX, 2.15, 0, 0.4, 4.5, 0.4, 0, 0, side * 0.02, true);
+      for (let i = 0; i < 7; i += 1) {
+        put(ringGeo, skin.band, side * postX, 0.6 + i * 0.56, 0, 0.46, 0.46, 0.16, Math.PI / 2);
+      }
+      put(cylGeo, cream, side * postX, 0.22, 0, 0.68, 0.36, 0.68, 0, 0, 0, true);
+      put(icoGeo, M.gold, side * postX, 4.56, 0, 0.34, 0.34, 0.34);
       // Rungs up to the deck.
-      for (let i = 0; i < 5; i++) {
-        const rung = new THREE.Mesh(boxGeo, skin.band);
-        rung.scale.set(0.6, 0.08, 0.08);
-        rung.position.set(side * (TRACK_HALF + 0.5), 0.7 + i * 0.72, 0.42);
-        rung.name = 'treeslide';
-        group.add(rung);
+      for (let i = 0; i < 5; i += 1) {
+        put(boxGeo, cream, side * postX, 0.75 + i * 0.72, 0.42, 0.58, 0.09, 0.09);
+      }
+      // A warm lantern hangs on the outside of each post.
+      put(boxGeo, cream, side * (postX + 0.32), 4.05, 0.75, 0.9, 0.1, 0.1);
+      put(cylGeo, M.gold, side * (postX + 0.68), 3.82, 0.75, 0.05, 0.42, 0.05);
+      put(icoGeo, lit, side * (postX + 0.68), 3.52, 0.75, 0.3, 0.36, 0.3);
+      put(coneGeo, pink, side * (postX + 0.68), 3.8, 0.75, 0.5, 0.5, 0.5, 0, Math.PI / 4, 0);
+    }
+    // Deck with a thick icing edge, soft drips and cream railings.
+    const deckY = 4.4;
+    put(boxGeo, cream, 0, deckY, 0, TRACK_HALF * 2 + 2.7, 0.28, 3.0, 0, 0, 0, true);
+    for (const side of [-1, 1]) {
+      put(boxGeo, pink, side * (TRACK_HALF + 1.42), deckY - 0.04, 0, 0.26, 0.46, 3.12, 0, 0, 0, true);
+      put(boxGeo, pink, 0, deckY - 0.04, -1.54, TRACK_HALF * 2 + 3.1, 0.46, 0.26, 0, 0, 0, true);
+      put(boxGeo, pink, 0, deckY - 0.04, 1.54, TRACK_HALF * 2 + 3.1, 0.46, 0.26, 0, 0, 0, true);
+      put(boxGeo, cream, side * (TRACK_HALF + 1.26), deckY + 0.74, 0, 0.12, 0.12, 2.94);
+      put(boxGeo, cream, side * (TRACK_HALF + 1.26), deckY + 0.4, 0, 0.1, 0.1, 2.94);
+      for (let i = 0; i < 4; i += 1) {
+        put(cylGeo, cream, side * (TRACK_HALF + 1.26), deckY + 0.38, -1.15 + i * 0.77, 0.11, 0.74, 0.11);
       }
     }
-    // Deck and cabin.
-    const deck = new THREE.Mesh(boxGeo, skin.wall);
-    deck.scale.set(TRACK_HALF * 2 + 2.4, 0.24, 2.6);
-    deck.position.y = 4.4;
-    deck.castShadow = true;
-    deck.name = 'treeslide';
-    group.add(deck);
-    const cabin = new THREE.Mesh(boxGeo, skin.wall);
-    cabin.scale.set(3.6, 1.6, 2.2);
-    cabin.position.set(0, 5.3, -0.3);
-    cabin.castShadow = true;
-    cabin.name = 'treeslide';
-    group.add(cabin);
-    const roof = new THREE.Mesh(coneGeo, skin.roof);
-    roof.scale.set(2.6, 1.5, 1.8);
-    roof.position.set(0, 6.6, -0.3);
-    roof.rotation.y = Math.PI / 4;
-    roof.name = 'treeslide';
-    group.add(roof);
-    for (const wx of [-1.0, 1.0]) {
-      const window = new THREE.Mesh(boxGeo, skin.glow);
-      window.scale.set(0.55, 0.6, 0.1);
-      window.position.set(wx, 5.4, 0.82);
-      window.name = 'treeslide';
-      group.add(window);
+    // Icing drips hang from the deck edges. The front drips stay on the wings
+    // so they never cross the open tunnel mouth.
+    for (let i = 0; i < 12; i += 1) {
+      const dx = -TRACK_HALF - 1.3 + i * ((TRACK_HALF * 2 + 2.6) / 11);
+      const len = 0.16 + ((i * 7) % 5) * 0.035;
+      put(icoGeo, pink, dx, deckY - 0.34 - len * 0.3, -1.64, 0.15, len, 0.15);
+      if (Math.abs(dx) > 2.5) put(icoGeo, pink, dx, deckY - 0.34 - len * 0.3, 1.64, 0.15, len, 0.15);
+    }
+    // Bunting flags along the front lip of the deck.
+    const flagMats = [pink, cream, M.gold, skin.band];
+    for (let i = 0; i < 13; i += 1) {
+      const fx = -TRACK_HALF - 1.35 + i * ((TRACK_HALF * 2 + 2.7) / 12);
+      put(coneGeo, flagMats[i % flagMats.length], fx, deckY - 0.62, 1.7, 0.3, 0.42, 0.1, Math.PI, 0, 0);
+    }
+    // Cabin: cream walls with pink corner boards and a band at the base.
+    put(boxGeo, skin.wall, 0, 5.34, -0.35, 3.7, 1.66, 2.2, 0, 0, 0, true);
+    put(boxGeo, cream, 0, 4.63, -0.35, 3.86, 0.18, 2.36);
+    for (const side of [-1, 1]) {
+      put(boxGeo, pink, side * 1.82, 5.34, -0.35, 0.16, 1.66, 2.32);
+    }
+    // Round attic window.
+    put(cylGeo, lit, 0, 5.95, 0.78, 0.5, 0.1, 0.5, Math.PI / 2, 0, 0);
+    put(new THREE.TorusGeometry(0.52, 0.07, 8, 22), cream, 0, 5.95, 0.86, 1, 1, 1);
+    // Two glowing windows with frames and wafer cross bars.
+    for (const wx of [-1.05, 1.05]) {
+      put(boxGeo, cream, wx, 5.42, 0.76, 0.98, 0.98, 0.12);
+      put(boxGeo, lit, wx, 5.42, 0.85, 0.76, 0.76, 0.08);
+      put(boxGeo, wafer, wx, 5.42, 0.9, 0.08, 0.76, 0.05);
+      put(boxGeo, wafer, wx, 5.42, 0.9, 0.76, 0.08, 0.05);
+      // A little flower box under each window.
+      put(boxGeo, pink, wx, 4.82, 0.94, 1.0, 0.2, 0.3);
+      for (let i = 0; i < 3; i += 1) {
+        put(icoGeo, i % 2 ? M.gumdrop : cream, wx - 0.3 + i * 0.3, 4.99, 0.96, 0.15, 0.15, 0.15);
+      }
+    }
+    // Roof: a soft striped cone with an icing band and a gold topper.
+    put(coneGeo, skin.roof, 0, 6.72, -0.35, 2.9, 1.75, 2.3, 0, Math.PI / 4, 0, true);
+    put(coneGeo, pink, 0, 6.6, -0.35, 3.02, 0.55, 2.42, 0, Math.PI / 4, 0);
+    put(icoGeo, M.gold, 0, 7.66, -0.35, 0.24, 0.24, 0.24);
+    // Chimney with a cotton-candy puff.
+    put(cylGeo, wafer, 1.02, 7.05, -0.85, 0.42, 0.9, 0.42);
+    put(ringGeo, cream, 1.02, 7.5, -0.85, 0.6, 0.6, 0.22, Math.PI / 2);
+    for (const [dx, dy, dz, r] of [[0, 0.32, 0, 0.42], [-0.3, 0.18, 0.05, 0.28], [0.28, 0.2, -0.06, 0.3], [0.05, 0.6, 0.02, 0.28]]) {
+      put(foliageGeo, M.cloud, 1.02 + dx, 7.72 + dy, -0.85 + dz, r, r * 0.8, r);
     }
     // The open doorway you run into: a wide glowing mouth with a candy
     // chute running down to the track so the slide entrance is unmissable.
@@ -2636,20 +2882,30 @@ export class World {
     inner.position.set(0, doorY, 0.68);
     inner.name = 'treeslide';
     group.add(inner);
+    // A thick cream frosting frame around the door, with gold candy studs.
+    put(new THREE.TorusGeometry(doorR + 0.48, 0.13, 8, 30), cream, 0, doorY, 0.32, 1, 1, 1, 0, 0, 0, true);
+    for (let i = 0; i < 7; i += 1) {
+      const a = (Math.PI * (0.18 + (i / 6) * 0.64));
+      put(gemGeo, i % 2 ? M.gold : pink, Math.cos(a) * (doorR + 0.48), doorY + Math.sin(a) * (doorR + 0.48), 0.45, 0.18, 0.18, 0.18);
+    }
     // A candy sill ties the frame to the deck under the runner's feet.
-    const sill = new THREE.Mesh(boxGeo, skin.trim);
-    sill.scale.set(doorR * 2 + 0.8, 0.3, 0.7);
-    sill.position.set(0, 0.15, 0.44);
+    const sill = new THREE.Mesh(boxGeo, pink);
+    sill.scale.set(doorR * 2 + 1.1, 0.32, 0.8);
+    sill.position.set(0, 0.16, 0.44);
     sill.name = 'treeslide';
     group.add(sill);
+    for (const side of [-1, 1]) {
+      put(icoGeo, M.gold, side * (doorR + 0.36), 0.3, 0.56, 0.3, 0.3, 0.3);
+    }
     // A light ring inside the doorway, not a filled disc: the mouth stays open
     // and only its rim glows.
     const glow = new THREE.Mesh(
       new THREE.RingGeometry(doorR - 0.5, doorR - 0.05, 44),
       new THREE.MeshBasicMaterial({
         // A normal blend, not an additive one: additive light turned the whole
-        // mouth white and hid the skin colour.
-        color: skin.door.color.getHex(),
+        // mouth white and hid the skin colour. The door is a THREE.Color, but
+        // read it plainly so a non-colour never stops the level build.
+        color: (skin.door && skin.door.color) || 0xffffff,
         transparent: true,
         opacity: 0.42,
         side: THREE.DoubleSide,
@@ -2692,9 +2948,10 @@ export class World {
     // slide from reading as a plain pale tube. A pale door gets the level's
     // dark cane colour as its band, a deep door gets a cream band, so the
     // stripes always show.
-    const doorC = new THREE.Color(skin.door.color.getHex());
+    const doorC = new THREE.Color(skin.door.color);
     const doorLuma = 0.2126 * doorC.r + 0.7152 * doorC.g + 0.0722 * doorC.b;
-    const bandC = doorLuma > 0.5 ? stripe : new THREE.Color(0xfff2fb);
+    // Both sides stay THREE.Colors, so the stripe painter always gets a hex.
+    const bandC = doorLuma > 0.5 ? new THREE.Color(stripe) : new THREE.Color(0xfff2fb);
     const stripeTex = slideStripeTexture(doorC.getHex(), bandC.getHex(), 4);
     const shellMat = new THREE.MeshStandardMaterial({
       map: stripeTex,
@@ -2710,43 +2967,53 @@ export class World {
     shell.name = 'treeslide';
     group.add(shell);
     for (const side of [-1, 1]) {
-      const chute = new THREE.Mesh(boxGeo, skin.band);
+      const chute = new THREE.Mesh(boxGeo, pink);
       chute.scale.set(0.26, 0.26, 3.6);
       chute.position.set(side * 1.75, 0.95, 2.4);
       chute.rotation.x = 0.62;
       chute.name = 'treeslide';
       group.add(chute);
     }
-    const chuteBed = new THREE.Mesh(boxGeo, skin.wall);
+    const chuteBed = new THREE.Mesh(boxGeo, cream);
     chuteBed.scale.set(3.7, 0.16, 3.6);
     chuteBed.position.set(0, 0.55, 2.4);
     chuteBed.rotation.x = 0.62;
     chuteBed.name = 'treeslide';
     group.add(chuteBed);
-    // The loop-the-loop the slide throws you through.
+    // The loop-the-loop the slide throws you through, with a soft pink halo.
     const loop = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.3, 8, 26), skin.band);
     loop.position.set(0, 3.0, 7.5);
+    loop.castShadow = true;
     loop.name = 'treeslide';
     group.add(loop);
     const loopTrim = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.12, 6, 26), skin.trim);
     loopTrim.position.set(0, 3.0, 7.62);
     loopTrim.name = 'treeslide';
     group.add(loopTrim);
+    put(new THREE.TorusGeometry(2.82, 0.14, 6, 28), pink, 0, 3.0, 7.38, 1, 1, 1);
+    for (let i = 0; i < 6; i += 1) {
+      const a = (i / 6) * Math.PI * 2 + 0.3;
+      put(icoGeo, i % 2 ? M.gold : cream, Math.cos(a) * 2.82, 3.0 + Math.sin(a) * 2.82, 7.42, 0.2, 0.2, 0.2);
+    }
     // The chute climbing out of the loop into the sky.
     for (const side of [-1, 1]) {
-      const rail = new THREE.Mesh(boxGeo, skin.wall);
+      const rail = new THREE.Mesh(boxGeo, pink);
       rail.scale.set(0.28, 0.28, 13);
       rail.position.set(side * 1.5, 4.4, 14);
       rail.rotation.x = -0.34;
       rail.name = 'treeslide';
       group.add(rail);
     }
-    const bed = new THREE.Mesh(boxGeo, skin.band);
+    const bed = new THREE.Mesh(boxGeo, cream);
     bed.scale.set(3.0, 0.18, 13);
     bed.position.set(0, 3.9, 14);
     bed.rotation.x = -0.34;
     bed.name = 'treeslide';
     group.add(bed);
+    // Frosting bands up the climbing chute, so the exit reads from the track.
+    for (let i = 0; i < 5; i += 1) {
+      put(boxGeo, pink, 0, 3.3 + i * 0.96, 9.2 + i * 2.25, 3.12, 0.16, 0.5, -0.34);
+    }
     this.root.add(group);
     if (!this.treeSlides) this.treeSlides = [];
     this.treeSlides.push({ s: s + 0.5, used: false, group });
@@ -2783,16 +3050,9 @@ export class World {
       return;
     }
     if (this.courseMode === 'rolling') {
-      const terrainRoll = Math.random();
-      if (this.total > 115 && terrainRoll < 0.19) {
-        this.addStraight(rand(46, 50), false, 'cliff');
-        return;
-      }
-      if (this.total > 165 && terrainRoll < 0.32) {
-        this.addStraight(rand(40, 46), false, 'cave');
-        return;
-      }
-      if (this.total > 90 && terrainRoll < 0.53) {
+      // The pastel course is a long, open cloud road: straight pieces and the
+      // calm rollers only. Cliffs, caves and corners stay in Biome Run.
+      if (this.total > 90 && Math.random() < 0.34) {
         this.addRoller(rand(34, 42));
         return;
       }
@@ -2986,6 +3246,12 @@ export class World {
     const profile = (forcePattern && typeof forcePattern === 'object' ? forcePattern : null)
       || (forcePattern && patterns.find((entry) => entry.name === forcePattern))
       || patterns[this.rollerPattern++ % patterns.length];
+    // The candy ring and other tall loops sat over the camera and read as a
+    // white band across the view, so a rolling run keeps the calm patterns.
+    const calm = profile.loop || profile.tube ? patterns.filter((p) => !p.loop && !p.tube) : null;
+    const shape = calm && this.courseMode === 'rolling'
+      ? calm[this.rollerPattern % calm.length]
+      : profile;
     const start = { ...this.cursor };
     const yaw = this.yaw;
     const s0 = this.total;
@@ -2998,26 +3264,27 @@ export class World {
       s1: s0 + len,
       len,
       // Water dives are ridden as rapids: the existing swim/raft mode drives them.
-      mode: profile.water ? 'water' : 'run',
+      mode: shape.water ? 'water' : 'run',
       start,
       yaw0: yaw,
       group,
       scenery: new THREE.Group(),
       biomeIndex: this.biomeIndex,
-      roller: profile,
-      bank: profile.bank || null,
+      roller: shape,
+      bank: shape.bank || null,
       floorGeos: [],
     };
     group.add(piece.scenery);
     this.pieces.push(piece);
     this.buildRollerTrack(piece);
-    if (profile.loop) this.buildLoopRing(piece);
-    if (profile.tube) this.buildTubeShell(piece);
-    if (profile.name === 'liquid-slide') this.buildLiquidSlide(piece);
-    else if (profile.water) this.buildWaterRun(piece);
-    if (profile.cave) this.buildCaveRoll(piece);
-    if (profile.wave) this.buildWaveSlide(piece);
-    if (profile.lift) this.buildTreehouseLift(piece);
+    // A run's deck stays plain: the candy ring over the track read as clutter.
+    if (shape.loop && this.courseMode !== 'rolling') this.buildLoopRing(piece);
+    if (shape.tube) this.buildTubeShell(piece);
+    if (shape.name === 'liquid-slide') this.buildLiquidSlide(piece);
+    else if (shape.water) this.buildWaterRun(piece);
+    if (shape.cave) this.buildCaveRoll(piece);
+    if (shape.wave) this.buildWaveSlide(piece);
+    if (shape.lift) this.buildTreehouseLift(piece);
     this.total = piece.s1;
     const f = fwdOf(yaw);
     this.cursor = { x: start.x + f[0] * len, z: start.z + f[1] * len };
@@ -3344,12 +3611,14 @@ export class World {
       emissive: 0x6fd0ff,
       emissiveIntensity: 0.35,
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.13,
       side: THREE.DoubleSide,
       roughness: 0.3,
     });
     const radius = 3.5;
-    const rings = Math.max(5, Math.round(piece.len / 5));
+    // A few soft rings only: a ring every five metres turned the pipe into a
+    // wall of glass in front of the runner.
+    const rings = Math.max(2, Math.round(piece.len / 14));
     for (let i = 0; i <= rings; i++) {
       const s = Math.min(piece.s0 + (piece.len * i) / rings, piece.s1 - 0.01);
       const frame = this.frameAt(s);
@@ -3614,7 +3883,7 @@ export class World {
       if (skin.when === 'weekend') return weekend;
       return skin.when === this.floorMood;
     });
-    this.universalSkins = this.groundSkins.filter((skin) => skin.for === UNIVERSAL_SKIN_BIOMES);
+    this.universalSkins = this.groundSkins.filter((skin) => skin.for === UNIVERSAL_SKIN_BIOMES && !skin.coat);
   }
 
   /** Keep only the floors the player has unlocked in the shop. */
@@ -3650,9 +3919,136 @@ export class World {
 
   /** The deck of a road piece: never the bare grass, always a floor picture. */
   deckMaterial(piece) {
+    if (this.courseMode === 'rolling') return this.rushLaneMaterial(piece);
     if (piece && piece.floorMat) return piece.floorMat;
     const skin = this.sectionSkin || this.biomeSkin || this.universalSkins[0] || null;
     return this.skinMaterial(skin, 'floor');
+  }
+
+  /**
+   * The rolling-rush deck from the pastel sky page: the middle lane is a white
+   * marble road, and the two side lanes wear the level's floor picture. The
+   * floor the player picked still shows under their feet.
+   */
+  rushLaneMaterial(piece) {
+    const skin = (piece && piece.skin) || this.sectionSkin || this.biomeSkin || this.universalSkins[0] || null;
+    let mat = this.rushSideMats?.get(skin?.name || '');
+    if (!mat) {
+      this.rushSideMats ||= new Map();
+      mat = this.grassMaterial.clone();
+      mat.map = skin ? this.skinTexture(skin) : this.grassMaterial.map;
+      mat.color.set(skin && skin.white ? 0xffffff : (skin ? this.grassMaterial.color.getHex() : 0xffffff));
+      mat.needsUpdate = true;
+      this.rushSideMats.set(skin?.name || '', mat);
+    }
+    return mat;
+  }
+
+  /** The white marbled centre of the rolling-rush deck, painted once. */
+  rushCentreMaterial() {
+    if (this.rushCentreMat) return this.rushCentreMat;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 1024;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fffafc';
+    ctx.fillRect(0, 0, 512, 1024);
+    // Soft pearl ribbons down the road.
+    for (let i = 0; i < 7; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 214, 240, 0.75)' : 'rgba(214, 236, 255, 0.75)';
+      ctx.lineWidth = 26 + (i % 3) * 16;
+      const bx = (i / 6) * 512;
+      for (let y = 0; y <= 1024; y += 16) {
+        const wave = Math.sin((y / 1024) * Math.PI * 4 + i * 0.9) * 46;
+        if (y === 0) ctx.moveTo(bx + wave, y);
+        else ctx.lineTo(bx + wave, y);
+      }
+      ctx.stroke();
+    }
+    // Tiny star glints, like the page's sparkle.
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    for (let k = 0; k < 90; k += 1) {
+      const sx = (k * 79) % 512;
+      const sy = (k * 151) % 1024;
+      ctx.beginPath();
+      ctx.arc(sx, sy, (k % 3) + 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 0.5);
+    this.rushCentreMat = new THREE.MeshStandardMaterial({
+      map: tex,
+      color: 0xffffff,
+      roughness: 0.55,
+      metalness: 0.06,
+    });
+    return this.rushCentreMat;
+  }
+
+  /** Pearly raised lips between the lanes, bent along a rolling road. */
+  addrushLips(group, len) {
+    const rows = Math.max(8, Math.ceil(len / 1.5));
+    for (const lateral of [-LANE_W, LANE_W]) {
+      const positions = [];
+      const indices = [];
+      for (let row = 0; row <= rows; row += 1) {
+        const z = -len / 2 + (len * row) / rows;
+        for (const side of [-1, 1]) positions.push(lateral + side * 0.14, 0.07, z);
+        if (row < rows) {
+          const i = row * 2;
+          indices.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
+        }
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setIndex(indices);
+      geometry.computeVertexNormals();
+      group.add(new THREE.Mesh(geometry, rushLipMat));
+    }
+  }
+
+  /**
+   * The twisted candy rail that runs along both edges of the rolling-rush
+   * deck, as on the pastel sky page: four pastel strands wound together.
+   * One short segment is shared by the whole level.
+   */
+  rushRailGeo() {
+    if (this.rushRailGeoCache) return this.rushRailGeoCache;
+    const parts = [];
+    for (let strand = 0; strand < 4; strand += 1) {
+      const pts = [];
+      const phase = (strand / 4) * Math.PI * 2;
+      for (let i = 0; i <= 20; i += 1) {
+        const frac = i / 20;
+        const ang = frac * Math.PI * 4 + phase;
+        pts.push(new THREE.Vector3(Math.cos(ang) * 0.15, 0.3 + Math.sin(ang) * 0.15, -frac * 12));
+      }
+      const tube = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.13, 7, false);
+      const color = new THREE.Color(PASTEL_RAIL_COLORS[strand]);
+      const colors = new Float32Array(tube.getAttribute('position').count * 3);
+      for (let i = 0; i < colors.length; i += 3) color.toArray(colors, i);
+      tube.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      parts.push(tube);
+    }
+    const merged = mergeGeometries(parts);
+    for (const part of parts) part.dispose();
+    this.rushRailGeoCache = merged;
+    return merged;
+  }
+
+  /** The twisted rails take the rolling-rush look's own four colours. */
+  paintRushRails() {
+    const look = this.currentPastelLook() || PASTEL_LOOKS[0];
+    const colors = (look.rail || PASTEL_RAIL_COLORS).slice(0, 4);
+    const rail = rushRailMat;
+    rail.vertexColors = false;
+    rail.color.set(colors[0]);
+    // One material for all strands, so the twist reads as a single rope.
+    rail.needsUpdate = true;
   }
 
   skinMaterial(skin, kind) {
@@ -3711,6 +4107,7 @@ export class World {
   }
 
   addStraight(len, safe = false, mode = 'run') {
+
     // A cart or cable run keeps its rails/cable through the pieces after it,
     // all the way to the bend, so the tracks never break mid-level.
     const ride = this.rideMode === 'cart' || this.rideMode === 'zip' ? this.rideMode : null;
@@ -3729,134 +4126,133 @@ export class World {
     group.rotation.y = -yaw;
     this.root.add(group);
 
-    const floorGeo = new THREE.PlaneGeometry(TRACK_HALF * 2, len);
-    const uv = floorGeo.getAttribute('uv');
-    const tilesX = (TRACK_HALF * 2) / 2.4;
+    const rolling = this.courseMode === 'rolling';
+    // The candy dream deck: smooth dark road, glowing lane lines, candy rails.
+    if (rolling) buildDreamDeck(group, len, this.dreamArt || 'candy');
+    // Biome runs keep the wide floor picture across the whole deck.
+    const lanes = rolling
+      ? []
+      : [{ lateral: 0, half: TRACK_HALF, mat: floorMat, tilesX: (TRACK_HALF * 2) / 2.4 }];
     const tilesZ = len / 3.8;
-    for (let i = 0; i < uv.count; i++) {
-      uv.setXY(i, uv.getX(i) * tilesX, uv.getY(i) * tilesZ);
-    }
-    uv.needsUpdate = true;
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0;
-    floor.receiveShadow = true;
-    group.add(floor);
-
-
-
-    if (this.courseMode === 'rolling') {
-      for (let z = -len / 2 + 4.4, row = 0; z < len / 2 - 1; z += 10.4, row++) {
-        for (let lane = -1; lane <= 1; lane++) {
-          const tile = new THREE.Mesh(boxGeo, this.rushTileMaterial(row, lane));
-          // Long tiles carry one full floor picture each, so the art runs on.
-          tile.scale.set(LANE_W - 0.16, 0.1, 9.9);
-          tile.position.set(lane * LANE_W, 0.085, z);
-          tile.receiveShadow = true;
-          group.add(tile);
-        }
+    for (const lane of lanes) {
+      const floorGeo = new THREE.PlaneGeometry(lane.half * 2, len);
+      const uv = floorGeo.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) {
+        uv.setXY(i, uv.getX(i) * lane.tilesX, uv.getY(i) * tilesZ);
       }
+      uv.needsUpdate = true;
+      const floor = new THREE.Mesh(floorGeo, lane.mat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(lane.lateral, 0, 0);
+      floor.receiveShadow = true;
+      group.add(floor);
     }
 
-    const base = new THREE.Mesh(boxGeo, M.base);
-    base.scale.set(TRACK_HALF * 2 + 0.9, 5.2, len + 1.2);
-    base.position.y = -2.62;
-    group.add(base);
 
-    // Seam collars: a lip under each end that slides over the next piece, so
-    // the deck never shows a slit or a step where two sections meet.
-    for (const end of [-1, 1]) {
-      const collar = new THREE.Mesh(boxGeo, pathMat);
-      // Wider than before, so it reaches past the joint and covers the lip of
-      // a bend, cave mouth or cable platform that starts on the next piece.
-      collar.scale.set(TRACK_HALF * 2 + 0.9, 0.5, 3.6);
-      collar.position.set(0, -0.32, end * (len / 2 - 0.2));
-      collar.receiveShadow = true;
-      group.add(collar);
-    }
 
-    // glowing edge trim
-    for (const side of [-1, 1]) {
-      const trim = new THREE.Mesh(boxGeo, M.rim);
-      trim.scale.set(0.34, 0.16, len);
-      trim.position.set(side * (TRACK_HALF - 0.1), 0.02, 0);
-      group.add(trim);
+    if (!rolling) {
+      const base = new THREE.Mesh(boxGeo, M.base);
+      base.scale.set(TRACK_HALF * 2 + 0.9, 5.2, len + 1.2);
+      base.position.y = -2.62;
+      group.add(base);
 
-      const rail = new THREE.Mesh(boxGeo, M.rail);
-      rail.scale.set(0.36, 0.2, len);
-      rail.position.set(side * (TRACK_HALF + 0.18), 1.02, 0);
-      group.add(rail);
+      // Seam collars: a lip under each end that slides over the next piece, so
+      // the deck never shows a slit or a step where two sections meet.
+      for (const end of [-1, 1]) {
+        const collar = new THREE.Mesh(boxGeo, pathMat);
+        // Wider than before, so it reaches past the joint and covers the lip of
+        // a bend, cave mouth or cable platform that starts on the next piece.
+        collar.scale.set(TRACK_HALF * 2 + 0.9, 0.5, 3.6);
+        collar.position.set(0, -0.32, end * (len / 2 - 0.2));
+        collar.receiveShadow = true;
+        group.add(collar);
+      }
+
+      // glowing edge trim
+      for (const side of [-1, 1]) {
+        const trim = new THREE.Mesh(boxGeo, M.rim);
+        trim.scale.set(0.34, 0.16, len);
+        trim.position.set(side * (TRACK_HALF - 0.1), 0.02, 0);
+        group.add(trim);
+        const rail = new THREE.Mesh(boxGeo, M.rail);
+        rail.scale.set(0.36, 0.2, len);
+        rail.position.set(side * (TRACK_HALF + 0.18), 1.02, 0);
+        group.add(rail);
+      }
     }
 
     // The glowing rim that makes every platform read like a neon slope.
-    if (mode !== 'cliff') this.addPlatformGlow(group, len);
+    // A run's deck is plain: the side glow and its halo sprites read as
+    // clutter over the track, so only the cliff course keeps its rim light.
+    if (mode === 'cliff') this.addPlatformGlow(group, len);
 
-    // Raised color rails and bright lane guides make the three routes readable at speed.
-    for (const edge of [-1, 1]) {
-      const curb = new THREE.Mesh(boxGeo, M.pathEdge);
-      curb.scale.set(0.16, 0.06, len - 0.4);
-      curb.position.set(edge * TRACK_HALF * 0.9, 0.065, 0);
-      group.add(curb);
-    }
-
-    for (const laneEdge of [-LANE_W / 2, LANE_W / 2]) {
-      // A soft dark strip under each line, so it reads on any floor picture.
-      const under = new THREE.Mesh(boxGeo, laneUnderMat);
-      under.scale.set(1, 0.03, len - 0.6);
-      // Sits well above the rolling-rush tiles, so the dark band is never
-      // buried in them. The line then rides above the band.
-      under.position.set(laneEdge, 0.2, 0);
-      group.add(under);
-      const line = new THREE.Mesh(boxGeo, M.lane);
-      line.scale.set(0.32, 0.04, len - 0.6);
-      line.position.set(laneEdge, 0.24, 0);
-      group.add(line);
-    }
-
-
-    // balustrade posts
-    const step = 8.5;
-    for (let z = -len / 2 + 2; z < len / 2 - 1; z += step) {
-      for (const side of [-1, 1]) {
-        const post = new THREE.Mesh(boxGeo, M.rail);
-        post.scale.set(0.5, 1.05, 0.5);
-        post.position.set(side * (TRACK_HALF + 0.18), 0.5, z);
-        post.castShadow = true;
-        group.add(post);
-        const cap = new THREE.Mesh(boxGeo, M.rim);
-        cap.scale.set(0.62, 0.1, 0.62);
-        cap.position.set(side * (TRACK_HALF + 0.18), 1.08, z);
-        group.add(cap);
+    if (!rolling) {
+      // Raised color rails and bright lane guides make the three routes readable at speed.
+      for (const edge of [-1, 1]) {
+        const curb = new THREE.Mesh(boxGeo, M.pathEdge);
+        curb.scale.set(0.16, 0.06, len - 0.4);
+        curb.position.set(edge * TRACK_HALF * 0.9, 0.065, 0);
+        group.add(curb);
       }
-    }
 
-    // stone seams
-    for (let z = -len / 2 + 3; z < len / 2 - 2; z += 5.2) {
-      const seam = new THREE.Mesh(boxGeo, M.seam);
-      seam.scale.set(TRACK_HALF * 1.42, 0.025, 0.08);
-      seam.position.set(0, 0.04, z);
-      group.add(seam);
-    }
+      for (const laneEdge of [-LANE_W / 2, LANE_W / 2]) {
+        // A soft dark strip under each line, so it reads on any floor picture.
+        const under = new THREE.Mesh(boxGeo, laneUnderMat);
+        under.scale.set(1, 0.03, len - 0.6);
+        // Sits well above the rolling-rush tiles, so the dark band is never
+        // buried in them. The line then rides above the band.
+        under.position.set(laneEdge, 0.2, 0);
+        group.add(under);
+        const line = new THREE.Mesh(boxGeo, M.lane);
+        line.scale.set(0.32, 0.04, len - 0.6);
+        line.position.set(laneEdge, 0.24, 0);
+        group.add(line);
+      }
 
-    // braziers
-    for (let z = -len / 2 + 6; z < len / 2 - 4; z += 18) {
-      for (const side of [-1, 1]) {
-        if (Math.random() < 0.35) continue;
-        const post = new THREE.Mesh(cylGeo, M.statueDark);
-        post.scale.set(0.22, 1.35, 0.22);
-        post.position.set(side * (TRACK_HALF - 0.42), 0.67, z);
-        group.add(post);
-        const bowl = new THREE.Mesh(cylGeo, M.rail);
-        bowl.scale.set(0.34, 0.16, 0.34);
-        bowl.position.set(side * (TRACK_HALF - 0.42), 1.4, z);
-        group.add(bowl);
-        const flame = new THREE.Mesh(coneGeo, M.flame);
-        flame.scale.set(0.3, 0.5, 0.3);
-        flame.position.set(side * (TRACK_HALF - 0.42), 1.68, z);
-        group.add(flame);
-        const lamp = new THREE.Mesh(lampGeo, M.fire);
-        lamp.position.set(side * (TRACK_HALF - 0.42), 1.52, z);
-        group.add(lamp);
+      // balustrade posts
+      const step = 8.5;
+      for (let z = -len / 2 + 2; z < len / 2 - 1; z += step) {
+        for (const side of [-1, 1]) {
+          const post = new THREE.Mesh(boxGeo, M.rail);
+          post.scale.set(0.5, 1.05, 0.5);
+          post.position.set(side * (TRACK_HALF + 0.18), 0.5, z);
+          post.castShadow = true;
+          group.add(post);
+          const cap = new THREE.Mesh(boxGeo, M.rim);
+          cap.scale.set(0.62, 0.1, 0.62);
+          cap.position.set(side * (TRACK_HALF + 0.18), 1.08, z);
+          group.add(cap);
+        }
+      }
+
+      // stone seams
+      for (let z = -len / 2 + 3; z < len / 2 - 2; z += 5.2) {
+        const seam = new THREE.Mesh(boxGeo, M.seam);
+        seam.scale.set(TRACK_HALF * 1.42, 0.025, 0.08);
+        seam.position.set(0, 0.04, z);
+        group.add(seam);
+      }
+
+      // braziers
+      for (let z = -len / 2 + 6; z < len / 2 - 4; z += 18) {
+        for (const side of [-1, 1]) {
+          if (Math.random() < 0.35) continue;
+          const post = new THREE.Mesh(cylGeo, M.statueDark);
+          post.scale.set(0.22, 1.35, 0.22);
+          post.position.set(side * (TRACK_HALF - 0.42), 0.67, z);
+          group.add(post);
+          const bowl = new THREE.Mesh(cylGeo, M.rail);
+          bowl.scale.set(0.34, 0.16, 0.34);
+          bowl.position.set(side * (TRACK_HALF - 0.42), 1.4, z);
+          group.add(bowl);
+          const flame = new THREE.Mesh(coneGeo, M.flame);
+          flame.scale.set(0.3, 0.5, 0.3);
+          flame.position.set(side * (TRACK_HALF - 0.42), 1.68, z);
+          group.add(flame);
+          const lamp = new THREE.Mesh(lampGeo, M.fire);
+          lamp.position.set(side * (TRACK_HALF - 0.42), 1.52, z);
+          group.add(lamp);
+        }
       }
     }
 
@@ -4044,9 +4440,9 @@ export class World {
       group,
       scenery: new THREE.Group(),
       biomeIndex: this.biomeIndex,
-      floorGeo,
       floorMat,
       pathMat,
+      skin: sectionSkin,
       skinName: sectionSkin?.name || '',
     };
     group.add(piece.scenery);
@@ -4120,16 +4516,12 @@ export class World {
       platform.receiveShadow = true;
       platform.castShadow = true;
       group.add(platform);
-      for (let z = localZ(start) - 1; z > localZ(end); z -= 9.6) {
-        const row = Math.floor((localZ(start) - z) / 9.6);
-        for (let lane = -1; lane <= 1; lane++) {
-          const tile = new THREE.Mesh(boxGeo, this.rushTileMaterial(row, lane));
-          tile.scale.set(LANE_W - 0.1, 0.07, 9.2);
-          tile.position.set(lane * LANE_W, height + 0.045, z);
-          tile.receiveShadow = true;
-          group.add(tile);
-        }
-      }
+      // One quiet tile deck on the plateau, not a row of lane tiles.
+      const deck = new THREE.Mesh(boxGeo, this.deckMaterial(null));
+      deck.scale.set(TRACK_HALF * 2, 0.07, length - 0.4);
+      deck.position.set(0, height + 0.045, localZ((start + end) / 2));
+      deck.receiveShadow = true;
+      group.add(deck);
     };
     addPlatform(plateauStart, gapStart);
     addPlatform(gapEnd, plateauEnd);
@@ -4689,7 +5081,7 @@ export class World {
   /** Daisies, blossom clumps and pale pebbles along the meadow trail. */
   buildMeadowFlowers(piece) {
     const scenery = piece.scenery;
-    const flowers = Math.max(6, Math.round(piece.len / 3.2));
+    const flowers = Math.max(3, Math.round(piece.len / 12));
     for (let i = 0; i < flowers; i++) {
       const z = rand(-piece.len / 2 + 1.5, piece.len / 2 - 1.5);
       const side = Math.random() < 0.5 ? -1 : 1;
@@ -4739,39 +5131,30 @@ export class World {
     scenery.clear();
     scenery.scale.setScalar(1);
     if (piece.roller) return;
-    // Soft light orbs among the roadside props, so the scenery glows too.
-    if (this.glowSpriteMat.map) {
-      for (let z = -piece.len / 2 + 6; z < piece.len / 2 - 4; z += 16) {
-        for (const side of [-1, 1]) {
-          if (Math.random() < 0.45) continue;
-          const halo = new THREE.Sprite(this.glowSpriteMat);
-          const size = rand(2.4, 4.8);
-          halo.scale.set(size, size, 1);
-          halo.position.set(
-            side * rand(TRACK_HALF + 2.4, TRACK_HALF + 9),
-            rand(0.9, 3.6),
-            z + rand(-2, 2)
-          );
-          scenery.add(halo);
-        }
-      }
+    // Rolling levels wear the candy dream art: frosting platforms piled with
+    // sweets, cotton-candy trees and icing hills beside the road.
+    if (this.courseMode === 'rolling') {
+      piece.waterSurfaces = [];
+      piece.waterRipples = [];
+      piece.waterfalls = [];
+      scenery.userData.windMeshes = [];
+      decorateDreamPiece(scenery, piece.len || 40, piece.id || 0, this.dreamArt || 'candy');
+      piece.biomeIndex = this.biomeIndex;
+      return;
     }
+    // Each roadside prop is one draw call, and the wider deck shows more of
+    // them. Everything here is see-through except the cottages, so only a
+    // few are kept: the deck, the track and the team get the draw budget.
     // Every road gets the same dressing: rings over the deck, timber gates and
     // cottages at the roadside, so no realm ever feels like an empty strip.
+    // The hoops over the trail are gone: at runner height they filled the
+    // screen and hid the road. Gates, cottages and rings on the sides stay.
     const cavey = piece.mode === 'cave';
-    if (piece.mode !== 'zip' && piece.mode !== 'cart' && piece.mode !== 'water') {
-      const ringCount = piece.len > 30 ? 2 : 1;
-      for (let i = 0; i < ringCount; i++) {
-        const at = piece.s0 + 8 + ((piece.len - 16) * (i + 0.5)) / ringCount + rand(-2.4, 2.4);
-        this.addDecoRing(at, pick(['stone', 'stone', 'stone', 'rose', 'violet', 'gold', 'crystal']), cavey);
-      }
-    }
-    if (!cavey && piece.type === 'straight' && piece.len > 26 && Math.random() < 0.5) {
+    if (!cavey && piece.type === 'straight' && piece.len > 26 && Math.random() < 0.12) {
       this.addWoodArch(piece.s0 + rand(9, piece.len - 9));
     }
     this.addPlanProps(piece);
-    this.addRoadsideHomes(piece);
-    if (this.grassy && piece.mode !== 'cliff') this.buildMeadowFlowers(piece);
+    if (this.grassy && piece.mode !== 'cliff' && Math.random() < 0.18) this.buildMeadowFlowers(piece);
     piece.waterSurfaces = [];
     piece.waterRipples = [];
     piece.waterfalls = [];
@@ -4785,6 +5168,8 @@ export class World {
       'lagoonlace', 'peachparfait', 'mintmeridian', 'violetvortex',
       'rosereef', 'lemonlane', 'frostfern', 'amberautumn', 'pearlpier',
       'glitterswirl', 'iridescent', 'candymoon', 'candyfloss',
+      'starglitter', 'gummystars', 'fruitparade', 'woolcosmos',
+      'mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud',
     ];
     scenery.userData.windMeshes = [];
     if (layeredBiomes.includes(this.biome.id)) {
@@ -4878,6 +5263,10 @@ export class World {
       this.addChocoDistrict(scenery, piece.len);
     } else if (this.biome.id === 'luckygalaxy') {
       this.addCharmCastle(scenery, piece.len);
+    } else if (this.biome.id === 'pastelcloudway') {
+      // From the pastel sky level file: knitted castles on cloud banks beside
+      // the road, the moon, the sun, ringed planets and a wide rainbow.
+      this.addPastelCloudTown(scenery, piece.len);
     } else if (this.isCandyBiome()) {
       this.addCandyTown(scenery, piece.len);
     } else {
@@ -5253,15 +5642,14 @@ export class World {
       'lagoonlace', 'peachparfait', 'mintmeridian', 'violetvortex',
       'rosereef', 'lemonlane', 'frostfern', 'amberautumn', 'pearlpier',
       'glitterswirl', 'iridescent', 'candymoon', 'candyfloss',
+      'starglitter', 'gummystars', 'fruitparade', 'woolcosmos',
+      'mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud',
       ];
       const landmarkBand = Math.floor((z + piece.len / 2) / 14);
-      if (signatureBiomes.includes(this.biome.id) && landmarkBand % 2 === 0) {
+      if (this.courseMode !== 'rolling' && signatureBiomes.includes(this.biome.id) && landmarkBand % 2 === 0) {
         this.addBiomeLandmark(scenery, x, z, side);
         this.addBiomeLandmark(scenery, -x, z + rand(-1.6, 1.6), -side);
       }
-      // Every realm now hangs a soft glow ring over the road, in its own
-      // crystal colour, so no level is left without a glow of its own.
-      if (landmarkBand % 3 === 0) this.addRealmGlowRing(scenery, z + 4);
     }
     if (this.courseMode === 'rolling') scenery.scale.setScalar(1.22);
     piece.biomeIndex = this.biomeIndex;
@@ -5494,6 +5882,90 @@ export class World {
    * Candy architecture: chocolate-bar buildings of different heights, striped
    * peppermint walls between them and chocolate-trunk trees with candy canopies.
    */
+  /**
+   * Pastel Cloudway town, from pastel_sky_level.json: a knitted castle on a
+   * bank of cloud on each side, a knitted crescent moon and a petal sun high
+   * over the road, and pastel rings and planets in the sky. Every prop is
+   * baked into one merged mesh per material, so the cost is a few calls.
+   */
+  addPastelCloudTown(scenery, len) {
+    const buckets = new Map();
+    const tmpMatrix = new THREE.Matrix4();
+    const tmpPos = new THREE.Vector3();
+    const tmpQuat = new THREE.Quaternion();
+    const tmpScale = new THREE.Vector3();
+    const add = (geometry, material, position, scale, rot = null) => {
+      let bucket = buckets.get(material.uuid);
+      if (!bucket) buckets.set(material.uuid, (bucket = { material, geos: [] }));
+      let geo = geometry.clone();
+      if (geo.index) {
+        const flat = geo.toNonIndexed();
+        geo.dispose();
+        geo = flat;
+      }
+      tmpPos.set(position[0], position[1], position[2]);
+      if (rot) tmpQuat.setFromEuler(rot);
+      else tmpQuat.set(0, 0, 0, 1);
+      tmpScale.set(scale[0], scale[1], scale[2]);
+      geo.applyMatrix4(tmpMatrix.compose(tmpPos, tmpQuat, tmpScale));
+      bucket.geos.push(geo);
+    };
+    // One castle on a cloud bank per stretch, left then right, so the road is
+    // never crowded but a castle is always near.
+    let flip = Math.random() < 0.5 ? 1 : -1;
+    for (let z = -len / 2 + 20; z < len / 2 - 16; z += rand(52, 70)) {
+      const side = flip;
+      flip = -flip;
+      const x = side * (TRACK_HALF + rand(9, 12));
+      const y = rand(3.6, 5.4);
+      const scale = rand(2.2, 2.8);
+      // The bank of cloud it floats on.
+      for (let i = 0; i < 5; i++) {
+        add(foliageGeo, i % 2 ? M.cloud : M.candyCloud,
+          [x + rand(-3.2, 3.2), y - 1.6 + rand(-0.3, 0.3), z + rand(-2.2, 2.2)],
+          [rand(1.5, 2.3), rand(0.8, 1.1), rand(1.4, 2.0)]);
+      }
+      // Keep and four towers in mint, sky and pink, with dome roofs.
+      add(boxGeo, M.candyCream, [x, y + scale * 0.55, z], [scale * 1.5, scale * 1.1, scale * 1.5]);
+      add(boxGeo, M.candyCloud, [x, y + scale * 1.12, z], [scale * 1.6, scale * 0.12, scale * 1.6]);
+      const towerMats = [M.candyCloud, M.crystal, M.candy, M.cotton];
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+        const tx = x + Math.cos(a) * scale * 0.72;
+        const tz = z + Math.sin(a) * scale * 0.72;
+        const th = scale * rand(1.1, 1.7);
+        add(cylGeo, towerMats[i], [tx, y + th * 0.5, tz], [scale * 0.24, th, scale * 0.24]);
+        add(coneGeo, i % 2 ? M.candy : M.gold, [tx, y + th + scale * 0.22, tz], [scale * 0.36, scale * 0.5, scale * 0.36]);
+      }
+      // A rainbow flag on the tallest tower.
+      add(cylGeo, M.candyCream, [x, y + scale * 1.9, z], [0.04, scale * 0.6, 0.04]);
+      add(boxGeo, M.candy, [x + scale * 0.16, y + scale * 2.12, z], [scale * 0.3, scale * 0.16, 0.05]);
+    }
+    // A short lollipop and a candy cane post on the road edge, at a few points.
+    for (let z = -len / 2 + 12; z < len / 2 - 8; z += rand(26, 40)) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      const x = side * (TRACK_HALF + rand(2.6, 4.2));
+      if (Math.random() < 0.5) {
+        add(cylGeo, M.candyCream, [x, 0.8, z], [0.07, 1.6, 0.07]);
+        add(ringGeo, M.candy, [x, 1.85, z], [0.62, 0.62, 0.3], new THREE.Euler(0, 0, 0));
+        add(ringGeo, M.candyCream, [x, 1.85, z], [0.3, 0.3, 0.32]);
+      } else {
+        add(cylGeo, M.candyCream, [x, 0.7, z], [0.12, 1.4, 0.12]);
+        add(cylGeo, M.candy, [x, 0.95, z], [0.13, 0.2, 0.13]);
+        add(cylGeo, M.candy, [x, 0.45, z], [0.13, 0.2, 0.13]);
+      }
+    }
+    for (const { material, geos } of buckets.values()) {
+      const merged = mergeGeometries(geos, false);
+      for (const geo of geos) geo.dispose();
+      if (!merged) continue;
+      const mesh = new THREE.Mesh(merged, material);
+      mesh.userData.town = true;
+      scenery.add(mesh);
+      scenery.userData.townGeos.push(merged);
+    }
+  }
+
   addCandyTown(scenery, len) {
     // Everything is baked into one merged mesh per material, so a whole town
     // chunk costs a handful of draw calls instead of a hundred.
@@ -5695,7 +6167,21 @@ export class World {
   addCaneTreehouse(scenery, x, z) {
     const deckY = rand(3.0, 4.2);
     const [stripe, base] = this.caneColours();
-    // The cane it sits in.
+    const cream = M.candyCream;
+    const pink = new THREE.MeshStandardMaterial({ color: 0xffa8da, roughness: 0.5, emissive: 0x5a2548, emissiveIntensity: 0.32 });
+    const wafer = new THREE.MeshStandardMaterial({ color: 0xd79a5c, roughness: 0.72 });
+    const lit = new THREE.MeshStandardMaterial({ color: 0xfff0bd, emissive: 0xffb347, emissiveIntensity: 1.35, roughness: 0.4 });
+    const add = (geometry, material, lx, ly, lz, sx, sy, sz, rx = 0, ry = 0, rz = 0) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(x + lx, ly, z + lz);
+      mesh.scale.set(sx, sy, sz);
+      mesh.rotation.set(rx, ry, rz);
+      mesh.castShadow = true;
+      mesh.name = 'treehouse';
+      scenery.add(mesh);
+      return mesh;
+    };
+    // The candy cane it sits in.
     const cane = new THREE.Mesh(candyCaneGeometry(stripe, base), candyCaneMaterial);
     cane.scale.setScalar(Math.max(1.1, deckY / 5.4));
     cane.position.set(x, -0.35, z);
@@ -5703,68 +6189,51 @@ export class World {
     cane.castShadow = true;
     cane.name = 'treehouse';
     scenery.add(cane);
-    // Deck.
-    const deck = new THREE.Mesh(boxGeo, M.candyCream);
-    deck.scale.set(2.7, 0.2, 2.5);
-    deck.position.set(x, deckY, z);
-    deck.castShadow = true;
-    deck.receiveShadow = true;
-    deck.name = 'treehouse';
-    scenery.add(deck);
-    // Peppermint railing around three sides of the deck.
-    for (const [rx, rz, rw, rd] of [[0, 1.2, 2.7, 0.12], [-1.3, 0, 0.12, 2.5], [1.3, 0, 0.12, 2.5]]) {
-      const rail = new THREE.Mesh(boxGeo, M.candy);
-      rail.scale.set(rw, 0.62, rd);
-      rail.position.set(x + rx, deckY + 0.4, z + rz);
-      rail.name = 'treehouse';
-      scenery.add(rail);
+    // Deck with icing edges and drips.
+    add(boxGeo, cream, 0, deckY, 0, 2.7, 0.2, 2.5);
+    for (const [rx, rz, rw, rd] of [[0, 1.3, 2.86, 0.18], [0, -1.3, 2.86, 0.18], [-1.39, 0, 0.18, 2.78], [1.39, 0, 0.18, 2.78]]) {
+      add(boxGeo, pink, rx, deckY - 0.02, rz, rw, 0.3, rd);
     }
-    // Cabin with a cream body and a striped candy roof.
-    const cabin = new THREE.Mesh(boxGeo, M.candyCream);
-    cabin.scale.set(1.9, 1.45, 1.75);
-    cabin.position.set(x, deckY + 0.82, z);
-    cabin.castShadow = true;
-    cabin.name = 'treehouse';
-    scenery.add(cabin);
-    const band = new THREE.Mesh(boxGeo, M.candy);
-    band.scale.set(1.98, 0.16, 1.83);
-    band.position.set(x, deckY + 1.42, z);
-    band.name = 'treehouse';
-    scenery.add(band);
-    const roof = new THREE.Mesh(coneGeo, Math.random() < 0.5 ? M.candy : M.gumdrop);
-    roof.scale.set(1.65, 1.15, 1.55);
-    roof.position.set(x, deckY + 2.12, z);
-    roof.rotation.y = Math.PI / 4;
-    roof.castShadow = true;
-    roof.name = 'treehouse';
-    scenery.add(roof);
-    // Warm windows facing the track, plus a candy finial.
+    for (let i = 0; i < 7; i += 1) {
+      add(icoGeo, pink, -1.05 + i * 0.35, deckY - 0.3, 1.36, 0.11, 0.16 + (i % 3) * 0.04, 0.11);
+    }
+    // Cream railings with pink posts on three sides.
+    for (const [rx, rz, rw, rd] of [[0, 1.2, 2.7, 0.1], [-1.3, 0, 0.1, 2.5], [1.3, 0, 0.1, 2.5]]) {
+      add(boxGeo, cream, rx, deckY + 0.68, rz, rw, 0.1, rd);
+      add(boxGeo, cream, rx, deckY + 0.36, rz, rw, 0.08, rd);
+    }
+    for (const [rx, rz] of [[-1.3, 1.2], [0, 1.2], [1.3, 1.2], [-1.3, -1.2], [1.3, -1.2]]) {
+      add(cylGeo, pink, rx, deckY + 0.42, rz, 0.16, 0.84, 0.16);
+      add(icoGeo, M.gold, rx, deckY + 0.9, rz, 0.13, 0.13, 0.13);
+    }
+    // Cabin: warm walls, a pink corner trim and a soft wafer roof.
+    add(boxGeo, cream, 0, deckY + 0.82, 0, 1.9, 1.45, 1.75);
+    add(boxGeo, cream, 0, deckY + 0.2, 0, 2.02, 0.16, 1.87);
+    add(boxGeo, pink, 0, deckY + 1.44, 0, 2.04, 0.16, 1.89);
+    add(coneGeo, M.candy, 0, deckY + 2.12, 0, 1.75, 1.2, 1.65, 0, Math.PI / 4, 0);
+    add(coneGeo, pink, 0, deckY + 2.02, 0, 1.84, 0.4, 1.74, 0, Math.PI / 4, 0);
+    add(icoGeo, M.gumdrop, 0, deckY + 2.78, 0, 0.26, 0.3, 0.26);
+    // Warm framed windows facing the track, with a flower box.
     for (const wx of [-0.46, 0.46]) {
-      const window = new THREE.Mesh(boxGeo, M.neon);
-      window.scale.set(0.5, 0.55, 0.08);
-      window.position.set(x + wx, deckY + 0.95, z + 0.9);
-      window.name = 'treehouse';
-      scenery.add(window);
+      add(boxGeo, cream, wx, deckY + 0.95, 0.88, 0.58, 0.62, 0.08);
+      add(boxGeo, lit, wx, deckY + 0.95, 0.93, 0.42, 0.46, 0.06);
+      add(boxGeo, wafer, wx, deckY + 0.95, 0.97, 0.05, 0.46, 0.04);
+      add(boxGeo, wafer, wx, deckY + 0.95, 0.97, 0.42, 0.05, 0.04);
     }
-    const finial = new THREE.Mesh(icoGeo, M.gumdrop);
-    finial.scale.setScalar(0.26);
-    finial.position.set(x, deckY + 2.78, z);
-    finial.name = 'treehouse';
-    scenery.add(finial);
+    add(boxGeo, pink, 0, deckY + 0.53, 0.96, 1.34, 0.14, 0.22);
+    for (let i = 0; i < 4; i += 1) {
+      add(icoGeo, i % 2 ? M.gumdrop : cream, -0.45 + i * 0.3, deckY + 0.64, 0.97, 0.1, 0.1, 0.1);
+    }
+    // A little lantern hanging by the ladder.
+    add(boxGeo, cream, 1.42, deckY + 0.58, 0.85, 0.55, 0.07, 0.07);
+    add(cylGeo, M.gold, 1.66, deckY + 0.38, 0.85, 0.04, 0.34, 0.04);
+    add(icoGeo, lit, 1.66, deckY + 0.14, 0.85, 0.2, 0.24, 0.2);
     // A ladder from the deck down to the forest floor.
     for (const side of [-1, 1]) {
-      const rail = new THREE.Mesh(cylGeo, M.candyCream);
-      rail.scale.set(0.06, deckY, 0.06);
-      rail.position.set(x + 0.95 + side * 0.22, deckY * 0.5, z - 0.9);
-      rail.name = 'treehouse';
-      scenery.add(rail);
+      add(cylGeo, cream, 0.95 + side * 0.22, deckY * 0.5, -0.9, 0.07, deckY, 0.07);
     }
-    for (let i = 0; i < 5; i++) {
-      const rung = new THREE.Mesh(boxGeo, M.candy);
-      rung.scale.set(0.5, 0.07, 0.07);
-      rung.position.set(x + 0.95, 0.55 + i * (deckY * 0.17), z - 0.9);
-      rung.name = 'treehouse';
-      scenery.add(rung);
+    for (let i = 0; i < 5; i += 1) {
+      add(boxGeo, pink, 0.95, 0.55 + i * (deckY * 0.17), -0.9, 0.5, 0.07, 0.07);
     }
   }
 
@@ -5798,6 +6267,9 @@ export class World {
 
   /** A wide glow ring over the road, painted with the realm's crystal colour. */
   addRealmGlowRing(parent, z) {
+    // Kept for old saves only. No piece calls it now: the rings stacked up
+    // into a white dome over the road.
+    return;
     const color = new THREE.Color(this.biome?.crystal || '#ffffff');
     const outer = new THREE.MeshBasicMaterial({
       color: color.clone().lerp(new THREE.Color(0xffffff), 0.45),
@@ -5823,6 +6295,171 @@ export class World {
     halo.position.set(0, 4.6, z);
     halo.rotation.x = -0.12;
     parent.add(halo);
+  }
+
+  /** One small pastel prop for the side of the road. */
+  addPastelProp(scenery, x, z, side) {
+    const roll = Math.random();
+    const g = new THREE.Group();
+    if (roll < 0.3) {
+      // A lollipop: a white stick and a swirl disc, like the page's candy trees.
+      const stick = new THREE.Mesh(cylGeo, M.candyCream);
+      stick.scale.set(0.08, 2.6, 0.08);
+      stick.position.y = 1.3;
+      const head = new THREE.Mesh(cylGeo, pastelSwirlMat);
+      head.scale.set(0.95, 0.14, 0.95);
+      head.rotation.x = Math.PI / 2;
+      head.position.y = 2.7;
+      g.add(stick, head);
+    } else if (roll < 0.55) {
+      // A candy cane: a striped post with a hooked top.
+      const post = new THREE.Mesh(cylGeo, M.candyCream);
+      post.scale.set(0.14, 2.4, 0.14);
+      post.position.y = 1.2;
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 8, 16, Math.PI), M.candy);
+      hook.position.set(0.42, 2.4, 0);
+      g.add(post, hook);
+    } else if (roll < 0.8) {
+      // A smiling star, floating over the road.
+      const star = new THREE.Mesh(pastelStarGeo, M.gold);
+      star.scale.setScalar(0.9);
+      star.position.y = 2.6;
+      g.add(star);
+    } else {
+      // A cloud puff with a little face, like the page's smiling clouds.
+      for (const [dx, dy, dz, r] of [[0, 0.2, 0, 0.7], [-0.6, 0, 0.05, 0.5], [0.6, 0, 0.05, 0.5]]) {
+        const puff = new THREE.Mesh(foliageGeo, M.candyCloud || M.cloud);
+        puff.scale.setScalar(r);
+        puff.position.set(dx, 2.2 + dy, dz);
+        g.add(puff);
+      }
+    }
+    g.position.set(x, 0, z);
+    g.rotation.y = rand(0, Math.PI * 2);
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    scenery.add(g);
+  }
+
+  /**
+   * The pastel page sky, built in 3D over a rolling road: a wide rainbow arc,
+   * a crocheted sun and moon, two ringed planets and shooting stars with
+   * rainbow tails. The group follows the runner, so the sky never runs out.
+   */
+  buildPastelSky(scene) {
+    const art = this.dreamArt || 'candy';
+    if (this.pastelSkyGroup && this.dreamSkyArt && this.dreamSkyArt !== art) {
+      scene.remove(this.pastelSkyGroup);
+      this.pastelSkyGroup = null;
+      this.dreamSkyUpdate = null;
+    }
+    if (this.pastelSkyGroup) return this.pastelSkyGroup;
+    const sky = buildDreamSky(art);
+    scene.add(sky.group);
+    this.pastelSkyGroup = sky.group;
+    this.dreamSkyUpdate = sky.update;
+    this.dreamSkyArt = art;
+    return sky.group;
+  }
+
+  buildPastelSkyLegacy(scene) {
+    if (this.pastelSkyGroup) return this.pastelSkyGroup;
+    const group = new THREE.Group();
+    // A wide pastel rainbow, low on the horizon and straight ahead.
+    const rainbow = new THREE.Group();
+    PASTEL_RAINBOW.forEach((color, i) => {
+      const arc = new THREE.Mesh(
+        new THREE.TorusGeometry(58 - i * 2.2, 1.2, 10, 64, Math.PI),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.7, fog: false })
+      );
+      rainbow.add(arc);
+    });
+    rainbow.position.set(0, 8, -104);
+    group.add(rainbow);
+    // Crocheted sun on the right, with a ring of petals.
+    const sun = new THREE.Group();
+    sun.add(new THREE.Mesh(new THREE.SphereGeometry(4.6, 24, 20), yarnSunMat));
+    for (let i = 0; i < 12; i += 1) {
+      const a = (i / 12) * Math.PI * 2;
+      const petal = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 10), yarnSunMat);
+      petal.position.set(Math.cos(a) * 4.7, Math.sin(a) * 4.7, 0);
+      sun.add(petal);
+    }
+    sun.position.set(19, 33, -92);
+    group.add(sun);
+    // A crocheted crescent moon with a pink bow, on the left.
+    const moon = new THREE.Group();
+    for (let i = 0; i <= 12; i += 1) {
+      const frac = i / 12;
+      const ang = (frac - 0.5) * Math.PI * 1.2;
+      const seg = new THREE.Mesh(new THREE.SphereGeometry(2.1 * Math.sin(frac * Math.PI) + 0.5, 12, 10), yarnMoonMat);
+      seg.position.set(-Math.cos(ang) * 3.8 + 2.2, Math.sin(ang) * 4.6, 0);
+      moon.add(seg);
+    }
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1.4, 8), M.candy);
+    bow.rotation.z = -Math.PI / 2;
+    bow.position.set(-0.6, -2.2, 1.6);
+    moon.add(bow);
+    moon.position.set(-19, 33, -90);
+    group.add(moon);
+    // Two ringed pastel planets.
+    for (const [px, py, ring] of [[-27, 21, 0xa6e1ff], [28, 22, 0xffc8e2]]) {
+      const planet = new THREE.Mesh(new THREE.SphereGeometry(2.8, 20, 16), yarnPlanetMat);
+      planet.position.set(px, py, -80);
+      const band = new THREE.Mesh(
+        new THREE.RingGeometry(3.7, 5.4, 32),
+        new THREE.MeshBasicMaterial({ color: ring, side: THREE.DoubleSide, transparent: true, opacity: 0.8, fog: false })
+      );
+      band.position.copy(planet.position);
+      band.rotation.set(Math.PI * 0.42, 0.22, 0);
+      group.add(planet, band);
+    }
+    // Shooting stars with three rainbow tails.
+    this.pastelStars = [];
+    for (const [sx, sy, dir] of [[-11, 39, 1], [31, 17, -1]]) {
+      const star = new THREE.Group();
+      const head = new THREE.Mesh(pastelStarGeo, new THREE.MeshBasicMaterial({ color: 0xffe484, fog: false }));
+      head.scale.setScalar(1.8);
+      star.add(head);
+      [0xff9ec7, 0xfff08a, 0x9ce2ff].forEach((color, idx) => {
+        const tail = new THREE.Mesh(
+          new THREE.BoxGeometry(5.4, 0.34, 0.18),
+          new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, fog: false })
+        );
+        tail.position.set(dir * 3.2, (idx - 1) * 0.4, -0.12);
+        tail.rotation.z = dir * -0.18;
+        star.add(tail);
+      });
+      star.position.set(sx, sy, -92);
+      group.add(star);
+      this.pastelStars.push({ mesh: star, baseX: sx, baseY: sy, phase: Math.random() * 6 });
+    }
+    group.userData.fog = false;
+    scene.add(group);
+    this.pastelSkyGroup = group;
+    this.pastelSun = sun;
+    this.pastelMoon = moon;
+    return group;
+  }
+
+  /** Keep the pastel sky ahead of the runner, so it never slides out of view. */
+  stepPastelSky(time, ahead) {
+    const group = this.pastelSkyGroup;
+    if (!group) return;
+    group.position.set(ahead.x, 0, ahead.z);
+    group.rotation.y = -ahead.yaw;
+    if (this.dreamSkyUpdate) this.dreamSkyUpdate(time);
+  }
+
+  stepPastelSkyLegacy(time, ahead) {
+    const group = this.pastelSkyGroup;
+    if (!group) return;
+    group.position.set(ahead.x, 0, ahead.z);
+    group.rotation.y = -ahead.yaw;
+    this.pastelMoon.position.y = 33 + Math.sin(time * 1.5) * 0.6;
+    for (const s of this.pastelStars || []) {
+      s.mesh.position.y = s.baseY + Math.sin(time * 1.8 + s.phase) * 0.7;
+      s.mesh.position.x = s.baseX + Math.cos(time * 1.1 + s.phase) * 0.9;
+    }
   }
 
   addBiomeLandmark(scenery, x, z, side) {
@@ -6308,7 +6945,9 @@ export class World {
           [x + rand(-3, 3), rand(0.6, 1.6), z + rand(-2, 2)], [0.16, 0.16, 0.16]);
       }
     } else if (['rosereef', 'lemonlane', 'frostfern', 'amberautumn', 'pearlpier',
-      'glitterswirl', 'iridescent', 'candymoon', 'candyfloss'].includes(id)) {
+      'glitterswirl', 'iridescent', 'candymoon', 'candyfloss',
+      'starglitter', 'gummystars', 'fruitparade', 'woolcosmos',
+      'mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud'].includes(id)) {
       // The five newer levels share one landmark: an arch of shards over a
       // bright pod, with small lanterns drifting around it.
       for (const s of [-1, 1]) {
@@ -6475,6 +7114,25 @@ export class World {
    * Six ring lights rebuilt each time a level starts. The rings run hot pink
    * to electric cyan, like a neon night sky, and never fade to white.
    */
+  /**
+   * Put one of the player's coat pictures on the floor, or take it off again
+   * with an empty name. The next level entry then wears it.
+   */
+  setPlayerCoat(name) {
+    const id = name ? `coat-${name}` : '';
+    const skin = id ? this.groundSkins.find((s) => s.name === id) : null;
+    this.playerCoatSkin = skin || null;
+    if (skin) {
+      this.grassMaterial.map = skin.tex;
+      this.grassMaterial.color.set(0xffffff);
+    } else if (this.biomeSkin) {
+      this.grassMaterial.map = this.skinTexture(this.biomeSkin);
+      this.grassMaterial.color.set(0xffffff);
+    }
+    this.grassMaterial.needsUpdate = true;
+    return null;
+  }
+
   makeRingPalette() {
     for (const mat of this.ringPalette || []) mat.dispose();
     this.ringPalette = [];
@@ -6598,13 +7256,7 @@ export class World {
       const post = new THREE.Mesh(boxGeo, M.woodDark);
       post.scale.set(0.5, 4.4, 0.5);
       post.position.set(dir * (TRACK_HALF + 0.6), 2.2, 0);
-      post.castShadow = true;
       arch.add(post);
-      const brace = new THREE.Mesh(boxGeo, M.wood);
-      brace.scale.set(1.35, 0.24, 0.3);
-      brace.position.set(dir * (TRACK_HALF + 0.02), 4.0, 0);
-      brace.rotation.z = dir * 0.62;
-      arch.add(brace);
     }
     const beam = new THREE.Mesh(boxGeo, M.wood);
     beam.scale.set(span, 0.36, 0.6);
@@ -6616,18 +7268,11 @@ export class World {
     deck.position.y = 4.82;
     deck.castShadow = true;
     arch.add(deck);
-    for (const side of [-1, 1]) {
-      const rail = new THREE.Mesh(boxGeo, M.wood);
-      rail.scale.set(span - 0.6, 0.16, 0.16);
-      rail.position.set(0, 5.2, side * 1.32);
-      arch.add(rail);
-      for (const dir of [-1, 1]) {
-        const post = new THREE.Mesh(boxGeo, M.wood);
-        post.scale.set(0.16, 0.7, 0.16);
-        post.position.set(dir * (span / 2 - 0.4), 5.05, side * 1.32);
-        arch.add(post);
-      }
-    }
+    // One rail across the deck, not two rows of posts: fewer draw calls.
+    const rail = new THREE.Mesh(boxGeo, M.wood);
+    rail.scale.set(span - 0.6, 0.16, 0.16);
+    rail.position.set(0, 5.2, 0);
+    arch.add(rail);
     arch.updateMatrixWorld(true);
     piece.group.updateMatrixWorld(true);
     piece.group.attach(arch);
@@ -6641,7 +7286,7 @@ export class World {
     for (const side of [-1, 1]) {
       let s = piece.s0 + rand(8, 15);
       while (s < piece.s1 - 8) {
-        if (Math.random() > 0.25) {
+        if (Math.random() > 0.55) {
           const frame = this.frameAt(s);
           const off = TRACK_HALF + rand(5.4, 9.5);
           const x = frame.x + frame.right[0] * off * side;
@@ -6682,7 +7327,7 @@ export class World {
           piece.group.updateMatrixWorld(true);
           piece.group.attach(g);
         }
-        s += rand(16, 26);
+        s += rand(22, 34);
       }
     }
   }
@@ -6976,8 +7621,7 @@ export class World {
         this.addPickup('gem', s0 + (len * (i + 0.5)) / 3, lane, 0.95);
       }
     }
-    // A hoop standing in the turn, so bends have the same rings as the runs.
-    this.addDecoRing(s0 + len * 0.52, pick(['stone', 'stone', 'rose', 'violet', 'crystal']));
+    // Bends stay clear of hoops too, so the view round a corner stays open.
   }
 
   /** Place the written items that fall on this piece of road. */
@@ -6985,12 +7629,26 @@ export class World {
     const plan = this.plan;
     if (!plan) return;
     while (this.planCursor < plan.length && plan[this.planCursor].s < piece.s0 - 0.5) this.planCursor += 1;
+    // A clean course: the recent rows are remembered, so a hurdle never sits
+    // close to the last one and the runner always has room to land and react.
+    if (!this.cleanCursor || this.cleanPlan !== plan) {
+      this.cleanPlan = plan;
+      this.cleanCursor = 0;
+      this.cleanLast = { s: -Infinity, lanes: new Set() };
+    }
     for (let i = this.planCursor; i < plan.length; i += 1) {
       const item = plan[i];
       if (item.s > piece.s1 - 0.5) break;
       if (item.s < piece.s0 + 0.6) continue;
       const kind = PLAN_OBSTACLES[item.type];
       if (!kind) continue;
+      if (kind !== 'gem') {
+        const near = item.s - this.cleanLast.s < 12;
+        if (near && this.cleanLast.lanes.has(item.lane - 1)) continue;
+        if (!near) this.cleanLast.lanes = new Set();
+        this.cleanLast.s = Math.max(this.cleanLast.s, item.s);
+        this.cleanLast.lanes.add(item.lane - 1);
+      }
       const lane = item.lane - 1;
       if (item.type === 'g') this.addPickup('gem', item.s, lane, 1.0);
       else {
@@ -6999,6 +7657,7 @@ export class World {
         // the eye, but keep the jump height the same so the hurdle stays fair.
         if (o?.mesh) {
           if (item.type === 'h') o.mesh.scale.set(1.3, 1.16, 1.3);
+          else if (item.type === 'c') o.mesh.scale.set(1.3, 1.0, 1.3);
           else if (item.type === 'f') o.mesh.scale.setScalar(1.3);
           else o.mesh.scale.set(1.26, 1.2, 1.26);
         }
@@ -7070,16 +7729,16 @@ export class World {
       }
     }
 
-    if (this.biome.id === 'spaghetti' && p.mode === 'run' && this.nextMeatball < p.s1) {
+    if (this.biome.id === 'spaghetti' && p.mode === 'run' && !this.plan && this.nextMeatball < p.s1) {
       let at = Math.max(this.nextMeatball, p.s0 + 11);
       while (at < p.s1 - 4) {
         this.addObstacle('meatball', at, pick([-1, 0, 1]));
-        at += rand(16, 23);
+        at += rand(40, 55);
       }
       this.nextMeatball = at;
     }
 
-    if (p.mode === 'run' && this.nextBounce < p.s1) {
+    if (p.mode === 'run' && !this.plan && this.nextBounce < p.s1) {
       const at = Math.max(this.nextBounce, p.s0 + 12);
       if (at < p.s1 - 8) {
         const lane = pick([-1, 0, 1]);
@@ -7090,7 +7749,7 @@ export class World {
       }
     }
 
-    if (p.mode === 'run' && this.nextPetal < p.s1) {
+    if (p.mode === 'run' && !this.plan && this.nextPetal < p.s1) {
       const at = Math.max(this.nextPetal, p.s0 + 16);
       if (at < p.s1 - 10) {
         this.addObstacle('petal', at, pick([-1, 0, 1]));
@@ -7143,7 +7802,7 @@ export class World {
     }
 
     if (p.mode === 'water') {
-      const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5).slice(0, 2);
+      const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5).slice(0, 1);
       for (const lane of lanes) this.addObstacle('boulder', p.s0 + p.len * 0.55, lane);
       const lane = pick([-1, 0, 1]);
       for (let i = 0; i < 7; i++) this.addPickup('coin', p.s0 + 8 + i * 2.2, lane, 0.8);
@@ -7153,9 +7812,13 @@ export class World {
 
     // A written level keeps its own course: no patterned rows on top of it.
     if (this.courseMode === 'rolling' && !this.plan) {
-      this.populateRollingPatterns(p, usableStart, usableEnd);
+      // The pastel road: one candy-cloud hazard a row, a clear lane beside it,
+      // and a line of coins down the open lane.
+      this.populatePastelRows(p, usableStart, usableEnd);
     } else if (!this.plan) {
-      if (!this.plan && p.s0 > 110 && Math.random() < 0.3 + difficulty * 0.16) {
+      // One hazard row per piece at most, and only on the longer pieces: the
+      // map stays open so the runner sees a clear way through every stretch.
+      if (!this.plan && p.s0 > 110 && usableEnd - usableStart > 24 && Math.random() < 0.22 + difficulty * 0.04) {
         const candyHazards = ['candy', 'donut', 'chocolate', 'lollipop', 'gummy', 'chocolatelava'].includes(this.biome.id);
         // Chocolate realms roll chocolate balls: they splat and slide you.
         const chocolateBalls = this.biome.id === 'chocolate' || this.biome.id === 'chocolatelava';
@@ -7171,7 +7834,7 @@ export class World {
         this.addObstacleGroup(kind, rand(usableStart + 2, usableEnd - 2));
       }
 
-      if (!this.plan && p.s0 > 1200 && Math.random() < 0.13) {
+      if (!this.plan && p.s0 > 1200 && Math.random() < 0.06) {
         const at = rand(usableStart, usableEnd);
         const candyHazards = ['candy', 'donut', 'chocolate', 'lollipop', 'gummy', 'chocolatelava'].includes(this.biome.id);
         const chocolateBalls = this.biome.id === 'chocolate' || this.biome.id === 'chocolatelava';
@@ -7238,7 +7901,7 @@ export class World {
       const at = Math.max(usableStart, this.nextTreeSlide);
       if (at < usableEnd - 8) {
         this.addTreehouseSlide(at);
-        this.nextTreeSlide = at + rand(420, 520);
+        this.nextTreeSlide = at + rand(240, 300);
       }
     }
 
@@ -7256,8 +7919,8 @@ export class World {
   populateRollingPatterns(piece, usableStart, usableEnd) {
     if (piece.s0 > 90 && usableEnd - usableStart >= 5) {
       const rows = [piece.s0 + 10];
-      // Only the longest pieces get a second hazard row.
-      if (piece.len >= 46) rows.push(piece.s1 - 10);
+      // One row of hazards a piece. Only the longest rolls get a second.
+      if (piece.len >= 90) rows.push(piece.s1 - 10);
       const hazardsByBiome = {
         candy: ['gummyBear', 'gumball', 'gumdrop', 'bounceGumdrop', 'bounceLollipop', 'bridge'],
         donut: ['gummyBear', 'gumball', 'gumdrop', 'bounceGumball', 'bounceLollipop', 'bridge'],
@@ -7297,7 +7960,8 @@ export class World {
         if (selectedHazard === 'bridge') {
           this.addObstacle('bridge', at, null);
         } else {
-          for (const lane of lanes.slice(1)) this.addObstacle(selectedHazard, at, lane);
+          // One blocked lane a row: the other two stay open.
+          this.addObstacle(selectedHazard, at, lanes[1]);
         }
         for (let i = 0; i < 4; i++) {
           this.addPickup('coin', at + 1.8 + i * 1.85, safeLane, 0.8);
@@ -7324,7 +7988,7 @@ export class World {
       const at = Math.max(usableStart, this.nextTreeSlide);
       if (at < usableEnd - 8) {
         this.addTreehouseSlide(at);
-        this.nextTreeSlide = at + rand(420, 520);
+        this.nextTreeSlide = at + rand(240, 300);
       }
     }
 
@@ -7335,6 +7999,29 @@ export class World {
         const tier = roll < 0.62 ? 'common' : roll < 0.88 ? 'rare' : roll < 0.97 ? 'epic' : 'legendary';
         this.addPickup('egg', at, pick([-1, 0, 1]), 1.05, 'magnet', tier);
         this.nextEgg = at + rand(150, 240);
+      }
+    }
+  }
+
+  /**
+   * The pastel road from the plan: a hurdle, a duck bar, a citrus slice or a
+   * smiling cloud in one lane, the other two lanes open, and coins down the
+   * open lane. No pits, no fire, no walls.
+   */
+  populatePastelRows(p, usableStart, usableEnd) {
+    const first = Math.max(usableStart, 26);
+    if (usableEnd - first < 12) return;
+    const gap = 15;
+    for (let at = first + rand(0, 6); at < usableEnd - 4; at += gap) {
+      const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
+      this.addObstacle(pick(PASTEL_HAZARDS), at, lanes[1]);
+      const safe = lanes[0];
+      // A rainbow pad now and then in the open lane, else a line of coins.
+      if (Math.random() < 0.22) {
+        this.addObstacle('bounceRainbowPad', at, safe);
+      } else {
+        for (let i = 0; i < 4; i++) this.addPickup('coin', at + 1.6 + i * 1.85, safe, 0.8);
+        if (Math.random() < 0.25) this.addPickup('gem', at + 4.2, safe, 0.95);
       }
     }
   }
@@ -7367,21 +8054,21 @@ export class World {
       this.addObstacle('pit', at, null);
       return;
     }
-    if (kind === 'hurdle' || kind === 'caneHurdle' || kind === 'fire' || kind === 'spikes') {
-      if (Math.random() < 0.55) {
-        this.addObstacle(kind, at, pick([-1, 0, 1]));
-      } else {
-        if (kind === 'hurdle' || kind === 'caneHurdle') this.addObstacle(kind, at, null);
-        else {
-          for (const lane of [-1, 0, 1]) this.addObstacle(kind, at, lane);
-        }
-      }
+    // A candy cane bar is a duck gate: one lane only, so a runner in the air
+    // never meets it, and never over all three lanes.
+    if (kind === 'caneBar') {
+      this.addObstacle(kind, at, pick([-1, 0, 1]));
       return;
     }
-    // tall blockers: one or two lanes, never all three
-    const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
-    const count = Math.random() < 0.2 + Math.min(0.18, at / 4000) ? 2 : 1;
-    for (let i = 0; i < count; i++) this.addObstacle(kind, at, lanes[i]);
+    if (kind === 'hurdle' || kind === 'caneHurdle' || kind === 'fire' || kind === 'spikes') {
+      // A low hurdle across the deck or one lane of it; never a wall of fire
+      // or spikes over all three lanes, which reads as a dead end.
+      if ((kind === 'hurdle' || kind === 'caneHurdle') && Math.random() < 0.4) this.addObstacle(kind, at, null);
+      else this.addObstacle(kind, at, pick([-1, 0, 1]));
+      return;
+    }
+    // Tall blockers fill one lane only, so two lanes always stay open.
+    this.addObstacle(kind, at, pick([-1, 0, 1]));
   }
 
   addObstacle(kind, s, lane) {
@@ -7602,6 +8289,23 @@ export class World {
         portal.scale.set(0.82, 1.08, 0.2);
         portal.position.set(0, 0.85, 0);
         g.add(portal);
+      }
+      // A gold landing rim and corner studs, so a bounce pad is easy to pick
+      // out from the other track props at speed.
+      if (kind !== 'bouncePortal') {
+        const halo = new THREE.Mesh(ringGeo, M.gold);
+        halo.rotation.x = Math.PI / 2;
+        halo.scale.set(width * 0.86, 2.45, 0.8);
+        halo.position.y = 0.14;
+        g.add(halo);
+        for (const side of [-1, 1]) {
+          for (const front of [-1, 1]) {
+            const stud = new THREE.Mesh(gemGeo, M.candyCream);
+            stud.scale.set(0.26, 0.3, 0.26);
+            stud.position.set(side * width * 0.4, 0.24, front * 1.22);
+            g.add(stud);
+          }
+        }
       }
     } else if (kind === 'branch') {
       height = 0.4;
@@ -8246,49 +8950,126 @@ export class World {
       return mat;
     };
     if (kind === 'catapult') {
-      // A wooden A-frame with a long arm that throws you forward. The arm is
-      // the shape you see first: one bold diagonal, not a post.
+      // Candy-land catapult: wafer base with icing, striped candy-cane frame,
+      // a waffle throwing arm and a big frosting basket.
+      const base = new THREE.Mesh(boxGeo, M.wood);
+      base.scale.set(3.5, 0.26, 2.1);
+      base.position.y = 0.2;
+      base.castShadow = true;
+      group.add(base);
+      const icing = new THREE.Mesh(boxGeo, M.candyCream);
+      icing.scale.set(3.72, 0.16, 2.32);
+      icing.position.y = 0.36;
+      group.add(icing);
       for (const side of [-1, 1]) {
-        const post = new THREE.Mesh(cylGeo, wall(M.wood, 'cat-post', 2.14, 2.7));
-        post.scale.set(0.34, 2.7, 0.34);
-        post.position.set(side * 1.0, 1.35, 0);
-        post.rotation.z = side * 0.18;
-        group.add(post);
+        // Candy-striped A-frame legs.
+        for (let i = 0; i < 5; i += 1) {
+          const seg = new THREE.Mesh(cylGeo, i % 2 ? M.candyCream : M.candy);
+          seg.scale.set(0.36, 0.54, 0.36);
+          seg.position.set(side * (1.0 + i * 0.07), 0.68 + i * 0.52, 0);
+          seg.rotation.z = side * 0.18;
+          seg.castShadow = i === 0;
+          group.add(seg);
+        }
+        const cap = new THREE.Mesh(icoGeo, M.gold);
+        cap.scale.set(0.34, 0.34, 0.34);
+        cap.position.set(side * 1.3, 3.25, 0);
+        group.add(cap);
+        // Frosting drops on the base corners.
+        const sweet = new THREE.Mesh(icoGeo, side > 0 ? M.gumdrop : M.candyCream);
+        sweet.scale.set(0.3, 0.3, 0.3);
+        sweet.position.set(side * 1.55, 0.55, 0.78);
+        group.add(sweet);
       }
-      const arm = new THREE.Mesh(boxGeo, wall(M.woodDark, 'cat-arm', 3.0, 0.44));
-      arm.scale.set(3.0, 0.3, 0.44);
-      arm.position.set(0.52, 2.75, 0);
+      // Waffle arm with a gold band and a star tip.
+      const arm = new THREE.Mesh(boxGeo, M.woodDark);
+      arm.scale.set(3.3, 0.32, 0.5);
+      arm.position.set(0.55, 2.85, 0);
       arm.rotation.z = 0.34;
+      arm.castShadow = true;
       group.add(arm);
+      const armBand = new THREE.Mesh(ringGeo, M.gold);
+      armBand.scale.set(0.8, 0.56, 0.55);
+      armBand.position.set(1.5, 3.6, 0);
+      armBand.rotation.z = 0.34;
+      group.add(armBand);
+      // Frosting basket with gumdrop sweets.
       const basket = new THREE.Mesh(icoGeo, M.candy);
-      basket.scale.set(1.05, 0.7, 0.9);
-      basket.position.set(1.85, 3.25, 0);
+      basket.scale.set(1.25, 0.86, 1.1);
+      basket.position.set(1.95, 3.35, 0);
+      basket.castShadow = true;
       group.add(basket);
+      const rim = new THREE.Mesh(ringGeo, M.candyCream);
+      rim.scale.set(1.55, 1.35, 0.9);
+      rim.position.set(1.95, 3.62, 0.05);
+      rim.rotation.x = Math.PI / 2;
+      group.add(rim);
+      for (const [dx, col] of [[-0.35, M.gumdrop], [0.05, M.gold], [0.42, M.crystal]]) {
+        const sweet = new THREE.Mesh(icoGeo, col);
+        sweet.scale.set(0.42, 0.42, 0.42);
+        sweet.position.set(1.95 + dx, 3.9, 0.12);
+        group.add(sweet);
+      }
     } else if (kind === 'bungee') {
-      // The tall one: a thin grey mast with a fat pink loop hanging in front,
-      // so you pick it out by height and a big ring, not by a post.
-      const pole = new THREE.Mesh(cylGeo, wall(M.metal, 'bungee-pole', 1.51, 5.0));
-      pole.scale.set(0.24, 5.0, 0.24);
-      pole.position.set(0, 2.5, 0.75);
+      // The tall one: a giant candy-cane pole with a lollipop swirl on top and
+      // a fat pink spring loop hanging in front, so it reads from far back.
+      const poleBase = new THREE.Mesh(cylGeo, M.candyCream);
+      poleBase.scale.set(0.72, 0.5, 0.72);
+      poleBase.position.set(0, 0.45, 0.75);
+      group.add(poleBase);
+      const pole = new THREE.Mesh(cylGeo, M.candy);
+      pole.scale.set(0.28, 5.4, 0.28);
+      pole.position.set(0, 2.9, 0.75);
+      pole.castShadow = true;
       group.add(pole);
-      // Candy hoops up the mast: the pole reads as a pole, not a grey stick.
-      for (const up of [1.3, 2.6, 3.9]) {
-        const hoop = new THREE.Mesh(ringGeo, M.candy);
-        hoop.scale.set(0.55, 0.55, 0.3);
+      // Candy stripes up the mast.
+      for (let i = 0; i < 9; i += 1) {
+        const hoop = new THREE.Mesh(ringGeo, i % 2 ? M.candyCream : M.gold);
+        hoop.scale.set(0.68, 0.68, 0.34);
         hoop.rotation.x = Math.PI / 2;
-        hoop.position.set(0, up, 0.75);
+        hoop.position.set(0, 0.9 + i * 0.56, 0.75);
         group.add(hoop);
       }
+      // Lollipop swirl at the top.
+      const lolli = new THREE.Mesh(ringGeo, M.candyCream);
+      lolli.scale.set(1.55, 1.55, 0.5);
+      lolli.position.set(0, 6.1, 0.75);
+      group.add(lolli);
+      const swirl = new THREE.Mesh(ringGeo, M.gold);
+      swirl.scale.set(0.92, 0.92, 0.42);
+      swirl.position.set(0, 6.1, 0.82);
+      group.add(swirl);
+      // Fat pink spring loop with cream coils.
       const band = new THREE.Mesh(ringGeo, M.candy);
-      band.scale.set(1.55, 2.2, 1.0);
-      band.position.set(0, 2.4, 0.35);
+      band.scale.set(1.9, 2.6, 1.15);
+      band.position.set(0, 2.55, 0.35);
       band.rotation.x = Math.PI / 2;
       group.add(band);
+      for (const up of [1.55, 2.45, 3.35]) {
+        const coil = new THREE.Mesh(ringGeo, M.candyCream);
+        coil.scale.set(1.86, 2.54, 0.34);
+        coil.position.set(0, up, 0.38);
+        coil.rotation.x = Math.PI / 2;
+        group.add(coil);
+      }
+      // Wafer launch pad with frosting rim, sprinkles and stars.
+      const padBase = new THREE.Mesh(cylGeo, M.woodDark);
+      padBase.scale.set(1.9, 0.2, 1.9);
+      padBase.position.y = 0.12;
+      padBase.castShadow = true;
+      group.add(padBase);
       const pad = new THREE.Mesh(ringGeo, M.candyCream);
-      pad.scale.set(1.7, 1.7, 0.5);
+      pad.scale.set(3.4, 3.4, 0.95);
       pad.rotation.x = -Math.PI / 2;
-      pad.position.y = 0.12;
+      pad.position.y = 0.24;
       group.add(pad);
+      for (let i = 0; i < 6; i += 1) {
+        const a = (i / 6) * Math.PI * 2;
+        const bead = new THREE.Mesh(gemGeo, i % 2 ? M.gold : M.candy);
+        bead.scale.set(0.32, 0.32, 0.32);
+        bead.position.set(Math.cos(a) * 1.28, 0.42, Math.sin(a) * 1.28);
+        group.add(bead);
+      }
     } else {
       // The fat one: a wide candy barrel with a gold mouth, low and stubby.
       const base = new THREE.Mesh(cylGeo, wall(M.candy, 'cannon-base', 7.85, 0.4));
@@ -8313,6 +9094,23 @@ export class World {
       band2.rotation.x = -Math.PI / 2.55;
       band2.position.set(0, 1.05, 0.05);
       group.add(band2);
+      // Two gold candy wheels, so the cannon reads as a real launcher.
+      for (const side of [-1, 1]) {
+        const wheel = new THREE.Mesh(ringGeo, M.gold);
+        wheel.scale.set(0.72, 0.72, 0.34);
+        wheel.rotation.y = Math.PI / 2;
+        wheel.position.set(side * 1.1, 0.56, 0.2);
+        group.add(wheel);
+        const hub = new THREE.Mesh(icoGeo, M.candy);
+        hub.scale.set(0.42, 0.42, 0.42);
+        hub.position.set(side * 1.14, 0.56, 0.2);
+        group.add(hub);
+      }
+      // A gold star on the muzzle, so the mouth is clear from the track.
+      const star = new THREE.Mesh(gemGeo, M.gold);
+      star.scale.set(0.32, 0.4, 0.32);
+      star.position.set(0, 2.62, -0.86);
+      group.add(star);
     }
     // A floating marker over each launcher: one shape per kind, so you can
     // tell them apart from far back before the shape of the prop reads.
@@ -8560,6 +9358,39 @@ export class World {
         glow.scale.setScalar(1.9);
         mesh.add(glow);
       }
+    } else if (kind === 'mystery') {
+      // A mystery box: a gift box with a ribbon, slowly turning on the spot.
+      mesh = new THREE.Group();
+      const shell = new THREE.Mesh(
+        boxGeo,
+        new THREE.MeshStandardMaterial({ color: 0xb08bff, emissive: 0x5a3fc0, emissiveIntensity: 0.4, roughness: 0.45 })
+      );
+      shell.scale.setScalar(0.72);
+      mesh.add(shell);
+      const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xffd34a, emissive: 0xffa31c, emissiveIntensity: 0.7, metalness: 0.4, roughness: 0.3 });
+      for (const [sx, sy, sz] of [[0.78, 0.16, 0.78], [0.16, 0.78, 0.78], [0.78, 0.78, 0.16]]) {
+        const band = new THREE.Mesh(boxGeo, ribbonMat);
+        band.scale.set(sx, sy, sz);
+        mesh.add(band);
+      }
+      const lid = new THREE.Mesh(boxGeo, ribbonMat);
+      lid.scale.set(0.86, 0.1, 0.86);
+      lid.position.y = 0.4;
+      mesh.add(lid);
+      if (this.tex.sparkle) {
+        const glow = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: this.tex.sparkle,
+            color: 0xd6c0ff,
+            transparent: true,
+            opacity: 0.85,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          })
+        );
+        glow.scale.setScalar(2.2);
+        mesh.add(glow);
+      }
     } else {
       const color = POWER_COLORS[powerKind] || 0xffffff;
       mesh = new THREE.Group();
@@ -8794,7 +9625,7 @@ export class World {
     const skin = this.treehouseSkin ? this.treehouseSkin() : null;
     const lightColor = this.gates.length % 2 || !skin
       ? (skin ? skin.shellGlow : 0x2fe6ff)
-      : skin.door.color.getHex();
+      : skin.doorHex;
     const veilMat = new THREE.MeshBasicMaterial({
       color: new THREE.Color(lightColor),
       transparent: true,
@@ -8857,6 +9688,14 @@ export class World {
 
   animate(dt, t) {
     this.time = t;
+    // The candy dream sky (moon, stars, glowing rainbows) shows on every level.
+    if ((!this.pastelSkyGroup || this.dreamSkyArt !== (this.dreamArt || 'candy')) && this.scene) this.buildPastelSky(this.scene);
+    if (this.pastelSkyGroup) {
+      // The sky stays just ahead of the runner, facing the camera.
+      const ahead = this.pointAt(Math.min(this.total - 4, this.playerS + 140), 0, 0);
+      const frame = this.frameAt(Math.min(this.total - 4, this.playerS + 140));
+      this.stepPastelSky(t, { x: ahead.x, z: ahead.z, yaw: frame.yaw });
+    }
     const near = this.playerS;
     // Rings light up as the Puffle passes through them.
     let ringHit = 0;
@@ -8915,6 +9754,15 @@ export class World {
     }
     this.animateBridges(dt);
     this.animateGates(dt, t);
+    // Bounce pads squash on contact and spring back to shape.
+    for (const o of this.obstacles) {
+      if (!o.bounceAnim) continue;
+      o.bounceAnim = Math.max(0, o.bounceAnim - dt);
+      const k = 1 - o.bounceAnim / 0.5;
+      const wob = Math.exp(-k * 4.2) * Math.cos(k * 15);
+      o.mesh.scale.set(1 + wob * 0.16, 1 - wob * 0.48, 1 + wob * 0.16);
+      if (o.bounceAnim === 0) o.mesh.scale.set(1, 1, 1);
+    }
     if (this.melt) {
       const under = this.frameAt(this.playerS);
       this.melt.position.x = under.x;

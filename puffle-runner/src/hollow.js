@@ -5,6 +5,8 @@
  * Everything the collection book, the codex and the run pull from.
  */
 
+import { CANDY_CHARACTERS } from './candyCharacters.js';
+
 /* ── palette helper (shared by the 3D puffle and the card portrait) ── */
 
 export function vivid(hex, { sat = 0.32, dark = 0.025 } = {}) {
@@ -101,206 +103,323 @@ export function hslHex(hex, dh = 0, ds = 0, dl = 0) {
 /* ── puffle types ─────────────────────────────────────────────── */
 
 export const TYPES = [
-  { id: 'candy', name: 'Candy Puffle', element: 'Sugar', accessory: 'petal', skill: 'Coin Burst',
+  { id: 'candy', name: 'Candy Puffle', element: 'Sugar', accessory: 'petal', skill: 'Coin Burst', ability: 'rainbow',
     blurb: 'A walking sweet shop. Smells of strawberry fizz.',
+    puffleModel: '',
+    style: { id: 'candycoat', name: 'Candy Floss Coat', pattern: 'candyfur', scale: 1.3, strength: 0.9 },
+    patternColors: ['#ff9ed8', '#ffc6ec', '#c6b8ff', '#9fd8ff'],
     pal: { a: '#ffd9ea', b: '#ff6fae', fluff: '#ffa8d0', belly: '#fff5fb', cheek: '#ff5f97', iris: '#c93f78', crystal: '#ffd36e', aura: '#ffb3d9' } },
-  { id: 'radioactive', name: 'Radioactive Puffle', element: 'Toxin', accessory: 'leaf', skill: 'Toxic Nova',
+  { id: 'radioactive', name: 'Radioactive Puffle', element: 'Toxin', accessory: 'leaf', skill: 'Toxic Nova', ability: 'electric',
     blurb: 'Glows gently. Do not lick. It has strong opinions about licking.',
+    puffleModel: '',
+    style: { id: 'slimecoat', name: 'Slime Coat', pattern: 'gummy', scale: 1.3, strength: 0.95 },
+    patternColors: ['#3f8f1a', '#7ef02a', '#b6ff4a', '#e8ffb0'],
     pal: { a: '#e6ffb0', b: '#7ce02a', fluff: '#b6f45c', belly: '#f6ffe0', cheek: '#ffb03c', iris: '#4f8f1a', crystal: '#c6ff4a', aura: '#b6ff6a' } },
-  { id: 'crystal', name: 'Crystal Puffle', element: 'Prism', accessory: 'crown', skill: 'Crystal Vision',
+  { id: 'crystal', name: 'Crystal Puffle', element: 'Prism', accessory: 'crown', skill: 'Crystal Vision', ability: 'rainbow',
     blurb: 'Chimes when the light hits its crown.',
+    puffleModel: '',
+    style: { id: 'crystalcoat', name: 'Crystal Facets', pattern: 'sunburst', scale: 1.4, strength: 0.9 },
+    patternColors: ['#5a2f9a', '#8f4fd0', '#c6a8ff', '#e8d8ff'],
     pal: { a: '#eaf6ff', b: '#6fd0ff', fluff: '#a8e6ff', belly: '#ffffff', cheek: '#ffa3d0', iris: '#2f8fc4', crystal: '#c6a8ff', aura: '#9fe4ff' } },
-  { id: 'shadow', name: 'Shadow Puffle', element: 'Umbra', accessory: 'crescent', skill: 'Speed Dash',
+  { id: 'shadow', name: 'Shadow Puffle', element: 'Umbra', accessory: 'crescent', skill: 'Speed Dash', ability: 'shadow',
     blurb: 'Steps between one heartbeat and the next.',
     pal: { a: '#6f5a9c', b: '#241a45', fluff: '#6a55a8', belly: '#2a1d4d', cheek: '#ff7fb0', iris: '#ffd6a8', crystal: '#9d7bff', aura: '#8a6ad6' } },
-  { id: 'celestial', name: 'Celestial Puffle', element: 'Star', accessory: 'halo', skill: 'Celestial Flight',
+  { id: 'celestial', name: 'Celestial Puffle', element: 'Star', accessory: 'halo', skill: 'Celestial Flight', ability: 'rainbow',
     blurb: 'Carries a little of every sky it has crossed.',
     pal: { a: '#fffbe0', b: '#ffd15c', fluff: '#ffe9a0', belly: '#fffdf0', cheek: '#ff9f6a', iris: '#c98a12', crystal: '#fff3a8', aura: '#ffe066' } },
-  { id: 'nature', name: 'Nature Puffle', element: 'Bloom', accessory: 'leaf', skill: 'Air Glide',
+  { id: 'nature', name: 'Nature Puffle', element: 'Bloom', accessory: 'leaf', skill: 'Air Glide', ability: 'nature',
     blurb: 'Flowers open when it laughs.',
     pal: { a: '#eaffc9', b: '#63d24a', fluff: '#a8ee7c', belly: '#fbfff0', cheek: '#ff9fc4', iris: '#3f8f3a', crystal: '#9dff7a', aura: '#bfff92' } },
-  { id: 'frost', name: 'Frost Puffle', element: 'Ice', accessory: 'ice', skill: 'Frost Shield',
+  { id: 'frost', name: 'Frost Puffle', element: 'Ice', accessory: 'ice', skill: 'Frost Shield', ability: 'ice',
     blurb: 'Leaves tiny snowprints on warm afternoons.',
     pal: { a: '#eefcff', b: '#8fdcff', fluff: '#c4f0ff', belly: '#ffffff', cheek: '#ffb8e4', iris: '#3f8fc4', crystal: '#a8f0ff', aura: '#c8f4ff' } },
-  { id: 'lava', name: 'Lava Puffle', element: 'Ember', accessory: 'star', skill: 'Magma Dash',
+  { id: 'lava', name: 'Lava Puffle', element: 'Ember', accessory: 'star', skill: 'Magma Dash', ability: 'fire',
     blurb: 'Lava lamps are its lullabies.',
+    puffleModel: '',
+    style: { id: 'lavacoat', name: 'Lava Coat', pattern: 'embervein', scale: 1.3, strength: 0.95 },
+    patternColors: ['#1a0a08', '#5a1a0a', '#ff5a1c', '#ffb02a', '#ffe08a'],
     pal: { a: '#ffe0a8', b: '#ff6a3c', fluff: '#ffa06a', belly: '#ffe9c9', cheek: '#ff4f7a', iris: '#a8341a', crystal: '#ffd36e', aura: '#ff8a4a' } },
-  { id: 'lightning', name: 'Lightning Puffle', element: 'Spark', accessory: 'star', skill: 'Lightning Warp',
+  { id: 'lightning', name: 'Lightning Puffle', element: 'Spark', accessory: 'star', skill: 'Lightning Warp', ability: 'electric',
     blurb: 'Static clings to its fluff on dry days.',
     pal: { a: '#fffbd0', b: '#ffd02a', fluff: '#ffe86a', belly: '#fffdf0', cheek: '#ff7fd0', iris: '#a86a12', crystal: '#fff3a8', aura: '#ffe066' } },
-  { id: 'ocean', name: 'Ocean Puffle', element: 'Tide', accessory: 'leaf', skill: 'Air Glide',
+  { id: 'ocean', name: 'Ocean Puffle', element: 'Tide', accessory: 'seashell', skill: 'Air Glide', ability: 'ice',
     blurb: 'Smells of salt and naps on warm rocks.',
+    puffleModel: '',
+    style: { id: 'oceancoat', name: 'Tide Coat', pattern: 'waves', scale: 1.2, strength: 0.85 },
+    patternColors: ['#0f5a6a', '#1f8fa8', '#3fc0c8', '#8fe8dc'],
     pal: { a: '#d8f6ff', b: '#3fa8e0', fluff: '#8fd8f0', belly: '#f4feff', cheek: '#ffa8c4', iris: '#1f6fa8', crystal: '#c6f6ff', aura: '#8fe8ff' } },
-  { id: 'time', name: 'Time Puffle', element: 'Chronos', accessory: 'halo', skill: 'Celestial Flight',
+  { id: 'time', name: 'Time Puffle', element: 'Chronos', accessory: 'halo', skill: 'Celestial Flight', ability: 'rainbow',
     blurb: 'Always early. Always late. Never on time.',
     pal: { a: '#f0e8ff', b: '#7a6ab0', fluff: '#c6b8e8', belly: '#fbf8ff', cheek: '#ffb3d9', iris: '#5a4a8a', crystal: '#e0d6ff', aura: '#c6b8e8' } },
-  { id: 'cosmic', name: 'Cosmic Puffle', element: 'Cosmos', accessory: 'crescent', skill: 'Star Storm',
+  { id: 'cosmic', name: 'Cosmic Puffle', element: 'Cosmos', accessory: 'crescent', skill: 'Star Storm', ability: 'rainbow',
     blurb: 'Keeps a tiny galaxy in its belly fluff.',
     pal: { a: '#b0a8ff', b: '#2a2a6a', fluff: '#8f8fe0', belly: '#2f2f66', cheek: '#ffb3f0', iris: '#e0d6ff', crystal: '#fff0ff', aura: '#a8a8ff' } },
-  { id: 'dream', name: 'Dream Puffle', element: 'Slumber', accessory: 'crescent', skill: 'Star Storm',
+  { id: 'dream', name: 'Dream Puffle', element: 'Slumber', accessory: 'crescent', skill: 'Star Storm', ability: 'rainbow',
     blurb: 'Half awake, half made of clouds.',
     pal: { a: '#f3e8ff', b: '#b48cff', fluff: '#d8c0ff', belly: '#fdf6ff', cheek: '#ffa8da', iris: '#7a52c9', crystal: '#ffd6ff', aura: '#dfc4ff' } },
-  { id: 'neon', name: 'Neon Puffle', element: 'Spark', accessory: 'prime', skill: 'Lightning Warp',
+  { id: 'neon', name: 'Neon Puffle', element: 'Spark', accessory: 'prime', skill: 'Lightning Warp', ability: 'electric',
     blurb: 'Buzzes at a frequency only parties understand.',
+    puffleModel: '',
+    style: { id: 'neoncoat', name: 'Neon Lines', pattern: 'neonline', scale: 1.2, strength: 0.95 },
+    patternColors: ['#2ff0c8', '#7cf0ff', '#ff6fd8'],
     pal: { a: '#d9fff6', b: '#2ff0c8', fluff: '#8cffe8', belly: '#f2fffd', cheek: '#ff5fb0', iris: '#1f9f8c', crystal: '#ff6fd8', aura: '#5fffd0' } },
-  { id: 'galaxy', name: 'Galaxy Puffle', element: 'Cosmos', accessory: 'star', skill: 'Magnet Aura',
+  { id: 'galaxy', name: 'Galaxy Puffle', element: 'Cosmos', accessory: 'star', skill: 'Magnet Aura', ability: 'rainbow',
     blurb: 'A pocket of night sky with a heartbeat.',
+    puffleModel: '',
+    style: { id: 'galaxycoat', name: 'Galaxy Coat', pattern: 'starfield', scale: 1.2, strength: 0.95 },
+    patternColors: ['#1a0a38', '#3a1f7a', '#7a4fd0', '#c6a8ff', '#ff9ee8'],
     pal: { a: '#8f7ae6', b: '#2e2160', fluff: '#9b82ec', belly: '#342058', cheek: '#ff8fd6', iris: '#c9a8ff', crystal: '#ffd6ff', aura: '#9a7bff' } },
-  { id: 'spirit', name: 'Spirit Puffle', element: 'Soul', accessory: 'halo', skill: 'Double Jump',
+  { id: 'spirit', name: 'Spirit Puffle', element: 'Soul', accessory: 'halo', skill: 'Double Jump', ability: 'ice',
     blurb: 'Guards the gateways between hollows.',
+    puffleModel: '',
+    style: { id: 'mistcoat', name: 'Mist Coat', pattern: 'mist', scale: 1.1, strength: 0.8 },
+    patternColors: ['#e8f8ff', '#ffffff', '#c8ecff'],
     pal: { a: '#ffffff', b: '#c8b6ff', fluff: '#e4d8ff', belly: '#ffffff', cheek: '#ffb3d9', iris: '#7a5fd6', crystal: '#d9c6ff', aura: '#cbb6ff' } },
-  { id: 'cyber', name: 'Cyber Puffle', element: 'Circuit', accessory: 'prime', skill: 'Speed Dash',
+  { id: 'cyber', name: 'Cyber Puffle', element: 'Circuit', accessory: 'prime', skill: 'Speed Dash', ability: 'electric',
     blurb: 'Runs on bubblegum and bandwidth.',
     pal: { a: '#dff2ff', b: '#5f8fd6', fluff: '#9fc4f0', belly: '#f4f9ff', cheek: '#ff7fd0', iris: '#2f5fc4', crystal: '#6ff0ff', aura: '#8fc8ff' } },
-  { id: 'ancient', name: 'Ancient Puffle', element: 'Rune', accessory: 'antler', skill: 'Hollow Shield',
+  { id: 'ancient', name: 'Ancient Puffle', element: 'Rune', accessory: 'antler', skill: 'Hollow Shield', ability: 'nature',
     blurb: 'Older than the first gate, younger than the first joke.',
     pal: { a: '#ffeccb', b: '#c98a52', fluff: '#e8c08a', belly: '#fff8ec', cheek: '#ff9a8a', iris: '#7a4a2a', crystal: '#5fe6cf', aura: '#ffd9a8' } },
-  { id: 'royal', name: 'Royal Puffle', element: 'Crown', accessory: 'crown', skill: 'Magnet Aura',
+  { id: 'royal', name: 'Royal Puffle', element: 'Crown', accessory: 'crown', skill: 'Magnet Aura', ability: 'rainbow',
     blurb: 'Expects a red carpet. Accepts a golden path.',
     pal: { a: '#fff2c9', b: '#b06ae0', fluff: '#e0b0ff', belly: '#fff8ff', cheek: '#ff7fbf', iris: '#6a2fa0', crystal: '#ffd36e', aura: '#d8a8ff' } },
-  { id: 'redkin', name: 'Redkin', element: 'Harvest', accessory: 'leaf', skill: 'Coin Burst',
+  { id: 'redkin', name: 'Redkin', element: 'Harvest', accessory: 'leaf', skill: 'Coin Burst', ability: 'fire',
     blurb: 'Half pumpkin, half radish, all heart. Rolls like a dream.',
     pal: { a: '#ff9a5a', b: '#d83a22', fluff: '#ffb284', belly: '#fff2dc', cheek: '#ff6f8f', iris: '#9a2a10', crystal: '#ffd36e', aura: '#ffb284' } },
-  { id: 'shark', name: 'Smallfin', element: 'Tide', accessory: 'fin', skill: 'Magnet Aura',
+  { id: 'shark', name: 'Smallfin', element: 'Tide', accessory: 'fin', skill: 'Magnet Aura', ability: 'ice',
     blurb: 'Small but fierce. Smells of salt and ambition.',
     pal: { a: '#b0d8ff', b: '#3a8fd6', fluff: '#8fc4f0', belly: '#e8f4ff', cheek: '#ff8fc4', iris: '#1f6fa8', crystal: '#8ff0ff', aura: '#6fc8ff' } },
-  { id: 'pigeon', name: 'Pigeon', element: 'Wind', accessory: 'wing', skill: 'Air Glide',
+  { id: 'pigeon', name: 'Pigeon', element: 'Wind', accessory: 'wing', skill: 'Air Glide', ability: 'shadow',
     blurb: 'Coos at the moon. Navigates by instinct and breadcrumbs.',
     pal: { a: '#d8d0c8', b: '#8a8078', fluff: '#c0b8b0', belly: '#f0ece8', cheek: '#ff9fc4', iris: '#4a4038', crystal: '#c8c0b8', aura: '#b0a8a0' } },
-  { id: 'dog', name: 'Barkin', element: 'Loyalty', accessory: 'collar', skill: 'Frost Shield',
+  { id: 'dog', name: 'Barkin', element: 'Loyalty', accessory: 'collar', skill: 'Frost Shield', ability: 'nature',
     blurb: 'Loyal to the bone. Fetches stars, crystals, and compliments.',
     pal: { a: '#d4a87a', b: '#8a6038', fluff: '#c49868', belly: '#f0e4d4', cheek: '#ff8fc4', iris: '#5a3818', crystal: '#ffd36e', aura: '#e0b888' } },
-  { id: 'unicorn', name: 'Dreaming', element: 'Dream', accessory: 'horn', skill: 'Celestial Flight',
+  { id: 'unicorn', name: 'Dreaming', element: 'Dream', accessory: 'horn', skill: 'Celestial Flight', ability: 'nature',
     blurb: 'Half awake, half made of rainbows and wishes.',
     pal: { a: '#ffc8e8', b: '#d888ff', fluff: '#e8b0ff', belly: '#fff0fa', cheek: '#ff9fd4', iris: '#8a4fc4', crystal: '#ffd6ff', aura: '#e8c0ff' } },
-  { id: 'skull', name: 'Sugar Skull', element: 'Spirit', accessory: 'skull', skill: 'Toxic Nova',
+  { id: 'skull', name: 'Sugar Skull', element: 'Spirit', accessory: 'skull', skill: 'Toxic Nova', ability: 'shadow',
     blurb: 'Sweet to the bone. Celebrates every day like it is the last.',
     pal: { a: '#ffffff', b: '#ff8fc2', fluff: '#ffc8e0', belly: '#ffffff', cheek: '#ff4f8f', iris: '#c93f78', crystal: '#ffffff', aura: '#ffb3d9' } },
-  { id: 'fox', name: 'Fox Puffle', element: 'Ember', accessory: 'fox', skill: 'Speed Dash',
+  { id: 'fox', name: 'Fox Puffle', element: 'Ember', accessory: 'fox', skill: 'Speed Dash', ability: 'fire',
     blurb: 'A quick little fox with bright ears and a cloud-soft tail.',
     pal: { a: '#ffd7a3', b: '#ec762f', fluff: '#ffad58', belly: '#fff2df', cheek: '#ff8b87', iris: '#703719', crystal: '#ffd36e', aura: '#ff9a52' } },
-  { id: 'bunny', name: 'Bunny Puffle', element: 'Bloom', accessory: 'bunny', skill: 'Double Jump',
+  { id: 'bunny', name: 'Bunny Puffle', element: 'Bloom', accessory: 'bunny', skill: 'Double Jump', ability: 'nature',
     blurb: 'Long-eared, soft-pawed, and always hopping toward a new surprise.',
     pal: { a: '#fff0f8', b: '#df9ccf', fluff: '#f5c2e8', belly: '#fffaff', cheek: '#ff92b8', iris: '#784767', crystal: '#ffd6ff', aura: '#ffc3ec' } },
-  { id: 'bee', name: 'Honeybee Puffle', element: 'Bloom', accessory: 'bee', skill: 'Coin Burst',
+  { id: 'bee', name: 'Honeybee Puffle', element: 'Bloom', accessory: 'bee', skill: 'Coin Burst', ability: 'nature',
     blurb: 'A tiny pollen collector with sunny stripes and fluttery wings.',
     pal: { a: '#fff5ae', b: '#e8a923', fluff: '#ffe36b', belly: '#fffbea', cheek: '#ff9a84', iris: '#68471b', crystal: '#fff3a8', aura: '#ffe04f' } },
-  { id: 'axolotl', name: 'Axolotl Puffle', element: 'Tide', accessory: 'gills', skill: 'Air Glide',
+  { id: 'axolotl', name: 'Axolotl Puffle', element: 'Tide', accessory: 'gills', skill: 'Air Glide', ability: 'ice',
     blurb: 'A smiling lagoon explorer with feathery frills on both sides.',
     pal: { a: '#ffe4ee', b: '#f080a8', fluff: '#ffb4cc', belly: '#fff7fa', cheek: '#ff779e', iris: '#843a68', crystal: '#8ff0ff', aura: '#ffa6d1' } },
-  { id: 'owl', name: 'Owl Puffle', element: 'Wind', accessory: 'owl', skill: 'Celestial Flight',
+  { id: 'owl', name: 'Owl Puffle', element: 'Wind', accessory: 'owl', skill: 'Celestial Flight', ability: 'shadow',
     blurb: 'Keeps watch over the hollow and naps through the sunny bits.',
     pal: { a: '#f6e5c7', b: '#9b6849', fluff: '#d3a578', belly: '#fff5df', cheek: '#e88987', iris: '#513522', crystal: '#ffe27a', aura: '#d8ab78' } },
-  { id: 'raccoon', name: 'Raccoon Puffle', element: 'Moon', accessory: 'raccoon', skill: 'Magnet Aura',
+  { id: 'raccoon', name: 'Raccoon Puffle', element: 'Moon', accessory: 'raccoon', skill: 'Magnet Aura', ability: 'shadow',
     blurb: 'A midnight scavenger with a striped tail and a fondness for shiny things.',
     pal: { a: '#d7e2ee', b: '#68778b', fluff: '#aebccc', belly: '#f7fbff', cheek: '#ff9fc4', iris: '#344153', crystal: '#c6d8ff', aura: '#9aafd0' } },
-  { id: 'turtle', name: 'Turtle Puffle', element: 'Tide', accessory: 'shell', skill: 'Hollow Shield',
+  { id: 'turtle', name: 'Turtle Puffle', element: 'Tide', accessory: 'shell', skill: 'Hollow Shield', ability: 'nature',
     blurb: 'A gentle garden wanderer with a sturdy shell and a patient smile.',
     pal: { a: '#d6f0b0', b: '#5d9c67', fluff: '#9bce83', belly: '#f7f5d9', cheek: '#ff9b9b', iris: '#355d3c', crystal: '#8ff0c0', aura: '#8ed69c' } },
   /* Violet pack: purple animals that can be met in a run, hatched or adopted. */
-  { id: 'violetcat', name: 'Violet Cat Puffle', element: 'Dream', accessory: 'star', skill: 'Star Storm',
+  { id: 'violetcat', name: 'Violet Cat Puffle', element: 'Dream', accessory: 'star', skill: 'Star Storm', ability: 'shadow',
     blurb: 'Purrs in a colour somewhere between lilac and a good idea.',
     pal: { a: '#f3e2ff', b: '#9b5cf0', fluff: '#cba8ff', belly: '#fdf7ff', cheek: '#ff8fc4', iris: '#5f2f9a', crystal: '#d6b0ff', aura: '#b98cff' } },
-  { id: 'plumfrog', name: 'Plum Frog Puffle', element: 'Tide', accessory: 'leaf', skill: 'Air Glide',
+  { id: 'plumfrog', name: 'Plum Frog Puffle', element: 'Tide', accessory: 'leaf', skill: 'Air Glide', ability: 'nature',
     blurb: 'Hops between lily pads it has personally approved.',
     pal: { a: '#e8d4ff', b: '#7a3fb8', fluff: '#b58ce0', belly: '#fbf3ff', cheek: '#ff9fc4', iris: '#4a2170', crystal: '#c39cff', aura: '#a074d6' } },
-  { id: 'lavenderbat', name: 'Lavender Bat Puffle', element: 'Umbra', accessory: 'crescent', skill: 'Speed Dash',
+  { id: 'lavenderbat', name: 'Lavender Bat Puffle', element: 'Umbra', accessory: 'crescent', skill: 'Speed Dash', ability: 'shadow',
     blurb: 'Sleeps upside down and still beats you to the gate.',
     pal: { a: '#ded0ff', b: '#5e3a9c', fluff: '#a68ad6', belly: '#f6efff', cheek: '#ff9ad0', iris: '#3f2168', crystal: '#c6a8ff', aura: '#8f6ad6' } },
-  { id: 'amethystgecko', name: 'Amethyst Gecko Puffle', element: 'Prism', accessory: 'crown', skill: 'Crystal Vision',
+  { id: 'amethystgecko', name: 'Amethyst Gecko Puffle', element: 'Prism', accessory: 'crown', skill: 'Crystal Vision', ability: 'rainbow',
     blurb: 'Sticks to any wall, sparkling the whole way up.',
     pal: { a: '#f0daff', b: '#8f4fd0', fluff: '#c8a0f0', belly: '#fff8ff', cheek: '#ffa0d0', iris: '#552a8a', crystal: '#dcb6ff', aura: '#b07ce8' } },
-  { id: 'orchidmoth', name: 'Orchid Moth Puffle', element: 'Wind', accessory: 'wing', skill: 'Celestial Flight',
+  { id: 'orchidmoth', name: 'Orchid Moth Puffle', element: 'Wind', accessory: 'wing', skill: 'Celestial Flight', ability: 'rainbow',
     blurb: 'Drawn to lanterns, moonlight and anything glittering.',
     pal: { a: '#fbe4ff', b: '#b05ad6', fluff: '#dfa8f0', belly: '#fff6ff', cheek: '#ff9ecb', iris: '#6a2f8a', crystal: '#e6baff', aura: '#cf8ce8' } },
-  { id: 'grapepenguin', name: 'Grape Penguin Puffle', element: 'Ice', accessory: 'ice', skill: 'Frost Shield',
+  { id: 'grapepenguin', name: 'Grape Penguin Puffle', element: 'Ice', accessory: 'ice', skill: 'Frost Shield', ability: 'ice',
     blurb: 'Waddles on ice it makes itself, then slides home.',
     pal: { a: '#ece0ff', b: '#6a45b0', fluff: '#b0a0e8', belly: '#fdfbff', cheek: '#ff9ed6', iris: '#3a2470', crystal: '#cbb4ff', aura: '#9a86e0' } },
-  { id: 'lilacotter', name: 'Lilac Otter Puffle', element: 'Tide', accessory: 'halo', skill: 'Rainbow Bounce',
+  { id: 'lilacotter', name: 'Lilac Otter Puffle', element: 'Tide', accessory: 'halo', skill: 'Rainbow Bounce', ability: 'ice',
     blurb: 'Floats on its back and holds your snacks while you run.',
     pal: { a: '#f2e6ff', b: '#8a5cc8', fluff: '#c4a8ea', belly: '#fffaff', cheek: '#ffa2cc', iris: '#4f2f88', crystal: '#d8bcff', aura: '#ab8ce0' } },
-  { id: 'amethystdragon', name: 'Amethyst Dragon Puffle', element: 'Star', accessory: 'halo', skill: 'Sweet Attraction',
+  { id: 'amethystdragon', name: 'Amethyst Dragon Puffle', element: 'Star', accessory: 'halo', skill: 'Sweet Attraction', ability: 'fire',
     blurb: 'A pocket-sized dragon with violet scales and very warm feet.',
     pal: { a: '#efe0ff', b: '#7c3ce0', fluff: '#c09aff', belly: '#fdf7ff', cheek: '#ff8fc8', iris: '#4a1f92', crystal: '#d4aaff', aura: '#a874ff' } },
   /* ── other worlds, myths and creatures ─────────────────────── */
-  { id: 'alien', name: 'Alien Puffle', element: 'Alien', accessory: 'halo', skill: 'Lightning Warp',
+  { id: 'alien', name: 'Alien Puffle', element: 'Alien', accessory: 'halo', skill: 'Lightning Warp', ability: 'electric',
     blurb: 'Landed in a saucer. Insists it is just visiting.',
     pal: { a: '#d8ffe8', b: '#3fc06a', fluff: '#8fe8a8', belly: '#f0fff4', cheek: '#c68fff', iris: '#1f7f4a', crystal: '#8ff0ff', aura: '#7fffb0' } },
-  { id: 'phoenix', name: 'Phoenix Puffle', element: 'Ember', accessory: 'star', skill: 'Magma Dash',
+  { id: 'phoenix', name: 'Phoenix Puffle', element: 'Ember', accessory: 'star', skill: 'Magma Dash', ability: 'fire',
     blurb: 'Warms up from its own ashes every morning.',
     pal: { a: '#ffe6b0', b: '#ff5a1c', fluff: '#ffa04a', belly: '#fff4d8', cheek: '#ff4f7a', iris: '#a83410', crystal: '#ffd36e', aura: '#ff8a3a' } },
-  { id: 'griffin', name: 'Griffin Puffle', element: 'Sky', accessory: 'wing', skill: 'Air Glide',
+  { id: 'griffin', name: 'Griffin Puffle', element: 'Sky', accessory: 'wing', skill: 'Air Glide', ability: 'rainbow',
     blurb: 'Half lion, half eagle, entirely dramatic.',
     pal: { a: '#fff0c0', b: '#d99a2a', fluff: '#f5d68f', belly: '#fffaf0', cheek: '#ffa8c0', iris: '#8a6410', crystal: '#ffe27a', aura: '#ffd76e' } },
-  { id: 'kraken', name: 'Kraken Puffle', element: 'Abyss', accessory: 'fin', skill: 'Tidal Float',
+  { id: 'kraken', name: 'Kraken Puffle', element: 'Abyss', accessory: 'fin', skill: 'Tidal Float', ability: 'ice',
     blurb: 'Eight arms, none of them willing to do the dishes.',
     pal: { a: '#c6b0ff', b: '#3a1f6a', fluff: '#8f6fd6', belly: '#e8dcff', cheek: '#ff8fd6', iris: '#c6a8ff', crystal: '#8ff0ff', aura: '#9f7ae8' } },
-  { id: 'fairy', name: 'Fairy Puffle', element: 'Bloom', accessory: 'petal', skill: 'Air Glide',
+  { id: 'fairy', name: 'Fairy Puffle', element: 'Bloom', accessory: 'petal', skill: 'Air Glide', ability: 'nature',
     blurb: 'Leaves a trail of tiny flowers wherever it flies.',
     pal: { a: '#fff0fa', b: '#ff8fd0', fluff: '#ffc0e8', belly: '#fffafd', cheek: '#ff6fb0', iris: '#c93f8f', crystal: '#c6ffb0', aura: '#ffb3e8' } },
-  { id: 'mermaid', name: 'Mermaid Puffle', element: 'Tide', accessory: 'fin', skill: 'Rainbow Bounce',
+  { id: 'mermaid', name: 'Mermaid Puffle', element: 'Tide', accessory: 'fin', skill: 'Rainbow Bounce', ability: 'rainbow',
     blurb: 'Sings in bubbles. Collects seashell combs.',
     pal: { a: '#d8fff8', b: '#2fbfb0', fluff: '#8fe8dc', belly: '#f2fffd', cheek: '#ffa8d8', iris: '#1f8f88', crystal: '#c6f6ff', aura: '#7fe8dc' } },
-  { id: 'genie', name: 'Genie Puffle', element: 'Wish', accessory: 'crescent', skill: 'Celestial Flight',
+  { id: 'genie', name: 'Genie Puffle', element: 'Wish', accessory: 'crescent', skill: 'Celestial Flight', ability: 'rainbow',
     blurb: 'Three wishes, all of them snacks.',
     pal: { a: '#e8d8ff', b: '#7a4fd0', fluff: '#b89aee', belly: '#f8f0ff', cheek: '#ff9fd8', iris: '#5a2fa8', crystal: '#ffd36e', aura: '#c6a0ff' } },
-  { id: 'vampire', name: 'Vampire Puffle', element: 'Night', accessory: 'crescent', skill: 'Speed Dash',
+  { id: 'vampire', name: 'Vampire Puffle', element: 'Night', accessory: 'crescent', skill: 'Speed Dash', ability: 'shadow',
     blurb: 'Sleeps all day. Extremely dramatic about it.',
     pal: { a: '#f0d8e0', b: '#6a1030', fluff: '#b0607a', belly: '#fff0f4', cheek: '#ff4f7a', iris: '#c62f4a', crystal: '#ff6f9c', aura: '#b0405f' } },
-  { id: 'werewolf', name: 'Werewolf Puffle', element: 'Moon', accessory: 'collar', skill: 'Bulldoze',
+  { id: 'werewolf', name: 'Werewolf Puffle', element: 'Moon', accessory: 'collar', skill: 'Bulldoze', ability: 'shadow',
     blurb: 'Howls on schedule. Sheds on everything.',
     pal: { a: '#c6b8a8', b: '#4a3f36', fluff: '#8f8072', belly: '#e8e0d6', cheek: '#ff9fa8', iris: '#c6a85c', crystal: '#d8d0c0', aura: '#9a8a7a' } },
-  { id: 'pegasus', name: 'Pegasus Puffle', element: 'Sky', accessory: 'wing', skill: 'Celestial Flight',
+  { id: 'pegasus', name: 'Pegasus Puffle', element: 'Sky', accessory: 'wing', skill: 'Celestial Flight', ability: 'rainbow',
     blurb: 'Leaves a soft trail of cloud behind every wingbeat.',
     pal: { a: '#ffffff', b: '#8fc6ff', fluff: '#d8ecff', belly: '#ffffff', cheek: '#ffb3d9', iris: '#4f7fc4', crystal: '#fff0a8', aura: '#c6e4ff' } },
-  { id: 'chimera', name: 'Chimera Puffle', element: 'Chaos', accessory: 'horn', skill: 'Star Storm',
+  { id: 'chimera', name: 'Chimera Puffle', element: 'Chaos', accessory: 'horn', skill: 'Star Storm', ability: 'rainbow',
     blurb: 'Three opinions. One puffle. Zero agreement.',
     pal: { a: '#e0ffd8', b: '#8a3fc0', fluff: '#b0e88a', belly: '#f8fff0', cheek: '#ff8f6a', iris: '#6a2f9a', crystal: '#ffd36e', aura: '#b8e08a' } },
-  { id: 'golem', name: 'Golem Puffle', element: 'Stone', accessory: 'crown', skill: 'Hollow Shield',
+  { id: 'golem', name: 'Golem Puffle', element: 'Stone', accessory: 'crown', skill: 'Hollow Shield', ability: 'nature',
     blurb: 'Carved from a mountain that was in a good mood.',
     pal: { a: '#e8e0d0', b: '#6a6258', fluff: '#b0a898', belly: '#f4f0e8', cheek: '#d9a888', iris: '#5a5248', crystal: '#8ff0d0', aura: '#c6bfae' } },
-  { id: 'slime', name: 'Slime Puffle', element: 'Goo', accessory: 'leaf', skill: 'Sweet Attraction',
+  { id: 'slime', name: 'Slime Puffle', element: 'Goo', accessory: 'leaf', skill: 'Sweet Attraction', ability: 'nature',
     blurb: 'Wobbles. Bounces. Occasionally absorbs a sock.',
     pal: { a: '#e8ffb0', b: '#6fd82a', fluff: '#b6f45c', belly: '#f8ffe8', cheek: '#ff9fd8', iris: '#3f8f1a', crystal: '#c6ff4a', aura: '#b6ff7a' } },
-  { id: 'voidling', name: 'Voidling Puffle', element: 'Void', accessory: 'halo', skill: 'Speed Dash',
+  { id: 'voidling', name: 'Voidling Puffle', element: 'Void', accessory: 'halo', skill: 'Speed Dash', ability: 'shadow',
     blurb: 'Stares back. Politely.',
     pal: { a: '#5a4a8a', b: '#120a28', fluff: '#4a3a7a', belly: '#1a1038', cheek: '#ff7fb0', iris: '#d8c0ff', crystal: '#a88fff', aura: '#7a5fbf' } },
-  { id: 'seraph', name: 'Seraph Puffle', element: 'Light', accessory: 'halo', skill: 'Celestial Flight',
+  { id: 'seraph', name: 'Seraph Puffle', element: 'Light', accessory: 'halo', skill: 'Celestial Flight', ability: 'rainbow',
     blurb: 'Six wings, all of them extremely tidy.',
     pal: { a: '#fffbe8', b: '#ffe08a', fluff: '#fff2c6', belly: '#ffffff', cheek: '#ffb3c8', iris: '#d0a030', crystal: '#ffffff', aura: '#ffeaa8' } },
-  { id: 'titan', name: 'Titan Puffle', element: 'Power', accessory: 'prime', skill: 'Bulldoze',
+  { id: 'titan', name: 'Titan Puffle', element: 'Power', accessory: 'prime', skill: 'Bulldoze', ability: 'fire',
     blurb: 'Stands as tall as a hill and is still small for its family.',
     pal: { a: '#ffe0b0', b: '#a0602a', fluff: '#d9a06a', belly: '#fff2dc', cheek: '#ff8f6a', iris: '#6a3a10', crystal: '#ffd36e', aura: '#e8b070' } },
-  { id: 'nebula', name: 'Nebula Puffle', element: 'Cosmos', accessory: 'crescent', skill: 'Star Storm',
+  { id: 'nebula', name: 'Nebula Puffle', element: 'Cosmos', accessory: 'crescent', skill: 'Star Storm', ability: 'rainbow',
     blurb: 'Made mostly of gas and good intentions.',
     pal: { a: '#ffd6ff', b: '#4a2f9a', fluff: '#b88fe8', belly: '#f0e0ff', cheek: '#8ff0ff', iris: '#ffe6ff', crystal: '#ffd6ff', aura: '#c69aff' } },
-  { id: 'comet', name: 'Comet Puffle', element: 'Star', accessory: 'star', skill: 'Speed Dash',
+  { id: 'comet', name: 'Comet Puffle', element: 'Star', accessory: 'star', skill: 'Speed Dash', ability: 'rainbow',
     blurb: 'Always arrives at the exact wrong moment.',
     pal: { a: '#d8f6ff', b: '#3f8fd0', fluff: '#8fd0f0', belly: '#ffffff', cheek: '#a8f0ff', iris: '#1f6aa0', crystal: '#ffffff', aura: '#9fdcff' } },
-  { id: 'starwhale', name: 'Star Whale Puffle', element: 'Cosmos', accessory: 'fin', skill: 'Tidal Float',
+  { id: 'starwhale', name: 'Star Whale Puffle', element: 'Cosmos', accessory: 'fin', skill: 'Tidal Float', ability: 'rainbow',
     blurb: 'Sings in a frequency that makes the sky ripple.',
     pal: { a: '#c6d8ff', b: '#2f3f8a', fluff: '#8fa8e8', belly: '#eef4ff', cheek: '#ffa8e0', iris: '#1f2f6a', crystal: '#c6f6ff', aura: '#8fa8ff' } },
-  { id: 'djinn', name: 'Djinn Puffle', element: 'Wish', accessory: 'crescent', skill: 'Galaxy Warp',
+  { id: 'djinn', name: 'Djinn Puffle', element: 'Wish', accessory: 'crescent', skill: 'Galaxy Warp', ability: 'rainbow',
     blurb: 'Bottled, released, rebottled. Loves a good nap.',
     pal: { a: '#d8fff8', b: '#2fa8a0', fluff: '#8fe8dc', belly: '#f2fffc', cheek: '#ffcf6a', iris: '#1f7f7a', crystal: '#ffe27a', aura: '#7fe8d0' } },
-  { id: 'redpanda', name: 'Red Panda Puffle', element: 'Harvest', accessory: 'collar', skill: 'Coin Burst',
+  { id: 'redpanda', name: 'Red Panda Puffle', element: 'Harvest', accessory: 'collar', skill: 'Coin Burst', ability: 'fire',
     blurb: 'Fluffy tail, loud opinions about bamboo.',
     pal: { a: '#ffe0c6', b: '#c95f2a', fluff: '#ffb07a', belly: '#fff6ee', cheek: '#ff8f9f', iris: '#8a3f1a', crystal: '#ffcf6a', aura: '#ff9a5a' } },
-  { id: 'dolphin', name: 'Dolphin Puffle', element: 'Tide', accessory: 'fin', skill: 'Rainbow Bounce',
+  { id: 'dolphin', name: 'Dolphin Puffle', element: 'Tide', accessory: 'fin', skill: 'Rainbow Bounce', ability: 'fire',
     blurb: 'Surfs the wake of every gate it passes.',
     pal: { a: '#d8f4ff', b: '#4f8fc6', fluff: '#a8d8f0', belly: '#f2fbff', cheek: '#ffb3d9', iris: '#2f6a9a', crystal: '#c6f6ff', aura: '#8fd0f0' } },
-  { id: 'koala', name: 'Koala Puffle', element: 'Bloom', accessory: 'leaf', skill: 'Air Glide',
+  { id: 'koala', name: 'Koala Puffle', element: 'Bloom', accessory: 'leaf', skill: 'Air Glide', ability: 'nature',
     blurb: 'Sleeps eighteen hours, cuddles for six.',
     pal: { a: '#e8e8f0', b: '#7a8290', fluff: '#b8c0c8', belly: '#ffffff', cheek: '#ffb3c8', iris: '#4a5260', crystal: '#d8f0ff', aura: '#c6ccd6' } },
-  { id: 'panda', name: 'Panda Puffle', element: 'Harvest', accessory: 'leaf', skill: 'Hollow Shield',
+  { id: 'panda', name: 'Panda Puffle', element: 'Harvest', accessory: 'leaf', skill: 'Hollow Shield', ability: 'nature',
     blurb: 'A monochrome puffle with very strong snack ethics.',
     pal: { a: '#ffffff', b: '#2a2a30', fluff: '#f0f0f4', belly: '#ffffff', cheek: '#ffb3c8', iris: '#303038', crystal: '#c6ffd0', aura: '#d8d8e0' } },
-  { id: 'deer', name: 'Deer Puffle', element: 'Bloom', accessory: 'antler', skill: 'Air Glide',
+  { id: 'deer', name: 'Deer Puffle', element: 'Bloom', accessory: 'antler', skill: 'Air Glide', ability: 'nature',
     blurb: 'Antlers that light up near the gates.',
     pal: { a: '#ffe8c6', b: '#a06a3a', fluff: '#f0c896', belly: '#fff8ec', cheek: '#ff9fb8', iris: '#6a4a20', crystal: '#ffe27a', aura: '#e8bf8a' } },
+  /* Material pack: the coats from the character sheet, each with its own
+     surface and its own mark on the crown. */
+  { id: 'steamgear', name: 'Steamgear Puffle', element: 'Steam', accessory: 'gears', skill: 'Hollow Shield', ability: 'fire',
+    blurb: 'Brass fur and a clockwork heart. Ticks when it is happy.',
+    puffleModel: '',
+    style: { id: 'steamcoat', name: 'Steam Coat', pattern: 'bokeh', scale: 1.2, strength: 0.5 },
+    patternColors: ['#6a3f1a', '#a06a3a', '#c08a3a', '#e8c08a'],
+    pal: { a: '#c08a5a', b: '#5a3418', fluff: '#a06a3a', belly: '#e8c8a0', cheek: '#ff9a8a', iris: '#3a2410', crystal: '#e8c08a', aura: '#c08a3a' } },
+  { id: 'mushroom', name: 'Mushroom Puffle', element: 'Bloom', accessory: 'mushroomcap', skill: 'Coin Burst', ability: 'nature',
+    blurb: 'A red cap with white spots, and a very soft white belly.',
+    puffleModel: '',
+    style: { id: 'mushcoat', name: 'Mushroom Coat', pattern: 'spots', scale: 1.4, strength: 0.9 },
+    patternColors: ['#d93a2a', '#ff6a4a', '#fff6ec'],
+    pal: { a: '#ff8a6a', b: '#c92a1a', fluff: '#ff9a7a', belly: '#fff6ec', cheek: '#ff9fb8', iris: '#5a1a10', crystal: '#ffe27a', aura: '#ff8a6a' } },
+  /* Orb pack: round, big-eyed Puffles with a mark on the crown. */
+  { id: 'orbviolet', name: 'Violet Swirl Puffle', element: 'Dream', accessory: 'swirl', skill: 'Star Storm', ability: 'shadow',
+    puffleModel: '',
+    blurb: 'A violet fluff ball with a swirl on its crown and eyes like a night sky.',
+    pal: { a: '#cba8ff', b: '#8a4fe0', fluff: '#b88ffb', belly: '#d8c0ff', cheek: '#ff9fdc', iris: '#7a2fb8', crystal: '#c6a0ff', aura: '#b48cff' } },
+  { id: 'orbflame', name: 'Flame Crown Puffle', element: 'Ember', accessory: 'flame', skill: 'Magma Dash', ability: 'fire',
+    puffleModel: '',
+    blurb: 'A red-orange fluff ball that wears its fire on its head.',
+    pal: { a: '#ffb060', b: '#d9341a', fluff: '#ff8a3c', belly: '#ffcf8a', cheek: '#ff4f6a', iris: '#ffb020', crystal: '#ffc24a', aura: '#ff7a2a' } },
+  { id: 'orbice', name: 'Ice Crown Puffle', element: 'Frost', accessory: 'icecrown', skill: 'Frost Shield', ability: 'ice',
+    puffleModel: '',
+    blurb: 'Pale blue fur under a low crown of ice that never melts.',
+    pal: { a: '#d8f2ff', b: '#9fd0f0', fluff: '#c6e8fb', belly: '#f2fbff', cheek: '#ffb0d8', iris: '#3f7fb8', crystal: '#bff2ff', aura: '#c8ecff' } },
+  { id: 'orbbolt', name: 'Bolt Puffle', element: 'Spark', accessory: 'bolt', skill: 'Lightning Warp', ability: 'electric',
+    puffleModel: '',
+    blurb: 'A sunny yellow fluff ball with a lightning bolt tucked in its tuft.',
+    pal: { a: '#ffe872', b: '#f0c020', fluff: '#ffe25a', belly: '#fff6c0', cheek: '#ff9a8a', iris: '#a86a12', crystal: '#fff07a', aura: '#ffe04a' } },
+  { id: 'orbleaf', name: 'Leaf Bloom Puffle', element: 'Bloom', accessory: 'leafbloom', skill: 'Coin Burst', ability: 'nature',
+    puffleModel: '',
+    blurb: 'Grass-green fluff with a leaf and a pink flower on its crown.',
+    pal: { a: '#a6d86a', b: '#5a9a36', fluff: '#8fc85a', belly: '#d8f0a8', cheek: '#ff9fb8', iris: '#4a7a2a', crystal: '#ffb3d9', aura: '#9fe070' } },
+  { id: 'orbdusk', name: 'Dusk Swirl Puffle', element: 'Umbra', accessory: 'duskswirl', skill: 'Speed Dash', ability: 'shadow',
+    puffleModel: '',
+    blurb: 'Near-black fluff, a tall curly tuft and bright violet eyes.',
+    pal: { a: '#5a4a6a', b: '#241c2e', fluff: '#4a3c58', belly: '#6a5878', cheek: '#a86ac8', iris: '#d88fff', crystal: '#b88fff', aura: '#8a6ac8' } },
+  { id: 'orbprismfur', name: 'Prism Fur Puffle', element: 'Prism', accessory: 'prismswirl', skill: 'Crystal Vision', ability: 'rainbow',
+    puffleModel: '',
+    blurb: 'Pastel rainbow fur from nose to toes, with a swirl of every colour.',
+    pal: { a: '#ffe6f2', b: '#a6e8f0', fluff: '#ffd6ec', belly: '#fff6f2', cheek: '#ffb3d9', iris: '#9a5fb8', crystal: '#fff0a8', aura: '#c6e8ff' },
+    rainbow: true },
+  { id: 'orbglass', name: 'Glass Crystal Puffle', element: 'Prism', accessory: 'glasscrown', skill: 'Crystal Vision', ability: 'ice',
+    puffleModel: '',
+    blurb: 'Made of clear blue crystal. Light bends through it and lands on the floor.',
+    pal: { a: '#d8f4ff', b: '#7fc8f0', fluff: '#a8dcf8', belly: '#c8ecff', cheek: '#9fd8ff', iris: '#2f6fc4', crystal: '#bfe8ff', aura: '#a8dcff' },
+    glass: true },
 ];
 
 export const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
+// The Orb pack is its own shelf: the game unlocks the eight at the start.
+export const ORB_PACK = TYPES.filter((t) => t.id.startsWith('orb'));
+
+/* ── abilities ─────────────────────────────────────────────────────
+   Every Sprite Puffle has one run ability. The game reads `ability` on the
+   selected Puffle, so the species you run as changes how the run plays. */
+export const ABILITY_IDS = ['fire', 'ice', 'electric', 'nature', 'shadow', 'rainbow'];
+export const ABILITIES = {
+  fire: {
+    name: 'Fire Dash', icon: '🔥',
+    blurb: 'A short flaming dash that burns through a hazard.',
+  },
+  ice: {
+    name: 'Freeze', icon: '❄️',
+    blurb: 'Chills the next hazard so it breaks on touch.',
+  },
+  electric: {
+    name: 'Lightning Boost', icon: '⚡',
+    blurb: 'A quick burst of speed, then a little pace left behind.',
+  },
+  nature: {
+    name: 'Coin Growth', icon: '🌿',
+    blurb: 'Every coin is worth a bit more.',
+  },
+  shadow: {
+    name: 'Phase', icon: '🌑',
+    blurb: 'Slips through a hazard for a moment like mist.',
+  },
+  rainbow: {
+    name: 'Super Ability', icon: '🌈',
+    blurb: 'A random boost: dash, magnet, shield or slow time.',
+  },
+};
+const ABILITY_FALLBACK = [/frost|ice|snow|glac|tundra|mint/i, /fire|lava|volcan|magma|ember/i, /electric|neon|storm|spark|cyber/i, /shadow|night|dark|void|moon/i, /nature|leaf|bloom|garden|fern|honey|bee/i];
+const ABILITY_FALLBACK_IDS = ['ice', 'fire', 'electric', 'shadow', 'nature'];
+/** Ability id for a species id. Unlisted ids get a stable pick, never none. */
+const abilityNamed = (typeId) => {
+  for (let i = 0; i < ABILITY_FALLBACK.length; i += 1) {
+    if (ABILITY_FALLBACK[i].test(typeId)) return ABILITY_FALLBACK_IDS[i];
+  }
+  let h = 0;
+  for (const ch of typeId) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return ABILITY_IDS[h % ABILITY_IDS.length];
+};
 
 /** Every type's battle element. */
 export const TYPE_ELEMENT = {
@@ -551,6 +670,34 @@ export const BIOMES = [
   realm('candyfloss', 'Candyfloss Nebula', 'Pastel Cloud Nebula',
     { grass: '#d8c8ff', grassAlt: '#c8b8ff', dirt: '#8a6ab0', rock: '#e0d8ff', rockDark: '#a898d0', leaf: '#ffd0c0', leafDark: '#d8a0a0', blossom: '#fff0d8', crystal: '#ffe0a0', sky: '#b8a8ff', fog: '#ded0ff' },
     ['Starfall', 'Cosmic Eclipses', 'Sparkle Rain'], 'Pastel candyfloss clouds that glow like a rainbow nebula, full of stars.'),
+  // Four more realms: a sparkle galaxy, a gummy star sky, a candy fruit
+  // garden and a crochet cosmos, each painted from its own picture.
+  realm('starglitter', 'Starglitter Galaxy', 'Pastel Sparkle Cosmos',
+    { grass: '#ffb8e8', grassAlt: '#ffa0d8', dirt: '#b06ac0', rock: '#e0c0ff', rockDark: '#a880d0', leaf: '#8fe8ff', leafDark: '#4ab8e0', blossom: '#fff0c0', crystal: '#ffd166', sky: '#ff9ad8', fog: '#ffd0f0' },
+    ['Starfall', 'Wish Showers', 'Sparkle Rain'], 'A pink and blue sky of gold moons, ringed planets and glitter dust.'),
+  realm('gummystars', 'Gummy Star Sky', 'Glossy Star Drift',
+    { grass: '#d8c8ff', grassAlt: '#c8b8ff', dirt: '#8a7ac0', rock: '#ffe0f8', rockDark: '#c8a8d8', leaf: '#a8e8ff', leafDark: '#68b8e0', blossom: '#fff6c0', crystal: '#ffe08a', sky: '#c8b0ff', fog: '#e8d8ff' },
+    ['Sparkle Rain', 'Starfall', 'Candy Snow'], 'Round gummy stars in every pastel colour, floating over a soft violet sky.'),
+  realm('fruitparade', 'Pastel Fruit Parade', 'Candy Fruit Garden',
+    { grass: '#e0d8ff', grassAlt: '#d0c8ff', dirt: '#a898c0', rock: '#ffd0e0', rockDark: '#d0a0b8', leaf: '#a8f0a8', leafDark: '#68c078', blossom: '#fff0f0', crystal: '#ffe08a', sky: '#e8d8ff', fog: '#f4e8ff' },
+    ['Petal Storm', 'Sun Shower', 'Sparkle Rain'], 'A lilac garden of glassy strawberries, cherries and bright fruit slices.'),
+  realm('woolcosmos', 'Woolly Cosmos', 'Crochet Space Clouds',
+    { grass: '#ffd0e8', grassAlt: '#ffc0dc', dirt: '#c090b0', rock: '#e0d8ff', rockDark: '#b0a0d0', leaf: '#a8e0ff', leafDark: '#68b0d8', blossom: '#fff0c8', crystal: '#ffe8a0', sky: '#b8c8ff', fog: '#ffe0f0' },
+    ['Starfall', 'Aurora Winds', 'Wish Showers'], 'A wool sky of smiling moons, stitched suns and rainbow crochet clouds.'),
+  // Four more realms: a marshmallow swirl, a buttercream rainbow, a wool
+  // rainbow cloud and a cuddle cloud garden, each painted from its picture.
+  realm('mallowswirl', 'Mallow Swirl', 'Pink Marshmallow Swirl',
+    { grass: '#ffb0dc', grassAlt: '#ff98cc', dirt: '#c07ab8', rock: '#ffc8f0', rockDark: '#c890c8', leaf: '#a8d8ff', leafDark: '#6898e0', blossom: '#fff0f8', crystal: '#ffd0f0', sky: '#ffa8dc', fog: '#ffd0f0' },
+    ['Sparkle Rain', 'Candy Snow', 'Rainbow Rain'], 'A pink and blue marshmallow swirl, thick with sugar stars and soft puffs.'),
+  realm('creamrainbow', 'Cream Rainbow', 'Buttercream Rainbow Swirl',
+    { grass: '#ffe0f0', grassAlt: '#ffd0e8', dirt: '#d8a8b8', rock: '#e8f0c0', rockDark: '#b8c898', leaf: '#a8e8d8', leafDark: '#68c0b0', blossom: '#fffaf0', crystal: '#ffe8a0', sky: '#ffc8e8', fog: '#fff0f8' },
+    ['Petal Storm', 'Sun Shower', 'Sprinkle Squall'], 'Wide bands of soft buttercream in cream, mint, pink and lilac.'),
+  realm('woolrainbow', 'Wool Rainbow Clouds', 'Crochet Rainbow Clouds',
+    { grass: '#ffd8c8', grassAlt: '#ffc8b8', dirt: '#c09888', rock: '#e8e0ff', rockDark: '#b0a8d0', leaf: '#c8f0c0', leafDark: '#88c088', blossom: '#fff6e0', crystal: '#ffe8b0', sky: '#b8d0ff', fog: '#ffe8e0' },
+    ['Wish Showers', 'Starfall', 'Aurora Winds'], 'Wool clouds and a stitched rainbow, with a moon and a sun that both smile.'),
+  realm('cuddlecloud', 'Cuddle Cloud Garden', 'Kawaii Cloud Garden',
+    { grass: '#ffd0e8', grassAlt: '#ffc0dc', dirt: '#c090c0', rock: '#e8f4ff', rockDark: '#b0c8e0', leaf: '#a8e8ff', leafDark: '#68b8e0', blossom: '#fff4d8', crystal: '#ffe08a', sky: '#e8c8ff', fog: '#ffe4f4' },
+    ['Gumball Rain', 'Sparkle Rain', 'Petal Storm'], 'Smiling clay clouds, fat hearts and bright rainbows over a lilac lawn.'),
   realm('cake', 'Cake Kingdom', 'Layer Cake Hills',
     { grass: '#ffe9c9', grassAlt: '#ffd9b0', dirt: '#d99a6c', rock: '#ffc2d8', rockDark: '#e08fb4', leaf: '#ff9ec7', leafDark: '#d9759f', blossom: '#fff6e0', crystal: '#ffd36e', sky: '#ffe6f0', fog: '#fff1f6' },
     ['Sprinkle Squall', 'Popcorn Rain', 'Gumball Rain'], 'Tiered cakes, frosting rivers and a trail you can eat.'),
@@ -850,6 +997,13 @@ export const BIOMES = [
   realm('sushi', 'Sushi Shoals', 'Rice Reef',
     { grass: '#f0ece0', grassAlt: '#e0dacb', dirt: '#a89a86', rock: '#fbf7ec', rockDark: '#c0b5a4', leaf: '#ff9a8a', leafDark: '#d9705f', blossom: '#ffffff', crystal: '#b8e8d9', sky: '#e8f2ec', fog: '#f5faf7' },
     ['Sea Spray', 'Parmesan Flurries'], 'Rice-grain shoals with salmon-pink reefs and seaweed wrapping the rocks.'),
+  // The two candy-dream level realms: bright Candy Rush and pastel Cloud Castle.
+  realm('candyrush', 'Candy Rush', 'Candy Kingdom',
+    { grass: '#ffb8e0', grassAlt: '#ff9cd2', dirt: '#d9995c', rock: '#ffa8d8', rockDark: '#e07ab8', leaf: '#ff8fc4', leafDark: '#ff6fa8', blossom: '#fffaf0', crystal: '#8fe6ff', sky: '#9fd6ff', fog: '#ffe6f2' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Popcorn Rain'], 'A bright candy kingdom of waffle roads, icing hills and giant ice-cream mountains.'),
+  realm('cloudcastle', 'Cloud Castle Dream', 'Rainbow Cloud Kingdom',
+    { grass: '#ffe0f2', grassAlt: '#f4d0f4', dirt: '#c9a0dc', rock: '#c9b4f2', rockDark: '#9d7fd0', leaf: '#ffb0dc', leafDark: '#c98ff0', blossom: '#ffffff', crystal: '#8ff0ff', sky: '#c8b4ff', fog: '#ffe0f4' },
+    ['Rainbow Rain', 'Sparkle Rain', 'Candy Snow'], 'Pastel castles on fluffy clouds under a wide rainbow and a road of candy.'),
 ];
 
 export const WEATHERS = {
@@ -1025,6 +1179,8 @@ const special = (id, name, typeId, pal, rarity, blurb, extra = {}) => ({
   pal,
   accessory: TYPE_BY_ID[typeId]?.accessory || 'star',
   skill: TYPE_BY_ID[typeId]?.skill || 'Coin Burst',
+  // Specials take their base species' ability unless they set their own.
+  ability: TYPE_BY_ID[typeId]?.ability || abilityNamed(typeId),
   ...extra,
 });
 
@@ -1188,6 +1344,11 @@ export const SPECIALS = [
     accessory: 'star',
     skill: 'Star Storm',
     style: { id: 'rainbowfleece', name: 'Rainbow Fleece', pattern: 'rainbowfleece', scale: 1.2, strength: 0.9 },
+    puffleModel: 'confetti',
+    modelSkin: 'rainbowfleece',
+    eyeColor: '#ffd0ea',
+    furSkin: true,
+    model3d: true,
     patternColors: ['#ff6fae', '#ffb24a', '#ffe84a', '#7ef0a0', '#6fd0ff', '#c6a8ff'],
   }),
   // The dense rainbow pelt reference: long strands, colour over colour.
@@ -1198,7 +1359,11 @@ export const SPECIALS = [
     style: { id: 'prismpelt', name: 'Prism Pelt', pattern: 'prismpelt', scale: 1.6, strength: 0.95 },
     patternColors: ['#ff2f6f', '#ff6a3a', '#ffb02f', '#ffe84a', '#7ef08a', '#3fe0d0', '#4aa8ff', '#a06bff'],
     rainbowDetails: true,
+    puffleModel: 'confetti',
+    modelSkin: 'rainbow',
+    eyeColor: '#fff0ff',
     furSkin: true,
+    model3d: true,
   }),
   // Three more long-fur coats, sold for gems in the shop.
   special('aurorafur', 'Aurorafur Puffle', 'dream', { a: '#7cf0c8', b: '#2a1a5a', fluff: '#bfffe8', belly: '#e8fff8', cheek: '#7cf0c8', iris: '#d8fff0', crystal: '#8fffe0', aura: '#7cf0c8' }, 'divine', 'Long fur that hangs like a green and violet aurora.', {
@@ -1208,7 +1373,11 @@ export const SPECIALS = [
     style: { id: 'aurorafur', name: 'Aurora Fur', pattern: 'aurorafur', scale: 1.4, strength: 0.92 },
     patternColors: ['#5fffc8', '#8fffe0', '#b8a8ff', '#7c8cff', '#c6a8ff', '#5fe0ff'],
     rainbowDetails: true,
+    puffleModel: 'confetti',
+    modelSkin: 'aurora',
+    eyeColor: '#d8fff0',
     furSkin: true,
+    model3d: true,
   }),
   special('sunsetfur', 'Sunsetfur Puffle', 'dream', { a: '#ff9a5a', b: '#5a1a3a', fluff: '#ffc6a0', belly: '#fff0e0', cheek: '#ff8f6a', iris: '#ffe0c0', crystal: '#ffd166', aura: '#ff9a5a' }, 'mythic', 'Long fur banded in coral, gold and rose.', {
     body: ['#ff8a4a', '#7a2a5a'],
@@ -1216,7 +1385,11 @@ export const SPECIALS = [
     skill: 'Star Storm',
     style: { id: 'sunsetfur', name: 'Sunset Fur', pattern: 'sunsetfur', scale: 1.5, strength: 0.92 },
     patternColors: ['#ff5f6f', '#ff8f4a', '#ffc04a', '#ffe08a', '#ff9ec0', '#c06aff'],
+    puffleModel: '',
+    modelSkin: 'sunset',
+    eyeColor: '#ffe0c0',
     furSkin: true,
+    model3d: true,
   }),
   special('candyfur', 'Candyfur Puffle', 'dream', { a: '#ffb8e8', b: '#3a2a6a', fluff: '#ffe0f6', belly: '#fff4fc', cheek: '#ff9ed8', iris: '#ffe8ff', crystal: '#9ff0ff', aura: '#ffb8e8' }, 'celestial', 'Long fur in soft candy floss pink and blue.', {
     body: ['#ff9ed8', '#6a8aff'],
@@ -1225,7 +1398,11 @@ export const SPECIALS = [
     style: { id: 'candyfur', name: 'Candy Fur', pattern: 'candyfur', scale: 1.5, strength: 0.9 },
     patternColors: ['#ff9ed8', '#ffc6ec', '#c6b8ff', '#9fd8ff', '#bfffe8', '#ffffff'],
     rainbowDetails: true,
+    puffleModel: 'confetti',
+    modelSkin: 'candyfur',
+    eyeColor: '#ffe8ff',
     furSkin: true,
+    model3d: true,
   }),
   // Painted coats: the fur is a real picture, wrapped right round the body.
   special('spectrumfur', 'Spectrum Puffle', 'dream', { a: '#ff4f8f', b: '#3a1050', fluff: '#ffc6dc', belly: '#fff0f6', cheek: '#ff6f9f', iris: '#fff0ff', crystal: '#8ff0ff', aura: '#ff6f9f' }, 'mythic', 'A full-rainbow pelt, bright strand over bright strand.', {
@@ -1236,7 +1413,11 @@ export const SPECIALS = [
     furImage: 'spectrum',
     price: 180,
     rainbowDetails: true,
+    puffleModel: 'confetti',
+    modelSkin: 'spectrum',
+    eyeColor: '#ffe6f6',
     furSkin: true,
+    model3d: true,
   }),
   special('babyrainbowfur', 'Baby Rainbow Puffle', 'dream', { a: '#ffd6f0', b: '#c6b8ff', fluff: '#ffe8f8', belly: '#fff8ff', cheek: '#ffc6e8', iris: '#fff0ff', crystal: '#bfffe8', aura: '#ffd6f0' }, 'celestial', 'Soft pastel rainbow fur, like a cloud of cotton candy.', {
     body: ['#ffd6f0', '#b8ccff'],
@@ -1246,7 +1427,11 @@ export const SPECIALS = [
     furImage: 'babyrainbow',
     price: 150,
     rainbowDetails: true,
+    puffleModel: 'confetti',
+    modelSkin: 'babyrainbow',
+    eyeColor: '#fff0ff',
     furSkin: true,
+    model3d: true,
   }),
   special('holofur', 'Holo Puffle', 'crystal', { a: '#9ff7ff', b: '#3a2a8a', fluff: '#d8fbff', belly: '#f0feff', cheek: '#b8f0ff', iris: '#e8ffff', crystal: '#c6f6ff', aura: '#9ff7ff' }, 'divine', 'Iridescent fur with light bands and glitter.', {
     body: ['#9ff7ff', '#7a5aff'],
@@ -1256,7 +1441,11 @@ export const SPECIALS = [
     furImage: 'holo',
     price: 200,
     rainbowDetails: true,
+    puffleModel: 'confetti',
+    modelSkin: 'holo',
+    eyeColor: '#e8ffff',
     furSkin: true,
+    model3d: true,
   }),
   special('glitterswirlfur', 'Glitter Swirl Puffle', 'dream', { a: '#ffd34a', b: '#5a1a6a', fluff: '#ffeaa8', belly: '#fff8e0', cheek: '#ffc6a0', iris: '#fff0d0', crystal: '#ffd34a', aura: '#ffd34a' }, 'eternal', 'Rainbow fur shot through with gold glitter.', {
     body: ['#ffd34a', '#8a3ab0'],
@@ -1266,7 +1455,127 @@ export const SPECIALS = [
     furImage: 'glitterswirl',
     price: 220,
     rainbowDetails: true,
+    puffleModel: 'confetti',
+    modelSkin: 'glitterswirl',
+    eyeColor: '#fff0d0',
     furSkin: true,
+    model3d: true,
+  }),
+  // Four skins from the new sheets. All of them wear the white character
+  // model, and their coat colour goes on it.
+  special('galaxyfur', 'Galaxy Puffle', 'galaxy', { a: '#c6a8ff', b: '#2a1050', fluff: '#d8c0ff', belly: '#1a0838', cheek: '#ff9ee8', iris: '#f0e0ff', crystal: '#ffffff', aura: '#a87aff' }, 'divine', 'A violet night sky full of stars, worn like a coat.', {
+    body: ['#8a5ae0', '#2a1050'],
+    accessory: 'crescent',
+    style: { id: 'galaxyfur', name: 'Galaxy Coat', pattern: 'prismpelt', scale: 1.4, strength: 0.92 },
+    puffleModel: 'white',
+    modelSkin: 'galaxy',
+    furImage: 'galaxy',
+    eyeColor: '#f0e0ff',
+    rainbowDetails: true,
+    furSkin: true,
+    model3d: true,
+    price: 160,
+  }),
+  special('lavafur', 'Lava Puffle', 'lava', { a: '#ffd08a', b: '#3a1008', fluff: '#ffb070', belly: '#2a0a04', cheek: '#ff6a3a', iris: '#fff2c0', crystal: '#ffd24a', aura: '#ff8a3a' }, 'mythic', 'Cracked stone with lava veins, still warm.', {
+    body: ['#ff8a3a', '#3a1008'],
+    accessory: 'star',
+    style: { id: 'lavafur', name: 'Lava Coat', pattern: 'embervein', scale: 1.3, strength: 0.92 },
+    puffleModel: 'white',
+    modelSkin: 'lava',
+    eyeColor: '#fff2c0',
+    rainbowDetails: true,
+    furSkin: true,
+    model3d: true,
+    price: 180,
+  }),
+  // Six more coats, each painted with one of the pictures the player sent.
+  special('candycane', 'Candy Cane Puffle', 'candy', { a: '#ff4f5e', b: '#fff4f2', fluff: '#ff8f98', belly: '#fffafa', cheek: '#ff7f8f', iris: '#e8e8f0', crystal: '#ffd6dc', aura: '#ff6f7f' }, 'mythic', 'Striped in red and white sugar cane from head to toe.', {
+    body: ['#ff4f5e', '#fff4f2'],
+    accessory: 'star',
+    skill: 'Speed Dash',
+    style: { id: 'candycane', name: 'Candy Cane Coat', pattern: 'plain', scale: 1, strength: 0.1 },
+    furSkin: true,
+    model3d: true,
+    price: 120,
+  }),
+  special('mosscoatur', 'Mossy Bark Puffle', 'nature', { a: '#8a9a3a', b: '#4a3020', fluff: '#a8b86a', belly: '#d8d0b8', cheek: '#c0d080', iris: '#f0ffe0', crystal: '#b8e08a', aura: '#7aa858' }, 'celestial', 'Rough bark with green moss, soft as a log that naps.', {
+    body: ['#8a9a3a', '#4a3020'],
+    accessory: 'leaf',
+    skill: 'Air Glide',
+    style: { id: 'mosscoatur', name: 'Mossy Bark Coat', pattern: 'plain', scale: 1, strength: 0.1 },
+    furSkin: true,
+    model3d: true,
+    price: 140,
+  }),
+  special('chromefur', 'Iridescent Chrome Puffle', 'crystal', { a: '#bfe8ff', b: '#8a6fd0', fluff: '#e8f6ff', belly: '#f6fbff', cheek: '#c6e0ff', iris: '#e8ffff', crystal: '#dff4ff', aura: '#9fd8ff' }, 'eternal', 'Polished chrome that shifts through the whole rainbow.', {
+    body: ['#bfe8ff', '#8a6fd0'],
+    accessory: 'halo',
+    skill: 'Crystal Vision',
+    style: { id: 'chromefur', name: 'Chrome Coat', pattern: 'plain', scale: 1, strength: 0.1 },
+    furSkin: true,
+    model3d: true,
+    price: 200,
+  }),
+  special('steamgear', 'Steamgear Puffle', 'royal', { a: '#d8b46a', b: '#5a4428', fluff: '#e8c88a', belly: '#f6e8c8', cheek: '#c6a070', iris: '#f6ead0', crystal: '#ffd97a', aura: '#c6a05a' }, 'divine', 'Riveted brass plates, pipes and turning gears.', {
+    body: ['#d8b46a', '#5a4428'],
+    accessory: 'crown',
+    skill: 'Coin Burst',
+    style: { id: 'steamgear', name: 'Steamgear Coat', pattern: 'plain', scale: 1, strength: 0.1 },
+    furSkin: true,
+    model3d: true,
+    price: 220,
+  }),
+  special('coinpelt', 'Coin Pelt Puffle', 'royal', { a: '#f0d480', b: '#8a6a24', fluff: '#ffe8a8', belly: '#fff6d8', cheek: '#e8c070', iris: '#7a5a14', crystal: '#ffe89a', aura: '#e8c05a' }, 'mythic', 'Its coat is a heap of bright gold coins.', {
+    body: ['#f0d480', '#8a6a24'],
+    accessory: 'crown',
+    skill: 'Sweet Attraction',
+    style: { id: 'coinpelt', name: 'Coin Coat', pattern: 'plain', scale: 1, strength: 0.1 },
+    furSkin: true,
+    model3d: true,
+    price: 160,
+  }),
+  special('cloudfur', 'Cloud Puffle', 'dream', { a: '#e8f4ff', b: '#b8d4f0', fluff: '#fbfeff', belly: '#ffffff', cheek: '#d8ecff', iris: '#4aa8e8', crystal: '#e8f8ff', aura: '#cfe8ff' }, 'divine', 'A nap in the sky, rolled into one soft cloud.', {
+    body: ['#ffffff', '#c6e0f8'],
+    accessory: 'halo',
+    skill: 'Air Glide',
+    style: { id: 'cloudfur', name: 'Cloud Coat', pattern: 'plain', scale: 1, strength: 0.1 },
+    furSkin: true,
+    model3d: true,
+    price: 170,
+  }),
+  special('glowvein', 'Glow Vein Puffle', 'neon', { a: '#7cff6a', b: '#0c1a10', fluff: '#b8ffa0', belly: '#16241a', cheek: '#5cff4a', iris: '#a8ff8a', crystal: '#7cff6a', aura: '#5cff4a' }, 'eternal', 'Glowing green veins that light up the dark.', {
+    body: ['#7cff6a', '#0c1a10'],
+    accessory: 'star',
+    skill: 'Crystal Vision',
+    style: { id: 'glowvein', name: 'Glow Vein Coat', pattern: 'plain', scale: 1, strength: 0.1 },
+    furSkin: true,
+    model3d: true,
+    price: 200,
+  }),
+  special('goldfur', 'Gold Puffle', 'royal', { a: '#ffe8a8', b: '#8a5a18', fluff: '#ffd88a', belly: '#fff6dc', cheek: '#ffc0a0', iris: '#5a3810', crystal: '#fff3a8', aura: '#ffd45c' }, 'legendary', 'Honey gold fur and a little crown, ready for a parade.', {
+    body: ['#ffd45c', '#8a5a18'],
+    accessory: 'crown',
+    style: { id: 'goldfur', name: 'Gold Coat', pattern: 'goldstars', scale: 1.4, strength: 0.9 },
+    patternColors: ['#8a5a18', '#e8bc6a', '#fff3c0'],
+    puffleModel: 'white',
+    modelSkin: 'gold',
+    eyeColor: '#9a5e1a',
+    rainbowDetails: true,
+    furSkin: true,
+    model3d: true,
+    price: 200,
+  }),
+  special('neonpelt', 'Neon Pelt Puffle', 'neon', { a: '#7cf0ff', b: '#101020', fluff: '#a8f8ff', belly: '#1a1a2a', cheek: '#7cf0ff', iris: '#7cf0ff', crystal: '#7cf0ff', aura: '#40e0ff' }, 'eternal', 'Black fur with glowing cyan lines.', {
+    body: ['#3a3a5a', '#101020'],
+    accessory: 'halo',
+    style: { id: 'neonpelt', name: 'Neon Pelt Coat', pattern: 'oilslick', scale: 1.4, strength: 0.94 },
+    puffleModel: 'white',
+    modelSkin: 'neon',
+    eyeColor: '#7cf0ff',
+    rainbowDetails: true,
+    furSkin: true,
+    model3d: true,
+    price: 240,
   }),
   special('pastelwisp', 'Pastelwisp Puffle', 'dream', { a: '#d8c6ff', b: '#1c1430', fluff: '#e8e0ff', belly: '#f6f2ff', cheek: '#ffc6ea', iris: '#c6b8ff', crystal: '#c6f6ff', aura: '#d8c6ff' }, 'divine', 'A cloud that learned how to nap.', {
     body: ['#1c1430', '#4a3a70'],
@@ -1312,6 +1621,242 @@ export const SPECIALS = [
     style: { id: 'mossswirl', name: 'Moss Rainbow', pattern: 'rainbowfleece', scale: 1.5, strength: 0.95 },
     patternColors: ['#ff6fae', '#ffb24a', '#ffe84a', '#7ef0a0', '#5fd0ff', '#b08fff'],
   }),
+  // Twelve coat skins from the character sheet: chrome, candy cane, a starry
+  // night, gold coins, mossy wood, a glow, a cloud, gears, bubblegum, sea
+  // glass, obsidian and diamond. All of them are free to wear.
+  special('chrome', 'Iridescent Chrome Puffle', 'crystal', { a: '#c8e8ff', b: '#b8a8ff', fluff: '#e0f4ff', belly: '#f4faff', cheek: '#ffb3ec', iris: '#8f7aff', crystal: '#8fe8ff', aura: '#c8e8ff' }, 'divine', 'A mirror ball of a coat, rolling rainbows as it hops.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#c8e8ff', '#b8a8ff'],
+    // The game's own Puffle mesh, so the coat colours and pattern show in play.
+    puffleModel: '',
+    accessory: 'halo',
+    skill: 'Crystal Vision',
+    glass: true,
+    style: { id: 'chrome', name: 'Chrome Coat', pattern: 'prismswirl', scale: 1.3, strength: 0.95 },
+    patternColors: ['#ffb3ec', '#b8a8ff', '#8fe8ff', '#b8ffd0', '#ffe8a8'],
+    rainbowDetails: true,
+    furSkin: true,
+  }),
+  special('candycane', 'Candy Cane Puffle', 'candy', { a: '#ffffff', b: '#ff2f4f', fluff: '#fff0f2', belly: '#ffffff', cheek: '#ff8fa0', iris: '#d02040', crystal: '#ffffff', aura: '#ff8fa0' }, 'mythic', 'Red and white stripes, spiralled from nose to tail.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#ffffff', '#ff2f4f'],
+    puffleModel: '',
+    accessory: 'crown',
+    skill: 'Sweet Attraction',
+    style: { id: 'candycane', name: 'Candy Cane Coat', pattern: 'sunsetfur', scale: 1.4, strength: 0.95 },
+    patternColors: ['#ffffff', '#ff2f4f'],
+    furSkin: true,
+  }),
+  special('starrynight', 'Starry Night Puffle', 'galaxy', { a: '#4a3ab8', b: '#1a1a5a', fluff: '#b8b0ff', belly: '#2a2a78', cheek: '#8fb8ff', iris: '#ffe8ff', crystal: '#ffffff', aura: '#6a5ae0' }, 'celestial', 'Deep blue fur with a whole sky of stars in it.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#4a3ab8', '#1a1a5a'],
+    puffleModel: '',
+    accessory: 'crescent',
+    skill: 'Star Storm',
+    glass: true,
+    style: { id: 'starrynight', name: 'Starry Night Coat', pattern: 'prismpelt', scale: 1.3, strength: 0.95 },
+    patternColors: ['#1a1a5a', '#3a3aa8', '#6a5ae0', '#ffffff'],
+    rainbowDetails: true,
+    furSkin: true,
+  }),
+  special('goldcoins', 'Gold Coin Puffle', 'royal', { a: '#ffd45c', b: '#b07818', fluff: '#ffe8a8', belly: '#fff3c4', cheek: '#ffc0a0', iris: '#8a5a18', crystal: '#ffe08a', aura: '#ffd45c' }, 'divine', 'Every inch of its coat is a little gold coin.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#ffd45c', '#b07818'],
+    puffleModel: '',
+    accessory: 'crown',
+    skill: 'Coin Burst',
+    style: { id: 'goldcoins', name: 'Gold Coin Coat', pattern: 'bokeh', scale: 1.2, strength: 0.95 },
+    patternColors: ['#ffe08a', '#ffc23c', '#c8922a', '#fff3b0'],
+    furSkin: true,
+  }),
+  special('mossywood', 'Mossy Wood Puffle', 'nature', { a: '#7ab84a', b: '#6a4a2e', fluff: '#9fd86a', belly: '#c8e8a8', cheek: '#c8926a', iris: '#3f7a2a', crystal: '#c6ff8a', aura: '#9fd86a' }, 'ancient', 'Bark and moss and a cap of little mushrooms.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#6a4a2e', '#3f5a24'],
+    puffleModel: '',
+    accessory: 'leaf',
+    skill: 'Coin Burst',
+    style: { id: 'mossywood', name: 'Mossy Wood Coat', pattern: 'patches', scale: 1.3, strength: 0.9 },
+    patternColors: ['#5a3a22', '#3f6b2a', '#7ab84a', '#82502e'],
+    furSkin: true,
+  }),
+  special('biolume', 'Bioluminescent Puffle', 'neon', { a: '#2fe8ff', b: '#0a1418', fluff: '#8ff7ff', belly: '#0a2a3a', cheek: '#2fe8ff', iris: '#8ff7ff', crystal: '#2fe8ff', aura: '#2fe8ff' }, 'mythic', 'Dark water fur, lit by slow glowing veins.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#0a2a3a', '#0a1418'],
+    puffleModel: '',
+    accessory: 'halo',
+    skill: 'Crystal Vision',
+    glass: true,
+    style: { id: 'biolume', name: 'Biolume Coat', pattern: 'embervein', scale: 1.3, strength: 0.95 },
+    patternColors: ['#2fe8ff', '#8ff7ff', '#1f9fff'],
+    rainbowDetails: true,
+    furSkin: true,
+  }),
+  special('fluffycloud', 'Fluffy Cloud Puffle', 'sky', { a: '#ffffff', b: '#e8f4ff', fluff: '#ffffff', belly: '#ffffff', cheek: '#ffc6e0', iris: '#7aa8d8', crystal: '#ffffff', aura: '#f0f8ff' }, 'rare', 'A puff of cloud with a face in the middle.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#ffffff', '#e8f4ff'],
+    puffleModel: '',
+    accessory: 'halo',
+    skill: 'Air Glide',
+    style: { id: 'fluffycloud', name: 'Cloud Coat', pattern: 'plain', scale: 1.2, strength: 0.05 },
+    furSkin: true,
+  }),
+  special('steampunk', 'Steampunk Puffle', 'royal', { a: '#a06a34', b: '#5a3a1a', fluff: '#c8924a', belly: '#8a5a2a', cheek: '#c8924a', iris: '#ffd88a', crystal: '#ffd88a', aura: '#c8924a' }, 'ancient', 'Brass plates, small gears and a glass eye.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#a06a34', '#5a3a1a'],
+    puffleModel: '',
+    accessory: 'ring',
+    skill: 'Speed Dash',
+    style: { id: 'steampunk', name: 'Brass Coat', pattern: 'rings', scale: 1.3, strength: 0.9 },
+    patternColors: ['#8a5a2a', '#c8924a', '#ffd88a'],
+    furSkin: true,
+  }),
+  special('bubblegumpink', 'Bubblegum Puffle', 'candy', { a: '#ffc0e0', b: '#ff8fc0', fluff: '#ffe0f0', belly: '#fff0f8', cheek: '#ff6fae', iris: '#c04a8a', crystal: '#ffd6ec', aura: '#ffb3d9' }, 'uncommon', 'Soft pink fluff, warm as a fresh bubble.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#ffc0e0', '#ff8fc0'],
+    puffleModel: '',
+    accessory: 'star',
+    skill: 'Rainbow Bounce',
+    style: { id: 'bubblegumpink', name: 'Bubblegum Coat', pattern: 'plain', scale: 1.2, strength: 0.05 },
+    furSkin: true,
+  }),
+  special('seaglass', 'Sea Glass Puffle', 'crystal', { a: '#bfffe8', b: '#7ac8d8', fluff: '#d8fff4', belly: '#f0ffff', cheek: '#9fe0ff', iris: '#4a9aa8', crystal: '#bfffe8', aura: '#8fe8e0' }, 'divine', 'Frosted green glass, shaped by the tide.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#bfffe8', '#7ac8d8'],
+    puffleModel: '',
+    accessory: 'star',
+    skill: 'Crystal Vision',
+    glass: true,
+    style: { id: 'seaglass', name: 'Sea Glass Coat', pattern: 'petalglow', scale: 1.2, strength: 0.9 },
+    patternColors: ['#a8f0e8', '#7ad8e0', '#bfffe8', '#8fc8f0'],
+    furSkin: true,
+  }),
+  special('obsidiancore', 'Obsidian Core Puffle', 'shadow', { a: '#2a1a20', b: '#0a0608', fluff: '#5a3a3a', belly: '#1a1014', cheek: '#ff5a1a', iris: '#ff9a3a', crystal: '#ffd24a', aura: '#ff5a1a' }, 'mythic', 'Black glass skin, cracked with warm orange light.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#1a1014', '#0a0608'],
+    puffleModel: '',
+    accessory: 'crescent',
+    skill: 'Magma Dash',
+    style: { id: 'obsidiancore', name: 'Obsidian Coat', pattern: 'embervein', scale: 1.3, strength: 0.95 },
+    patternColors: ['#ff5a1a', '#ff9a3a', '#ffd24a'],
+    rainbowDetails: true,
+    furSkin: true,
+  }),
+  special('diamondfacet', 'Diamond Facet Puffle', 'crystal', { a: '#ffffff', b: '#e8f8ff', fluff: '#ffffff', belly: '#ffffff', cheek: '#d8f0ff', iris: '#8fb8ff', crystal: '#ffffff', aura: '#e8f8ff' }, 'celestial', 'Cut clear as ice, with a rainbow in every facet.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#ffffff', '#e8f8ff'],
+    puffleModel: '',
+    accessory: 'halo',
+    skill: 'Crystal Vision',
+    glass: true,
+    style: { id: 'diamondfacet', name: 'Diamond Coat', pattern: 'sparkle', scale: 1.4, strength: 0.9 },
+    patternColors: ['#ffffff', '#d8f0ff', '#bfffe8'],
+    rainbowDetails: true,
+    furSkin: true,
+  }),
+  // Eight plush coats from the second character sheet: violet, flame, ice,
+  // lightning, blossom, midnight, pastel rainbow and blue crystal. All free.
+  special('amethystcurl', 'Amethyst Curl Puffle', 'dream', { a: '#b98cff', b: '#7a3fe0', fluff: '#cfa8ff', belly: '#e8d6ff', cheek: '#ff9ee8', iris: '#3a1a6a', crystal: '#e0ccff', aura: '#b98cff' }, 'legendary', 'A soft violet curl sits on top like a crown.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#a86aff', '#7a3fe0'],
+    puffleModel: '',
+    accessory: 'star',
+    skill: 'Star Storm',
+    style: { id: 'amethystcurl', name: 'Amethyst Coat', pattern: 'rings', scale: 1.3, strength: 0.7 },
+    patternColors: ['#b98cff', '#8f5aec', '#d8c0ff'],
+    furSkin: true,
+  }),
+  special('blazemane', 'Blazemane Puffle', 'lava', { a: '#ff9a4a', b: '#b82a10', fluff: '#ff7a3a', belly: '#ffd6a8', cheek: '#ff5a3a', iris: '#ffd24a', crystal: '#ffb04a', aura: '#ff7a2a' }, 'mythic', 'Wears a small flame on its head and never feels cold.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#ff8a3a', '#b82a10'],
+    puffleModel: '',
+    accessory: 'crown',
+    skill: 'Magma Dash',
+    style: { id: 'blazemane', name: 'Blaze Coat', pattern: 'embervein', scale: 1.4, strength: 0.92 },
+    patternColors: ['#ff3a1a', '#ff8f1a', '#ffd24a'],
+    furSkin: true,
+  }),
+  special('icecrown', 'Icecrown Puffle', 'frost', { a: '#c6ecff', b: '#8fc8ee', fluff: '#dcf4ff', belly: '#f0fbff', cheek: '#b8dcff', iris: '#2f6aa8', crystal: '#bfeaff', aura: '#c6ecff' }, 'legendary', 'A crown of clear ice grows from its head.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#c6ecff', '#8fc8ee'],
+    puffleModel: '',
+    accessory: 'star',
+    skill: 'Frost Shield',
+    style: { id: 'icecrown', name: 'Ice Crown Coat', pattern: 'sparkle', scale: 1.3, strength: 0.85 },
+    patternColors: ['#ffffff', '#c6f0ff', '#8fd8ff'],
+    furSkin: true,
+  }),
+  special('voltmane', 'Voltmane Puffle', 'lightning', { a: '#ffe27a', b: '#f0b020', fluff: '#ffe89a', belly: '#fff8d8', cheek: '#ffc04a', iris: '#8a5a10', crystal: '#fff3a8', aura: '#ffe066' }, 'epic', 'A lightning bolt sits in its fur and hums.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#ffd84a', '#f0b020'],
+    puffleModel: '',
+    accessory: 'star',
+    skill: 'Speed Dash',
+    style: { id: 'voltmane', name: 'Volt Coat', pattern: 'sparkle', scale: 1.3, strength: 0.85 },
+    patternColors: ['#fff6c0', '#ffe27a', '#ffb02a'],
+    furSkin: true,
+  }),
+  special('bloomleaf', 'Bloomleaf Puffle', 'nature', { a: '#a8d86a', b: '#5f9a34', fluff: '#c0e888', belly: '#e8f8c0', cheek: '#ffa8c8', iris: '#2f6a2a', crystal: '#d6ff9a', aura: '#a8d86a' }, 'legendary', 'A green leaf and one pink flower grow on its head.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#9fd05a', '#5f9a34'],
+    puffleModel: '',
+    accessory: 'leaf',
+    skill: 'Coin Burst',
+    style: { id: 'bloomleaf', name: 'Bloom Coat', pattern: 'petalglow', scale: 1.2, strength: 0.8 },
+    patternColors: ['#c6f08a', '#8fd86a', '#ffb3d9', '#e8f8c0'],
+    furSkin: true,
+  }),
+  special('nightcurl', 'Night Curl Puffle', 'shadow', { a: '#4a3a52', b: '#1a121e', fluff: '#5f4a68', belly: '#2a1e30', cheek: '#b07aff', iris: '#c6a0ff', crystal: '#b07aff', aura: '#5a3a8a' }, 'mythic', 'Soft black fur, one dark curl, and bright violet eyes.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#332438', '#140c18'],
+    puffleModel: '',
+    accessory: 'crescent',
+    skill: 'Star Storm',
+    style: { id: 'nightcurl', name: 'Night Coat', pattern: 'plain', scale: 1.2, strength: 0.05 },
+    furSkin: true,
+  }),
+  special('pastelprism', 'Pastel Prism Puffle', 'dream', { a: '#ffd0e8', b: '#a8e0ff', fluff: '#ffe6f4', belly: '#fff8fc', cheek: '#ffb3dc', iris: '#8a5ac0', crystal: '#d8f6ff', aura: '#ffd0e8' }, 'divine', 'Pastel rainbow fur with a soft curl on top.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#ffc0e0', '#a8e0ff'],
+    puffleModel: '',
+    accessory: 'halo',
+    skill: 'Rainbow Bounce',
+    style: { id: 'pastelprism', name: 'Pastel Prism Coat', pattern: 'prismswirl', scale: 1.3, strength: 0.9 },
+    patternColors: ['#ffb3d9', '#ffe0a8', '#d6f2b8', '#a8e0ff', '#d0c0ff'],
+    rainbowDetails: true,
+    furSkin: true,
+  }),
+  special('gemcrown', 'Gemcrown Puffle', 'crystal', { a: '#9fe8ff', b: '#4aa8e8', fluff: '#c6f4ff', belly: '#eafcff', cheek: '#bff0ff', iris: '#1f6aa8', crystal: '#bff4ff', aura: '#8fe0ff' }, 'celestial', 'A clear blue gem, cut into hundreds of flat faces.', {
+    price: 0,
+    currency: 'coins',
+    body: ['#9fe8ff', '#4aa8e8'],
+    puffleModel: '',
+    accessory: 'star',
+    skill: 'Crystal Vision',
+    glass: true,
+    style: { id: 'gemcrown', name: 'Gem Coat', pattern: 'sparkle', scale: 1.5, strength: 0.95 },
+    patternColors: ['#ffffff', '#bff4ff', '#5fc0ff'],
+    rainbowDetails: true,
+    furSkin: true,
+  }),
   special('flutteroftime', 'Flutter of Time Puffle', 'fairy', { a: '#ffe6d0', b: '#ffa8d4', fluff: '#fff0e0', belly: '#fffaf6', cheek: '#ffb3c8', iris: '#c47a12', crystal: '#bff0ff', aura: '#bff0e8' }, 'mythic', 'Its wings still beat, one second after the moment ends.', {
     outOfTime: true,
     price: 25,
@@ -1347,10 +1892,40 @@ export function puffleId(typeId, rarity, shiny = '') {
   return shiny ? `${typeId}.${rarity}.${shiny}` : `${typeId}.${rarity}`;
 }
 
+// The four sheet skins. Only these are sold with a 3D model in the shop.
+import { isSheetSkin, registerUserSkin } from './model-skins.js';
+
 const cache = new Map();
+const customPuffles = new Map();
+
+/** Register a player-made Puffle restored from the local save. */
+export function registerCustomPuffle(data) {
+  if (!data || typeof data.id !== 'string' || !data.id.startsWith('custom.') || typeof data.image !== 'string') return null;
+  const base = getPuffle('nature.common');
+  const puffle = {
+    ...base,
+    id: data.id,
+    name: String(data.name || 'My Puffle').slice(0, 24),
+    blurb: 'A Puffle made from your picture.',
+    body: ['#ffffff', '#ffffff'],
+    coatPicture: data.image,
+    modelSkin: data.id,
+    model3d: true,
+    puffleModel: '',
+    furImage: '',
+    price: 0,
+    currency: 'coins',
+    custom: true,
+  };
+  registerUserSkin(data.id, data.image);
+  customPuffles.set(puffle.id, puffle);
+  cache.set(puffle.id, puffle);
+  return puffle;
+}
 
 export function getPuffle(id) {
   if (cache.has(id)) return cache.get(id);
+  if (customPuffles.has(id)) return customPuffles.get(id);
   const special = SPECIALS.find((s) => s.id === id);
   if (special) {
     const built = finish(special.pal, {
@@ -1361,6 +1936,7 @@ export function getPuffle(id) {
       type: special.type,
       shiny: '',
       skill: special.skill,
+      ability: special.ability || abilityNamed(special.type),
       accessory: special.accessory,
       blurb: special.blurb,
       price: special.price,
@@ -1369,7 +1945,19 @@ export function getPuffle(id) {
       rainbowDetails: !!special.rainbowDetails,
       furSkin: !!special.furSkin,
       furImage: special.furImage || '',
+      // A special gets the Confetti file unless it names its own model. An
+      // empty name means the game's own 3D Puffle, so its coat shows.
+      // Every Puffle wears the game's own furry model in the picture style.
+      puffleModel: special.puffleModel !== undefined ? special.puffleModel : '',
+      modelSkin: special.modelSkin || '',
+      // The character's own GLB file in public/assets/characters.
+      model: special.model || '',
+      // The eye colour the skin wears on the 3D model. Empty keeps the model's own eyes.
+      eyeColor: special.eyeColor || '',
+      // True only for the four sheet skins: the ones the shop sells in 3D.
+      model3d: !!special.model3d || !!(special.modelSkin && isSheetSkin(special.modelSkin)),
       magnetised: !!special.magnetised,
+      glass: !!special.glass,
       starter: !!special.starter,
       outOfTime: !!special.outOfTime,
       design: special.design || '',
@@ -1413,22 +2001,46 @@ export function getPuffle(id) {
     element: elementOfType(type.id),
     shiny: shiny?.id || '',
     skill: type.skill,
+    ability: type.ability || abilityNamed(type.id),
     accessory: type.accessory,
     design: type.design || '',
     blurb: shiny ? shiny.blurb : type.blurb,
     price: shiny?.price ?? Math.round((30 + rarity.tier * 45) * rarity.mul * (shiny ? shiny.mul : 1)),
     currency: shiny?.currency || (rarity.tier >= 4 ? 'blossoms' : 'coins'),
     rainbow: !!shiny?.rainbow || (seed % 977 === 0 && rarity.tier > 9),
-    style: STYLES[Math.max(0, TYPES.indexOf(type)) % STYLES.length],
+    // A type can bring its own coat, so its material shows on the 3D body.
+    style: type.style || STYLES[Math.max(0, TYPES.indexOf(type)) % STYLES.length],
+    patternColors: type.patternColors,
+    glass: !!type.glass,
+    // Every type wears the game's own furry Puffle, so its coat, its curl and
+    // its crown mark show.
+    puffleModel: type.puffleModel ?? '',
   });
   cache.set(id, built);
   return built;
 }
 
+/* Six coats made from the pictures the player sent: mossy bark, a violet
+   galaxy, candy cane, iridescent chrome, steampunk brass and gold coins. */
+const COAT_BY_ID = {
+  mosscoatur: 'moss',
+  galaxyfur: 'galaxy',
+  candycane: 'candycane',
+  chromefur: 'chrome',
+  steamgear: 'steam',
+  coinpelt: 'coins',
+  cloudfur: 'cloud',
+  glowvein: 'biolum',
+};
+
 function finish(pal, meta) {
   const style = meta.style || STYLES[0];
+  // The coat pictures the player sent. These Puffles wear one of them right
+  // round the 3D model, and on the round Puffle too.
+  const coatPicture = COAT_BY_ID[meta.id] || '';
   return {
     ...meta,
+    coatPicture,
     // Every Puffle is drawn with one of the 100 fur styles: a pattern, its
     // scale and how strongly it pushes the body colour.
     style: style.id,
@@ -1491,6 +2103,7 @@ const PUFFLE_SKILLS = [
   'Coin Burst', 'Sweet Attraction', 'Magnet Aura', 'Air Glide', 'Speed Dash',
   'Crystal Vision', 'Star Storm', 'Rainbow Bounce', 'Double Jump', 'Frost Shield',
 ];
+
 /* name, element, one-line character note, keyed by the realm each lives in. */
 const NEW_PUFFLES = {
   marshmallow: ['Mallowfluff Puffle', 'Marsh', 'Sleeps in a hammock of its own fluff and wakes up fluffier.'],
@@ -1541,6 +2154,7 @@ for (const [i, b] of BIOMES.filter((r) => !nativePuffle.has(r.id)).slice(-35).en
     accessory: PUFFLE_ACCENTS[i % PUFFLE_ACCENTS.length],
     skill: PUFFLE_SKILLS[i % PUFFLE_SKILLS.length],
     blurb,
+    ability: abilityNamed(b.id),
     pal: realmPal(b),
   };
   TYPES.push(type);
@@ -1611,6 +2225,10 @@ const REALM_SPECIALS = {
   crystal: ['Prismshard Puffle', 'Throws little rainbows on the snow.'],
   ocean: ['Tidecall Puffle', 'Sings the tide in and back out.'],
 };
+// The Candy Rush characters from the GitHub repo, playable as Puffle species.
+for (const c of CANDY_CHARACTERS) {
+  SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, c.pal, c.rarity, c.blurb, { model: c.model }));
+}
 // One realm special for every realm in the table above; the hand-placed
 // specials in SPECIALS sit alongside them.
 const specialsNeeded = Object.keys(REALM_SPECIALS).length;
@@ -1660,6 +2278,16 @@ const PATTERN_LABEL = {
   speckle: 'Freckle', waves: 'Wave', rings: 'Ringed', patches: 'Patched', sparkle: 'Sparkle',
 };
 const STYLE_TUNE = ['Soft', 'Bold', 'Fine', 'Wide', 'Dense', 'Sparse', 'Drift', 'Bright', 'Deep', 'Dusk'];
+
+/** The six coats from the Rollo Rush menu, so every Puffle can wear them. */
+const ROLLO_COATS = [
+  { id: 'clover', name: 'Clover Coat', pattern: 'speckle', scale: 2.4, strength: 0.45 },
+  { id: 'spark', name: 'Spark Coat', pattern: 'sparkle', scale: 2.0, strength: 0.85 },
+  { id: 'crystal', name: 'Crystal Coat', pattern: 'swirl', scale: 1.6, strength: 0.35 },
+  { id: 'fire', name: 'Fire Coat', pattern: 'waves', scale: 2.6, strength: 0.8 },
+  { id: 'frost', name: 'Frost Coat', pattern: 'sparkle', scale: 1.5, strength: 0.5 },
+  { id: 'rainbowcoat', name: 'Rainbow Coat', pattern: 'stripes', scale: 3.2, strength: 0.95, rainbow: true },
+];
 export const STYLES = (() => {
   const list = [];
   for (let v = 0; v < 10; v += 1) {
@@ -1674,6 +2302,8 @@ export const STYLES = (() => {
       });
     }
   }
+  // The Rollo Rush coats: six named skins that every Puffle can wear.
+  for (const coat of ROLLO_COATS) list.unshift(coat);
   return list;
 })();
 export const STYLE_BY_ID = Object.fromEntries(STYLES.map((s) => [s.id, s]));
@@ -1717,6 +2347,10 @@ export const SPECIES = (() => {
   }
   for (const s of SHINIES) list.push(getPuffle(puffleId('celestial', 'creator', s.id)));
   list.push(...SPECIALS.map((s) => getPuffle(s.id)));
+  // The generated realm Puffles too, so every species carries an ability.
+  for (const [t, r] of Object.entries(TYPE_BY_ID)) {
+    if (!list.some((s) => s.type === t && s.rarity === RARITY_KEYS[0])) list.push(getPuffle(puffleId(t, RARITY_KEYS[0])));
+  }
   return list;
 })();
 

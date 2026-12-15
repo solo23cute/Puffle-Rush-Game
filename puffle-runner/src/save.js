@@ -13,8 +13,12 @@ import {
   BIOMES,
   RARITIES,
   EGGS,
+  ORB_PACK,
 } from './catalog.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
+
+// The eight Orb-pack Puffles, owned from the start.
+const ORB_STARTERS = ORB_PACK.map((t) => `${t.id}.common`);
 
 /** Determine the current season based on the month. */
 export function currentSeason() {
@@ -29,6 +33,8 @@ export function currentSeason() {
 }
 
 const KEY = 'sprite-hollow-run.v2';
+// The copy written before each load, used when a save cannot be read.
+const BACKUP_KEY = `${KEY}.backup`;
 
 export const HABITAT_UPGRADES = [
   { name: 'Wildflower Clearing', coins: 0, blossoms: 0 },
@@ -69,6 +75,10 @@ const fresh = () => ({
   achievements: [],
   best: 0,
   bestScore: 0,
+  // Fastest speed reached in a run, in metres per second.
+  bestSpeed: 0,
+  // Runs from the last 7 days, for the weekly board.
+  weeklyRuns: [],
   runs: 0,
   gates: 0,
   mastery: {},
@@ -81,13 +91,15 @@ const fresh = () => ({
   startRealm: 0,
   courseMode: 'rolling',
   courseModeVersion: 1,
+  // The pastel look for every level: 'auto' keeps each stage on its own look.
+  pastelLook: 'auto',
   team: [],
   pets: {},
   eggs: { common: 0, rare: 0, epic: 0, legendary: 0 },
   habitatLevel: 0,
   wild: {},
-  species: ['special.sprinklepuff', 'nature.common', 'candy.common'],
-  selectedSpecies: 'special.sprinklepuff',
+  species: ['special.sprinklepuff', 'nature.common', 'candy.common', ...ORB_STARTERS],
+  selectedSpecies: ORB_STARTERS[1],
   trails: ['sakura'],
   selectedTrail: 'sakura',
   boards: ['petal'],
@@ -103,10 +115,15 @@ const fresh = () => ({
   weeklyMissionsDate: '',
   weeklyMissions: [],
   leaderboards: [],
+  bestSpeed: 0,
+  weeklyRuns: [],
   seasonClaimed: '',
   achievements: {},
   daysPlayed: [],
   timeOfDay: 'day',
+  // 'normal' keeps the full look; 'fast' draws less fur, one light and a
+  // shorter view distance, for slower phones.
+  graphicsMode: 'normal',
   controlMode: 'drag',
   followSpeed: 12,
   showButtons: true,
@@ -133,11 +150,25 @@ export class Save {
   }
 
   load() {
+    const raw = localStorage.getItem(KEY);
+    // A copy is kept, so a bad save can be put back. The new save replaces the
+    // copy only after it is read, so a broken save never overwrites a good one.
+    const backup = localStorage.getItem(BACKUP_KEY);
+    const keep = (text) => {
+      try {
+        localStorage.setItem(BACKUP_KEY, text);
+      } catch {
+        /* storage unavailable */
+      }
+    };
     try {
-      const raw = localStorage.getItem(KEY);
       if (!raw) return fresh();
       const saved = JSON.parse(raw);
       const d = { ...fresh(), ...saved };
+      // Where the player was: remembers what they looked at last.
+      d.seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : {};
+      d.boxesOpened = Math.max(0, Math.floor(Number(saved.boxesOpened) || 0));
+      d.eggFragments = Math.max(0, Math.floor(Number(saved.eggFragments) || 0));
       const maxLegacyRealm = Math.min(BIOMES.length - 1, Math.max(0, Math.floor(Number(saved.realm) || 0)));
       // Older saves kept every realm open: keep that, and let new players open
       // the trail with cherry blossoms or a Plinko drop.
@@ -153,6 +184,14 @@ export class Save {
       // drop ids from the old flat puffle roster so the collection stays valid
       d.species = (d.species || []).filter((id) => typeof id === 'string' && id.includes('.'));
       if (!d.species.length) d.species = ['special.sprinklepuff'];
+      // The Orb pack arrived after older saves were written, so hand it over
+      // on every load instead of leaving the eight locked.
+      for (const id of ORB_STARTERS) if (!d.species.includes(id)) d.species.push(id);
+      // Players still on the starter have not picked a Puffle yet, so they
+      // start as the Flame Crown Puffle and still keep the mascot.
+      if (!saved.selectedSpecies || saved.selectedSpecies === 'special.sprinklepuff') {
+        d.selectedSpecies = ORB_STARTERS[1];
+      }
       if (!d.species.includes(d.selectedSpecies)) d.selectedSpecies = d.species[0];
       d.team = (d.team || []).filter((id) => d.species.includes(id));
       d.floors = Array.isArray(saved.floors) ? saved.floors.filter((id) => typeof id === 'string') : [];
@@ -170,6 +209,7 @@ export class Save {
         d.courseMode = 'rolling';
       }
       d.courseModeVersion = 1;
+      d.graphicsMode = d.graphicsMode === 'fast' ? 'fast' : 'normal';
       // The ghost is a pace recording: keep it only if it still has samples.
       const ghost = d.ghost;
       d.ghost = ghost && Array.isArray(ghost.s) && Array.isArray(ghost.l) && ghost.s.length > 1
@@ -180,8 +220,19 @@ export class Save {
           species: typeof ghost.species === 'string' ? ghost.species : d.selectedSpecies,
         }
         : null;
+      keep(raw);
       return d;
     } catch {
+      // A broken save: put the last good copy back, if there is one.
+      try {
+        if (backup && backup !== raw) {
+          const d = JSON.parse(backup);
+          localStorage.setItem(KEY, backup);
+          return d;
+        }
+      } catch {
+        /* storage unavailable */
+      }
       return fresh();
     }
   }
@@ -276,10 +327,15 @@ export class Save {
   }
 
   buy(kind, item) {
+    // A free board is owned from the start, so it is never bought.
+    if (kind === 'board' && item && item.price === 0) {
+      this.select(kind, item.id);
+      return true;
+    }
     const list = kind === 'species' ? this.data.species : kind === 'trail' ? this.data.trails : kind === 'floor' ? this.data.floors : this.data.boards;
     // Fur skins are sold for gems and the Out of Time set for crystals; every
     // other special is a Plinko prize only.
-    if (kind === 'species' && item.id.startsWith('special.') && !item.furSkin && !item.outOfTime && !list.includes(item.id)) return false;
+    if (kind === 'species' && item.id.startsWith('special.') && !item.furSkin && !item.outOfTime && !item.model && !list.includes(item.id)) return false;
     if (list.includes(item.id)) return false;
     if (!this.spend(item.price, item.currency)) return false;
     list.push(item.id);
@@ -289,6 +345,8 @@ export class Save {
   }
 
   owns(kind, id) {
+    // Every skin board and floor board is free, so it is always owned.
+    if (kind === 'board' && (id.startsWith('skin-') || id.startsWith('floor-'))) return true;
     const list = kind === 'species' ? this.data.species : kind === 'trail' ? this.data.trails : kind === 'floor' ? this.data.floors : this.data.boards;
     return list.includes(id);
   }
@@ -591,20 +649,64 @@ export class Save {
     return true;
   }
 
-  /** Record a run result into the local leaderboard (top 10 by distance). */
+  /** Record a run result into the local leaderboards: distance, stars,
+   *  speed and weekly, each kept to its own top 10. */
   recordRun(entry) {
     if (!this.data.leaderboards) this.data.leaderboards = [];
-    this.data.leaderboards.push({
+    const speed = Math.max(0, Number(entry.speed) || 0);
+    const row = {
       species: entry.species,
-      distance: Math.floor(entry.distance),
-      score: Math.floor(entry.score),
-      coins: entry.coins,
+      distance: Math.floor(entry.distance || 0),
+      score: Math.floor(entry.score || 0),
+      coins: Math.floor(entry.coins || 0),
+      speed: Math.round(speed * 10) / 10,
       gates: entry.gates,
       date: new Date().toISOString().slice(0, 10),
-    });
+    };
+    this.data.leaderboards.push(row);
+    // Keep ten runs for every board: ten rows can cover four short lists.
     this.data.leaderboards.sort((a, b) => b.distance - a.distance || b.score - a.score);
     this.data.leaderboards = this.data.leaderboards.slice(0, 10);
+    this.data.bestSpeed = Math.max(this.data.bestSpeed || 0, row.speed);
+    // Weekly: only the runs of the last 7 days, newest kept first.
+    if (!Array.isArray(this.data.weeklyRuns)) this.data.weeklyRuns = [];
+    const weekAgo = Date.now() - 7 * 86400000;
+    this.data.weeklyRuns.push({ ...row, at: Date.now() });
+    this.data.weeklyRuns = this.data.weeklyRuns
+      .filter((r) => (r.at || 0) >= weekAgo)
+      .sort((a, b) => b.at - a.at)
+      .slice(0, 40);
     this.persist();
+  }
+
+  /** The top 10 for one board: 'distance' | 'coins' | 'speed' | 'weekly'. */
+  leaderboard(kind = 'distance') {
+    const sorters = {
+      distance: (a, b) => b.distance - a.distance || b.score - a.score,
+      coins: (a, b) => b.coins - a.coins || b.distance - a.distance,
+      speed: (a, b) => (b.speed || 0) - (a.speed || 0) || b.distance - a.distance,
+      weekly: (a, b) => b.distance - a.distance || b.score - a.score,
+    };
+    const sort = sorters[kind] || sorters.distance;
+    let rows;
+    if (kind === 'weekly') {
+      const weekAgo = Date.now() - 7 * 86400000;
+      rows = (this.data.weeklyRuns || []).filter((r) => (r.at || 0) >= weekAgo);
+      // Boards made before weeklyRuns existed still show their last 7 days.
+      if (!rows.length) {
+        rows = (this.data.leaderboards || []).filter((r) => (Date.parse(r.date) || 0) >= weekAgo);
+      }
+    } else {
+      rows = [...(this.data.leaderboards || [])];
+    }
+    return rows.sort(sort).slice(0, 10).map((r) => ({
+      species: r.species,
+      distance: r.distance || 0,
+      score: r.score || 0,
+      coins: r.coins || 0,
+      speed: r.speed || 0,
+      date: r.date || '',
+    }));
   }
 
   /** Claim seasonal reward once per season. */
@@ -767,6 +869,13 @@ export class Save {
     this.d.showButtons = !!enabled;
     this.persist();
     return this.d.showButtons;
+  }
+
+  /** Switch the graphics between the full look and the lighter phone mode. */
+  cycleGraphicsMode() {
+    this.d.graphicsMode = this.d.graphicsMode === 'fast' ? 'normal' : 'fast';
+    this.persist();
+    return this.d.graphicsMode;
   }
 
   /** Rock or calm: the soundtrack every level is played in. */

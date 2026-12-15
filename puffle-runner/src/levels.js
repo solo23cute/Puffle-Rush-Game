@@ -6,11 +6,15 @@
 const course = (rows) => rows.map(([s, lane, type]) => ({ s, lane, type })).sort((a, b) => a.s - b.s);
 
 export const PLAN_COURSES = {
+  // From pastel_sky_level.json: hurdles, fruit slices and rainbow pads, one
+  // hurdle or bar per row so there is always a lane to take.
   pastelcloudway: course([
     [25, 1, 'b'], [32, 0, 'g'], [36, 0, 'g'], [45, 2, 'h'], [55, 1, 'b'],
-    [68, 0, 'f'], [74, 2, 'g'], [78, 2, 'g'], [90, 1, 'b'], [105, 2, 'f'],
-    [115, 0, 'h'], [125, 1, 'g'], [129, 1, 'g'], [145, 1, 'b'], [160, 0, 'f'],
-    [160, 2, 'h'], [180, 1, 'g'], [195, 2, 'f'], [215, 0, 'b'], [230, 1, 'h'],
+    [62, 0, 'c'], [68, 0, 'f'], [74, 2, 'g'], [78, 2, 'g'], [86, 2, 'h'],
+    [90, 1, 'b'], [96, 1, 'g'], [105, 2, 'f'], [115, 0, 'h'], [125, 1, 'g'],
+    [129, 1, 'g'], [136, 2, 'c'], [145, 1, 'b'], [152, 0, 'g'], [160, 0, 'f'],
+    [168, 2, 'h'], [180, 1, 'g'], [195, 2, 'f'], [204, 1, 'c'], [215, 0, 'b'],
+    [224, 0, 'g'], [230, 1, 'h'], [240, 2, 'f'], [250, 0, 'b'], [262, 1, 'h'],
   ]),
   berryswirl: course([
     [24, 0, 'h'], [24, 2, 'g'], [38, 1, 'b'], [52, 2, 'f'], [66, 0, 'f'],
@@ -172,6 +176,69 @@ export const PLAN_COURSES = {
     [362, 1, 'b'], [394, 0, 'h'], [394, 2, 'f'], [426, 1, 'g'], [458, 1, 'b'],
     [492, 0, 'h'], [526, 2, 'f'], [560, 1, 'g'], [596, 0, 'b'], [630, 2, 'h'],
   ]),
+  // The four newest picture levels: sparkle galaxy, gummy stars, candy fruit
+  // garden and woolly cosmos.
+  starglitter: course([
+    [24, 1, 'b'], [40, 0, 'h'], [40, 2, 'g'], [58, 1, 'f'], [78, 2, 'b'],
+    [98, 0, 'g'], [98, 2, 'g'], [120, 1, 'h'], [142, 2, 'f'], [166, 0, 'b'],
+    [190, 1, 'h'], [190, 2, 'g'], [216, 0, 'f'], [242, 1, 'b'], [268, 2, 'h'],
+    [296, 0, 'g'], [324, 1, 'f'], [352, 2, 'b'], [382, 0, 'h'], [412, 1, 'g'],
+    [442, 2, 'f'], [472, 0, 'b'],
+  ]),
+  gummystars: course([
+    [22, 0, 'h'], [22, 2, 'g'], [40, 1, 'f'], [58, 2, 'b'], [78, 0, 'h'],
+    [98, 1, 'g'], [98, 2, 'g'], [118, 0, 'f'], [140, 1, 'b'], [162, 2, 'h'],
+    [186, 0, 'g'], [210, 1, 'f'], [234, 2, 'b'], [258, 0, 'h'], [284, 1, 'g'],
+    [310, 2, 'f'], [338, 0, 'b'], [366, 1, 'h'], [394, 2, 'g'], [424, 0, 'f'],
+    [454, 1, 'b'], [484, 2, 'h'], [512, 0, 'g'],
+  ]),
+  fruitparade: course([
+    [24, 1, 'f'], [24, 2, 'g'], [44, 0, 'h'], [64, 1, 'b'], [84, 2, 'g'],
+    [104, 0, 'f'], [126, 1, 'h'], [148, 2, 'b'], [172, 0, 'g'], [196, 1, 'f'],
+    [196, 2, 'f'], [222, 0, 'h'], [248, 1, 'b'], [274, 2, 'g'], [302, 0, 'f'],
+    [330, 1, 'h'], [358, 2, 'b'], [388, 0, 'g'], [418, 1, 'f'], [446, 2, 'h'],
+    [476, 0, 'b'], [506, 1, 'g'], [536, 2, 'f'], [566, 0, 'h'], [596, 1, 'b'],
+    [626, 2, 'g'],
+  ]),
+  woolcosmos: course([
+    [22, 0, 'g'], [22, 2, 'h'], [42, 1, 'b'], [62, 2, 'f'], [82, 0, 'g'],
+    [104, 1, 'h'], [126, 2, 'b'], [150, 0, 'f'], [174, 1, 'g'], [174, 2, 'g'],
+    [200, 0, 'h'], [226, 1, 'b'], [252, 2, 'f'], [280, 0, 'g'], [308, 1, 'h'],
+    [336, 2, 'b'], [366, 0, 'f'], [396, 1, 'g'], [426, 2, 'h'], [456, 0, 'b'],
+    [488, 1, 'f'], [520, 2, 'g'], [552, 0, 'h'], [584, 1, 'b'], [616, 2, 'f'],
+    [648, 0, 'g'], [680, 1, 'h'], [712, 2, 'b'],
+  ]),
+  // The four newest picture levels: marshmallow swirl, buttercream rainbow,
+  // wool rainbow clouds and cuddle cloud garden.
+  mallowswirl: course([
+    [24, 1, 'b'], [24, 2, 'g'], [42, 0, 'h'], [62, 1, 'f'], [84, 2, 'b'],
+    [106, 0, 'g'], [130, 1, 'h'], [130, 2, 'h'], [156, 0, 'f'], [182, 1, 'b'],
+    [208, 2, 'g'], [236, 0, 'h'], [264, 1, 'f'], [294, 2, 'b'], [324, 0, 'g'],
+    [354, 1, 'h'], [386, 2, 'f'], [418, 0, 'b'], [450, 1, 'g'], [482, 2, 'h'],
+  ]),
+  creamrainbow: course([
+    [22, 0, 'h'], [22, 2, 'g'], [40, 1, 'f'], [60, 2, 'b'], [82, 0, 'g'],
+    [104, 1, 'h'], [126, 2, 'f'], [150, 0, 'b'], [174, 1, 'g'], [174, 2, 'g'],
+    [200, 0, 'h'], [226, 1, 'f'], [254, 2, 'b'], [282, 0, 'g'], [310, 1, 'h'],
+    [340, 2, 'f'], [370, 0, 'b'], [402, 1, 'g'], [434, 2, 'h'], [466, 0, 'f'],
+    [498, 1, 'b'], [532, 2, 'g'], [566, 0, 'h'],
+  ]),
+  woolrainbow: course([
+    [24, 1, 'f'], [40, 0, 'g'], [40, 2, 'h'], [60, 1, 'b'], [82, 2, 'g'],
+    [104, 0, 'f'], [128, 1, 'h'], [152, 2, 'b'], [178, 0, 'g'], [204, 1, 'f'],
+    [204, 2, 'f'], [232, 0, 'h'], [260, 1, 'b'], [288, 2, 'g'], [318, 0, 'f'],
+    [348, 1, 'h'], [378, 2, 'b'], [410, 0, 'g'], [442, 1, 'f'], [474, 2, 'h'],
+    [508, 0, 'b'], [542, 1, 'g'], [576, 2, 'f'], [610, 0, 'h'], [644, 1, 'b'],
+    [678, 2, 'g'],
+  ]),
+  cuddlecloud: course([
+    [22, 0, 'b'], [22, 2, 'g'], [42, 1, 'h'], [64, 2, 'f'], [86, 0, 'g'],
+    [110, 1, 'b'], [134, 2, 'h'], [158, 0, 'f'], [184, 1, 'g'], [184, 2, 'g'],
+    [210, 0, 'b'], [238, 1, 'h'], [266, 2, 'f'], [296, 0, 'g'], [326, 1, 'b'],
+    [356, 2, 'h'], [388, 0, 'f'], [420, 1, 'g'], [452, 2, 'b'], [486, 0, 'h'],
+    [520, 1, 'f'], [554, 2, 'g'], [588, 0, 'b'], [622, 1, 'h'], [656, 2, 'f'],
+    [690, 0, 'g'], [724, 1, 'b'], [758, 2, 'h'],
+  ]),
 };
 export const PLAN_META = {
   pastelcloudway: { speed: 18, length: 442, props: ['castle', 'cloud', 'lollipop', 'moon', 'sun'] },
@@ -195,13 +262,23 @@ export const PLAN_META = {
   iridescent: { speed: 22, length: 500, props: ['moon', 'cloud', 'sun'] },
   candymoon: { speed: 25, length: 590, props: ['moon', 'cloud', 'castle'] },
   candyfloss: { speed: 28, length: 660, props: ['moon', 'sun', 'cloud', 'castle'] },
+  starglitter: { speed: 23, length: 520, props: ['moon', 'cloud', 'castle', 'sun'] },
+  gummystars: { speed: 26, length: 580, props: ['moon', 'sun', 'cloud'] },
+  fruitparade: { speed: 29, length: 690, props: ['sun', 'cloud', 'castle', 'lollipop'] },
+  woolcosmos: { speed: 32, length: 780, props: ['moon', 'sun', 'cloud', 'castle'] },
+  mallowswirl: { speed: 22, length: 500, props: ['cloud', 'moon', 'castle', 'lollipop'] },
+  creamrainbow: { speed: 25, length: 600, props: ['sun', 'cloud', 'castle', 'lollipop'] },
+  woolrainbow: { speed: 28, length: 700, props: ['moon', 'sun', 'cloud', 'castle'] },
+  cuddlecloud: { speed: 31, length: 800, props: ['cloud', 'sun', 'lollipop', 'castle'] },
 };
 
 /** The obstacles a plan level can place, and the pickup it drops. */
 export const PLAN_OBSTACLES = {
-  // The plan's own models: a candy cane hurdle, a citrus slice, a rainbow
-  // bounce pad and a prism gem.
+  // The plan's own models, from the pastel sky level file: a candy cane
+  // hurdle, a duck-under cane bar, a citrus slice, a rainbow bounce pad and
+  // a prism gem.
   h: 'caneHurdle',
+  c: 'caneBar',
   f: 'citrusWheel',
   b: 'bounceRainbowPad',
   g: 'gem',

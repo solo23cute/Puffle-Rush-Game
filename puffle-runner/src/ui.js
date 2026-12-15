@@ -22,10 +22,30 @@ import {
   TYPE_BY_ID,
   stageForXp,
   getSpecies,
+  ABILITIES,
 } from './catalog.js';
 import { currentSeason, HABITAT_UPGRADES, realmUnlockPrice } from './save.js';
 import { PLAN_COURSES } from './levels.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
+import { STAGES as PLAN_STAGES } from './stages.js';
+
+/**
+ * The four newest picture levels. They sit deep in the trail, so they stay
+ * open to play from the level list on any save.
+ */
+export const NEW_LEVEL_IDS = ['mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud'];
+
+/** A check that the level list shows every level once, with a name and a course. */
+export function levelListReport(listedCount) {
+  const ids = BIOMES.map((b) => b.id);
+  const unique = new Set(ids);
+  const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+  const courses = Object.keys(PLAN_COURSES).filter((id) => unique.has(id)).length;
+  const newMissing = NEW_LEVEL_IDS.filter((id) => !unique.has(id));
+  const unnamed = BIOMES.filter((b) => !b.name || !b.name.trim()).length;
+  const ok = listedCount === BIOMES.length && !dupes.length && !newMissing.length && !unnamed;
+  return { levels: BIOMES.length, listed: listedCount, courses, dupes, newMissing, unnamed, ok };
+}
 
 /**
  * Look themes and fonts for the whole interface. Picked from STYLE on the
@@ -180,6 +200,8 @@ export function avatarMarkup(species) {
   }
   return `<div class="pf${rainbow}${shiny}" data-pat="${species.pattern || 'plain'}" style="--a:${species.body[0]};--b:${species.body[1]};--bl:${species.belly};--ck:${species.cheek};--cr:${species.crystal};--ir:${species.iris}">
     <span class="pf-aura"></span>
+    <span class="pf-ear l"></span><span class="pf-ear r"></span>
+    <span class="pf-tail"></span>
     <span class="pf-body"></span>
     <span class="pf-belly"></span>
     <span class="pf-cheek"></span><span class="pf-cheek r"></span>
@@ -216,13 +238,19 @@ export class UI {
       dist: $('dist'),
       stageLabel: $('stageLabel'),
       stageName: $('stageName'),
+      stageTag: $('stageTag'),
       stageFloor: $('stageFloor'),
       stageDistance: $('stageDistance'),
       stageTrack: $('stageFill')?.parentElement,
       stageFill: $('stageFill'),
       mult: $('mult'),
       hudCoins: $('hudCoins'),
+      hudGems: $('hudGems'),
       hudBlossoms: $('hudBlossoms'),
+      feverLabel: $('feverLabel'),
+      feverFill: $('feverFill'),
+      feverTrack: $('feverFill')?.parentElement,
+      hudCombo: $('hudCombo'),
       powers: $('powers'),
       rideBadge: $('rideBadge'),
       rideName: $('rideName'),
@@ -238,12 +266,9 @@ export class UI {
       charName: $('charName'),
       charRarity: $('charRarity'),
       bestDist: $('bestDist'),
+      stageStrip: $('stageStrip'),
       collectLine: $('collectLine'),
       bestScore: $('bestScore'),
-      btnGift: $('btnGift'),
-      btnSeason: $('btnSeason'),
-      btnTod: $('btnTod'),
-      btnPlinko: $('btnPlinko'),
       panelBody: $('panelBody'),
       panelTabs: $('panelTabs'),
       sheetWallet: $('sheetWallet'),
@@ -254,6 +279,10 @@ export class UI {
       rBlossoms: $('rBlossoms'),
       rCoins: $('rCoins'),
       rScore: $('rScore'),
+      rBestScore: $('rBestScore'),
+      rBest: $('rBest'),
+      rBank: $('rBank'),
+      speedVal: $('speedVal'),
       gateLine: $('gateLine'),
       btnRevive: $('btnRevive'),
       reviveKeys: $('reviveKeys'),
@@ -264,10 +293,19 @@ export class UI {
       btnQuit: $('btnQuit'),
       btnJump: $('btnJump'),
       btnSlide: $('btnSlide'),
+      btnAbility: $('btnAbility'),
+      abilityIcon: $('abilityIcon'),
+      abilityName: $('abilityName'),
+      abilityFill: $('abilityFill'),
+
       btnBoard: $('btnBoard'),
       btnLeft: $('btnLeft'),
       btnRight: $('btnRight'),
       panelClose: $('panelClose'),
+      btnGift: $('btnGift'),
+      btnSeason: $('btnSeason'),
+      btnTod: $('btnTod'),
+      btnPlinko: $('btnPlinko'),
       pauseMissions: $('pauseMissions'),
       plinko: $('plinko'),
       plinkoClose: $('plinkoClose'),
@@ -281,9 +319,11 @@ export class UI {
       canvas: $('scene'),
     };
 
-    this.handlers = {};
+    // Model cards stay plain until the game fills these in.
+    this.handlers = { modelFor: () => null, modelView: null };
     this.save = null;
     this.activeTab = 'characters';
+    this.lbBoard = 'distance';
     this.powerEls = new Map();
     this.last = {};
     this.el.charPlate.onclick = () => this.handlers.featured?.(this.featuredSpecies?.id);
@@ -293,14 +333,14 @@ export class UI {
     this.el.btnResume.onclick = () => this.handlers.resume?.();
     this.el.btnQuit.onclick = () => this.handlers.quit?.();
     this.el.btnRevive.onclick = () => this.handlers.revive?.();
+    this.el.btnPauseIcon.onclick = () => this.handlers.pause?.();
+    this.el.btnKeepRunning.onclick = () => this.handlers.keepRunning?.();
+    this.el.btnQuitYes.onclick = () => this.handlers.quitYes?.();
     this.el.btnGift.onclick = () => this.handlers.gift?.();
     this.el.btnSeason.onclick = () => this.handlers.season?.();
     this.el.btnTod.onclick = () => this.handlers.tod?.();
     this.el.btnPlinko.onclick = () => this.openPlinko();
     this.el.btnPausePlinko.onclick = () => this.openPlinko();
-    this.el.btnPauseIcon.onclick = () => this.handlers.pause?.();
-    this.el.btnKeepRunning.onclick = () => this.handlers.keepRunning?.();
-    this.el.btnQuitYes.onclick = () => this.handlers.quitYes?.();
     this.el.plinkoClose.onclick = () => this.closePlinko();
     this.el.plinkoDrop.onclick = () => this.handlers.plinko?.();
     this.el.plinkoPegs.innerHTML = Array.from({ length: 7 }, (_, row) => {
@@ -320,8 +360,10 @@ export class UI {
     this.detail = null;
 
     this.el.panelBody.addEventListener('click', (e) => {
-      if (e.target.closest('[data-plinko-open]')) {
-        this.openPlinko();
+      const customEquip = e.target.closest('[data-custom-equip]');
+      if (customEquip) {
+        this.handlers.customPuffleEquip?.(customEquip.dataset.customEquip);
+        this.renderPanel();
         return;
       }
       const buy = e.target.closest('[data-buy]');
@@ -336,9 +378,21 @@ export class UI {
         this.renderPanel();
         return;
       }
+      const lbBoard = e.target.closest('[data-lbboard]');
+      if (lbBoard) {
+        this.lbBoard = lbBoard.dataset.lbboard;
+        this.renderPanel();
+        return;
+      }
       const hatch = e.target.closest('[data-hatch]');
       if (hatch) {
         this.handlers.hatchEgg?.(hatch.dataset.hatch);
+        this.renderPanel();
+        return;
+      }
+      const level = e.target.closest('[data-startrealm]');
+      if (level) {
+        this.handlers.startRealm?.(Number(level.dataset.startrealm));
         this.renderPanel();
         return;
       }
@@ -377,6 +431,15 @@ export class UI {
       const card = e.target.closest('[data-detail]');
       if (card) {
         this.detail = card.dataset.detail;
+        // A card you have opened no longer counts as new.
+        const seen = this.save?.d?.seen;
+        if (seen) {
+          const cards = Array.isArray(seen.cards) ? seen.cards : [];
+          if (!cards.includes(this.detail)) {
+            this.save.d.seen = { ...seen, cards: [...cards, this.detail] };
+            this.save.persist();
+          }
+        }
         this.renderPanel();
         return;
       }
@@ -403,6 +466,11 @@ export class UI {
       }
       if (e.target.closest('[data-music-toggle]')) {
         this.handlers.musicToggle?.();
+        this.renderPanel();
+        return;
+      }
+      if (e.target.closest('[data-graphics-toggle]')) {
+        this.handlers.graphicsToggle?.();
         this.renderPanel();
         return;
       }
@@ -450,11 +518,19 @@ export class UI {
         this.renderPanel();
         return;
       }
+      const pastel = e.target.closest('[data-pastel-look]');
+      if (pastel) {
+        this.handlers.pastelLook?.(pastel.dataset.pastelLook);
+        return;
+      }
       const courseMode = e.target.closest('[data-course-mode]');
       if (courseMode) {
         this.handlers.courseMode?.(courseMode.dataset.courseMode);
         this.renderPanel();
       }
+    });
+    this.el.panelBody.addEventListener('change', (e) => {
+      if (e.target.matches('[data-custom-image]')) this.handlers.customPuffleImage?.(e.target.files?.[0], this.el.panelBody.querySelector('[data-custom-name]')?.value || '');
     });
     this.el.panelBody.addEventListener('input', (e) => {
       const slider = e.target.closest('[data-follow-speed]');
@@ -477,6 +553,10 @@ export class UI {
     this.el.btnSlide.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       this.handlers.slide?.();
+    });
+    this.el.btnAbility?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      this.handlers.ability?.();
     });
     this.el.btnBoard.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -807,6 +887,28 @@ export class UI {
     this.refreshWallet(d);
   }
 
+  /**
+   * The four plan stages, as swatch cards under the title. A tap picks the
+   * stage number the next run starts at. `onPick(n)` gets 1..4.
+   */
+  renderStageStrip(current, onPick) {
+    const strip = this.el.stageStrip;
+    if (!strip) return;
+    this.stagePick = onPick || this.stagePick;
+    strip.innerHTML = PLAN_STAGES.map(
+        (s) => `<button class="stage-card ${s.n === current ? 'active' : ''}" data-stage="${s.n}" aria-label="Start at stage ${s.n}: ${s.name}">
+          <i class="stage-swatch" style="background:${s.swatch}"></i>
+          <b>STAGE ${s.n}</b><span>${s.name}</span><em>${s.length} m · SPEED ${s.speed}</em>
+        </button>`
+      )
+      .join('');
+    strip.onclick = (e) => {
+      const card = e.target.closest('[data-stage]');
+      const pick = this.stagePick || this.handlers?.pickPlanStage;
+      if (card && pick) pick(Number(card.dataset.stage));
+    };
+  }
+
   setBest(dist, score) {
     this.el.bestDist.textContent = `${dist} m`;
     this.el.bestScore.textContent = String(score);
@@ -819,22 +921,34 @@ export class UI {
     this.featuredSpecies = featured;
     this.el.charPlate.dataset.skin = featured.id;
     this.el.charPlate.setAttribute('aria-label', `${featured.name}, ${this.save.owns('species', featured.id) ? 'owned, tap to equip' : PRICE_LABEL(featured)}`);
-    this.el.titleAvatar.innerHTML = avatarMarkup(featured);
-    this.el.charName.textContent = featured.name;
+    // A Puffle wearing a selected model skin shows the skin's coat, and the
+    // 3D character when the skin brings one. Only an older fur skin (no file)
+    // shows the flat picture.
+    const wearsSkin = !!featured.modelSkin && featured.id !== s.id;
+    const model = this.handlers.modelFor?.(featured) || null;
+    // The plate shows the skin on the model; the game redraws it after boot.
+    this.el.titleAvatar.innerHTML = model
+      ? `<div class="pf-slot model-slot"><canvas class="model-preview" data-model-key="${featured.puffleModel || 'own'}" data-model-species="${featured.id}" data-model-skin="${featured.modelSkin || ''}"></canvas></div>`
+      : avatarMarkup(featured);
+    this.el.charName.textContent = wearsSkin ? `${featured.name} · ${s.name}` : featured.name;
     this.el.charRarity.textContent = this.save.owns('species', featured.id)
-      ? (featured.id === s.id ? 'EQUIPPED · TAP TO EQUIP' : 'OWNED · TAP TO EQUIP')
+      ? (featured.id === s.id ? 'EQUIPPED · TAP TO EQUIP' : wearsSkin ? 'WEARING THE SKIN' : 'OWNED · TAP TO EQUIP')
       : `FEATURED PUFFLE · ${PRICE_LABEL(featured)}`;
-    this.el.btnGift.classList.toggle('gone', !state.gift);
+    if (this.el.btnGift) this.el.btnGift.classList.toggle('gone', !state.gift);
     if (this.el.btnTod) {
       const tod = this.save ? (this.save.d.timeOfDay || 'day') : 'day';
       this.el.btnTod.textContent = tod.toUpperCase();
     }
-    this.el.btnSeason.classList.toggle('hidden', !state.season);
-    if (state.season) {
+    if (this.el.btnSeason) this.el.btnSeason.classList.toggle('hidden', !state.season);
+    if (state.season && this.el.btnSeason) {
       const season = this.save ? currentSeason() : null;
       if (season) this.el.btnSeason.textContent = `${season.emoji} ${season.name.toUpperCase()}`;
     }
     this.setBest(state.best, state.bestScore);
+    // The swatch cards follow the realm the next run starts at.
+    const startRealm = this.save ? (this.save.d.startRealm || 0) : 0;
+    const stageNow = PLAN_STAGES.find((s) => s.realm === startRealm);
+    this.renderStageStrip(stageNow ? stageNow.n : 1, this.handlers.pickPlanStage);
     if (this.el.collectLine) {
       const c = this.save.completion();
       this.el.collectLine.textContent = `COLLECTION ${c.pct}% · ${c.counts.rollos}/${c.counts.rollosTotal} PUFFLES · ${c.counts.specials} SPECIALS`;
@@ -848,15 +962,85 @@ export class UI {
   openPanel(tab = 'characters') {
     this.showTab(tab);
     this.showLayer(this.el.panel);
+    this.drawModelPreviews();
     this.handlers.panelOpened?.();
+  }
+
+  /** Draw the title card's 3D model again whenever the featured Puffle changes. */
+  drawModelPreviewsOnce(scope) {
+    requestAnimationFrame(() => requestAnimationFrame(() => this.drawModelPreviews(scope)));
+  }
+
+  /**
+   * Draw each 3D model card. The main renderer does the drawing once the panel
+   * is on screen, so the cards are ready before the player sees them.
+   */
+  drawModelPreviews(scope = this.el.panelBody, one = null) {
+    const draw = () => {
+      try {
+        const makeView = this.handlers.modelView;
+        if (!makeView) return;
+        if (one && !this.handlers.modelFor?.(one.species ? getSpecies(one.species) : one.key)) {
+          // The model file is still loading: try again on a later frame.
+          requestAnimationFrame(draw);
+          return;
+        }
+        if (one) {
+          const canvas = document.createElement('canvas');
+          canvas.width = 440;
+          canvas.height = 440;
+          canvas.className = 'model-preview';
+          canvas.dataset.modelKey = one.key;
+          if (one.species) canvas.dataset.modelSpecies = one.species;
+          canvas.dataset.modelSkin = one.skin;
+          const oneModel = this.handlers.modelFor?.(one.species ? getSpecies(one.species) : one.key);
+          const view = oneModel ? makeView(oneModel) : null;
+          if (view) {
+            view.show(one.skin, canvas);
+            canvas.getContext('2d').drawImage(view.canvas, 0, 0, canvas.width, canvas.height);
+            canvas.dataset.drawn = '1';
+          }
+          scope.replaceChildren(canvas);
+          return;
+        }
+        for (const canvas of scope.querySelectorAll('canvas.model-preview')) {
+          // The new files only. An older fur skin with no file shows its picture.
+          const cardSpecies = canvas.dataset.modelSpecies ? getSpecies(canvas.dataset.modelSpecies) : null;
+          const model = cardSpecies
+            ? this.handlers.modelFor?.(cardSpecies)
+            : this.handlers.modelFor?.(canvas.dataset.modelKey || 'confetti');
+          const view = model ? makeView(model) : null;
+          if (!view) continue;
+          const skin = canvas.dataset.modelSkin || '';
+          // Every skin draws at once: a skin with no fur picture keeps the
+          // Confetti look and wears its own eyes, so no card has to wait.
+          const wait = false;
+          if (wait) continue;
+          view.show(skin, canvas);
+          // The view draws into its own canvas, so the card gets a copy.
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(view.canvas, 0, 0, canvas.width, canvas.height);
+          canvas.dataset.drawn = '1';
+        }
+      } catch (error) {
+        console.error('[model] Could not draw a model card.', error);
+      }
+    };
+    // Two frames: the panel needs one frame on screen before it is measured.
+    requestAnimationFrame(() => requestAnimationFrame(draw));
   }
 
   closePanel() {
     this.hideLayer(this.el.panel);
+    // The home screen behind the panel must take presses again.
+    this.handlers.panelClosed?.();
   }
 
   showTab(tab) {
     this.activeTab = tab;
+    // New cards arrive with every tab; draw their models once they are in place.
+    this.drawModelPreviewsOnce(this.el.panelBody);
     for (const btn of this.el.panelTabs.querySelectorAll('[data-tab]')) {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     }
@@ -866,6 +1050,8 @@ export class UI {
       habitats: 'Sprite Hollow',
       variants: 'Variant Gallery',
       realms: 'Level Select',
+      memory: 'Memory Match',
+      style: 'Menu Style',
       skies: 'Sky Gallery',
       codex: 'Collection Codex',
       pets: 'Companion Team',
@@ -880,12 +1066,44 @@ export class UI {
       profile: 'Player Profile',
     };
     this.el.sheetTitle.textContent = titles[tab] || 'The Hollow';
+    // Show how many new Puffles are in the collection, until the tab is opened.
+    const seen = this.save?.d?.seen || {};
+    // Every owned Puffle not opened yet counts as new (capped for the badge).
+    const seenCards = Array.isArray(seen.cards) ? seen.cards : [];
+    const newCount = Math.min(99, (this.save?.d?.species || []).filter((id) => !seenCards.includes(id)).length);
+    for (const btn of this.el.panelTabs.querySelectorAll('[data-tab="characters"]')) {
+      btn.dataset.new = newCount > 0 ? String(newCount) : '';
+    }
+    // Opening the collection does not clear the tags: each card keeps its NEW
+    // tag until you open it.
+
     this.renderPanel();
     this.el.panelBody.scrollTop = 0;
   }
 
   /** Hollow Shop: keys for reviving, plus gems and crystals for coins. */
   renderShop(d) {
+    const customPuffles = (d.customPuffles || []).map((p) => {
+      const selected = d.selectedSpecies === p.id;
+      return `<div class="card ${selected ? 'selected' : ''}" style="--edge:#a98aff;--tint:#f0eaff">
+        <span class="rarity" style="color:#7251bd">YOUR CHARACTER · 3D</span>
+        <div class="pf-slot model-slot"><canvas class="model-preview" data-model-species="${p.id}" data-model-skin="${p.id}"></canvas></div>
+        <div class="name">${p.name.replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c])}</div>
+        <div class="blurb">Your picture wrapped around a playable 3D Puffle.</div>
+        <button class="cta${selected ? ' owned' : ''}" data-custom-equip="${p.id}" ${selected ? 'disabled' : ''}>${selected ? 'EQUIPPED' : 'PLAY AS THIS'}</button>
+      </div>`;
+    }).join('');
+    const creator = `<div class="card custom-puffle-maker" style="--edge:#a98aff;--tint:#f0eaff">
+      <span class="rarity" style="color:#7251bd">MAKE A CHARACTER</span>
+      <div class="shop-icon">🎨</div>
+      <div class="name">Your 3D Puffle</div>
+      <div class="blurb">Choose any picture. We wrap it around a 3D Puffle that you can use in a run.</div>
+      <label class="blurb" for="custom-puffle-name">Character name</label>
+      <input data-custom-name id="custom-puffle-name" maxlength="24" placeholder="My Puffle" aria-label="Character name">
+      <label class="cta" for="custom-puffle-image">CHOOSE A PICTURE</label>
+      <input data-custom-image id="custom-puffle-image" type="file" accept="image/*" aria-label="Choose a picture for your custom Puffle">
+      <div class="blurb" data-custom-status>Saved on this device. Up to 8 characters.</div>
+    </div>`;
     const items = [
       { id: 'key', icon: '🔑', name: 'Revive Key', blurb: 'One extra revive when a run ends badly.', price: 450, currency: 'coins', have: d.keys, haveLabel: 'KEYS' },
       { id: 'key5', icon: '🗝️', name: '5 Revive Keys', blurb: 'A stock of keys for a long session.', price: 1900, currency: 'coins', have: d.keys, haveLabel: 'KEYS' },
@@ -902,19 +1120,27 @@ export class UI {
       <div class="blurb">Opens a random puffle colourway you have never seen.</div>
       <button class="cta${boosters ? '' : ' locked-btn'}" data-shop="booster" ${boosters ? '' : 'disabled'}>OPEN · 1 BOOSTER</button>
     </div>`;
-    // Fur skins: the long-coat Puffles, sold for gems.
+    // Fur skins: the long-coat Puffles, sold for gems. Every fur skin is on
+    // sale again, each with its own 3D card on the Confetti model.
     const furSkins = SPECIES.filter((s) => s.furSkin);
     const furCards = furSkins.map((s) => {
       const owned = this.save.owns('species', s.id);
-      const canBuy = this.save.canAfford(s.price, s.currency);
+      // Every fur skin is given back to every player, so all of them can be worn.
+      const free = !!s.furSkin;
+      const canBuy = free || this.save.canAfford(s.price, s.currency);
+      // A skin that dresses a 3D model shows the real model in its skin.
+      const model = this.handlers.modelFor?.(s);
+      const art = model
+        ? `<div class="pf-slot model-slot"><canvas class="model-preview" data-model-key="${s.puffleModel || 'own'}" data-model-species="${s.id}" data-model-skin="${s.modelSkin || ''}"></canvas></div>`
+        : `<div class="pf-slot">${avatarMarkup(s)}</div>`;
       return `<div class="card ${owned ? '' : 'locked'}" style="--edge:#ff9ed8;--tint:#ffe6f6">
-        <span class="rarity" style="color:#c04a8a">FUR SKIN</span>
-        <div class="pf-slot">${avatarMarkup(s)}</div>
+        <span class="rarity" style="color:#c04a8a">FUR SKIN${model ? ' · 3D' : ''}</span>
+        ${art}
         <div class="name">${s.name}</div>
         <div class="blurb">${s.blurb}</div>
-        ${owned
+        ${owned || free
           ? '<button class="cta owned" disabled>OWNED</button>'
-          : `<button class="cta${canBuy ? '' : ' locked-btn'}" data-buy="species:${s.id}">${s.price} GEMS</button>`}
+          : `<button class="cta${canBuy ? '' : ' locked-btn'}" data-buy="species:${s.id}">${PRICE_LABEL(s)}</button>`}
       </div>`;
     }).join('');
     // Door and building skins: four pastel looks, or one per level.
@@ -947,6 +1173,8 @@ export class UI {
     }).join('');
     this.el.panelBody.innerHTML = `<h4 class="codex-h">Door &amp; Building Skins</h4>
     <div class="grid">${autoSkinCard}${skinCards}</div>
+    <h4 class="codex-h">Make Your Own Character</h4>
+    <div class="grid">${creator}${customPuffles}</div>
     <h4 class="codex-h">Shop</h4>
     <div class="grid">${boosterCard}${items.map((item) => {
       const can = this.save.canAfford(item.price, item.currency);
@@ -976,6 +1204,8 @@ export class UI {
 
     if (this.activeTab === 'shop') {
       this.renderShop(d);
+      // The fur-skin cards show the 3D model, so they are drawn after the shop.
+      this.drawModelPreviews();
       return;
     }
 
@@ -1053,22 +1283,36 @@ export class UI {
     }
 
     if (this.activeTab === 'boards') {
-      body.innerHTML = `<div class="grid">${BOARDS.map((b) => {
-        const owned = d.boards.includes(b.id);
+      const boardCard = (b) => {
+        const owned = this.save.owns('board', b.id);
         const selected = d.selectedBoard === b.id;
         const canBuy = this.save.canAfford(b.price, b.currency);
         let cta = '';
         if (selected) cta = `<button class="cta select" disabled>SELECTED</button>`;
         else if (owned) cta = `<button class="cta owned" data-buy="board:${b.id}">SELECT</button>`;
         else cta = `<button class="cta locked-btn" data-buy="board:${b.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(b)}</button>`;
-        return `<div class="card ${owned ? '' : 'locked'} ${selected ? 'selected' : ''}" style="--edge:#c6a8ff;--tint:#f0e6ff">
-          <span class="rarity" style="color:#7a52c9">Board</span>
-          <div class="board-preview" style="background:linear-gradient(180deg,${b.deck},${b.rim});box-shadow:0 0 12px ${b.glow}"></div>
+        const art = b.floor && this.floorArt && this.floorArt[b.floor];
+        const deck = art
+          ? `background-image:url(${art});background-size:cover;background-position:center`
+          : `background:linear-gradient(180deg,${b.deck},${b.rim})`;
+        return `<div class="card ${owned ? '' : 'locked'} ${selected ? 'selected' : ''}" style="--edge:${b.rim};--tint:${b.glow}">
+          <span class="rarity" style="color:${b.rim}">${b.skin ? 'Skin Board' : b.floor ? 'Floor Board' : 'Board'}</span>
+          <div class="board-preview" style="${deck};box-shadow:0 0 12px ${b.glow}"></div>
           <div class="name">${b.name}</div>
-          <div class="blurb">Ride 12 s and shrug off one crash.</div>
+          <div class="blurb">${b.skin ? 'Wears this Puffle skin\u2019s own colours.' : b.floor ? 'Wears this floor\u2019s own picture.' : 'Ride 12 s and shrug off one crash.'}</div>
           ${cta}
         </div>`;
-      }).join('')}</div>`;
+      };
+      const shop = BOARDS.filter((b) => !b.skin && !b.floor);
+      const skinBoards = BOARDS.filter((b) => b.skin);
+      const floorBoards = BOARDS.filter((b) => b.floor);
+      body.innerHTML = `<div class="grid">${shop.map(boardCard).join('')}</div>
+        <div class="sheet-title" style="margin:18px 0 8px">Puffle Skin Boards</div>
+        <div class="sheet-note">One free board for every Puffle skin, in that skin\u2019s own colours.</div>
+        <div class="grid">${skinBoards.map(boardCard).join('')}</div>
+        <div class="sheet-title" style="margin:18px 0 8px">Floor Boards</div>
+        <div class="sheet-note">One free board for every floor, wearing that floor\u2019s own picture.</div>
+        <div class="grid">${floorBoards.map(boardCard).join('')}</div>`;
       return;
     }
 
@@ -1153,8 +1397,24 @@ export class UI {
     }
 
     if (this.activeTab === 'leaderboard') {
-      const boards = d.leaderboards || [];
-      var html = '<div class="leaderboard">';
+      // Four local boards: distance, stars, speed and this week's runs.
+      const board = this.lbBoard || 'distance';
+      const raw = this.save.data.leaderboards || [];
+      const boards = typeof this.save.leaderboard === 'function' ? this.save.leaderboard(board) : raw;
+      var note = board === 'distance'
+        ? 'Top 10 runs by distance. New runs are recorded automatically.'
+        : board === 'coins'
+          ? 'Top 10 runs by stars collected in one run.'
+          : board === 'speed'
+            ? 'Top 10 runs by the fastest speed reached. Dash to set a new one.'
+            : 'Top 10 runs of the last 7 days. The week rolls on as newer runs land.';
+      var html = '<div class="lb-tabs">';
+      var tabs = [['distance', 'DISTANCE'], ['coins', 'STARS'], ['speed', 'SPEED'], ['weekly', 'WEEKLY']];
+      for (var t = 0; t < tabs.length; t++) {
+        html += '<button class="lb-tab' + (tabs[t][0] === board ? ' active' : '') + '" data-lbboard="' + tabs[t][0] + '">' + tabs[t][1] + '</button>';
+      }
+      html += '</div>';
+      html += '<div class="leaderboard">';
       if (boards.length === 0) {
         html += '<div class="sheet-note">No runs recorded yet. Play a run to claim a spot!</div>';
       }
@@ -1162,15 +1422,23 @@ export class UI {
         var r = boards[i];
         var species = getSpecies(r.species);
         var medal = i < 3 ? ['1st', '2nd', '3rd'][i] : ('#' + (i + 1));
+        var main = board === 'coins' ? '<b>' + r.coins + '</b> ★'
+          : board === 'speed' ? '<b>' + (r.speed || 0).toFixed(1) + '</b> m/s'
+            : '<b>' + r.distance + '</b> m';
+        var side = board === 'distance' ? '<b>' + r.score + '</b> pts'
+          : board === 'weekly' ? (r.date || '') : '<b>' + r.distance + '</b> m';
         html += '<div class="lb-row ' + (i < 3 ? 'top' : '') + '">' +
           '<span class="lb-rank">' + medal + '</span>' +
           '<span class="lb-name">' + species.name + '</span>' +
-          '<span class="lb-stat"><b>' + r.distance + '</b> m</span>' +
-          '<span class="lb-stat"><b>' + r.score + '</b> pts</span>' +
+          '<span class="lb-stat">' + main + '</span>' +
+          '<span class="lb-stat">' + side + '</span>' +
           '</div>';
       }
       html += '</div>';
-      html += '<div class="sheet-note">Top 10 runs by distance. New runs are recorded automatically.</div>';
+      if (board === 'speed' && d.bestSpeed) {
+        html += '<div class="sheet-note">Your fastest speed so far: <b>' + Number(d.bestSpeed).toFixed(1) + ' m/s</b></div>';
+      }
+      html += '<div class="sheet-note">' + note + '</div>';
       body.innerHTML = html;
       return;
     }
@@ -1241,6 +1509,7 @@ export class UI {
     const weatherEnabled = d.weatherEnabled !== false;
     const buttonsOn = d.showButtons !== false;
     const musicStyle = d.musicStyle === 'calm' ? 'calm' : 'rock';
+    const dense = d.graphicsMode !== 'fast';
     const badges = d.levelBadges || {};
     const badgeHtml = BIOMES.map((b, i) => {
       const has = !!badges[b.id];
@@ -1265,6 +1534,9 @@ export class UI {
       <div class="gallery-title">Level Music</div>
       <div class="sheet-note">Every level plays a soundtrack, in either a rock arrangement or a calming one. Switch any time — the choice carries into every level you play.</div>
       <button class="cta ${musicStyle === 'rock' ? 'owned' : 'locked-btn'}" data-music-toggle>${musicStyle === 'rock' ? 'ROCK MUSIC · SWITCH TO CALM' : 'CALM MUSIC · SWITCH TO ROCK'}</button>
+      <div class="gallery-title">Graphics</div>
+      <div class="sheet-note">Normal keeps the full look. Fast uses less fur, fewer lights and a shorter view distance, for a slower phone. Normal is the default.</div>
+      <button class="cta ${dense ? 'owned' : 'locked-btn'}" data-graphics-toggle>${dense ? 'NORMAL · SWITCH TO FAST' : 'FAST · SWITCH TO NORMAL'}</button>
       <div class="gallery-title">Control Style</div>
       <div class="control-opts">${controlHtml}</div>
       <div class="gallery-title">Gameplay Buttons</div>
@@ -1288,7 +1560,7 @@ export class UI {
       const has = owned(s.id);
       return `<div class="variant-row ${has ? 'owned' : ''}">
         <div class="pf-slot">${avatarMarkup(sp)}</div>
-        <div class="variant-info"><b>${sp.name}</b><span>${RARITIES[sp.rarity].label} · ${has ? 'COLLECTED' : s.outOfTime ? `OUT OF TIME · ${s.price} CRYSTALS` : 'PLINKO REWARD'}</span></div>
+        <div class="variant-info"><b>${sp.name}</b><span>${RARITIES[sp.rarity].label} · ${has ? 'COLLECTED' : s.outOfTime ? `OUT OF TIME · ${s.price} CRYSTALS` : 'SPECIAL · IN THE SHOP'}</span></div>
         <span class="variant-state">${has ? '✓' : '?'}</span>
       </div>`;
     }).join('');
@@ -1302,14 +1574,16 @@ export class UI {
       <div class="variant-list">${specials}</div>
       <div class="gallery-title">Variant Progress by Puffle</div>
       <div class="type-progress-list">${types}</div>
-      <button class="cta select plinko-open" data-plinko-open>PLAY PLINKO REWARD</button>
-      <div class="sheet-note">Special variants drop from Plinko. Colour and rarity variants are in the Puffle Collection.</div>`;
+      <div class="sheet-note">Special variants are in the Puffle Collection and the shop.</div>`;
   }
 
   /* ── collection book ──────────────────────────────────────── */
 
   card(s, d) {
     const owned = d.species.includes(s.id);
+    // A Puffle you have not looked at in this tab yet wears a NEW tag.
+    const seenIds = Array.isArray(d.seen?.cards) ? d.seen.cards : [];
+    const unseen = owned && !seenIds.includes(s.id);
     const selected = d.selectedSpecies === s.id;
     const r = RARITIES[s.rarity];
     const inTeam = (d.team || []).includes(s.id);
@@ -1320,7 +1594,10 @@ export class UI {
     else cta = `<button class="cta locked-btn" data-buy="species:${s.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(s)}</button>`;
     return `<div class="card ${owned ? '' : 'locked'} ${selected ? 'selected' : ''}" style="--edge:${r.edge};--tint:${r.color}22" data-detail="${s.id}">
       <span class="rarity" style="color:${r.edge}">${r.label}${s.shiny ? ' · ' + SHINY_BY_ID[s.shiny].name : ''}</span>
-      <div class="pf-slot">${avatarMarkup(s)}</div>
+      ${unseen ? '<span class="new-tag">NEW</span>' : ''}
+      ${s.model
+        ? `<div class="pf-slot model-slot"><canvas class="model-preview" data-model-key="own" data-model-species="${s.id}" data-model-skin="${s.modelSkin || ''}"></canvas></div>`
+        : `<div class="pf-slot">${avatarMarkup(s)}</div>`}
       <div class="name">${s.name}</div>
       <div class="blurb">${SKILLS[s.skill]?.icon || '✦'} ${s.skill}</div>
       ${inTeam ? '<span class="team-tag">TEAM</span>' : ''}
@@ -1338,6 +1615,7 @@ export class UI {
     if (f.type !== 'all') list = list.filter((s) => s.type === f.type || s.id.includes(f.type));
     if (f.set === 'outoftime') list = list.filter((s) => s.outOfTime);
     else if (f.set === 'special') list = list.filter((s) => s.special);
+    else if (f.set === 'candy') list = list.filter((s) => s.model);
     if (f.owned) list = list.filter((s) => d.species.includes(s.id));
     const shown = list.slice(0, this.limit);
     const chips = [{ id: 'all', name: 'All types' }, ...TYPES.map((t) => ({ id: t.id, name: t.name.replace(' Puffle', '') }))]
@@ -1347,6 +1625,7 @@ export class UI {
       { id: 'all', name: 'All sets' },
       { id: 'outoftime', name: 'Out of Time' },
       { id: 'special', name: 'Specials' },
+      { id: 'candy', name: 'Candy Crew' },
     ]
       .map((t) => `<button class="chip-btn ${f.set === t.id ? 'on' : ''}" data-set="${t.id}">${t.name}</button>`)
       .join('');
@@ -1356,6 +1635,7 @@ export class UI {
       <div class="collect-count">${list.length} puffles · ${SPECIES.length} in the collection · ${d.species.length} owned · ${this.save.completion().pct}% complete</div>
       <div class="grid">${shown.map((s) => this.card(s, d)).join('')}</div>
       ${list.length > shown.length ? `<button class="more-btn" data-more="1">SHOW MORE · ${list.length - shown.length} LEFT</button>` : ''}`;
+    this.drawModelPreviewsOnce();
   }
 
   renderDetail(d, s) {
@@ -1382,7 +1662,9 @@ export class UI {
     }).join('');
     this.el.panelBody.innerHTML = `<div class="detail" style="--edge:${r.edge};--tint:${r.color}22">
       <button class="close-btn detail-close" data-close-detail="1">✕</button>
-      <div class="detail-art">${avatarMarkup(s)}</div>
+      <div class="detail-art">${s.model
+        ? `<div class="pf-slot model-slot"><canvas class="model-preview" data-model-key="own" data-model-species="${s.id}" data-model-skin="${s.modelSkin || ''}"></canvas></div>`
+        : avatarMarkup(s)}</div>
       <div class="detail-info">
         <span class="rarity" style="color:${r.edge}">${r.label} · ${type.element}</span>
         <h3>${s.name}</h3>
@@ -1393,6 +1675,7 @@ export class UI {
           <div><span>Charm</span><i style="width:${Math.min(100, s.stats.charm * 48)}%"></i></div>
         </div>
         <div class="detail-skill">${SKILLS[s.skill]?.icon || '✦'} <b>${s.skill}</b> — ${SKILLS[s.skill]?.blurb || ''}</div>
+        ${ABILITIES[s.ability] ? `<div class="detail-skill">${ABILITIES[s.ability].icon} <b>${ABILITIES[s.ability].name}</b> — ${ABILITIES[s.ability].blurb}</div>` : ''}
         <div class="detail-skill">◈ <b>${ELEMENTS[s.element]?.name || 'Candy'}</b> element · beats ${(ELEMENTS[s.element]?.strong || []).map((n) => ELEMENTS[n]?.name || n).join(', ') || '—'}</div>
         <div class="detail-stage">Evolution <b>${stage.name}</b> · ${this.save.petXp(s.id)} xp</div>
         <div class="detail-actions">
@@ -1401,17 +1684,18 @@ export class UI {
                <button class="cta ghost" data-team="${s.id}">${inTeam ? 'LEAVE TEAM' : 'ADD TO TEAM'}</button>`
             : s.outOfTime
               ? `<button class="cta locked-btn" data-buy="species:${s.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(s)}</button>`
-              : s.special
-                ? '<button class="cta locked-btn" disabled>PLINKO REWARD</button>'
-                : `<button class="cta locked-btn" data-buy="species:${s.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(s)}</button>`}
+              : `<button class="cta locked-btn" data-buy="species:${s.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(s)}</button>`}
         </div>
         ${s.special
           ? s.outOfTime
             ? '<div class="detail-shiny variant-note">An Out of Time Puffle. Unlock it here with Cosmic Crystals.</div>'
-            : '<div class="detail-shiny variant-note">Special Puffle colors are exclusive Plinko rewards.</div>'
+            : s.model
+              ? '<div class="detail-shiny variant-note">A Candy Rush character from its own 3D model. Buy it in the collection to play as it.</div>'
+              : '<div class="detail-shiny variant-note">Special Puffle colours are sold in the shop.</div>'
           : `<div class="detail-shiny color-variants">${variantButtons}</div>`}
       </div>
     </div>`;
+    this.drawModelPreviewsOnce();
   }
 
   /* ── realm portals ────────────────────────────────────────── */
@@ -1457,7 +1741,59 @@ export class UI {
       </div></div>
     ${this.realmPrizeCard(i)}
     ${nextIndex < BIOMES.length ? this.realmPrizeCard(nextIndex, { next: true }) : ''}
-    <div class="sheet-note">The portal at the end of this level carries you onward, and this page follows you: it always shows the one level you are on.</div>`;
+    <div class="sheet-note">Tap a level in the list to start your next run there. The portal at the end of the level carries you onward.</div>`;
+    // The level select list sits under the level cards.
+    this.el.panelBody.insertAdjacentHTML('beforeend', this.levelListSection(d));
+    // The pastel look picker sits on this page too, so it shows on every tab.
+    this.el.panelBody.insertAdjacentHTML('beforeend', this.pastelLookPicker(d));
+  }
+
+  /** The four newest levels, every level, and the list check line. */
+  levelListSection(d) {
+    const unlocked = d.unlockedRealms || [0];
+    const here = Math.min(Math.max(0, Math.floor(Number(d.startRealm) || 0)), BIOMES.length - 1);
+    const newest = BIOMES.map((b, i) => ({ b, i })).filter(({ b }) => NEW_LEVEL_IDS.includes(b.id));
+    const rows = BIOMES.map((b, i) => this.levelRow(b, i, unlocked, here));
+    const newestRows = newest.map(({ b, i }) => this.levelRow(b, i, unlocked, here, true));
+    const report = levelListReport(rows.length);
+    const fail = [];
+    if (report.dupes.length) fail.push(`${report.dupes.length} DUPLICATES`);
+    if (report.newMissing.length) fail.push(`${report.newMissing.join(', ')} MISSING`);
+    if (report.unnamed) fail.push(`${report.unnamed} WITH NO NAME`);
+    return `<div class="section-heading">New Levels · ${newest.length}</div>
+      <div class="level-list">${newestRows.join('')}</div>
+      <div class="section-heading">All Levels · ${BIOMES.length}</div>
+      <div class="level-check ${report.ok ? 'ok' : 'bad'}">LEVEL LIST CHECK · ${report.ok ? 'PASS' : 'FAIL'} · ${report.listed} OF ${report.levels} LISTED · ${report.courses} WRITTEN COURSES${fail.length ? ' · ' + fail.join(' · ') : ' · NO DUPLICATES'}</div>
+      <div class="level-list">${rows.join('')}</div>`;
+  }
+
+  /** One row of the level list. A tap picks that level for the next run. */
+  levelRow(b, i, unlocked, here, big = false) {
+    const isNew = NEW_LEVEL_IDS.includes(b.id);
+    const open = unlocked.includes(i) || isNew;
+    const tag = isNew ? 'NEW · PLAY' : i === here ? 'YOU ARE HERE' : open ? 'OPEN' : 'LOCKED';
+    const cls = `level-row${big ? ' big' : ''}${open ? '' : ' is-locked'}${i === here ? ' is-here' : ''}${isNew ? ' is-new' : ''}`;
+    return `<button type="button" class="${cls}" data-startrealm="${i}" style="--a:${b.grass};--b:${b.crystal};--c:${b.rock}" aria-label="Level ${i + 1}: ${b.name}">
+      <span class="level-no">${i + 1}</span>
+      <span class="level-text"><b>${b.name}</b><em>${b.biome}</em></span>
+      <span class="level-tag">${tag}</span>
+    </button>`;
+  }
+
+  /** The pastel look chips: one look for every level, or each stage its own. */
+  pastelLookPicker(d) {
+    const current = d.pastelLook || 'auto';
+    const looks = [
+      ['auto', 'STAGE LOOKS'],
+      ['pastel', 'PASTEL'],
+      ['berry', 'BERRY'],
+      ['cosmos', 'COSMOS'],
+      ['sugar', 'SUGAR GP'],
+    ];
+    return `<div class="section-heading">Pastel Look · Every Level</div>
+    <div class="filter-row course-mode-row">
+      ${looks.map(([id, label]) => `<button class="chip-btn ${current === id ? 'on' : ''}" data-pastel-look="${id}">${label}</button>`).join('')}
+    </div>`;
   }
 
   /** The prize card for one level: its floor, sky, native Puffle and weather. */
@@ -1714,7 +2050,7 @@ export class UI {
   /* ── HUD ──────────────────────────────────────────────────── */
 
   resetCounters() {
-    this.last = { ...this.last, score: -1, dist: -1, mult: -1, coins: -1, blossoms: -1, board: '' };
+    this.last = { ...this.last, score: -1, dist: -1, mult: -1, coins: -1, gems: -1, blossoms: -1, board: '', fever: -1, feverOn: null };
     this.powerEls.clear();
     this.el.powers.innerHTML = '';
   }
@@ -1722,6 +2058,14 @@ export class UI {
   setHud(v) {
     if (v.stage !== undefined) this.el.stageLabel.textContent = `LEVEL ${v.stage}`;
     if (v.stageName !== undefined) this.el.stageName.textContent = v.stageName;
+    // The stage's own name, left of the realm name in the head row.
+    if (this.el.stageTag) {
+      const stage = PLAN_STAGES.find((s) => s.n === v.planStage);
+      this.el.stageTag.textContent = stage
+        ? `STAGE ${stage.n} · ${stage.name.toUpperCase()}`
+        : '';
+      this.el.stageTag.hidden = !stage;
+    }
     if (v.floorName !== undefined && this.el.stageFloor) {
       const pretty = String(v.floorName).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
       this.el.stageFloor.textContent = pretty ? `FLOOR · ${pretty.toUpperCase()}` : '';
@@ -1740,9 +2084,39 @@ export class UI {
       this.last.dist = v.dist;
       this.el.dist.textContent = String(v.dist);
     }
+    // Speed builds as the run goes on, and a dash lifts it further. The HUD
+    // shows it in steps so the number does not flicker every frame.
+    if (v.speed !== undefined) {
+      const shown = Math.round((v.speed || 0) * 2) / 2;
+      if (shown !== this.last.speed) {
+        this.last.speed = shown;
+        this.el.speedVal.textContent = `${shown.toFixed(1)} m/s`;
+      }
+    }
     if (v.coins !== this.last.coins) {
       this.last.coins = v.coins;
       this.el.hudCoins.textContent = String(v.coins);
+    }
+    if (v.gems !== undefined && v.gems !== this.last.gems) {
+      this.last.gems = v.gems;
+      if (this.el.hudGems) this.el.hudGems.textContent = String(v.gems);
+    }
+    // Holo Fever: one bar under the level bar, with the live combo beside it.
+    if (v.fever !== undefined && this.el.feverFill) {
+      const pct = Math.round(Math.max(0, Math.min(1, v.fever)) * 100);
+      if (pct !== this.last.fever) {
+        this.last.fever = pct;
+        this.el.feverFill.style.transform = `scaleX(${pct / 100})`;
+        this.el.feverTrack?.setAttribute('aria-valuenow', String(pct));
+      }
+      if (v.feverOn !== this.last.feverOn) {
+        this.last.feverOn = v.feverOn;
+        this.el.feverFill.parentElement.classList.toggle('on', !!v.feverOn);
+        this.el.feverLabel.textContent = v.feverOn ? '✨ HOLO FEVER! ✨' : 'HOLO FEVER';
+      }
+    }
+    if (this.el.hudCombo && v.mult !== undefined) {
+      this.el.hudCombo.textContent = `${v.mult}x COMBO`;
     }
     if (v.blossoms !== this.last.blossoms) {
       this.last.blossoms = v.blossoms;
@@ -1761,6 +2135,7 @@ export class UI {
       this.el.btnBoard.classList.toggle('used', v.board === 'used');
       this.el.btnBoard.classList.toggle('using', v.board === 'active');
     }
+    if (v.ability) this.handlers.abilityState?.(v.ability, v.abilityCd || 0);
     if (v.powers) this.setPowers(v.powers);
   }
 
@@ -1850,7 +2225,7 @@ export class UI {
 
   /* ── results ──────────────────────────────────────────────── */
 
-  showOver({ distance, blossoms, coins, score, gates, newBest, revive, keys, deathReason, level, levelName }) {
+  showOver({ distance, blossoms, coins, score, gates, newBest, best, bestScore, bankCoins, revive, keys, deathReason, level, levelName }) {
     this.clearRealmShift();
     const finished = deathReason === 'finish';
     this.el.overTitle.textContent = finished ? 'FINISH' : 'GAME OVER';
@@ -1864,6 +2239,13 @@ export class UI {
     this.el.rBlossoms.textContent = String(blossoms);
     this.el.rCoins.textContent = String(coins);
     this.el.rScore.textContent = String(score);
+    // Records: the run's score against the best score, then the bank total.
+    if (this.el.rBestScore) {
+      this.el.rBestScore.textContent = String(Math.max(bestScore || 0, score || 0));
+      this.el.rBestScore.classList.toggle('up', !!newBest || (score || 0) > (bestScore || 0));
+    }
+    if (this.el.rBest) this.el.rBest.textContent = `${Math.max(best || 0, distance || 0)} m`;
+    if (this.el.rBank) this.el.rBank.textContent = String(bankCoins ?? coins ?? 0);
     // The results name the one level the run ended on, never a list.
     const gateCount = `${gates} Hollow Gate${gates === 1 ? '' : 's'} passed`;
     this.el.gateLine.textContent = level

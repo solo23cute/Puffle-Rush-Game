@@ -292,6 +292,21 @@ button {
   opacity: 0.82;
 }
 
+.stage-progress-head small#stageTag {
+  flex: none;
+  max-width: 46%;
+  overflow: hidden;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff6d0;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .stage-floor {
   display: block;
   margin-top: 3px;
@@ -321,6 +336,45 @@ button {
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.15s linear;
+}
+
+/* ── Holo Fever bar, under the level bar ─────────────────────── */
+.fever-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #ffd6ee;
+  text-shadow: 0 1px 3px rgba(40, 10, 50, 0.5);
+}
+
+.fever-head span {
+  color: #a8fff0;
+}
+
+.fever-track {
+  margin-top: 3px;
+  height: 5px;
+}
+
+.fever-track i {
+  background: linear-gradient(90deg, #2dd4bf, #a855f7, #ec4899, #fde047);
+}
+
+.fever-track.on {
+  box-shadow: 0 0 10px rgba(236, 72, 153, 0.7);
+}
+
+.chip.mini.gem {
+  color: #ffd1f0;
+}
+
+.chip .ico.gem {
+  font-size: 12px;
+  line-height: 1;
 }
 
 /* ── ghost pace marker ──────────────────────────────────────── */
@@ -432,6 +486,17 @@ button {
 .chip.mini {
   padding: 4px 10px 4px 6px;
   font-size: 13px;
+}
+
+/* Run speed chip: text only, so it reads as a rate, not a count. */
+.chip.mini.speed {
+  padding: 4px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A new record on the results card glows once. */
+.stat b.up {
+  color: var(--pink-lo);
 }
 
 .chip .ico {
@@ -966,6 +1031,49 @@ html[data-font='mono'] body {
   box-shadow: 0 6px 16px rgba(214, 60, 133, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
+/* Ability button: one tap for the Puffle's element move. */
+.ability-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 0;
+  color: #fff;
+  font-size: 20px;
+  background: var(--grad-gold);
+  box-shadow: 0 6px 16px rgba(232, 146, 42, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: transform 0.12s var(--ease-out), opacity 0.2s var(--ease-out);
+}
+
+.ability-btn:active {
+  transform: scale(0.92);
+}
+
+/* Cooling down: the button dims until the move is ready again. */
+.ability-btn.cooling {
+  opacity: 0.45;
+  filter: saturate(0.6);
+}
+
+/* Ability chip under the speed: name plus a thin recharge bar. */
+.chip.mini.ability {
+  position: relative;
+  overflow: hidden;
+  gap: 0;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chip.mini.ability i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--grad-gold);
+  transform-origin: left center;
+}
+
 .board-btn .board-dot {
   width: 8px;
   height: 8px;
@@ -1484,6 +1592,76 @@ html[data-font='mono'] body {
   text-shadow: 0 2px 8px rgba(40, 20, 70, 0.55);
 }
 
+/* ── stage swatches, like the plan's four stage cards ────────── */
+.stage-strip {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 0 4px;
+}
+
+.stage-card {
+  flex: 1 1 0;
+  max-width: 92px;
+  padding: 6px 6px 7px;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  background: rgba(38, 18, 56, 0.36);
+  box-shadow: 0 4px 12px rgba(32, 12, 45, 0.2);
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.stage-strip .stage-card {
+  pointer-events: auto;
+  font-family: inherit;
+}
+
+.stage-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.stage-card.active {
+  border-color: var(--gold);
+  background: rgba(255, 194, 71, 0.28);
+  box-shadow: 0 0 14px rgba(255, 194, 71, 0.45);
+}
+
+.stage-swatch {
+  height: 22px;
+  margin-bottom: 4px;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+}
+
+.stage-card b {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.stage-card span {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 1px 4px rgba(30, 6, 40, 0.7);
+}
+
+.stage-card em {
+  display: block;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 7px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
 .title-bottom {
   width: min(440px, 100%);
   display: flex;
@@ -1835,6 +2013,33 @@ html[data-font='mono'] body {
   cursor: pointer;
 }
 
+/* NEW: a Puffle in your collection that you have not looked at yet. */
+.new-tag {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  z-index: 2;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff5f9e, #ff9f4a);
+  box-shadow: 0 2px 6px rgba(200, 40, 110, 0.35);
+}
+
+.tabs [data-tab="characters"][data-new]:not([data-new=""])::after {
+  content: attr(data-new);
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #fff;
+  background: #ff5f9e;
+}
+
 .team-tag {
   position: absolute;
   top: 8px;
@@ -1868,6 +2073,19 @@ html[data-font='mono'] body {
 
 .detail-art .pf {
   transform: scale(1.15);
+}
+
+.detail-art .pf-slot.model-slot {
+  width: 150px;
+  height: 150px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 42%, #fff6fd, #ffe0f2 70%);
+}
+
+.detail-art .model-preview {
+  width: 150px;
+  height: 150px;
+  display: block;
 }
 
 .detail-close {
@@ -2019,6 +2237,41 @@ html[data-font='mono'] body {
   margin-top: 12px;
 }
 
+/* A fur skin that dresses a 3D model is drawn from the model itself. */
+.card .pf-slot.model-slot {
+  width: 84px;
+  height: 84px;
+  justify-self: center;
+  border-radius: 18px;
+  background: radial-gradient(circle at 50% 42%, #fff6fd, #ffe0f2 70%);
+}
+
+.card .model-preview {
+  width: 84px !important;
+  height: 84px !important;
+  aspect-ratio: 1 / 1;
+  display: block;
+}
+
+/* The title character sits in a small round badge, so the model keeps its
+   own square shape and is never stretched. */
+#titleAvatar .pf-slot.model-slot {
+  width: 62px;
+  height: 62px;
+  flex: 0 0 62px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #fff6fd, #ffe0f2 70%);
+}
+
+#titleAvatar canvas.model-preview {
+  width: 62px;
+  height: 62px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  display: block;
+}
+
 .card .name {
   font-size: 13px;
   font-weight: 600;
@@ -2033,6 +2286,24 @@ html[data-font='mono'] body {
   text-align: center;
   line-height: 1.3;
   min-height: 24px;
+}
+
+.custom-puffle-maker [data-custom-name] {
+  width: 100%;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+}
+
+.custom-puffle-maker [data-custom-image] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .card .cta {
@@ -2190,6 +2461,33 @@ html[data-font='mono'] body {
 .type-progress-list {
   display: grid;
   gap: 8px;
+}
+
+/* Leaderboard board picker: four small pills above the list. */
+.lb-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.lb-tab {
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 8px 4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-2);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.lb-tab.active {
+  background: var(--grad-pink);
+  border-color: var(--pink-lo);
+  color: #fff;
 }
 
 .lb-row {
@@ -2557,6 +2855,115 @@ html[data-font='mono'] body {
 
 .realm-card .cta {
   min-width: 96px;
+}
+
+/* Level select list: every level, one row each, newest four on top. */
+.level-list {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 4px;
+}
+
+.level-row {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--a) 38%, #fff) 0%, var(--paper) 64%);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.level-row.big {
+  padding: 11px 12px;
+  border-style: dashed;
+}
+
+.level-row.is-locked {
+  opacity: 0.62;
+}
+
+.level-row.is-here {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pink) 26%, transparent);
+}
+
+.level-row.is-new {
+  border-color: var(--pink-hi);
+}
+
+.level-no {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--c) 50%, #fff);
+  border: 1px solid color-mix(in srgb, var(--c) 70%, #fff);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.level-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.level-text b {
+  font-size: 13px;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.level-text em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.level-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--pink-lo);
+  white-space: nowrap;
+}
+
+.level-check {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--paper-3);
+  color: var(--ink-2);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+}
+
+.level-check.ok {
+  color: #1c7a4a;
+  border-color: #9fe0bd;
+  background: #eefaf3;
+}
+
+.level-check.bad {
+  color: #9b1c3a;
+  border-color: #f2b8c6;
+  background: #fdeff3;
 }
 
 /* The plan count line above the level card. */
@@ -3002,6 +3409,68 @@ html[data-font='mono'] body {
   background: radial-gradient(circle at 36% 26%, var(--a) 0%, var(--b) 75%);
   box-shadow: inset 0 -8% 12% rgba(60, 20, 70, 0.14), inset 0 6% 8% rgba(255, 255, 255, 0.4),
     0 3px 8px rgba(70, 30, 90, 0.18);
+}
+
+/* Ears and tail: two round ears on top and a round tail peeking out at the
+   side, so the card reads as a plush toy and not only a ball. */
+.pf .pf-ear {
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  top: 2%;
+  left: 9%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 34%, var(--a) 0%, var(--b) 80%);
+  box-shadow: inset 0 -2px 4px rgba(60, 20, 70, 0.16), 0 1px 3px rgba(70, 30, 90, 0.18);
+}
+
+.pf .pf-ear.r {
+  left: auto;
+  right: 9%;
+}
+
+.pf .pf-tail {
+  position: absolute;
+  width: 26%;
+  height: 26%;
+  right: 1%;
+  bottom: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 34%, var(--a) 0%, var(--b) 82%);
+  box-shadow: 0 1px 3px rgba(70, 30, 90, 0.2);
+}
+
+.pf.sh-neon .pf-ear,
+.pf.sh-neon .pf-tail {
+  filter: brightness(1.05);
+}
+
+/* Plush coat: soft fur strands round the edge of the ball. The mask keeps the
+   strands off the face, so the eyes and cheeks stay clean. */
+.pf .pf-body::after {
+  content: "";
+  position: absolute;
+  inset: -7%;
+  border-radius: 50%;
+  background:
+    repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--a) 70%, #fff) 0deg 1.4deg, transparent 1.4deg 3.1deg),
+    repeating-conic-gradient(from 1.6deg, color-mix(in srgb, var(--b) 70%, #fff) 0deg 1.1deg, transparent 1.1deg 2.7deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 40%, #000 44% 50%, transparent 53%);
+  mask-image: radial-gradient(circle, transparent 0 40%, #000 44% 50%, transparent 53%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* Soft plush shading over the ball: a light top and a warm shadow below. */
+.pf .pf-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 22%, rgba(255, 255, 255, 0.55) 0%, transparent 42%),
+    radial-gradient(circle at 50% 96%, rgba(60, 20, 70, 0.16) 0%, transparent 46%);
+  pointer-events: none;
 }
 
 .pf.pf-rainbow .pf-body {
@@ -4164,4 +4633,474 @@ html[data-font='mono'] body {
   background: radial-gradient(circle at 42% 28%, #fff 0 2%, transparent 3%),
     radial-gradient(circle at 60% 50%, #fff 0 2%, transparent 3%),
     radial-gradient(circle at 40% 68%, #fff 0 2%, transparent 3%);
+}
+/* ════════════════════════════════════════════════════════════════
+   Candy Rush theme — candy-striped paper panels, ribbon headers,
+   chunky gold-framed buttons and bright candy HUD pills.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --ink: #5c2438;
+  --ink-2: #8a4a62;
+  --ink-3: #b07a90;
+  --paper: #fff7e8;
+  --paper-2: #fffaf0;
+  --paper-3: #ffefd9;
+  --line: #ffe1c4;
+  --line-2: #ffc9a8;
+  --pink: #ff5fa2;
+  --pink-hi: #ff92c6;
+  --pink-lo: #d92c6e;
+  --pink-soft: #ffe8f1;
+  --gold: #ffd45e;
+  --gold-lo: #e89a22;
+  --stripe: repeating-linear-gradient(45deg, #ff6f8f 0 13px, #fff6e8 13px 26px);
+}
+
+/* ── candy paper panels: cream fill, candy-cane border, gold rim ── */
+.panel-card,
+.plinko-card,
+.sheet {
+  position: relative;
+  color: var(--ink);
+  border: 10px solid transparent;
+  border-radius: 30px;
+  background:
+    linear-gradient(180deg, #fff9ec 0%, #fff0d8 100%) padding-box,
+    var(--stripe) border-box;
+  box-shadow:
+    0 0 0 4px #ffd66e,
+    0 0 0 7px #fff3c4,
+    0 22px 48px rgba(120, 30, 60, 0.38);
+}
+.sheet {
+  border-radius: 26px;
+}
+
+/* ── ribbon headline on the results and pause cards ── */
+.panel-card h2 {
+  display: inline-block;
+  margin: 0 auto 2px;
+  padding: 8px 26px 10px;
+  border-radius: 14px;
+  border: 3px solid #ffe27a;
+  background: linear-gradient(180deg, #ff9acb 0%, #ff5aa4 55%, #e63b86 100%);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow:
+    0 2px 0 #a8185a,
+    2px 2px 0 #a8185a,
+    -2px 2px 0 #a8185a,
+    0 0 12px rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 0 #b5226a, 0 8px 14px rgba(160, 30, 90, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.panel-card .sub {
+  margin-top: 10px;
+  color: #a8567a;
+  letter-spacing: 0.1em;
+}
+.panel-card .stat {
+  background: #fff2dc;
+  border: 2px solid #ffd2a8;
+  border-radius: 12px;
+}
+.panel-card .stat span { color: #a8567a; }
+.panel-card .stat b { color: #7a2a48; }
+
+/* ── chunky candy buttons: red-pink face, gold frame ── */
+.play-btn {
+  border-radius: 16px;
+  border: 3px solid #ffe27a;
+  background: linear-gradient(180deg, #ff8a9e 0%, #ff4f7a 45%, #e22a5e 100%);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 #9c1438;
+  box-shadow:
+    0 5px 0 #a81c48,
+    0 10px 20px rgba(140, 20, 60, 0.35),
+    inset 0 3px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 0 rgba(150, 20, 60, 0.35);
+}
+.play-btn:active {
+  transform: translateY(4px) scale(0.99);
+  box-shadow:
+    0 1px 0 #a81c48,
+    0 4px 10px rgba(140, 20, 60, 0.32),
+    inset 0 3px 0 rgba(255, 255, 255, 0.45);
+}
+.ghost-btn {
+  border-radius: 14px;
+  border: 3px solid #ffb0cc;
+  background: linear-gradient(180deg, #fffaf0, #ffecd6);
+  color: #a02a5c;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #e08aa8, 0 8px 16px rgba(140, 40, 80, 0.18);
+}
+.ghost-btn.danger { color: #b0243a; border-color: #ffb0b8; box-shadow: 0 4px 0 #d87a86; }
+.revive-btn {
+  border-radius: 14px;
+  border: 3px solid #ffe27a;
+  background: linear-gradient(180deg, #b8f0ff, #62c8f5);
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 2px 0 #2470a8;
+  box-shadow: 0 4px 0 #3a94c8;
+}
+
+/* ── the shop / collection sheet ── */
+.sheet-head {
+  margin: 12px 12px 6px;
+  padding: 11px 14px 10px;
+  border-radius: 16px;
+  border: 3px solid #ffe27a;
+  background: linear-gradient(180deg, #8fe2ff 0%, #5fb2f2 60%, #4494de 100%);
+  box-shadow: 0 4px 0 #2c6fb0, 0 8px 14px rgba(40, 90, 150, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.sheet-title {
+  color: #fff;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 #1f5a96, 2px 2px 0 #1f5a96, -2px 2px 0 #1f5a96;
+}
+.sheet-wallet .chip {
+  background: #fff6e4;
+  border: 2px solid #ffd27a;
+  color: #7a3a22;
+  font-weight: 700;
+}
+.sheet-head .close-btn,
+.plinko-head .close-btn {
+  background: linear-gradient(180deg, #ffe27a, #ffb23c);
+  border: 2px solid #fff6d6;
+  color: #8a3a12;
+  box-shadow: 0 3px 0 #c9821c;
+}
+.tabs button {
+  border: 2px solid #ffd0b0;
+  background: #fff3df;
+  color: #9a4a5e;
+  font-weight: 700;
+  box-shadow: 0 2px 0 #f0c0a0;
+}
+.tabs button.active {
+  border-color: #ffe27a;
+  background: linear-gradient(180deg, #ff9acb, #ff5aa4);
+  color: #fff;
+  text-shadow: 0 1px 0 #a8185a;
+  box-shadow: 0 3px 0 #b5226a, 0 6px 12px rgba(239, 92, 157, 0.3);
+}
+.tabs button[data-new]:not([data-new=""])::after {
+  background: #ffd45e;
+  color: #8a2a12;
+}
+
+/* ── title screen ── */
+.brand::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 190, 225, 0.2) 46%,
+    transparent 70%
+  );
+}
+.brand-kicker {
+  display: inline-block;
+  padding: 4px 15px 5px;
+  border-radius: 999px;
+  border: 2px solid #fff3c4;
+  background: linear-gradient(180deg, #ff8ec4, #ff4f9a);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-shadow: 0 1px 0 #a8185a;
+  box-shadow: 0 3px 0 #b5226a, 0 6px 12px rgba(140, 30, 90, 0.25);
+}
+.brand h1 {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffe36e;
+  -webkit-text-fill-color: #ffe36e;
+  -webkit-text-stroke: 0;
+  line-height: 0.94;
+  text-shadow:
+    3px 0 #d92c6e, -3px 0 #d92c6e, 0 3px #d92c6e, 0 -3px #d92c6e,
+    3px 3px #d92c6e, -3px 3px #d92c6e, 3px -3px #d92c6e, -3px -3px #d92c6e,
+    0 8px 0 #8f1548,
+    0 12px 18px rgba(90, 10, 50, 0.4);
+}
+.brand h1 .brand-line {
+  display: block;
+  font-size: 0.78em;
+  letter-spacing: 0.06em;
+  margin-top: 8px;
+  color: #ff8ec8;
+  -webkit-text-fill-color: #ff8ec8;
+  text-shadow:
+    3px 0 #d92c6e, -3px 0 #d92c6e, 0 3px #d92c6e, 0 -3px #d92c6e,
+    3px 3px #d92c6e, -3px 3px #d92c6e, 3px -3px #d92c6e, -3px -3px #d92c6e,
+    0 8px 0 #8f1548,
+    0 12px 18px rgba(90, 10, 50, 0.4);
+}
+.brand p {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 2px solid #ffe27a;
+  background: linear-gradient(180deg, #8fe2ff, #58aef0);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 0 #2c6fb0;
+  box-shadow: 0 3px 0 #3a86c8;
+}
+.stage-strip {
+  flex-wrap: wrap;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+  gap: 7px;
+}
+.stage-card {
+  flex: 1 1 30%;
+  max-width: 164px;
+  min-width: 96px;
+  padding: 5px 6px 6px;
+  border: 3px solid #ff9ec4;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffaf0, #ffe9d4);
+  box-shadow: 0 3px 0 #e07a9e, 0 6px 12px rgba(140, 40, 80, 0.22);
+  color: #7a2a4a;
+}
+.stage-card:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #fffdf6, #fff2e0);
+}
+.stage-card.active {
+  border-color: #ffe27a;
+  background: #fff4cc;
+  box-shadow: 0 0 0 3px #ffb23c, 0 4px 0 #d88a1e, 0 8px 14px rgba(160, 100, 20, 0.28);
+}
+.stage-swatch {
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.stage-card b {
+  color: #d6306a;
+  font-weight: 800;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.stage-card span {
+  color: #6a203e;
+  text-shadow: none;
+  font-size: 9px;
+}
+.stage-card em {
+  color: #9a5a6a;
+}
+.char-plate {
+  border: 3px solid #ffb0d0;
+  background: linear-gradient(180deg, #fffaf0, #ffeeda);
+  color: #6a243e;
+  box-shadow: 0 4px 0 #e58ab0, 0 8px 16px rgba(140, 40, 80, 0.22);
+}
+.char-meta b { color: #6a243e; }
+.char-meta span { color: #a05a74; }
+.menu-row {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.menu-row button {
+  border: 2px solid #ffb0d0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fffaf0, #ffecd6);
+  color: #9a2a5a;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #e58ab0, 0 6px 12px rgba(140, 40, 80, 0.2);
+}
+.menu-row button:hover { background: #fffdf6; }
+.menu-row button:active { transform: translateY(2px); background: #fff3e0; box-shadow: 0 1px 0 #e58ab0; }
+.menu-row button span { color: #ff4f9a; }
+.best, .collect-line {
+  border: 2px solid #ffe27a;
+  background: rgba(255, 247, 232, 0.92);
+  color: #7a3a52;
+  font-weight: 700;
+  box-shadow: 0 3px 0 rgba(216, 138, 30, 0.6);
+}
+.best b { color: #d6306a; }
+
+/* ── HUD: bright candy pills ── */
+.score {
+  display: inline-block;
+  padding: 6px 16px 7px;
+  border-radius: 16px;
+  border: 3px solid #f2e0ff;
+  background: linear-gradient(180deg, #c49bff 0%, #9668e6 100%);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 #4a2a8a;
+  box-shadow: 0 4px 0 #5a36a8, 0 8px 16px rgba(60, 30, 120, 0.3), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+.hud-sub {
+  margin-top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2px solid #fff3c4;
+  background: linear-gradient(180deg, #ffd8ee, #ff9ecb);
+  color: #8a1a4a;
+  font-weight: 700;
+  box-shadow: 0 3px 0 #d65890;
+}
+.hud-sub .mult { color: #fff; text-shadow: 0 1px 0 #b52a6a; }
+.cap-chip, .ghost-gap {
+  border: 2px solid #ffe27a;
+  background: #fff6e0;
+  color: #7a2a4a;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.hud-wallet-chips .chip,
+.hud-wallet .chip {
+  border: 2px solid #ffe0b8;
+  background: linear-gradient(180deg, #fffaf0, #ffe9d0);
+  color: #7a3520;
+  font-weight: 800;
+  box-shadow: 0 3px 0 #e8a878, 0 6px 12px rgba(120, 60, 20, 0.2);
+}
+.hud-pause {
+  border: 3px solid #fff6e0;
+  background: linear-gradient(180deg, #ff9acb, #ff4f9a);
+  color: #fff;
+  box-shadow: 0 4px 0 #b5226a, 0 8px 14px rgba(140, 20, 70, 0.3);
+}
+.stage-progress {
+  border: 3px solid #ffb8d4;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.92), rgba(255, 236, 214, 0.9));
+  box-shadow: 0 4px 0 rgba(232, 138, 168, 0.7), 0 8px 18px rgba(120, 40, 70, 0.18);
+}
+.stage-progress-head { color: #7a2a4a; text-shadow: none; }
+.stage-progress-head b { color: #d6306a; font-weight: 800; }
+.stage-progress-head span { color: #6a243e; }
+.stage-progress-head small { color: #9a5a72; }
+.stage-progress-head small#stageTag {
+  background: linear-gradient(180deg, #ff9acb, #ff5aa4);
+  color: #fff;
+  text-shadow: 0 1px 0 #a8185a;
+}
+.stage-floor {
+  color: #8a3a5a;
+  opacity: 1;
+  text-shadow: none;
+}
+.stage-progress-track {
+  height: 7px;
+  background: #ffd9e8;
+  border: 1px solid #ffb0cc;
+}
+.stage-progress-track i {
+  background: linear-gradient(90deg, #ff6f9a, #ffd45e, #6fe0ff, #b88aff);
+}
+.fever-head b { color: #d6306a; }
+.fever-head span { color: #7a3a52; }
+
+/* ── touch controls ── */
+.round-btn {
+  border: 3px solid #fff3c4;
+  background: linear-gradient(180deg, #8fe2ff, #58aef0);
+  color: #fff;
+  box-shadow: 0 4px 0 #3272b4, 0 8px 14px rgba(40, 80, 140, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.round-btn svg { fill: #fff; }
+.jump-btn {
+  border: 3px solid #ffe27a !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #ff8a9e 0%, #ff4f7a 50%, #e22a5e 100%) !important;
+  color: #fff !important;
+  font-weight: 800;
+  text-shadow: 0 2px 0 #9c1438;
+  box-shadow: 0 5px 0 #a81c48, 0 10px 18px rgba(140, 20, 60, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.45) !important;
+}
+.slide-btn, .board-btn, .ability-btn {
+  border: 3px solid #ffe27a !important;
+  background: linear-gradient(180deg, #b8f0ff, #62c8f5) !important;
+  color: #fff !important;
+  font-weight: 800;
+  text-shadow: 0 1px 0 #2470a8;
+  box-shadow: 0 4px 0 #3a94c8, 0 8px 14px rgba(40, 100, 160, 0.25) !important;
+}
+
+/* ── toasts, ride cards, flight cards ── */
+.toast {
+  border: 3px solid #ffe27a;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ff9acb, #ff5aa4);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 0 #a8185a;
+  box-shadow: 0 4px 0 #b5226a, 0 10px 20px rgba(120, 20, 70, 0.3);
+}
+.toast.bad { background: linear-gradient(180deg, #ffb37a, #f06a4a); text-shadow: 0 2px 0 #902a12; box-shadow: 0 4px 0 #b84a2a; }
+.toast.good { background: linear-gradient(180deg, #8fe8b8, #3cbe86); text-shadow: 0 2px 0 #1a7a52; box-shadow: 0 4px 0 #2a8a5e; }
+.ride-badge, .flight-card {
+  border: 3px solid #ffe27a;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffaf0, #ffe9d2);
+  color: #7a2a4a;
+  box-shadow: 0 5px 0 #e08a58, 0 12px 22px rgba(120, 50, 30, 0.25);
+}
+.ride-name, .flight-kind { color: #d6306a; font-weight: 800; }
+.realm-shift {
+  border: 4px solid #ffe27a;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #ff9acb, #ff5aa4);
+  color: #fff;
+  box-shadow: 0 6px 0 #b5226a, 0 14px 28px rgba(120, 20, 70, 0.35);
+}
+.turn-hint {
+  border: 3px solid #ffe27a;
+  border-radius: 16px;
+  background: rgba(255, 248, 234, 0.95);
+  color: #c82868;
+  box-shadow: 0 4px 0 #e08aa8;
+}
+
+/* ── mini-missions, pills and plinko inside the candy sheets ── */
+.plinko-head h2 {
+  color: #fff;
+  display: inline-block;
+  padding: 5px 16px;
+  border-radius: 12px;
+  border: 3px solid #ffe27a;
+  background: linear-gradient(180deg, #ff9acb, #ff5aa4);
+  text-shadow: 0 2px 0 #a8185a;
+}
+.plinko-board {
+  border: 4px solid #ffd27a;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(255, 220, 240, 0.95), transparent 60%),
+    linear-gradient(180deg, #ffe4f4 0%, #fff6e6 100%);
+  box-shadow: inset 0 4px 14px rgba(160, 70, 110, 0.16), 0 4px 0 #e8a878;
+}
+.plinko-note { color: #9a5a72; }
+.chip {
+  background: #fff4e4;
+  border: 2px solid #ffd6ae;
+  color: #7a3520;
+}
+.pill, .rarity-pill {
+  border: 2px solid #ffd6ae;
 }

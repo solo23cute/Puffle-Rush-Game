@@ -41,6 +41,10 @@
 
           <div class="hud-wallet">
             <div class="hud-wallet-chips">
+              <div class="chip mini gem">
+                <span class="ico gem" aria-hidden="true">💎</span>
+                <span id="hudGems">0</span>
+              </div>
               <div class="chip mini">
                 <span class="ico coin">
                   <svg viewBox="0 0 24 24">
@@ -53,6 +57,9 @@
                   </svg>
                 </span>
                 <span id="hudCoins">0</span>
+              </div>
+              <div class="chip mini speed" title="run speed">
+                <span id="speedVal">0.0 m/s</span><span class="sr-only" id="abilityName">ABILITY</span><i class="sr-only" id="abilityFill"></i>
               </div>
               <div class="chip mini blossom">
                 <span class="ico blossom">
@@ -72,11 +79,19 @@
           <div class="stage-progress-head">
             <b id="stageLabel">LEVEL 1</b>
             <span id="stageName">Candy Kingdom</span>
+            <small id="stageTag" hidden></small>
             <small id="stageDistance">PORTAL · 548 M</small>
           </div>
           <em id="stageFloor" class="stage-floor">FLOOR · COSMIC JELLY</em>
           <div class="stage-progress-track" role="progressbar" aria-label="Progress to level portal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <i id="stageFill"></i>
+          </div>
+          <div class="fever-head">
+            <b id="feverLabel">HOLO FEVER</b>
+            <span id="hudCombo">1x COMBO</span>
+          </div>
+          <div class="stage-progress-track fever-track" role="progressbar" aria-label="Holo fever charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i id="feverFill"></i>
           </div>
         </div>
 
@@ -127,6 +142,9 @@
             <button class="board-btn" id="btnBoard">
               <span class="board-dot"></span>BOARD
             </button>
+            <button class="ability-btn" id="btnAbility" aria-label="use Puffle ability">
+              <span id="abilityIcon">✦</span>
+            </button>
             <div class="ctrl-bottom">
               <button class="slide-btn" id="btnSlide">SLIDE</button>
               <button class="jump-btn" id="btnJump">JUMP</button>
@@ -157,6 +175,7 @@
         <div class="brand">
           <div class="brand-kicker">A PUFFLE ENDLESS RUNNER</div>
           <h1>Puffle<span class="brand-line">Rush</span></h1>
+          <div class="stage-strip" id="stageStrip" aria-label="Pick a stage"></div>
           <p>RUN · DODGE · COLLECT</p>
         </div>
 
@@ -172,12 +191,12 @@
           <button class="play-btn" id="btnPlay">PLAY</button>
 
           <div class="menu-row">
-            <button data-panel="characters"><span>✦</span>PUFFLES</button>
-            <button data-panel="realms"><span>❁</span>LEVELS</button>
-            <button data-panel="pets"><span>❥</span>TEAM</button>
-            <button data-panel="hatchery"><span>🥚</span>EGGS</button>
-            <button data-panel="missions"><span>✓</span>DAILY</button>
-            <button data-panel="style"><span>🎨</span>STYLE</button>
+            <button data-panel="characters">PUFFLES</button>
+            <button data-panel="realms">LEVELS</button>
+            <button data-panel="hatchery">EGGS</button>
+            <button data-panel="missions">DAILY</button>
+            <button data-panel="style">STYLE</button>
+            <button data-panel="shop">SHOP</button>
           </div>
 
           <div class="best"><span>best</span><b id="bestDist">0 m</b><i></i><b id="bestScore">0</b></div>
@@ -252,6 +271,9 @@
             <div class="stat"><span>Crystals</span><b id="rBlossoms">0</b></div>
             <div class="stat"><span>Stars</span><b id="rCoins">0</b></div>
             <div class="stat"><span>Score</span><b id="rScore">0</b></div>
+            <div class="stat"><span>Best score</span><b id="rBestScore">0</b></div>
+            <div class="stat"><span>Best distance</span><b id="rBest">0 m</b></div>
+            <div class="stat"><span>Coin bank</span><b id="rBank">0</b></div>
           </div>
           <div class="gate-line" id="gateLine"></div>
 

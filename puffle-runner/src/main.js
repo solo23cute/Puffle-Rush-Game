@@ -1,14 +1,20 @@
 import './style.css';
 import * as THREE from 'three';
-import { World } from './world.js';
+import { World, pastelLook } from './world.js';
 import { Particles } from './particles.js';
 import { Game } from './game.js';
-import { UI, avatarMarkup, applyUiLook, UI_THEMES } from './ui.js';
+import { UI, avatarMarkup, applyUiLook, UI_THEMES, NEW_LEVEL_IDS } from './ui.js';
 import { AudioEngine } from './audio.js';
 import { Save, currentSeason, realmUnlockPrice } from './save.js';
 import { softCircleTexture } from './shapes.js';
-import { getSpecies, getTrail, getBoard, getFloor, BIOMES } from './catalog.js';
+import { buildPuffle, setFastGraphics, setPuffleFile } from './puffle.js';
+import { ModelView } from './model-view.js';
+import { preloadModelSkins, skinPictureReady } from './model-skins.js';
+import { skinWearer } from './skin-wearer.js';
+import { createCustomPuffle, loadCustomPuffles } from './custom-puffles.js';
+import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABILITIES, ABILITY_IDS, TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK } from './catalog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
 
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -20,11 +26,13 @@ const isMobile =
 const desktopPreview =
   !isMobile || new URLSearchParams(window.location.search).get('desktop') === '1';
 
+
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({
   canvas,
   antialias: !isMobile,
   powerPreference: 'high-performance',
+  preserveDrawingBuffer: true,
 });
 const characterFallback = document.getElementById('characterFallback');
 let graphicsLost = false;
@@ -53,9 +61,9 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(BIOMES[0].fog, 62, 185);
 scene.background = new THREE.Color(0xffd6ea);
 
-// Portrait is the only layout: a narrower view needs more vertical field of
-// view so all three lanes stay on screen.
-const lensFor = (aspect) => (aspect < 1 ? 86 : 66);
+// Portrait is the only layout: the run lens stays close to 60 to 70 degrees so
+// the Puffle reads big on screen, and a wider screen takes 70.
+const lensFor = (aspect) => (aspect < 1 ? 66 : 70);
 const camera = new THREE.PerspectiveCamera(
   lensFor(window.innerWidth / window.innerHeight),
   window.innerWidth / window.innerHeight,
@@ -8165,6 +8173,26 @@ const pastelSkyRunPainter = (ctx, width, height, veil = 0) => {
   }
 };
 
+/**
+ * The six coat pictures the player sent, drawn on every floor as well as on the
+ * Puffles. They are loaded at once, so a floor can read them on its first draw.
+ */
+const COAT_FLOORS = ['moss', 'galaxy', 'candycane', 'chrome', 'steam', 'coins', 'cloud', 'biolum'];
+const coatFloorTex = {};
+const coatFloorImages = {};
+for (const name of COAT_FLOORS) {
+  coatFloorImages[name] = null;
+  new THREE.TextureLoader().load(`/assets/coat-${name}.webp`, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    coatFloorTex[name] = tex;
+    coatFloorImages[name] = tex.image || null;
+  });
+}
+
 /** Repeat a floor picture across the track and keep it sharp at a low angle. */
 const wrapTexture = (tex) => {
   tex.wrapS = THREE.RepeatWrapping;
@@ -8172,10 +8200,32 @@ const wrapTexture = (tex) => {
   tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
   return tex;
 };
+/* Candy stripes over every floor picture, so the whole game wears stripes, not
+   only the slide. The bands run across the track at a slant and stay pale, so
+   the level art and the lane lines still read. */
+const FLOOR_STRIPE_BANDS = ['#ff9ec7', '#ffd08a', '#a8e8ff', '#c6a8ff', '#b8f0c8'];
+const paintFloorStripes = (ctx, width, height) => {
+  const step = Math.max(22, width / 11);
+  ctx.save();
+  ctx.globalAlpha = 0.42;
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate(Math.PI / 7);
+  ctx.translate(-width, -height);
+  let i = 0;
+  for (let x = -width; x < width * 3; x += step * 2) {
+    ctx.fillStyle = FLOOR_STRIPE_BANDS[i % FLOOR_STRIPE_BANDS.length];
+    ctx.fillRect(x, -height, step, height * 5);
+    i += 1;
+  }
+  ctx.restore();
+};
 // A floor picture is a function, not a texture. The painter runs the first time
 // a level or the gallery asks for that floor, so boot paints none of them.
 const floorTexture = (painter, veil, size = 512) => () =>
-  wrapTexture(canvasTexture((ctx, width, height) => painter(ctx, width, height, veil), size, size));
+  wrapTexture(canvasTexture((ctx, width, height) => {
+    painter(ctx, width, height, veil);
+    paintFloorStripes(ctx, width, height);
+  }, size, size));
 /** The picture behind a floor entry: a painter function or a ready texture. */
 const floorSource = (tex) => (typeof tex === 'function' ? tex() : tex);
 
@@ -8253,6 +8303,11 @@ const paintFloorSkin = (skin) => {
     skin.painted = lit;
   }
   return skin.painted;
+};
+// A board that wears a floor's picture asks for it by name.
+const floorTextureByName = (name) => {
+  const skin = world.allGroundSkins.find((s) => s.name === name);
+  return skin ? paintFloorSkin(skin) : null;
 };
 const gummyGroundTex = () => wrapTexture(gummyGroundTexture());
 const sugarGroundTex = () => wrapTexture(sugarGroundTexture());
@@ -8565,6 +8620,14 @@ const glitterSwirlPainter = softCandyFloorPainter('#ffd0f0', '#ffe0f8', '#ffc0e8
 const iridescentRibbonPainter = softCandyFloorPainter('#d8e8ff', '#e8f0ff', '#f0e0ff', ['#8ff0ff', '#ffd0f0', '#ffe8a0', '#ffffff']);
 const candyMoonDriftPainter = softCandyFloorPainter('#ffc0e8', '#ffd8f4', '#e0f8ff', ['#bff6ff', '#ff9ad8', '#ffffff', '#d8e0ff']);
 const candyflossNebulaPainter = softCandyFloorPainter('#e0d0ff', '#f0e0ff', '#ffe0f0', ['#b8a8ff', '#ffd0c0', '#ffe0a0', '#ffffff']);
+const starglitterGalaxyPainter = softCandyFloorPainter('#ffc8ec', '#e0d0ff', '#c0e8ff', ['#ff9ad8', '#b8a8ff', '#8ff0ff', '#ffd166']);
+const gummyStarSkyPainter = softCandyFloorPainter('#d8c8ff', '#ffd8f0', '#c8e8ff', ['#a8e8ff', '#ffe0a0', '#ffb0d8', '#ffffff']);
+const fruitParadeGlossPainter = softCandyFloorPainter('#e8dcff', '#f8e8ff', '#ffe8f0', ['#a8e8b0', '#ffb0c8', '#ffe08a', '#ffffff']);
+const woolCosmosPainter = softCandyFloorPainter('#ffd0e8', '#e0d8ff', '#c8e8ff', ['#ffe0a0', '#ffb0d0', '#a8e0ff', '#ffffff']);
+const mallowSwirlPainter = softCandyFloorPainter('#ffc0e8', '#e0d0ff', '#c0e8ff', ['#ff9ad8', '#c8b0ff', '#a8e0ff', '#ffffff']);
+const creamRainbowPainter = softCandyFloorPainter('#ffe0f0', '#fff0e0', '#e0fff0', ['#ffb0d0', '#c8f0c0', '#ffe8a0', '#ffffff']);
+const woolRainbowPainter = softCandyFloorPainter('#ffe0d0', '#d8e0ff', '#fff0c8', ['#ffb0c0', '#a8d8ff', '#ffe8a0', '#ffffff']);
+const cuddleCloudPainter = softCandyFloorPainter('#ffd8f0', '#e8d0ff', '#d0f0ff', ['#ffb0e0', '#c8e8ff', '#ffe8a0', '#ffffff']);
 
 const bubblegumBayouGroundTex = floorTexture(bubblegumBayouPainter, 0.03);
 const lagoonLaceGroundTex = floorTexture(lagoonLacePainter, 0.03);
@@ -8580,6 +8643,14 @@ const glitterSwirlGroundTex = floorTexture(glitterSwirlPainter, 0.03);
 const iridescentRibbonGroundTex = floorTexture(iridescentRibbonPainter, 0.03);
 const candyMoonDriftGroundTex = floorTexture(candyMoonDriftPainter, 0.03);
 const candyflossNebulaGroundTex = floorTexture(candyflossNebulaPainter, 0.03);
+const starglitterGalaxyGroundTex = floorTexture(starglitterGalaxyPainter, 0.03);
+const gummyStarSkyGroundTex = floorTexture(gummyStarSkyPainter, 0.03);
+const fruitParadeGlossGroundTex = floorTexture(fruitParadeGlossPainter, 0.03);
+const woolCosmosGroundTex = floorTexture(woolCosmosPainter, 0.03);
+const mallowSwirlGroundTex = floorTexture(mallowSwirlPainter, 0.03);
+const creamRainbowGroundTex = floorTexture(creamRainbowPainter, 0.03);
+const woolRainbowGroundTex = floorTexture(woolRainbowPainter, 0.03);
+const cuddleCloudGroundTex = floorTexture(cuddleCloudPainter, 0.03);
 const neonNectarGroundTex = floorTexture(neonNectarPainter, 0.03);
 const opalTundraGroundTex = floorTexture(opalTundraPainter, 0.03);
 const cinnamonSpireGroundTex = floorTexture(cinnamonSpirePainter, 0.03);
@@ -8607,12 +8678,25 @@ const loadTexture = async (name, fallback) => {
     return fallback();
   }
 };
-const loadPuffleModel = async () => {
+// The new character files are meshopt- or draco-compressed, so the loader needs
+// the decoders. They are asked for first, so they arrive beside the files.
+const meshoptReady = import('three/addons/libs/meshopt_decoder.module.js').then((m) => m.MeshoptDecoder);
+const dracoReady = import('three/addons/loaders/DRACOLoader.js').then(({ DRACOLoader }) => {
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('/draco/');
+  return draco;
+});
+const loadPuffleModel = async (name = 'puffle-confetti.glb') => {
   try {
-    const gltf = await new GLTFLoader().loadAsync('/assets/sprite-puffle.glb');
+    const loader = new GLTFLoader();
+    const [decoder, draco] = await Promise.all([meshoptReady, dracoReady]);
+    await decoder.ready;
+    loader.setMeshoptDecoder(decoder);
+    loader.setDRACOLoader(draco);
+    const gltf = await loader.loadAsync(`/assets/${name}`);
     return gltf.scene;
   } catch (error) {
-    console.error('[assets] Could not load sprite-puffle.glb; using the built-in Puffle model.', error);
+    console.error(`[assets] Could not load ${name}; using the built-in Puffle model.`, error);
     return null;
   }
 };
@@ -8637,7 +8721,28 @@ grassTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 fieldTex.wrapS = THREE.RepeatWrapping;
 fieldTex.wrapT = THREE.RepeatWrapping;
 fieldTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
-const playerModel = await loadPuffleModel();
+// New character files only. The old sprite-puffle.glb is not used at all.
+// The white character file is the model every Puffle wears. It replaces the
+// old Confetti model; the Confetti and Glitter files are not loaded at all.
+const whiteModel = await loadPuffleModel('puffle-white2.glb');
+// The result screen draws the player with the old Confetti name, so that name
+// now points at the white model too.
+const puffleModels = { confetti: whiteModel, white: whiteModel };
+const playerModel = whiteModel;
+setPuffleFile(whiteModel);
+// The Candy Rush characters from the GitHub repo load in the background.
+// Each one is a playable Puffle species with its own 3D model.
+const characterModels = {};
+const CHARACTER_FILES = ['bunny', 'blue_puffle', 'crystal_creature', 'donut_sphere', 'fluffy_creature', 'galaxy_ram',
+  'penguin', 'pink_fluffy', 'puffle', 'puffle2', 'puffle_copy', 'puffle_new'];
+let refreshCandyCharacter = null;
+for (const name of CHARACTER_FILES) {
+  loadPuffleModel(`characters/${name}.glb`).then((model) => {
+    if (!model) return;
+    characterModels[name] = model;
+    refreshCandyCharacter?.(name);
+  });
+}
 
 /**
  * Keep the painted sky's own cloud colours and only lift its shadows a little,
@@ -10049,6 +10154,50 @@ const paintCandyflossNebulaSky = (ctx, width, height) => paintPlanSky(ctx, width
   cloud: ['#ffffff', '#e0d0ff', '#ffd8c0'],
   rainbow: true, star: '#fff0d8',
 });
+// The four newest picture skies: a gold-shot sparkle galaxy, a gummy star
+// drift, a lilac candy fruit garden and a wool crochet cosmos.
+const paintStarglitterSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#ff8fd8', mid: '#c8a0ff', bottom: '#8fd8ff',
+  cloud: ['#ffffff', '#ffd0f4', '#c0d8ff'],
+  moon: true, sun: true, star: '#fff0d8',
+});
+const paintGummyStarSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#c8b0ff', mid: '#ffd0f0', bottom: '#a8e0ff',
+  cloud: ['#ffffff', '#e0d8ff', '#c8f0ff'],
+  star: '#fff6c0',
+});
+const paintFruitParadeSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#e0d0ff', mid: '#f0e0ff', bottom: '#ffe8f0',
+  cloud: ['#ffffff', '#e8d8ff', '#ffd0e8'],
+  sun: true, star: '#ffffff',
+});
+const paintWoolCosmosSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#ffb0d8', mid: '#a8c8ff', bottom: '#fff0c0',
+  cloud: ['#ffffff', '#ffd8ec', '#d8f0ff'],
+  rainbow: true, moon: true, sun: true, star: '#fff6d8',
+});
+// The four newest picture skies: a marshmallow swirl, a buttercream rainbow,
+// a wool rainbow cloud and a cuddle cloud garden.
+const paintMallowSwirlSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#ff9ad8', mid: '#c8b0ff', bottom: '#a8e0ff',
+  cloud: ['#ffffff', '#ffd0f0', '#c8e8ff'],
+  star: '#fff6ff',
+});
+const paintCreamRainbowSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#ffe0b0', mid: '#ffc0e0', bottom: '#b8e8ff',
+  cloud: ['#fffaf0', '#ffd0e8', '#d8f0ff'],
+  rainbow: true, sun: true, star: '#ffffff',
+});
+const paintWoolRainbowSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#ffc8b8', mid: '#b8d0ff', bottom: '#fff0c0',
+  cloud: ['#ffffff', '#ffe0d0', '#d8e8ff'],
+  rainbow: true, moon: true, sun: true, star: '#fff6d8',
+});
+const paintCuddleCloudSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#e8b0ff', mid: '#ffc8ec', bottom: '#c8e8ff',
+  cloud: ['#ffffff', '#ffd8f4', '#d8f0ff'],
+  rainbow: true, sun: true, star: '#fff6c8',
+});
 
 const sorbetSkyBase = canvasTexture(paintSorbetSky, 2048, 1024);
 const pastelCloudwaySkyBase = canvasTexture(paintPastelCloudwaySky, 2048, 1024);
@@ -10072,6 +10221,14 @@ const glitterSwirlSkyBase = canvasTexture(paintGlitterSwirlSky, 2048, 1024);
 const iridescentRibbonSkyBase = canvasTexture(paintIridescentRibbonSky, 2048, 1024);
 const candyMoonSkyBase = canvasTexture(paintCandyMoonSky, 2048, 1024);
 const candyflossNebulaSkyBase = canvasTexture(paintCandyflossNebulaSky, 2048, 1024);
+const starglitterSkyBase = canvasTexture(paintStarglitterSky, 2048, 1024);
+const gummyStarSkyBase = canvasTexture(paintGummyStarSky, 2048, 1024);
+const fruitParadeSkyBase = canvasTexture(paintFruitParadeSky, 2048, 1024);
+const woolCosmosSkyBase = canvasTexture(paintWoolCosmosSky, 2048, 1024);
+const mallowSwirlSkyBase = canvasTexture(paintMallowSwirlSky, 2048, 1024);
+const creamRainbowSkyBase = canvasTexture(paintCreamRainbowSky, 2048, 1024);
+const woolRainbowSkyBase = canvasTexture(paintWoolRainbowSky, 2048, 1024);
+const cuddleCloudSkyBase = canvasTexture(paintCuddleCloudSky, 2048, 1024);
 const toyboxSkyBase = canvasTexture(paintToyboxSky, 2048, 1024);
 const nebulaRainbowSkyBase = canvasTexture(paintNebulaRainbowSky, 2048, 1024);
 const spectrumSkyBase = canvasTexture(paintSpectrumSky, 2048, 1024);
@@ -10810,6 +10967,14 @@ altSkies.push(
   { id: 'iridescentRibbon', fog: '#e8e0ff', sun: '#ffffff', wash: 0.9, tex: iridescentRibbonSkyBase },
   { id: 'candyMoonDrift', fog: '#ffd0f8', sun: '#ffffff', wash: 0.9, tex: candyMoonSkyBase },
   { id: 'candyflossNebula', fog: '#ded0ff', sun: '#fff0d8', wash: 0.9, tex: candyflossNebulaSkyBase },
+  { id: 'starglitter', fog: '#ffd0f8', sun: '#fff0d8', wash: 0.9, tex: starglitterSkyBase },
+  { id: 'gummyStarSky', fog: '#e8d8ff', sun: '#fff6e0', wash: 0.9, tex: gummyStarSkyBase },
+  { id: 'fruitParade', fog: '#f4e8ff', sun: '#ffffff', wash: 0.9, tex: fruitParadeSkyBase },
+  { id: 'woolCosmos', fog: '#ffe0f0', sun: '#fff6d8', wash: 0.9, tex: woolCosmosSkyBase },
+  { id: 'mallowSwirl', fog: '#ffd0f4', sun: '#fff6ff', wash: 0.9, tex: mallowSwirlSkyBase },
+  { id: 'creamRainbow', fog: '#fff0f8', sun: '#ffffff', wash: 0.9, tex: creamRainbowSkyBase },
+  { id: 'woolRainbow', fog: '#ffe8e0', sun: '#fff6e0', wash: 0.9, tex: woolRainbowSkyBase },
+  { id: 'cuddleCloud', fog: '#ffe4f4', sun: '#fff6e0', wash: 0.9, tex: cuddleCloudSkyBase },
   { id: 'pastelSky', fog: '#f3cbe8', sun: '#fff6fd', wash: 0.92, tex: pastelSkyRunSkyBase }
 );
 
@@ -10820,6 +10985,90 @@ const sky = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ map: skyBase, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false })
 );
 scene.add(sky);
+
+/* ── pastel sky art ─────────────────────────────────────────────
+   From pastel_sky_level.json: a knitted crescent moon, a sun with petals,
+   ringed pastel planets and a wide rainbow arc, hung high over the road.
+   The group sits in the sky shell and follows the camera, so the props stay
+   in the same place on screen for the whole run. They show only on Pastel
+   Cloudway. Each prop is a merged mesh, so the whole sky art is five calls. */
+const mergeGeos = (geos) => {
+  const list = geos.map((g) => {
+    const flat = g.index ? g.toNonIndexed() : g;
+    if (flat !== g) g.dispose();
+    return flat;
+  });
+  const total = list.reduce((n, g) => n + g.attributes.position.count, 0);
+  const pos = new Float32Array(total * 3);
+  const nor = new Float32Array(total * 3);
+  let at = 0;
+  for (const g of list) {
+    pos.set(g.attributes.position.array, at * 3);
+    nor.set(g.attributes.normal.array, at * 3);
+    at += g.attributes.position.count;
+    g.dispose();
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  return out;
+};
+const skyArt = (() => {
+  const group = new THREE.Group();
+  group.visible = false;
+  const place = (geo, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) => {
+    geo.scale(sx, sy, sz);
+    if (rz) geo.rotateZ(rz);
+    geo.translate(x, y, z);
+    return geo;
+  };
+  const yarnMat = (hex) => new THREE.MeshBasicMaterial({ color: hex, fog: false, toneMapped: false });
+  // A knitted crescent moon, high on the left: a fat sphere with a disc cut
+  // from its face, so it reads as the moon of the level art.
+  const moon = new THREE.Mesh(mergeGeos([place(new THREE.SphereGeometry(3.4, 20, 14), 0, 0, 0)]), yarnMat(0xfff1b8));
+  moon.position.set(-150, 130, -262);
+  group.add(moon);
+  const moonCut = place(new THREE.CircleGeometry(2.7, 20), 1.5, 0.8, 2.2);
+  const bite = new THREE.Mesh(moonCut, new THREE.MeshBasicMaterial({ color: 0xe9dcff, fog: false, toneMapped: false }));
+  bite.position.copy(moon.position);
+  group.add(bite);
+  // A sun with petals, high on the right.
+  const sunGeos = [place(new THREE.SphereGeometry(3.2, 20, 14), 0, 0, 0)];
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const petal = new THREE.SphereGeometry(1.3, 10, 8);
+    petal.scale(1, 0.55, 0.45);
+    petal.rotateZ(a);
+    petal.translate(Math.cos(a) * 4.4, Math.sin(a) * 4.4, 0);
+    sunGeos.push(petal);
+  }
+  const sunArt = new THREE.Mesh(mergeGeos(sunGeos), yarnMat(0xffd066));
+  sunArt.position.set(165, 108, -262);
+  group.add(sunArt);
+  // Ringed pastel planets, one each side, lower than the moon and sun.
+  for (const [px, py, colors] of [[-78, 72, [0xc7ceea, 0xffdac1]], [82, 78, [0xffb7b2, 0xe2f0cb]]]) {
+    const planet = new THREE.Mesh(place(new THREE.SphereGeometry(6, 20, 14), 0, 0, 0), yarnMat(colors[0]));
+    planet.position.set(px, py, -245);
+    group.add(planet);
+    const ring = new THREE.Mesh(place(new THREE.TorusGeometry(9, 0.6, 8, 40), 0, 0, 0, 1, 1, 1, 0.32), yarnMat(colors[1]));
+    ring.position.copy(planet.position);
+    ring.rotation.x = 0.9;
+    group.add(ring);
+  }
+  // A wide rainbow arc over the horizon.
+  const bands = [0xff9aa2, 0xffb7b2, 0xffdac1, 0xe2f0cb, 0xb5ead7, 0xc7ceea];
+  bands.forEach((hex, i) => {
+    const arc = new THREE.Mesh(
+      place(new THREE.TorusGeometry(205 + i * 3.6, 3.4, 6, 64, Math.PI), 0, 0, 0),
+      yarnMat(hex)
+    );
+    arc.position.set(0, 20, -312);
+    group.add(arc);
+  });
+  group.renderOrder = -1;
+  sky.add(group);
+  return group;
+})();
 
 /* ── lights ───────────────────────────────────────────────────── */
 const hemisphere = new THREE.HemisphereLight(0xffffff, 0xa9b0d8, 1.9);
@@ -10843,12 +11092,21 @@ scene.add(sun.target);
 
 /* ── systems ──────────────────────────────────────────────────── */
 const save = new Save();
+const customPuffles = loadCustomPuffles();
+save.d.customPuffles = customPuffles.map(({ id, name }) => ({ id, name }));
+for (const puffle of customPuffles) {
+  if (!save.d.species.includes(puffle.id)) save.d.species.push(puffle.id);
+}
+if (save.d.customPuffles.length) save.persist();
 save.recordDayPlayed();
 const ui = new UI();
 ui.setSave(save);
 
 const dotTex = softCircleTexture(128, 0.82);
 const world = new World(scene, {
+  // The six coat pictures, drawn on a floor copy inside the game.
+  coatFloors: coatFloorImages,
+  coatFloorTex,
   sky: skyTex,
   coin: coinTex,
   sparkle: sparkleTex,
@@ -10976,6 +11234,14 @@ const world = new World(scene, {
   iridescentRibbonGround: iridescentRibbonGroundTex,
   candyMoonDriftGround: candyMoonDriftGroundTex,
   candyflossNebulaGround: candyflossNebulaGroundTex,
+  starglitterGalaxyGround: starglitterGalaxyGroundTex,
+  gummyStarSkyGround: gummyStarSkyGroundTex,
+  fruitParadeGlossGround: fruitParadeGlossGroundTex,
+  woolCosmosGround: woolCosmosGroundTex,
+  mallowSwirlGround: mallowSwirlGroundTex,
+  creamRainbowGround: creamRainbowGroundTex,
+  woolRainbowGround: woolRainbowGroundTex,
+  cuddleCloudGround: cuddleCloudGroundTex,
   neonNectarGround: neonNectarGroundTex,
   opalTundraGround: opalTundraGroundTex,
   cinnamonSpireGround: cinnamonSpireGroundTex,
@@ -11012,6 +11278,23 @@ for (const [id, texture] of Object.entries(lockedPreview)) {
     enumerable: true,
     configurable: true,
     get: () => (url ||= floorSource(texture).image.toDataURL('image/jpeg', 0.82)),
+  });
+}
+// A floor board card shows the floor's own picture. It is painted the first
+// time the boards tab shows it, not on boot.
+for (const name of FLOOR_SKIN_NAMES) {
+  let url = null;
+  Object.defineProperty(ui.floorArt, name, {
+    enumerable: true,
+    configurable: true,
+    get: () => {
+      if (!url) {
+        const skin = world.allGroundSkins.find((s) => s.name === name);
+        const image = skin && paintFloorSkin(skin).image;
+        url = image ? artThumb(image, 128, 128) : '';
+      }
+      return url;
+    },
   });
 }
 /** A small picture of a painted texture, for the gallery cards. */
@@ -11052,6 +11335,9 @@ const particles = new Particles(scene, dotTex, 1200);
 const audio = new AudioEngine();
 
 let activeBiome = BIOMES[0];
+let activeStage = null;
+let activeLookId = null;
+let stageSkyTex = null;
 let seasonalTheme = null;
 // Set on every level entry: null means the realm's own painted sky.
 let altSkyLook = null;
@@ -11099,6 +11385,14 @@ const REALM_SKY = {
   iridescent: iridescentRibbonSkyBase,
   candymoon: candyMoonSkyBase,
   candyfloss: candyflossNebulaSkyBase,
+  starglitter: starglitterSkyBase,
+  gummystars: gummyStarSkyBase,
+  fruitparade: fruitParadeSkyBase,
+  woolcosmos: woolCosmosSkyBase,
+  mallowswirl: mallowSwirlSkyBase,
+  creamrainbow: creamRainbowSkyBase,
+  woolrainbow: woolRainbowSkyBase,
+  cuddlecloud: cuddleCloudSkyBase,
 };
 // Every painted realm sky takes the same candy-cloud wash, so the realms stay
 // different pictures but share the pastel rainbow colours. The pastel sky
@@ -11148,9 +11442,29 @@ ui.skyGallery = [
     art: artThumb(s.tex.image, 320, 160),
   })),
 ];
+/** The stage and look the sky must show, for the run as it is now. */
+const runTheme = () => {
+  // Boot sets the sky before the game object exists, so read it with a guard.
+  let stage = null;
+  try { stage = game?.stage || null; } catch { stage = null; }
+  const look = stage ? null : pastelLookFor(activeBiome);
+  return { stage, look };
+};
+const applyRunTheme = () => {
+  const { stage, look } = runTheme();
+  if (stage !== activeStage || (look ? look.id : null) !== activeLookId) {
+    activeStage = stage;
+    activeLookId = look ? look.id : null;
+    applyStageLook(stage, look);
+  }
+};
+
 const setBiomeTheme = (biome) => {
   activeBiome = biome;
   cloudTint = new THREE.Color().setHSL(Math.random(), 0.52, 0.86);
+  // A plan stage paints its own sky: its three colours, its fog and its sun.
+  // Every other level wears the pastel look the player picked.
+  activeStage = stageForRealm(BIOMES.indexOf(biome));
   lastWeather = null;
   // Every level entry rolls a fresh sky from the whole gallery. The realm's own
   // painted sky stays in the pool with a small weight, so it still turns up on
@@ -11171,10 +11485,15 @@ const setBiomeTheme = (biome) => {
   const nextSkyMap = altSkyLook
     ? altSkyLook.tex
     : REALM_SKY[biome.id] || skyFallbackTex;
-  if (sky.material.map !== nextSkyMap) {
+  if (!activeStage && !pastelLookFor(biome) && sky.material.map !== nextSkyMap) {
     sky.material.map = nextSkyMap;
     sky.material.needsUpdate = true;
   }
+  // A stage or a pastel look paints its own sky after the art is chosen.
+  applyStageLook(activeStage, pastelLookFor(biome));
+  applyRunTheme();
+  // The pastel sky art shows on Pastel Cloudway only, and only in the day.
+  skyArt.visible = false;
   const lightColor = altSkyLook ? altSkyLook.sun : biome.sky;
   hemisphere.color.set(lightColor);
   hemisphere.groundColor.set(biome.rockDark);
@@ -11185,6 +11504,63 @@ const setBiomeTheme = (biome) => {
 };
 
 /** Apply time-of-day lighting. */
+/** The pastel look a level wears: its own stage look, or the picked one. */
+const pastelLookFor = (biome) => {
+  const realm = BIOMES.indexOf(biome);
+  if (isStageRealm(realm)) return null;
+  const id = save.d.pastelLook || 'pastel';
+  return pastelLook(id) || pastelLook('pastel');
+};
+
+/** Put a stage's own colours on the sky, the fog and the light. */
+const applyStageLook = (stage, look = null) => {
+  if (!stage && !look) {
+    if (skyArt) skyArt.visible = false;
+    return;
+  }
+  // A stage uses its own sky; a level with a picked look uses that look's sky.
+  const top = new THREE.Color(stage ? stage.skyTop : look.skyTop);
+  const mid = new THREE.Color(stage ? stage.skyMid : look.skyMid);
+  const bot = new THREE.Color(stage ? stage.skyBot : look.skyBot);
+  const fogHex = stage ? stage.fogColor : look.fog;
+  const accent = stage ? stage.accentColor : look.accent;
+  // The stage sky is painted on its own small canvas and shown by the sky dome.
+  if (!stageSkyTex) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 256;
+    stageSkyTex = new THREE.CanvasTexture(canvas);
+    stageSkyTex.colorSpace = THREE.SRGBColorSpace;
+  }
+  const ctx = stageSkyTex.image.getContext('2d');
+  // A fresh paint each time: the canvas keeps its old pixels under a new
+  // gradient otherwise, and the sky would never change.
+  ctx.globalCompositeOperation = 'copy';
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, `#${top.getHexString()}`);
+  grad.addColorStop(0.48, `#${mid.getHexString()}`);
+  grad.addColorStop(1, `#${bot.getHexString()}`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 32, 256);
+  ctx.globalCompositeOperation = 'source-over';
+  stageSkyTex.needsUpdate = true;
+  sky.material.map = stageSkyTex;
+  sky.material.color.set(0xffffff);
+  sky.material.needsUpdate = true;
+  skyArt.visible = false;
+  scene.background.copy(bot);
+  scene.fog.color.set(fogHex);
+  // The stage fog is thick, so the pull-in matches it instead of the realm's.
+  const graphicsFast = document.body.dataset.graphics === 'fast';
+  const density = stage ? stage.fogDensity : 0.0068;
+  const near = THREE.MathUtils.clamp(1 / (density * 4), 18, 60);
+  scene.fog.near = graphicsFast ? near * 0.7 : near;
+  scene.fog.far = graphicsFast ? near * 2.2 : near * 3.1;
+  hemisphere.color.set(0xffe6ff);
+  ambient.color.set(0xfff0fb);
+  sun.color.set(accent).lerp(new THREE.Color(0xfff8ff), 0.92);
+};
+
 const applyTimeOfDay = (tod) => {
   // Day, sunset and night each open a different time floor.
   world.setFloorMood(tod);
@@ -11231,6 +11607,20 @@ const applyTimeOfDay = (tod) => {
     }
     scene.background.copy(skyColor.clone().lerp(cloudTint, 0.28));
   }
+  // A stage keeps its painted sky through the day, sunset and night. Every
+  // other level keeps the pastel look the player picked.
+  const stageLook = activeStage ? null : pastelLookFor(activeBiome);
+  if (activeStage || stageLook) applyStageLook(activeStage, stageLook);
+  // A run in progress owns the sky: the start of a run resets the theme.
+  applyRunTheme();
+  // The pastel sky is painted art: show it as painted, with no time tint.
+  if (activeStage || stageLook) {
+    sky.material.color.set(0xffffff);
+    scene.background.set(stageLook ? stageLook.skyBot : activeStage.skyBot);
+    scene.fog.color.set(stageLook ? stageLook.fog : activeStage.fogColor);
+  }
+  skyArt.visible = !activeStage && !stageLook && activeBiome.id === 'pastelcloudway' && tod !== 'night';
+  if (skyArt.visible) document.body.dataset.skyArt = 'on';
 };
 
 /** Weather is visible on the sky itself: every change washes the clouds and
@@ -11294,6 +11684,102 @@ const applyControlMode = (mode = save.d.controlMode || 'drag') => {
   }
 };
 
+/**
+ * Graphics mode. Normal is the full look. Fast draws less fur, keeps a
+ * weaker sky light instead of the full three-light rig, and pulls the view
+ * distance in. Changing it rebuilds the Puffle at the new detail.
+ */
+const applyGraphicsMode = (mode = save.d.graphicsMode || 'normal') => {
+  const fast = mode === 'fast';
+  setFastGraphics(fast);
+  // Fast keeps two lights: a weaker sky light and the sun. The pastel ambient
+  // wash is left out.
+  hemisphere.intensity = fast ? 1.1 : 1.9;
+  ambient.intensity = fast ? 0 : 0.34;
+  sun.intensity = fast ? 1.75 : 2.15;
+  // A shorter draw distance only helps if the camera stops drawing past it.
+  // Fog alone still draws every object, so the camera far plane comes in too.
+  scene.fog.near = fast ? 40 : 62;
+  scene.fog.far = fast ? 120 : 185;
+  camera.far = fast ? 190 : 900;
+  camera.updateProjectionMatrix();
+  document.body.dataset.graphics = fast ? 'fast' : 'normal';
+  return fast;
+};
+applyGraphicsMode(save.d.graphicsMode || 'normal');
+
+/**
+ * Draw distance for the run. A fast camera sees about 150 m of trail, so the
+ * rows behind it and far ahead are left out. Every frame moves a few rows, so
+ * the whole XZ grid is run each frame to spot what came back into view; the
+ * Y test is done only on the few rows near the edge, and it walks out of the
+ * list at once.
+ */
+const trimWorldFrustum = () => {
+  const objs = world.group?.children;
+  const p = game.player;
+  if (!objs || !p || game.state !== 'playing') return;
+  const isNormal = document.body.dataset.graphics !== 'fast';
+  const behind = p.z + 40;
+  const ahead = p.z - (isNormal ? 330 : 155);
+  const seen = (z) => z > ahead && z < behind;
+  for (let i = 0; i < objs.length; i += 1) {
+    const o = objs[i];
+    if (o.visible === false) continue;
+    const z = o.position.z;
+    if (seen(z)) {
+      if (isNormal) continue;
+      const y = o.position.y - p.y;
+      if (y > 26 || y < -22) o.visible = false;
+      continue;
+    }
+    o.visible = false;
+  }
+};
+
+// Load the skin pictures once, so each model is painted on its first frame.
+preloadModelSkins();
+// Shop cards for the model skins show the real character wearing the skin.
+ui.handlers.modelFor = (key) => {
+  // Every Puffle is the new 3D model file, dressed in the coat of its skin.
+  if (key && typeof key === 'object') {
+    // A Candy Rush character shows its own GLB model when it has arrived.
+    if (key.model) {
+      const source = characterModels[key.model];
+      if (!source) return null;
+      const character = buildPuffle(key, source)?.pivot || null;
+      if (character) character.userData.keepLook = true;
+      return character;
+    }
+    const dressed = buildPuffle(key)?.pivot || null;
+    return dressed || playerModel;
+  }
+
+  return puffleModels[key] || null;
+};
+const modelViews = new Map();
+ui.handlers.modelView = (model) => {
+  let view = modelViews.get(model);
+  if (!view) {
+    view = new ModelView(renderer, model);
+    modelViews.set(model, view);
+  }
+  return view;
+};
+// Every title screen shows the plate again, since a Puffle change redraws it.
+const showTitlePlate = ui.showTitle.bind(ui);
+ui.showTitle = (state) => {
+  showTitlePlate(state);
+  // The first title screen is drawn while the game object is still being
+  // built, so read it with a guard and fall back to the state it passed in.
+  let s = null;
+  try { s = game ? game.titleState().species : null; } catch { s = state?.species || null; }
+  if (!s) return;
+  const model = ui.handlers.modelFor?.(s);
+  if (!model) return;
+  ui.drawModelPreviews(ui.el.titleAvatar, { key: s.puffleModel || 'own', species: s.id, skin: s.modelSkin || '' });
+};
+
 const game = new Game({
   scene,
   camera,
@@ -11304,9 +11790,28 @@ const game = new Game({
   ui,
   save,
   onBiome: setBiomeTheme,
+  // A floor board paints its deck with the floor's own picture.
+  floorTexture: floorTextureByName,
+  // The run lens, in degrees.
+  lensFov: lensFor(window.innerWidth / window.innerHeight),
+  // The theme paints the sky from the mode and stage of the run.
+  themeSettle: applyRunTheme,
   keyboard: desktopPreview,
   playerModel,
+  puffleModels,
+  characterModels,
+  // The title card shows the Puffle with any selected model skin on it.
+  wearer: (id) => skinWearer(id, save),
 });
+// A Candy Rush character GLB arrived after boot: refresh the look if it is worn.
+refreshCandyCharacter = (name) => {
+  const current = getSpecies(save.d.selectedSpecies);
+  if (current?.model === name) {
+    game.setSpecies(current.id, current, true);
+    ui.showTitle(game.titleState());
+  }
+  ui.drawModelPreviewsOnce();
+};
 
 applyControlMode(save.d.controlMode || 'drag');
 game.setFollowSpeed(save.d.followSpeed);
@@ -11348,6 +11853,20 @@ ui.handlers.board = () => {
   audio.init();
   game.deployBoard();
 };
+ui.handlers.ability = () => {
+  audio.init();
+  game.useAbility();
+};
+// The ability chip names the Puffle's move and shows its recharge.
+ui.handlers.abilityState = (ability, cd) => {
+  const def = ABILITIES[ability];
+  if (!def) return;
+  ui.el.abilityIcon.textContent = def.icon;
+  ui.el.abilityName.textContent = def.name;
+  const ready = Math.max(0, 1 - (cd || 0) / 6);
+  ui.el.abilityFill.style.transform = `scaleX(${ready})`;
+  ui.el.btnAbility?.classList.toggle('cooling', ready <= 0);
+};
 ui.handlers.left = (on) => game.setSteer('left', on);
 ui.handlers.right = (on) => game.setSteer('right', on);
 ui.handlers.weatherToggle = () => {
@@ -11368,6 +11887,14 @@ ui.handlers.musicToggle = () => {
   ui.toast(next === 'rock' ? 'ROCK MUSIC ON' : 'CALM MUSIC ON', 'good');
 };
 
+ui.handlers.graphicsToggle = () => {
+  const mode = save.cycleGraphicsMode();
+  applyGraphicsMode(mode);
+  // The Puffle is built again, so the coat follows the new strand count.
+  game.setSpecies(save.d.selectedSpecies);
+  ui.toast(mode === 'fast' ? 'FAST GRAPHICS ON' : 'NORMAL GRAPHICS ON', 'good');
+};
+
 ui.handlers.openPanel = (tab = 'characters') => {
   audio.init();
   ui.detail = null;
@@ -11376,6 +11903,11 @@ ui.handlers.openPanel = (tab = 'characters') => {
 ui.handlers.closePanel = () => {
   ui.closePanel();
   ui.showTitle(game.titleState());
+};
+// A panel can be opened over a paused run; closing it brings the pause menu
+// back, so the run never sits paused with no way to resume it.
+ui.handlers.panelClosed = () => {
+  if (game.state === 'paused') ui.showPause();
 };
 
 ui.handlers.team = (id) => {
@@ -11407,9 +11939,35 @@ ui.handlers.upgradeHabitat = () => {
   ui.toast('PUFFLE HOME UPGRADED', 'good');
 };
 
+// The four plan stages live at these realm numbers. A tap on a swatch card
+// starts the next run at that stage, like the plan's stage picker.
+const PLAN_STAGE_REALMS = PLAN_STAGES.map((s) => s.realm);
+
+ui.handlers.pickPlanStage = (n) => {
+  const realm = PLAN_STAGE_REALMS[n - 1] ?? 0;
+  // Every stage in the plan is open from the start, so mark the realm as
+  // unlocked before choosing it. Otherwise the load pass resets it to 0.
+  // Only the early realms and the picked one are added, so picking stage 6
+  // does not open every level in the game.
+  const list = save.d.unlockedRealms || (save.d.unlockedRealms = []);
+  for (const i of [0, 1, 2, 3, realm]) if (!list.includes(i)) list.push(i);
+  list.sort((a, b) => a - b);
+  save.d.startRealm = realm;
+  save.persist();
+  setBiomeTheme(BIOMES[realm]);
+  ui.toast(`STAGE ${n} READY`, 'good');
+  ui.showTitle(game.titleState());
+};
+
 ui.handlers.startRealm = (i) => {
-  if (!save.isRealmUnlocked(i)) {
-    ui.toast('UNLOCK THIS LEVEL WITH COINS FIRST', 'bad');
+  const newest = BIOMES[i] ? NEW_LEVEL_IDS.includes(BIOMES[i].id) : false;
+  // The four newest picture levels open from the level list on any save, so
+  // the newest content can be played before the long unlock trail reaches it.
+  if (!save.isRealmUnlocked(i) && !newest) {
+    const open = save.d.unlockedRealms || [0];
+    const next = (open[open.length - 1] || 0) + 1;
+    const price = realmUnlockPrice(Math.min(i, next));
+    ui.toast(i > next ? 'UNLOCK THE LEVELS BEFORE IT FIRST' : `OPEN LEVEL ${next + 1} WITH ${price.amount} GEMS`, 'bad');
     return;
   }
   save.d.startRealm = i;
@@ -11500,6 +12058,22 @@ ui.handlers.memoryAnswer = (result) => {
   }
 };
 
+// The pastel look every level can wear. 'auto' keeps the four plan stages on
+// their own look and gives the rest the Pastel Cloudway look.
+ui.handlers.pastelLook = (id) => {
+  if (!['auto', 'pastel', 'berry', 'cosmos', 'sugar'].includes(id)) return;
+  // A picked look is the same on every level, so no level is a plan stage
+  // while it is on. 'auto' gives the plan stages their own look back.
+  activeStage = null;
+  save.d.pastelLook = id;
+  save.persist();
+  world.setPastelLook(id);
+  setBiomeTheme(BIOMES[Math.min(save.d.startRealm || 0, BIOMES.length - 1)]);
+  game.resetRun();
+  ui.showTitle(game.titleState());
+  ui.toast(id === 'auto' ? 'STAGE LOOKS ON' : `PASTEL LOOK · ${pastelLook(id)?.name.toUpperCase()}`, 'good');
+};
+
 ui.handlers.courseMode = (mode) => {
   if (!['biomes', 'rolling'].includes(mode)) return;
   save.d.courseMode = mode;
@@ -11524,10 +12098,42 @@ ui.handlers.featured = (id) => {
     return;
   }
   ui.featuredSpecies = item;
-  game.setSpecies(id);
+  // A selected model skin is worn by every Puffle.
+  game.setSpecies(id, skinWearer(id, save));
   game.buildPets();
   ui.refreshWallet(save.d);
   ui.showTitle(game.titleState());
+};
+
+ui.handlers.customPuffleEquip = (id) => {
+  const item = getSpecies(id);
+  if (!item?.custom || !save.owns('species', id)) return;
+  save.select('species', id);
+  ui.featuredSpecies = item;
+  game.setSpecies(id, skinWearer(id, save));
+  game.buildPets();
+  ui.showTitle(game.titleState());
+  ui.toast(`${item.name.toUpperCase()} EQUIPPED`, 'good');
+};
+
+ui.handlers.customPuffleImage = async (file, name) => {
+  const status = ui.el.panelBody.querySelector('[data-custom-status]');
+  if (!file) return;
+  try {
+    const item = await createCustomPuffle(file, name);
+    if (!save.d.species.includes(item.id)) save.d.species.push(item.id);
+    save.d.customPuffles = [...(save.d.customPuffles || []).filter((p) => p.id !== item.id), { id: item.id, name: item.name }];
+    save.select('species', item.id);
+    ui.featuredSpecies = item;
+    game.setSpecies(item.id, skinWearer(item.id, save));
+    game.buildPets();
+    ui.refreshWallet(save.d);
+    ui.renderPanel();
+    ui.toast(`${item.name.toUpperCase()} READY TO PLAY`, 'good');
+  } catch (error) {
+    if (status) status.textContent = error.message || 'Could not create this Puffle.';
+    ui.toast(error.message || 'COULD NOT CREATE PUFFLE', 'bad');
+  }
 };
 
 // Look settings, reachable from STYLE on the title bar.
@@ -11697,12 +12303,14 @@ ui.handlers.buy = (kind, id) => {
     audio.init();
     audio.play('coin', 1.25, 1);
     ui.toast(`${item.name.toUpperCase()} UNLOCKED`, 'good');
+    // A bought Rollo, trail or board is worn at once, like the pickers show.
+    save.select(kind, id);
   } else {
     save.select(kind, id);
   }
 
   if (kind === 'species') {
-    game.setSpecies(id);
+    game.setSpecies(id, skinWearer(id, save));
     game.buildPets();
     ui.featuredSpecies = item;
   }
@@ -11814,9 +12422,9 @@ const finishPointer = (e) => {
       lastTapT = now;
       game.tapAction();
     }
-  } else if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) {
-    game.swipe(0, dy > 0 ? 1 : -1);
   }
+  // The swipe already fired on pointermove; firing it again on release would
+  // jump or roll a second time, so a moved finger never repeats here.
 };
 canvas.addEventListener('pointerup', finishPointer);
 canvas.addEventListener('pointercancel', (e) => {
@@ -11849,12 +12457,18 @@ window.addEventListener('orientationchange', lockPortrait);
 canvas.addEventListener('pointerdown', lockPortrait, { once: true });
 
 /* ── loop ─────────────────────────────────────────────────────── */
-const timer = new THREE.Timer();
 
 function frame(timestamp) {
   requestAnimationFrame(frame);
-  timer.update(timestamp);
-  let remaining = Math.min(timer.getDelta(), 0.25);
+  // A test picture can freeze the game view (`overlay.freeze`), e.g. for a
+  // sheet of every Puffle. Nothing in the game sets it.
+  if (overlay.freeze) return;
+  // Own clock: events run between animation frames in most browsers, so a
+  // THREE.Timer would read a zero delta and leave the game standing still.
+  const now = (timestamp || performance.now()) / 1000;
+  const last = frame.last || now;
+  frame.last = now;
+  let remaining = Math.min(Math.max(0, now - last), 0.25);
   while (remaining > 0) {
     const step = Math.min(remaining, 1 / 60);
     game.update(step);
@@ -11862,7 +12476,18 @@ function frame(timestamp) {
   }
 
   applyWeatherLook();
+  trimWorldFrustum();
+  // Screenshot hook for tests only: `window.__prShot()` copies the next frame.
+  if (window.__prArmed) {
+    window.__prArmed = false;
+    const shot = document.createElement('canvas');
+    shot.width = canvas.width;
+    shot.height = canvas.height;
+    shot.getContext('2d').drawImage(canvas, 0, 0);
+    window.__prShotUrl = shot.toDataURL('image/png');
+  }
   sky.position.copy(camera.position);
+  if (skyArt.visible) skyArt.rotation.y = camera.rotation.y;
 
   const p = game.player;
   sun.position.set(p.x + 8, p.y + 16, p.z + 10);
@@ -11870,7 +12495,7 @@ function frame(timestamp) {
   sun.target.updateMatrixWorld();
 
   if (graphicsLost && game.puffle) {
-    const species = getSpecies(game.save.d.selectedSpecies);
+    const species = skinWearer(game.save.d.selectedSpecies, game.save);
     if (characterFallback.dataset.species !== species.id) {
       characterFallback.querySelector('.pf-slot').innerHTML = avatarMarkup(species);
       characterFallback.dataset.species = species.id;
@@ -11889,9 +12514,26 @@ function frame(timestamp) {
   renderer.render(scene, camera);
 }
 
+// A test picture can replace the game view (`overlay.view`), e.g. for a sheet of
+// every Puffle. Nothing in the game sets it, and `overlay` must exist before the
+// loop first runs.
+const overlay = { view: null, camera: null, freeze: false };
+
 // handy for poking at a run from the console
 window.__sprite = {
-  game, world, save, ui, camera, sky,
+  showOverlay: (view, cam) => {
+    overlay.view = view;
+    overlay.camera = cam;
+    overlay.freeze = !!view;
+    if (view) renderer.render(view, cam);
+  },
+  game, world, save, ui, camera, sky, scene, hemisphere, ambient, sun, THREE,
+  getSpecies: (id) => getSpecies(id),
+  buildPuffle: (species) => buildPuffle(species),
+  // Test pictures: switch the graphics mode without touching the save.
+  setGraphicsMode: (mode) => applyGraphicsMode(mode),
+  // The full lists, for tools and test pictures.
+  universe: { TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK },
   // Which sky this level rolled ('realm' for the realm's own painted sky).
   skyId: () => (altSkyLook ? altSkyLook.id : 'realm'),
   // Preview one of the neon event skies (-1 or null for the realm sky).
