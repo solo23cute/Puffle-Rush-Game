@@ -5706,3 +5706,40 @@ html[data-font='mono'] body {
   font-weight: 700;
   letter-spacing: 0.02em;
 }
+
+/* ---- Title font: blocky brick-breaker wordmark (Bungee) with brick mortar. ---- */
+.brand h1 .tl {
+  font-family: 'Bungee', 'Lilita One', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.brand h1 .tl::after {
+  background-image:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(255, 255, 255, 0.85) 50%,
+      rgba(255, 255, 255, 0) 58%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0) 0 0.2em,
+      rgba(92, 28, 16, 0.6) 0.2em 0.26em
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0) 0 0.5em,
+      rgba(92, 28, 16, 0.4) 0.5em 0.54em
+    ),
+    linear-gradient(
+      180deg,
+      #fff 0%,
+      var(--top) 9%,
+      var(--top) 24%,
+      var(--mid) 44%,
+      var(--mid) 52%,
+      var(--bot) 78%,
+      var(--edge) 100%
+    );
+  -webkit-text-stroke: 0.04em rgba(255, 255, 255, 0.6);
+}
