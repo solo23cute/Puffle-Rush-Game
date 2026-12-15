@@ -5298,3 +5298,70 @@ html[data-font='mono'] body {
 #hud .fever-track { height: 8px; }
 #hud .fever-track i { background: linear-gradient(90deg, #ff5ad8, #ffd84a, #5ff3ff, #b98cff); }
 #hud .powers { top: auto; bottom: 24%; }
+
+/* ---- Candy title: bobbing letters, a pulsing START GAME button, bouncy menu buttons. ---- */
+#title .title-word .tl { animation: candy-bob 2.6s ease-in-out infinite; }
+#title .title-word .tl:nth-child(2n) { animation-delay: -0.35s; }
+#title .title-word .tl:nth-child(3n) { animation-delay: -0.8s; }
+#title .title-word .tl:nth-child(4n) { animation-delay: -1.2s; }
+@keyframes candy-bob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
+}
+#title .candy-start {
+  position: relative;
+  overflow: hidden;
+  width: min(280px, 78vw);
+  padding: 16px 20px;
+  border: 5px solid #ffd45c;
+  border-radius: 18px;
+  background: linear-gradient(#ff6b8f, #e0245e);
+  box-shadow: 0 6px 0 #9b1140, 0 10px 22px rgba(120, 10, 60, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  color: #fff3b0;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-shadow: 0 3px 0 #9b1140;
+  animation: candy-pulse 1.8s ease-in-out infinite;
+}
+#title .candy-start span { position: relative; z-index: 1; }
+#title .candy-start::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  transform: skewX(-18deg);
+  animation: candy-shine 2.8s ease-in-out infinite;
+}
+#title .candy-start:active { transform: translateY(4px); box-shadow: 0 2px 0 #9b1140; }
+@keyframes candy-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+@keyframes candy-shine {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+#title .menu-row button {
+  border: 3px solid #fff;
+  box-shadow: 0 4px 0 rgba(120, 30, 90, 0.4);
+  background: linear-gradient(#fff8fc, #ffd6ea);
+  color: #a52a6b;
+  font-weight: 900;
+  animation: candy-hop 3.2s ease-in-out infinite;
+}
+#title .menu-row button:nth-child(2n) { animation-delay: -0.5s; }
+#title .menu-row button:nth-child(3n) { animation-delay: -1.0s; }
+#title .menu-row button:hover,
+#title .menu-row button:focus-visible { transform: translateY(-4px) scale(1.06); }
+@keyframes candy-hop {
+  0%, 85%, 100% { transform: translateY(0); }
+  92% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #title .title-word .tl, #title .candy-start, #title .candy-start::after, #title .menu-row button { animation: none; }
+}
+#title .candy-start span { color: #fff6c2; -webkit-text-fill-color: #fff6c2; font-family: inherit; }
