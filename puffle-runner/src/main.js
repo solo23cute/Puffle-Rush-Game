@@ -12617,3 +12617,16 @@ requestAnimationFrame(frame);
 setTimeout(() => {
   if (!game.pets) game.buildPets();
 }, 1200);
+
+// Title menu shortcuts: Plinko from the menu row, and the Quit confirm.
+document.querySelector('[data-plinko-open]')?.addEventListener('click', () => {
+  document.getElementById('btnPlinko')?.click();
+});
+const titleQuit = document.getElementById('titleQuit');
+document.getElementById('btnTitleQuit')?.addEventListener('click', () => titleQuit?.classList.remove('hidden'));
+document.getElementById('btnTitleQuitNo')?.addEventListener('click', () => titleQuit?.classList.add('hidden'));
+document.getElementById('btnTitleQuitYes')?.addEventListener('click', () => {
+  titleQuit?.classList.add('hidden');
+  // A browser tab can only be closed by the browser itself; in the app this ends the session.
+  window.close();
+});
