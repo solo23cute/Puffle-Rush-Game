@@ -3818,6 +3818,20 @@ export class World {
     }
 
 
+    // Candy-cane rails along both edges of the sweet realms, as in the
+    // Candy Rush art: red and cream stripes, one cane segment every 2.4 m.
+    if (['candy', 'donut', 'lollipop', 'gummy', 'caneforest', 'cake', 'chocolate'].includes(this.biome?.id)) {
+      for (const side of [-1, 1]) {
+        for (let z = -len / 2 + 1.2, i = 0; z < len / 2 - 1.2; z += 2.4, i += 1) {
+          const cane = new THREE.Mesh(cylGeo, i % 2 ? M.candyCream : M.candy);
+          cane.scale.set(0.16, 0.16, 2.3);
+          cane.rotation.x = Math.PI / 2;
+          cane.position.set(side * (TRACK_HALF + 0.32), 0.55, z);
+          group.add(cane);
+        }
+      }
+    }
+
     // balustrade posts
     const step = 8.5;
     for (let z = -len / 2 + 2; z < len / 2 - 1; z += step) {
