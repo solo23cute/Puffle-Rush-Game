@@ -15,7 +15,7 @@
             android:screenOrientation="portrait"
             android:resizeableActivity="false"
             android:label="@string/title_activity_main"
-            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:theme="@style/AppTheme.NoActionBar"
             android:launchMode="singleTask"
             android:exported="true">
 

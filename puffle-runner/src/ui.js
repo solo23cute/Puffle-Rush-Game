@@ -233,7 +233,6 @@ export class UI {
       btnKeepRunning: $('btnKeepRunning'),
       btnQuitYes: $('btnQuitYes'),
       panel: $('panel'),
-      loading: $('loading'),
       score: $('score'),
       dist: $('dist'),
       stageLabel: $('stageLabel'),
@@ -700,10 +699,6 @@ export class UI {
     this.el.plinkoDrop.textContent = ready ? 'FREE DROP' : `NEXT DROP IN ${left}D`;
     this.el.plinkoClose.disabled = false;
     this.el.plinkoStatus.textContent = 'That drop could not be completed. Please try again.';
-  }
-
-  hideLoading() {
-    this.hideLayer(this.el.loading);
   }
 
   /** A quick splash of liquid across the screen while riding a water slide. */

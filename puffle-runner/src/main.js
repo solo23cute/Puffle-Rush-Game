@@ -12553,5 +12553,4 @@ window.__sprite = {
   },
 };
 
-ui.hideLoading();
 requestAnimationFrame(frame);
