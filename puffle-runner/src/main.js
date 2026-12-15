@@ -1,5 +1,5 @@
 import './style.css';
-import '@fontsource/bungee/400.css';
+import '@fontsource/pixelify-sans/700.css';
 import * as THREE from 'three';
 import { World, pastelLook } from './world.js';
 import { Particles } from './particles.js';
