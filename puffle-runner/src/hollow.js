@@ -1209,7 +1209,7 @@ export const SPRINKLEPUFF = special(
   { price: 0, currency: 'coins', rainbow: true, magnetised: true, skill: 'Rainbow Bounce', accessory: 'prime', starter: true }
 );
 
-import { CANDY_WORLDS } from './candyWorlds.js';
+import { CANDY_LEVELS, CANDY_WORLDS } from './candyWorlds.js';
 
 export const SPECIALS = [
   SPRINKLEPUFF,
@@ -2264,22 +2264,30 @@ for (let i = 0; i < specialsNeeded; i += 1) {
 
 // The 26 Candy Rush worlds, added as realms after the existing ones so every
 // saved realm index stays the same. Each world keeps its own colours.
-const candyRealm = (w) => {
+/** One Candy Rush level as a realm, painted in its theme's world colours. */
+const candyRealm = (w, { id, name, blurb }) => {
   const sprinkles = w.sprinkles.length ? w.sprinkles : [w.rail];
   const pick = (i) => sprinkles[i % sprinkles.length];
   return realm(
-    `cr-${w.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-    w.name,
-    'Candy Rush World',
+    id,
+    name,
+    'Candy Rush Level',
     {
       grass: w.grass, grassAlt: pick(1), dirt: w.sponge, rock: w.rail, rockDark: w.hurdle,
       leaf: pick(2), leafDark: w.hurdle, blossom: pick(0), crystal: pick(3), sky: w.sky, fog: w.fog,
     },
     ['Candy Rain', 'Sprinkle Squall'],
-    `The ${w.name} world from Candy Rush.`,
+    blurb,
   );
 };
-for (const w of CANDY_WORLDS) BIOMES.push(candyRealm(w));
+for (const level of CANDY_LEVELS) {
+  const world = CANDY_WORLDS[level.theme] || CANDY_WORLDS[0];
+  BIOMES.push(candyRealm(world, {
+    id: `cl-${level.index}`,
+    name: level.name,
+    blurb: `Candy Rush level ${level.index + 1}, painted in the ${world.name} world.`,
+  }));
+}
 
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [

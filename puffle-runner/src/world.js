@@ -4101,7 +4101,7 @@ export class World {
   /** True in the sweet realms, which take the waffle floor and the neon lane lines. */
   isCandyTrack() {
     const id = this.biome?.id || '';
-    return id.startsWith('cr-') || CANDY_TRACK_REALMS.has(id);
+    return id.startsWith('cl-') || CANDY_TRACK_REALMS.has(id);
   }
 
   waffleMaterial() {

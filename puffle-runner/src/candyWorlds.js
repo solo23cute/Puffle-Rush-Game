@@ -476,2275 +476,2275 @@ export const CANDY_WORLDS = [
 ];
 
 export const CANDY_LEVELS = [
-  {
-    "id": "lv1",
-    "index": 0,
-    "name": "Pastel Cloudway",
-    "theme": 0,
-    "goal": 0,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv2",
-    "index": 1,
-    "name": "Berry Swirl",
-    "theme": 5,
-    "goal": 1300,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv3",
-    "index": 2,
-    "name": "Chocolate Hills",
-    "theme": 5,
-    "goal": 2500,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv4",
-    "index": 3,
-    "name": "Starlight Cosmos",
-    "theme": 1,
-    "goal": 3700,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv5",
-    "index": 4,
-    "name": "Candy Corn Canyon",
-    "theme": 5,
-    "goal": 4900,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv6",
-    "index": 5,
-    "name": "Rainbow Gumdrop Grove",
-    "theme": 9,
-    "goal": 6100,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv7",
-    "index": 6,
-    "name": "Cupcake Castle",
-    "theme": 2,
-    "goal": 7300,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv8",
-    "index": 7,
-    "name": "Lollipop Lagoon",
-    "theme": 5,
-    "goal": 8500,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv9",
-    "index": 8,
-    "name": "Sugar Sprinkle",
-    "theme": 5,
-    "goal": 9700,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv10",
-    "index": 9,
-    "name": "Marshmallow Mist",
-    "theme": 3,
-    "goal": 10900,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv11",
-    "index": 10,
-    "name": "Gummy Bear Gap",
-    "theme": 5,
-    "goal": 12100,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv12",
-    "index": 11,
-    "name": "Rainbow Peppermint Peak",
-    "theme": 9,
-    "goal": 13300,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv13",
-    "index": 12,
-    "name": "Taffy Tunnel",
-    "theme": 4,
-    "goal": 14500,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv14",
-    "index": 13,
-    "name": "Licorice Lagoon",
-    "theme": 5,
-    "goal": 15700,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv15",
-    "index": 14,
-    "name": "Caramel Cliff",
-    "theme": 5,
-    "goal": 16900,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv16",
-    "index": 15,
-    "name": "Fudge Falls",
-    "theme": 6,
-    "goal": 18100,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv17",
-    "index": 16,
-    "name": "Buttercream Bend",
-    "theme": 5,
-    "goal": 19300,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv18",
-    "index": 17,
-    "name": "Rainbow Vanilla Vale",
-    "theme": 9,
-    "goal": 20500,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv19",
-    "index": 18,
-    "name": "Cookie Crumble",
-    "theme": 7,
-    "goal": 21700,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv20",
-    "index": 19,
-    "name": "Donut Drop",
-    "theme": 5,
-    "goal": 22900,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv21",
-    "index": 20,
-    "name": "Ice Cream Island",
-    "theme": 5,
-    "goal": 24100,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv22",
-    "index": 21,
-    "name": "Sundae Shore",
-    "theme": 8,
-    "goal": 25300,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv23",
-    "index": 22,
-    "name": "Pudding Plaza",
-    "theme": 5,
-    "goal": 26500,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv24",
-    "index": 23,
-    "name": "Rainbow Jelly Junction",
-    "theme": 9,
-    "goal": 27700,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv25",
-    "index": 24,
-    "name": "Molten Marsh",
-    "theme": 0,
-    "goal": 28900,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv26",
-    "index": 25,
-    "name": "Frosting Field",
-    "theme": 5,
-    "goal": 30100,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv27",
-    "index": 26,
-    "name": "Syrup Spiral",
-    "theme": 5,
-    "goal": 31300,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv28",
-    "index": 27,
-    "name": "Cakewalk",
-    "theme": 1,
-    "goal": 32500,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv29",
-    "index": 28,
-    "name": "Eclair Hill",
-    "theme": 5,
-    "goal": 33700,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv30",
-    "index": 29,
-    "name": "Rainbow Macaron Meadow",
-    "theme": 9,
-    "goal": 34900,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv31",
-    "index": 30,
-    "name": "Truffle Terrace",
-    "theme": 2,
-    "goal": 36100,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv32",
-    "index": 31,
-    "name": "Biscuit Bluff",
-    "theme": 5,
-    "goal": 37300,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv33",
-    "index": 32,
-    "name": "Waffle Way",
-    "theme": 5,
-    "goal": 38500,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv34",
-    "index": 33,
-    "name": "Pancake Pass",
-    "theme": 3,
-    "goal": 39700,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv35",
-    "index": 34,
-    "name": "Cinnamon Cove",
-    "theme": 5,
-    "goal": 40900,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv36",
-    "index": 35,
-    "name": "Rainbow Honeycomb Hollow",
-    "theme": 9,
-    "goal": 42100,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv37",
-    "index": 36,
-    "name": "Cocoa Canyon",
-    "theme": 4,
-    "goal": 43300,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv38",
-    "index": 37,
-    "name": "Caramel Cove",
-    "theme": 5,
-    "goal": 44500,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv39",
-    "index": 38,
-    "name": "Chocolate Chip",
-    "theme": 5,
-    "goal": 45700,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv40",
-    "index": 39,
-    "name": "Cookie Crumb",
-    "theme": 6,
-    "goal": 46900,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv41",
-    "index": 40,
-    "name": "Fudge Factory",
-    "theme": 5,
-    "goal": 48100,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv42",
-    "index": 41,
-    "name": "Rainbow Sundae Station",
-    "theme": 9,
-    "goal": 49300,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv43",
-    "index": 42,
-    "name": "Pudding Park",
-    "theme": 7,
-    "goal": 50500,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv44",
-    "index": 43,
-    "name": "Jellybean Junction",
-    "theme": 5,
-    "goal": 51700,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv45",
-    "index": 44,
-    "name": "Marshmallow Mountain",
-    "theme": 5,
-    "goal": 52900,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv46",
-    "index": 45,
-    "name": "Peppermint Pass",
-    "theme": 8,
-    "goal": 54100,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv47",
-    "index": 46,
-    "name": "Taffy Tower",
-    "theme": 5,
-    "goal": 55300,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv48",
-    "index": 47,
-    "name": "Rainbow Licorice Lodge",
-    "theme": 9,
-    "goal": 56500,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv49",
-    "index": 48,
-    "name": "Caramel Castle",
-    "theme": 0,
-    "goal": 57700,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv50",
-    "index": 49,
-    "name": "Fudge Forest",
-    "theme": 5,
-    "goal": 58900,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv51",
-    "index": 50,
-    "name": "Buttercream Bay",
-    "theme": 5,
-    "goal": 60100,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv52",
-    "index": 51,
-    "name": "Vanilla Vale",
-    "theme": 1,
-    "goal": 61300,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv53",
-    "index": 52,
-    "name": "Sugar Moon",
-    "theme": 5,
-    "goal": 62500,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv54",
-    "index": 53,
-    "name": "Rainbow Gumdrop Gap",
-    "theme": 9,
-    "goal": 63700,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv55",
-    "index": 54,
-    "name": "Taffy Tunnel",
-    "theme": 2,
-    "goal": 64900,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv56",
-    "index": 55,
-    "name": "Candy Cloud",
-    "theme": 5,
-    "goal": 66100,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv57",
-    "index": 56,
-    "name": "Sweet Spot",
-    "theme": 5,
-    "goal": 67300,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv58",
-    "index": 57,
-    "name": "Candy Creek",
-    "theme": 3,
-    "goal": 68500,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv59",
-    "index": 58,
-    "name": "Candy Cane",
-    "theme": 5,
-    "goal": 69700,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv60",
-    "index": 59,
-    "name": "Rainbow Candy Cave",
-    "theme": 9,
-    "goal": 70900,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv61",
-    "index": 60,
-    "name": "Candy Castle",
-    "theme": 4,
-    "goal": 72100,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv62",
-    "index": 61,
-    "name": "Candy Circus",
-    "theme": 5,
-    "goal": 73300,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv63",
-    "index": 62,
-    "name": "Candy Canyon",
-    "theme": 5,
-    "goal": 74500,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv64",
-    "index": 63,
-    "name": "Candy Coast",
-    "theme": 6,
-    "goal": 75700,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv65",
-    "index": 64,
-    "name": "Candy Cove",
-    "theme": 5,
-    "goal": 76900,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv66",
-    "index": 65,
-    "name": "Rainbow Candy Cross",
-    "theme": 9,
-    "goal": 78100,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv67",
-    "index": 66,
-    "name": "Candy Chase",
-    "theme": 7,
-    "goal": 79300,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv68",
-    "index": 67,
-    "name": "Candy Circuit",
-    "theme": 5,
-    "goal": 80500,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv69",
-    "index": 68,
-    "name": "Candy Kingdom",
-    "theme": 5,
-    "goal": 81700,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv70",
-    "index": 69,
-    "name": "Candy Kingdom 2",
-    "theme": 8,
-    "goal": 82900,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv71",
-    "index": 70,
-    "name": "Candy Kingdom 3",
-    "theme": 5,
-    "goal": 84100,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv72",
-    "index": 71,
-    "name": "Rainbow Candy Kingdom 4",
-    "theme": 9,
-    "goal": 85300,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv73",
-    "index": 72,
-    "name": "Candy Kingdom 5",
-    "theme": 0,
-    "goal": 86500,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv74",
-    "index": 73,
-    "name": "Candy Kingdom 6",
-    "theme": 5,
-    "goal": 87700,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv75",
-    "index": 74,
-    "name": "Candy Kingdom 7",
-    "theme": 5,
-    "goal": 88900,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv76",
-    "index": 75,
-    "name": "Candy Kingdom 8",
-    "theme": 1,
-    "goal": 90100,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv77",
-    "index": 76,
-    "name": "Candy Kingdom 9",
-    "theme": 5,
-    "goal": 91300,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv78",
-    "index": 77,
-    "name": "Rainbow Candy Kingdom 10",
-    "theme": 9,
-    "goal": 92500,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv79",
-    "index": 78,
-    "name": "Candy Kingdom 11",
-    "theme": 2,
-    "goal": 93700,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv80",
-    "index": 79,
-    "name": "Candy Kingdom 12",
-    "theme": 5,
-    "goal": 94900,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv81",
-    "index": 80,
-    "name": "Candy Kingdom 13",
-    "theme": 5,
-    "goal": 96100,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv82",
-    "index": 81,
-    "name": "Candy Kingdom 14",
-    "theme": 3,
-    "goal": 97300,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv83",
-    "index": 82,
-    "name": "Candy Kingdom 15",
-    "theme": 5,
-    "goal": 98500,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv84",
-    "index": 83,
-    "name": "Rainbow Candy Kingdom 16",
-    "theme": 9,
-    "goal": 99700,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv85",
-    "index": 84,
-    "name": "Candy Kingdom 17",
-    "theme": 4,
-    "goal": 100900,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv86",
-    "index": 85,
-    "name": "Candy Kingdom 18",
-    "theme": 5,
-    "goal": 102100,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv87",
-    "index": 86,
-    "name": "Candy Kingdom 19",
-    "theme": 5,
-    "goal": 103300,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv88",
-    "index": 87,
-    "name": "Candy Kingdom 20",
-    "theme": 6,
-    "goal": 104500,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv89",
-    "index": 88,
-    "name": "Candy Kingdom 21",
-    "theme": 5,
-    "goal": 105700,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv90",
-    "index": 89,
-    "name": "Rainbow Candy Kingdom 22",
-    "theme": 9,
-    "goal": 106900,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv91",
-    "index": 90,
-    "name": "Candy Kingdom 23",
-    "theme": 7,
-    "goal": 108100,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv92",
-    "index": 91,
-    "name": "Candy Kingdom 24",
-    "theme": 5,
-    "goal": 109300,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv93",
-    "index": 92,
-    "name": "Candy Kingdom 25",
-    "theme": 5,
-    "goal": 110500,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv94",
-    "index": 93,
-    "name": "Candy Kingdom 26",
-    "theme": 8,
-    "goal": 111700,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv95",
-    "index": 94,
-    "name": "Candy Kingdom 27",
-    "theme": 5,
-    "goal": 112900,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv96",
-    "index": 95,
-    "name": "Rainbow Candy Kingdom 28",
-    "theme": 9,
-    "goal": 114100,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv97",
-    "index": 96,
-    "name": "Candy Kingdom 29",
-    "theme": 0,
-    "goal": 115300,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv98",
-    "index": 97,
-    "name": "Candy Kingdom 30",
-    "theme": 5,
-    "goal": 116500,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv99",
-    "index": 98,
-    "name": "Candy Kingdom 31",
-    "theme": 5,
-    "goal": 117700,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv100",
-    "index": 99,
-    "name": "Candy Kingdom 32",
-    "theme": 1,
-    "goal": 118900,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv101",
-    "index": 100,
-    "name": "Lilac Puff Parade",
-    "theme": 5,
-    "goal": 120100,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv102",
-    "index": 101,
-    "name": "Rainbow Plush Cloud Climb",
-    "theme": 9,
-    "goal": 121300,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv103",
-    "index": 102,
-    "name": "Purple Fur Falls",
-    "theme": 2,
-    "goal": 122500,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv104",
-    "index": 103,
-    "name": "Violet Velvet Way",
-    "theme": 5,
-    "goal": 123700,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv105",
-    "index": 104,
-    "name": "Lavender Lullaby",
-    "theme": 5,
-    "goal": 124900,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv106",
-    "index": 105,
-    "name": "Soft Puff Summit",
-    "theme": 3,
-    "goal": 126100,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv107",
-    "index": 106,
-    "name": "Fuzzy Fur Forest",
-    "theme": 5,
-    "goal": 127300,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv108",
-    "index": 107,
-    "name": "Rainbow Cuddle Cloud Cove",
-    "theme": 9,
-    "goal": 128500,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv109",
-    "index": 108,
-    "name": "Lilac Lollipop Loop",
-    "theme": 4,
-    "goal": 129700,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv110",
-    "index": 109,
-    "name": "Plush Peppermint Pass",
-    "theme": 5,
-    "goal": 130900,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv111",
-    "index": 110,
-    "name": "Purple Sprinkle Slide",
-    "theme": 5,
-    "goal": 132100,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv112",
-    "index": 111,
-    "name": "Velvet Violet Valley",
-    "theme": 6,
-    "goal": 133300,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv113",
-    "index": 112,
-    "name": "Fluffy Frost Field",
-    "theme": 5,
-    "goal": 134500,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv114",
-    "index": 113,
-    "name": "Rainbow Lilac Licorice Lane",
-    "theme": 9,
-    "goal": 135700,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv115",
-    "index": 114,
-    "name": "Puff Pastel Plaza",
-    "theme": 7,
-    "goal": 136900,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv116",
-    "index": 115,
-    "name": "Cuddly Candy Canyon",
-    "theme": 5,
-    "goal": 138100,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv117",
-    "index": 116,
-    "name": "Woolly Whipped Way",
-    "theme": 5,
-    "goal": 139300,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv118",
-    "index": 117,
-    "name": "Lilac Lemon Loop",
-    "theme": 8,
-    "goal": 140500,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv119",
-    "index": 118,
-    "name": "Purple Pudding Path",
-    "theme": 5,
-    "goal": 141700,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv120",
-    "index": 119,
-    "name": "Rainbow Fluffernut Freeway",
-    "theme": 9,
-    "goal": 142900,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv121",
-    "index": 120,
-    "name": "Gumball Garden",
-    "theme": 0,
-    "goal": 144100,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv122",
-    "index": 121,
-    "name": "Toffee Terrace",
-    "theme": 5,
-    "goal": 145300,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv123",
-    "index": 122,
-    "name": "Marzipan Marsh",
-    "theme": 5,
-    "goal": 146500,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv124",
-    "index": 123,
-    "name": "Nougat Nook",
-    "theme": 1,
-    "goal": 147700,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv125",
-    "index": 124,
-    "name": "Jawbreaker Junction",
-    "theme": 5,
-    "goal": 148900,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv126",
-    "index": 125,
-    "name": "Rainbow Bonbon Bridge",
-    "theme": 9,
-    "goal": 150100,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv127",
-    "index": 126,
-    "name": "Praline Peaks",
-    "theme": 2,
-    "goal": 151300,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv128",
-    "index": 127,
-    "name": "Sherbet Sands",
-    "theme": 5,
-    "goal": 152500,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv129",
-    "index": 128,
-    "name": "Fondant Forest",
-    "theme": 5,
-    "goal": 153700,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv130",
-    "index": 129,
-    "name": "Meringue Mesa",
-    "theme": 3,
-    "goal": 154900,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv131",
-    "index": 130,
-    "name": "Licorice Loop",
-    "theme": 5,
-    "goal": 156100,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv132",
-    "index": 131,
-    "name": "Rainbow Sprinkle Storm",
-    "theme": 9,
-    "goal": 157300,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv133",
-    "index": 132,
-    "name": "Candy Floss Falls",
-    "theme": 4,
-    "goal": 158500,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv134",
-    "index": 133,
-    "name": "Malted Milk Mesa",
-    "theme": 5,
-    "goal": 159700,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv135",
-    "index": 134,
-    "name": "Chewy Caramel Coast",
-    "theme": 5,
-    "goal": 160900,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv136",
-    "index": 135,
-    "name": "Gummy Glacier",
-    "theme": 6,
-    "goal": 162100,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv137",
-    "index": 136,
-    "name": "Pretzel Passage",
-    "theme": 5,
-    "goal": 163300,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv138",
-    "index": 137,
-    "name": "Rainbow Cherry Cordial Cliffs",
-    "theme": 9,
-    "goal": 164500,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv139",
-    "index": 138,
-    "name": "Lemon Drop Lane",
-    "theme": 7,
-    "goal": 165700,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv140",
-    "index": 139,
-    "name": "Toffee Tide",
-    "theme": 5,
-    "goal": 166900,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv141",
-    "index": 140,
-    "name": "Sour Apple Shoals",
-    "theme": 5,
-    "goal": 168100,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv142",
-    "index": 141,
-    "name": "Butterscotch Bay",
-    "theme": 8,
-    "goal": 169300,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv143",
-    "index": 142,
-    "name": "Gingerbread Gully",
-    "theme": 5,
-    "goal": 170500,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv144",
-    "index": 143,
-    "name": "Rainbow Hard Candy Heights",
-    "theme": 9,
-    "goal": 171700,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv145",
-    "index": 144,
-    "name": "Rock Candy Ridge",
-    "theme": 0,
-    "goal": 172900,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv146",
-    "index": 145,
-    "name": "Sugar Cone Summit",
-    "theme": 5,
-    "goal": 174100,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv147",
-    "index": 146,
-    "name": "Bubblegum Bluff",
-    "theme": 5,
-    "goal": 175300,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv148",
-    "index": 147,
-    "name": "Caramel Comet",
-    "theme": 1,
-    "goal": 176500,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv149",
-    "index": 148,
-    "name": "Honey Drizzle Dunes",
-    "theme": 5,
-    "goal": 177700,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv150",
-    "index": 149,
-    "name": "Rainbow Sweetheart Sky",
-    "theme": 9,
-    "goal": 178900,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv151",
-    "index": 150,
-    "name": "Neon Nebula Run",
-    "theme": 10,
-    "goal": 180100,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv152",
-    "index": 151,
-    "name": "Starlight Sprint",
-    "theme": 10,
-    "goal": 181300,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv153",
-    "index": 152,
-    "name": "Glow Gummy Grotto",
-    "theme": 10,
-    "goal": 182500,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv154",
-    "index": 153,
-    "name": "Comet Candy Circuit",
-    "theme": 10,
-    "goal": 183700,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv155",
-    "index": 154,
-    "name": "Aurora Arcade",
-    "theme": 10,
-    "goal": 184900,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv156",
-    "index": 155,
-    "name": "Rainbow Nightlight Licorice",
-    "theme": 9,
-    "goal": 186100,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv157",
-    "index": 156,
-    "name": "Galaxy Gumball Gate",
-    "theme": 10,
-    "goal": 187300,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv158",
-    "index": 157,
-    "name": "Neon Nougat Nebula",
-    "theme": 10,
-    "goal": 188500,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv159",
-    "index": 158,
-    "name": "Starlit Sherbet Sprint",
-    "theme": 10,
-    "goal": 189700,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv160",
-    "index": 159,
-    "name": "Cosmic Candy Crown",
-    "theme": 10,
-    "goal": 190900,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv161",
-    "index": 160,
-    "name": "Dreamland Castle Run",
-    "theme": 11,
-    "goal": 192100,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv162",
-    "index": 161,
-    "name": "Rainbow Cloud Candy Causeway",
-    "theme": 9,
-    "goal": 193300,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv163",
-    "index": 162,
-    "name": "Pastel Planet Path",
-    "theme": 11,
-    "goal": 194500,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv164",
-    "index": 163,
-    "name": "Rainbow Moon Rail",
-    "theme": 11,
-    "goal": 195700,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv165",
-    "index": 164,
-    "name": "Sunbeam Sugar Sprint",
-    "theme": 11,
-    "goal": 196900,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv166",
-    "index": 165,
-    "name": "Star Sprinkle Skyway",
-    "theme": 11,
-    "goal": 198100,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv167",
-    "index": 166,
-    "name": "Heart Cloud Hop",
-    "theme": 11,
-    "goal": 199300,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv168",
-    "index": 167,
-    "name": "Rainbow Floating Lollipop Lane",
-    "theme": 9,
-    "goal": 200500,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv169",
-    "index": 168,
-    "name": "Fluffy Rainbow Ridge",
-    "theme": 11,
-    "goal": 201700,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv170",
-    "index": 169,
-    "name": "Dreamcastle Crown",
-    "theme": 11,
-    "goal": 202900,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv171",
-    "index": 170,
-    "name": "Twilight Castle Trail",
-    "theme": 12,
-    "goal": 204100,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv172",
-    "index": 171,
-    "name": "Starry Cloud Crossing",
-    "theme": 12,
-    "goal": 205300,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv173",
-    "index": 172,
-    "name": "Moonbeam Candy Way",
-    "theme": 12,
-    "goal": 206500,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv174",
-    "index": 173,
-    "name": "Rainbow Night Rainbow Ridge",
-    "theme": 9,
-    "goal": 207700,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv175",
-    "index": 174,
-    "name": "Dusk Lollipop Lane",
-    "theme": 12,
-    "goal": 208900,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv176",
-    "index": 175,
-    "name": "Comet Cloud Circuit",
-    "theme": 12,
-    "goal": 210100,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv177",
-    "index": 176,
-    "name": "Velvet Dusk Dunes",
-    "theme": 12,
-    "goal": 211300,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv178",
-    "index": 177,
-    "name": "Planet Parade Path",
-    "theme": 12,
-    "goal": 212500,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv179",
-    "index": 178,
-    "name": "Sleepy Star Sprint",
-    "theme": 12,
-    "goal": 213700,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv180",
-    "index": 179,
-    "name": "Rainbow Twilight Crown Run",
-    "theme": 9,
-    "goal": 214900,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv181",
-    "index": 180,
-    "name": "Sunrise Castle Road",
-    "theme": 13,
-    "goal": 216100,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv182",
-    "index": 181,
-    "name": "Peach Cloud Causeway",
-    "theme": 13,
-    "goal": 217300,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv183",
-    "index": 182,
-    "name": "Golden Rainbow Rise",
-    "theme": 13,
-    "goal": 218500,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv184",
-    "index": 183,
-    "name": "Dawn Candy Crossing",
-    "theme": 13,
-    "goal": 219700,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv185",
-    "index": 184,
-    "name": "Sunbeam Lollipop Lane",
-    "theme": 13,
-    "goal": 220900,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv186",
-    "index": 185,
-    "name": "Rainbow Morning Star Sprint",
-    "theme": 9,
-    "goal": 222100,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv187",
-    "index": 186,
-    "name": "Apricot Cloud Hop",
-    "theme": 13,
-    "goal": 223300,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv188",
-    "index": 187,
-    "name": "Sunny Planet Path",
-    "theme": 13,
-    "goal": 224500,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv189",
-    "index": 188,
-    "name": "Rosy Rainbow Ridge",
-    "theme": 13,
-    "goal": 225700,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv190",
-    "index": 189,
-    "name": "Sunrise Crown Run",
-    "theme": 13,
-    "goal": 226900,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv191",
-    "index": 190,
-    "name": "Alien Candy Galaxy",
-    "theme": 14,
-    "goal": 228100,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv192",
-    "index": 191,
-    "name": "Rainbow Chocolate Cafe Crossing",
-    "theme": 9,
-    "goal": 229300,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv193",
-    "index": 192,
-    "name": "Mushroom Gummy Grove",
-    "theme": 15,
-    "goal": 230500,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv194",
-    "index": 193,
-    "name": "Iced Latte Lane",
-    "theme": 15,
-    "goal": 231700,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv195",
-    "index": 194,
-    "name": "Root Beer Rapids",
-    "theme": 15,
-    "goal": 232900,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv196",
-    "index": 195,
-    "name": "Donut Drift Dash",
-    "theme": 15,
-    "goal": 234100,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv197",
-    "index": 196,
-    "name": "Foam Float Way",
-    "theme": 15,
-    "goal": 235300,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv198",
-    "index": 197,
-    "name": "Rainbow Caramel Mushroom Mesa",
-    "theme": 9,
-    "goal": 236500,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv199",
-    "index": 198,
-    "name": "Chocolate Fountain Falls",
-    "theme": 15,
-    "goal": 237700,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv200",
-    "index": 199,
-    "name": "Sprinkle Shake Sprint",
-    "theme": 15,
-    "goal": 238900,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv201",
-    "index": 200,
-    "name": "Cafe Crown Run",
-    "theme": 15,
-    "goal": 240100,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv202",
-    "index": 201,
-    "name": "Cake Kingdom Road",
-    "theme": 16,
-    "goal": 241300,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv203",
-    "index": 202,
-    "name": "Sponge Hill Sprint",
-    "theme": 16,
-    "goal": 242500,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv204",
-    "index": 203,
-    "name": "Rainbow Frosting Falls Run",
-    "theme": 9,
-    "goal": 243700,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv205",
-    "index": 204,
-    "name": "Layer Cake Lane",
-    "theme": 16,
-    "goal": 244900,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv206",
-    "index": 205,
-    "name": "Candle Glow Circuit",
-    "theme": 16,
-    "goal": 246100,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv207",
-    "index": 206,
-    "name": "Cherry Cake Crossing",
-    "theme": 16,
-    "goal": 247300,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv208",
-    "index": 207,
-    "name": "Velvet Crumb Dash",
-    "theme": 16,
-    "goal": 248500,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv209",
-    "index": 208,
-    "name": "Sugar Rose Ridge",
-    "theme": 16,
-    "goal": 249700,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv210",
-    "index": 209,
-    "name": "Rainbow Tiered Treat Trail",
-    "theme": 9,
-    "goal": 250900,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv211",
-    "index": 210,
-    "name": "Cake Crown Run",
-    "theme": 16,
-    "goal": 252100,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv212",
-    "index": 211,
-    "name": "Boardwalk Churro Run",
-    "theme": 17,
-    "goal": 253300,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv213",
-    "index": 212,
-    "name": "Sprinkle Donut Dash",
-    "theme": 17,
-    "goal": 254500,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv214",
-    "index": 213,
-    "name": "Eclair Lane",
-    "theme": 17,
-    "goal": 255700,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv215",
-    "index": 214,
-    "name": "Wafer Roll Rush",
-    "theme": 17,
-    "goal": 256900,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv216",
-    "index": 215,
-    "name": "Rainbow Caramel Drop Crossing",
-    "theme": 9,
-    "goal": 258100,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv217",
-    "index": 216,
-    "name": "Whipped Cream Hop",
-    "theme": 17,
-    "goal": 259300,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv218",
-    "index": 217,
-    "name": "Boardwalk Candy Sprint",
-    "theme": 17,
-    "goal": 260500,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv219",
-    "index": 218,
-    "name": "Churro Crown Circuit",
-    "theme": 17,
-    "goal": 261700,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv220",
-    "index": 219,
-    "name": "Sugar Stroll Way",
-    "theme": 17,
-    "goal": 262900,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv221",
-    "index": 220,
-    "name": "Sweet Treats Crown",
-    "theme": 17,
-    "goal": 264100,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv222",
-    "index": 221,
-    "name": "Rainbow Cotton Cloud Run",
-    "theme": 9,
-    "goal": 265300,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv223",
-    "index": 222,
-    "name": "Pink Fluff Path",
-    "theme": 18,
-    "goal": 266500,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv224",
-    "index": 223,
-    "name": "Spun Sugar Sprint",
-    "theme": 18,
-    "goal": 267700,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv225",
-    "index": 224,
-    "name": "Candy Floss Hop",
-    "theme": 18,
-    "goal": 268900,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv226",
-    "index": 225,
-    "name": "Fluffy Rainbow Lane",
-    "theme": 18,
-    "goal": 270100,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv227",
-    "index": 226,
-    "name": "Cloud Puff Crossing",
-    "theme": 18,
-    "goal": 271300,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv228",
-    "index": 227,
-    "name": "Rainbow Blue Swirl Sprint",
-    "theme": 9,
-    "goal": 272500,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv229",
-    "index": 228,
-    "name": "Sugar Cloud Circuit",
-    "theme": 18,
-    "goal": 273700,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv230",
-    "index": 229,
-    "name": "Floss Crown Dash",
-    "theme": 18,
-    "goal": 274900,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv231",
-    "index": 230,
-    "name": "Cotton Candy Crown",
-    "theme": 18,
-    "goal": 276100,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv232",
-    "index": 231,
-    "name": "Midnight Cane Run",
-    "theme": 19,
-    "goal": 277300,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv233",
-    "index": 232,
-    "name": "Neon Rainbow Ridge",
-    "theme": 19,
-    "goal": 278500,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv234",
-    "index": 233,
-    "name": "Rainbow Gummy Bear Grotto",
-    "theme": 9,
-    "goal": 279700,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv235",
-    "index": 234,
-    "name": "Crystal Candy Cove",
-    "theme": 19,
-    "goal": 280900,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv236",
-    "index": 235,
-    "name": "Ice Cream Cone Pass",
-    "theme": 19,
-    "goal": 282100,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv237",
-    "index": 236,
-    "name": "Starlit Cane Sprint",
-    "theme": 19,
-    "goal": 283300,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv238",
-    "index": 237,
-    "name": "Frosted Fluff Night",
-    "theme": 19,
-    "goal": 284500,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv239",
-    "index": 238,
-    "name": "Glow Gummy Grove",
-    "theme": 19,
-    "goal": 285700,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv240",
-    "index": 239,
-    "name": "Rainbow Thundercloud Parade",
-    "theme": 9,
-    "goal": 286900,
-    "tint": "#ffffff",
-    "rainbow": true
-  },
-  {
-    "id": "lv241",
-    "index": 240,
-    "name": "Midnight Candy Crown",
-    "theme": 19,
-    "goal": 288100,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv242",
-    "index": 241,
-    "name": "Hatching Chick Hollow",
-    "theme": 20,
-    "goal": 289300,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv243",
-    "index": 242,
-    "name": "Gummy Bear Egg Hunt",
-    "theme": 21,
-    "goal": 290500,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv244",
-    "index": 243,
-    "name": "Rainy Rainbow Nests",
-    "theme": 22,
-    "goal": 291700,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  },
-  {
-    "id": "lv245",
-    "index": 244,
-    "name": "Gummy Garden Grove",
-    "theme": 23,
-    "goal": 292900,
-    "tint": "#ffd166",
-    "rainbow": false
-  },
-  {
-    "id": "lv246",
-    "index": 245,
-    "name": "Cupcake Chick Cottage",
-    "theme": 24,
-    "goal": 294100,
-    "tint": "#9be8ff",
-    "rainbow": false
-  },
-  {
-    "id": "lv247",
-    "index": 246,
-    "name": "Midnight Fast Food Rush",
-    "theme": 25,
-    "goal": 295300,
-    "tint": "#ffb3d9",
-    "rainbow": false
-  },
-  {
-    "id": "lv248",
-    "index": 247,
-    "name": "Candy Runway Dash",
-    "theme": 25,
-    "goal": 296500,
-    "tint": "#b6f0a0",
-    "rainbow": false
-  },
-  {
-    "id": "lv249",
-    "index": 248,
-    "name": "Burger Boulevard Dash",
-    "theme": 25,
-    "goal": 297700,
-    "tint": "#ffd4e9",
-    "rainbow": false
-  },
-  {
-    "id": "lv250",
-    "index": 249,
-    "name": "Golden Coop Run",
-    "theme": 25,
-    "goal": 298900,
-    "tint": "#ffc2d4",
-    "rainbow": false
-  },
-  {
-    "id": "lv251",
-    "index": 250,
-    "name": "Gummy Bear Parade",
-    "theme": 25,
-    "goal": 300100,
-    "tint": "#f6c88a",
-    "rainbow": false
-  },
-  {
-    "id": "lv252",
-    "index": 251,
-    "name": "Crystal Nest Circuit",
-    "theme": 25,
-    "goal": 301300,
-    "tint": "#d8b4fe",
-    "rainbow": false
-  }
+ {
+  "id": "lv1",
+  "index": 0,
+  "name": "Pastel Cloudway",
+  "theme": 0,
+  "goal": 0,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv2",
+  "index": 1,
+  "name": "Berry Swirl",
+  "theme": 5,
+  "goal": 1300,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv3",
+  "index": 2,
+  "name": "Chocolate Hills",
+  "theme": 5,
+  "goal": 2500,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv4",
+  "index": 3,
+  "name": "Starlight Cosmos",
+  "theme": 1,
+  "goal": 3700,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv5",
+  "index": 4,
+  "name": "Candy Corn Canyon",
+  "theme": 5,
+  "goal": 4900,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv6",
+  "index": 5,
+  "name": "Rainbow Gumdrop Grove",
+  "theme": 9,
+  "goal": 6100,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv7",
+  "index": 6,
+  "name": "Cupcake Castle",
+  "theme": 2,
+  "goal": 7300,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv8",
+  "index": 7,
+  "name": "Lollipop Lagoon",
+  "theme": 5,
+  "goal": 8500,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv9",
+  "index": 8,
+  "name": "Sugar Sprinkle",
+  "theme": 5,
+  "goal": 9700,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv10",
+  "index": 9,
+  "name": "Marshmallow Mist",
+  "theme": 3,
+  "goal": 10900,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv11",
+  "index": 10,
+  "name": "Gummy Bear Gap",
+  "theme": 5,
+  "goal": 12100,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv12",
+  "index": 11,
+  "name": "Rainbow Peppermint Peak",
+  "theme": 9,
+  "goal": 13300,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv13",
+  "index": 12,
+  "name": "Taffy Tunnel",
+  "theme": 4,
+  "goal": 14500,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv14",
+  "index": 13,
+  "name": "Licorice Lagoon",
+  "theme": 5,
+  "goal": 15700,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv15",
+  "index": 14,
+  "name": "Caramel Cliff",
+  "theme": 5,
+  "goal": 16900,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv16",
+  "index": 15,
+  "name": "Fudge Falls",
+  "theme": 6,
+  "goal": 18100,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv17",
+  "index": 16,
+  "name": "Buttercream Bend",
+  "theme": 5,
+  "goal": 19300,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv18",
+  "index": 17,
+  "name": "Rainbow Vanilla Vale",
+  "theme": 9,
+  "goal": 20500,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv19",
+  "index": 18,
+  "name": "Cookie Crumble",
+  "theme": 7,
+  "goal": 21700,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv20",
+  "index": 19,
+  "name": "Donut Drop",
+  "theme": 5,
+  "goal": 22900,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv21",
+  "index": 20,
+  "name": "Ice Cream Island",
+  "theme": 5,
+  "goal": 24100,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv22",
+  "index": 21,
+  "name": "Sundae Shore",
+  "theme": 8,
+  "goal": 25300,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv23",
+  "index": 22,
+  "name": "Pudding Plaza",
+  "theme": 5,
+  "goal": 26500,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv24",
+  "index": 23,
+  "name": "Rainbow Jelly Junction",
+  "theme": 9,
+  "goal": 27700,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv25",
+  "index": 24,
+  "name": "Molten Marsh",
+  "theme": 0,
+  "goal": 28900,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv26",
+  "index": 25,
+  "name": "Frosting Field",
+  "theme": 5,
+  "goal": 30100,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv27",
+  "index": 26,
+  "name": "Syrup Spiral",
+  "theme": 5,
+  "goal": 31300,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv28",
+  "index": 27,
+  "name": "Cakewalk",
+  "theme": 1,
+  "goal": 32500,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv29",
+  "index": 28,
+  "name": "Eclair Hill",
+  "theme": 5,
+  "goal": 33700,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv30",
+  "index": 29,
+  "name": "Rainbow Macaron Meadow",
+  "theme": 9,
+  "goal": 34900,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv31",
+  "index": 30,
+  "name": "Truffle Terrace",
+  "theme": 2,
+  "goal": 36100,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv32",
+  "index": 31,
+  "name": "Biscuit Bluff",
+  "theme": 5,
+  "goal": 37300,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv33",
+  "index": 32,
+  "name": "Waffle Way",
+  "theme": 5,
+  "goal": 38500,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv34",
+  "index": 33,
+  "name": "Pancake Pass",
+  "theme": 3,
+  "goal": 39700,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv35",
+  "index": 34,
+  "name": "Cinnamon Cove",
+  "theme": 5,
+  "goal": 40900,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv36",
+  "index": 35,
+  "name": "Rainbow Honeycomb Hollow",
+  "theme": 9,
+  "goal": 42100,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv37",
+  "index": 36,
+  "name": "Cocoa Canyon",
+  "theme": 4,
+  "goal": 43300,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv38",
+  "index": 37,
+  "name": "Caramel Cove",
+  "theme": 5,
+  "goal": 44500,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv39",
+  "index": 38,
+  "name": "Chocolate Chip",
+  "theme": 5,
+  "goal": 45700,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv40",
+  "index": 39,
+  "name": "Cookie Crumb",
+  "theme": 6,
+  "goal": 46900,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv41",
+  "index": 40,
+  "name": "Fudge Factory",
+  "theme": 5,
+  "goal": 48100,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv42",
+  "index": 41,
+  "name": "Rainbow Sundae Station",
+  "theme": 9,
+  "goal": 49300,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv43",
+  "index": 42,
+  "name": "Pudding Park",
+  "theme": 7,
+  "goal": 50500,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv44",
+  "index": 43,
+  "name": "Jellybean Junction",
+  "theme": 5,
+  "goal": 51700,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv45",
+  "index": 44,
+  "name": "Marshmallow Mountain",
+  "theme": 5,
+  "goal": 52900,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv46",
+  "index": 45,
+  "name": "Peppermint Pass",
+  "theme": 8,
+  "goal": 54100,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv47",
+  "index": 46,
+  "name": "Taffy Tower",
+  "theme": 5,
+  "goal": 55300,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv48",
+  "index": 47,
+  "name": "Rainbow Licorice Lodge",
+  "theme": 9,
+  "goal": 56500,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv49",
+  "index": 48,
+  "name": "Caramel Castle",
+  "theme": 0,
+  "goal": 57700,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv50",
+  "index": 49,
+  "name": "Fudge Forest",
+  "theme": 5,
+  "goal": 58900,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv51",
+  "index": 50,
+  "name": "Buttercream Bay",
+  "theme": 5,
+  "goal": 60100,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv52",
+  "index": 51,
+  "name": "Vanilla Vale",
+  "theme": 1,
+  "goal": 61300,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv53",
+  "index": 52,
+  "name": "Sugar Moon",
+  "theme": 5,
+  "goal": 62500,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv54",
+  "index": 53,
+  "name": "Rainbow Gumdrop Gap",
+  "theme": 9,
+  "goal": 63700,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv55",
+  "index": 54,
+  "name": "Taffy Tunnel",
+  "theme": 2,
+  "goal": 64900,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv56",
+  "index": 55,
+  "name": "Candy Cloud",
+  "theme": 5,
+  "goal": 66100,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv57",
+  "index": 56,
+  "name": "Sweet Spot",
+  "theme": 5,
+  "goal": 67300,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv58",
+  "index": 57,
+  "name": "Candy Creek",
+  "theme": 3,
+  "goal": 68500,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv59",
+  "index": 58,
+  "name": "Candy Cane",
+  "theme": 5,
+  "goal": 69700,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv60",
+  "index": 59,
+  "name": "Rainbow Candy Cave",
+  "theme": 9,
+  "goal": 70900,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv61",
+  "index": 60,
+  "name": "Candy Castle",
+  "theme": 4,
+  "goal": 72100,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv62",
+  "index": 61,
+  "name": "Candy Circus",
+  "theme": 5,
+  "goal": 73300,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv63",
+  "index": 62,
+  "name": "Candy Canyon",
+  "theme": 5,
+  "goal": 74500,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv64",
+  "index": 63,
+  "name": "Candy Coast",
+  "theme": 6,
+  "goal": 75700,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv65",
+  "index": 64,
+  "name": "Candy Cove",
+  "theme": 5,
+  "goal": 76900,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv66",
+  "index": 65,
+  "name": "Rainbow Candy Cross",
+  "theme": 9,
+  "goal": 78100,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv67",
+  "index": 66,
+  "name": "Candy Chase",
+  "theme": 7,
+  "goal": 79300,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv68",
+  "index": 67,
+  "name": "Candy Circuit",
+  "theme": 5,
+  "goal": 80500,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv69",
+  "index": 68,
+  "name": "Candy Kingdom",
+  "theme": 5,
+  "goal": 81700,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv70",
+  "index": 69,
+  "name": "Candy Kingdom 2",
+  "theme": 8,
+  "goal": 82900,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv71",
+  "index": 70,
+  "name": "Candy Kingdom 3",
+  "theme": 5,
+  "goal": 84100,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv72",
+  "index": 71,
+  "name": "Rainbow Candy Kingdom 4",
+  "theme": 9,
+  "goal": 85300,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv73",
+  "index": 72,
+  "name": "Candy Kingdom 5",
+  "theme": 0,
+  "goal": 86500,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv74",
+  "index": 73,
+  "name": "Candy Kingdom 6",
+  "theme": 5,
+  "goal": 87700,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv75",
+  "index": 74,
+  "name": "Candy Kingdom 7",
+  "theme": 5,
+  "goal": 88900,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv76",
+  "index": 75,
+  "name": "Candy Kingdom 8",
+  "theme": 1,
+  "goal": 90100,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv77",
+  "index": 76,
+  "name": "Candy Kingdom 9",
+  "theme": 5,
+  "goal": 91300,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv78",
+  "index": 77,
+  "name": "Rainbow Candy Kingdom 10",
+  "theme": 9,
+  "goal": 92500,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv79",
+  "index": 78,
+  "name": "Candy Kingdom 11",
+  "theme": 2,
+  "goal": 93700,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv80",
+  "index": 79,
+  "name": "Candy Kingdom 12",
+  "theme": 5,
+  "goal": 94900,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv81",
+  "index": 80,
+  "name": "Candy Kingdom 13",
+  "theme": 5,
+  "goal": 96100,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv82",
+  "index": 81,
+  "name": "Candy Kingdom 14",
+  "theme": 3,
+  "goal": 97300,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv83",
+  "index": 82,
+  "name": "Candy Kingdom 15",
+  "theme": 5,
+  "goal": 98500,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv84",
+  "index": 83,
+  "name": "Rainbow Candy Kingdom 16",
+  "theme": 9,
+  "goal": 99700,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv85",
+  "index": 84,
+  "name": "Candy Kingdom 17",
+  "theme": 4,
+  "goal": 100900,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv86",
+  "index": 85,
+  "name": "Candy Kingdom 18",
+  "theme": 5,
+  "goal": 102100,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv87",
+  "index": 86,
+  "name": "Candy Kingdom 19",
+  "theme": 5,
+  "goal": 103300,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv88",
+  "index": 87,
+  "name": "Candy Kingdom 20",
+  "theme": 6,
+  "goal": 104500,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv89",
+  "index": 88,
+  "name": "Candy Kingdom 21",
+  "theme": 5,
+  "goal": 105700,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv90",
+  "index": 89,
+  "name": "Rainbow Candy Kingdom 22",
+  "theme": 9,
+  "goal": 106900,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv91",
+  "index": 90,
+  "name": "Candy Kingdom 23",
+  "theme": 7,
+  "goal": 108100,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv92",
+  "index": 91,
+  "name": "Candy Kingdom 24",
+  "theme": 5,
+  "goal": 109300,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv93",
+  "index": 92,
+  "name": "Candy Kingdom 25",
+  "theme": 5,
+  "goal": 110500,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv94",
+  "index": 93,
+  "name": "Candy Kingdom 26",
+  "theme": 8,
+  "goal": 111700,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv95",
+  "index": 94,
+  "name": "Candy Kingdom 27",
+  "theme": 5,
+  "goal": 112900,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv96",
+  "index": 95,
+  "name": "Rainbow Candy Kingdom 28",
+  "theme": 9,
+  "goal": 114100,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv97",
+  "index": 96,
+  "name": "Candy Kingdom 29",
+  "theme": 0,
+  "goal": 115300,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv98",
+  "index": 97,
+  "name": "Candy Kingdom 30",
+  "theme": 5,
+  "goal": 116500,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv99",
+  "index": 98,
+  "name": "Candy Kingdom 31",
+  "theme": 5,
+  "goal": 117700,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv100",
+  "index": 99,
+  "name": "Candy Kingdom 32",
+  "theme": 1,
+  "goal": 118900,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv101",
+  "index": 100,
+  "name": "Lilac Puff Parade",
+  "theme": 5,
+  "goal": 120100,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv102",
+  "index": 101,
+  "name": "Rainbow Plush Cloud Climb",
+  "theme": 9,
+  "goal": 121300,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv103",
+  "index": 102,
+  "name": "Purple Fur Falls",
+  "theme": 2,
+  "goal": 122500,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv104",
+  "index": 103,
+  "name": "Violet Velvet Way",
+  "theme": 5,
+  "goal": 123700,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv105",
+  "index": 104,
+  "name": "Lavender Lullaby",
+  "theme": 5,
+  "goal": 124900,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv106",
+  "index": 105,
+  "name": "Soft Puff Summit",
+  "theme": 3,
+  "goal": 126100,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv107",
+  "index": 106,
+  "name": "Fuzzy Fur Forest",
+  "theme": 5,
+  "goal": 127300,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv108",
+  "index": 107,
+  "name": "Rainbow Cuddle Cloud Cove",
+  "theme": 9,
+  "goal": 128500,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv109",
+  "index": 108,
+  "name": "Lilac Lollipop Loop",
+  "theme": 4,
+  "goal": 129700,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv110",
+  "index": 109,
+  "name": "Plush Peppermint Pass",
+  "theme": 5,
+  "goal": 130900,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv111",
+  "index": 110,
+  "name": "Purple Sprinkle Slide",
+  "theme": 5,
+  "goal": 132100,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv112",
+  "index": 111,
+  "name": "Velvet Violet Valley",
+  "theme": 6,
+  "goal": 133300,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv113",
+  "index": 112,
+  "name": "Fluffy Frost Field",
+  "theme": 5,
+  "goal": 134500,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv114",
+  "index": 113,
+  "name": "Rainbow Lilac Licorice Lane",
+  "theme": 9,
+  "goal": 135700,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv115",
+  "index": 114,
+  "name": "Puff Pastel Plaza",
+  "theme": 7,
+  "goal": 136900,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv116",
+  "index": 115,
+  "name": "Cuddly Candy Canyon",
+  "theme": 5,
+  "goal": 138100,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv117",
+  "index": 116,
+  "name": "Woolly Whipped Way",
+  "theme": 5,
+  "goal": 139300,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv118",
+  "index": 117,
+  "name": "Lilac Lemon Loop",
+  "theme": 8,
+  "goal": 140500,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv119",
+  "index": 118,
+  "name": "Purple Pudding Path",
+  "theme": 5,
+  "goal": 141700,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv120",
+  "index": 119,
+  "name": "Rainbow Fluffernut Freeway",
+  "theme": 9,
+  "goal": 142900,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv121",
+  "index": 120,
+  "name": "Gumball Garden",
+  "theme": 0,
+  "goal": 144100,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv122",
+  "index": 121,
+  "name": "Toffee Terrace",
+  "theme": 5,
+  "goal": 145300,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv123",
+  "index": 122,
+  "name": "Marzipan Marsh",
+  "theme": 5,
+  "goal": 146500,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv124",
+  "index": 123,
+  "name": "Nougat Nook",
+  "theme": 1,
+  "goal": 147700,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv125",
+  "index": 124,
+  "name": "Jawbreaker Junction",
+  "theme": 5,
+  "goal": 148900,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv126",
+  "index": 125,
+  "name": "Rainbow Bonbon Bridge",
+  "theme": 9,
+  "goal": 150100,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv127",
+  "index": 126,
+  "name": "Praline Peaks",
+  "theme": 2,
+  "goal": 151300,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv128",
+  "index": 127,
+  "name": "Sherbet Sands",
+  "theme": 5,
+  "goal": 152500,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv129",
+  "index": 128,
+  "name": "Fondant Forest",
+  "theme": 5,
+  "goal": 153700,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv130",
+  "index": 129,
+  "name": "Meringue Mesa",
+  "theme": 3,
+  "goal": 154900,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv131",
+  "index": 130,
+  "name": "Licorice Loop",
+  "theme": 5,
+  "goal": 156100,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv132",
+  "index": 131,
+  "name": "Rainbow Sprinkle Storm",
+  "theme": 9,
+  "goal": 157300,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv133",
+  "index": 132,
+  "name": "Candy Floss Falls",
+  "theme": 4,
+  "goal": 158500,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv134",
+  "index": 133,
+  "name": "Malted Milk Mesa",
+  "theme": 5,
+  "goal": 159700,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv135",
+  "index": 134,
+  "name": "Chewy Caramel Coast",
+  "theme": 5,
+  "goal": 160900,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv136",
+  "index": 135,
+  "name": "Gummy Glacier",
+  "theme": 6,
+  "goal": 162100,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv137",
+  "index": 136,
+  "name": "Pretzel Passage",
+  "theme": 5,
+  "goal": 163300,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv138",
+  "index": 137,
+  "name": "Rainbow Cherry Cordial Cliffs",
+  "theme": 9,
+  "goal": 164500,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv139",
+  "index": 138,
+  "name": "Lemon Drop Lane",
+  "theme": 7,
+  "goal": 165700,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv140",
+  "index": 139,
+  "name": "Toffee Tide",
+  "theme": 5,
+  "goal": 166900,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv141",
+  "index": 140,
+  "name": "Sour Apple Shoals",
+  "theme": 5,
+  "goal": 168100,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv142",
+  "index": 141,
+  "name": "Butterscotch Bay",
+  "theme": 8,
+  "goal": 169300,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv143",
+  "index": 142,
+  "name": "Gingerbread Gully",
+  "theme": 5,
+  "goal": 170500,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv144",
+  "index": 143,
+  "name": "Rainbow Hard Candy Heights",
+  "theme": 9,
+  "goal": 171700,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv145",
+  "index": 144,
+  "name": "Rock Candy Ridge",
+  "theme": 0,
+  "goal": 172900,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv146",
+  "index": 145,
+  "name": "Sugar Cone Summit",
+  "theme": 5,
+  "goal": 174100,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv147",
+  "index": 146,
+  "name": "Bubblegum Bluff",
+  "theme": 5,
+  "goal": 175300,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv148",
+  "index": 147,
+  "name": "Caramel Comet",
+  "theme": 1,
+  "goal": 176500,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv149",
+  "index": 148,
+  "name": "Honey Drizzle Dunes",
+  "theme": 5,
+  "goal": 177700,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv150",
+  "index": 149,
+  "name": "Rainbow Sweetheart Sky",
+  "theme": 9,
+  "goal": 178900,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv151",
+  "index": 150,
+  "name": "Neon Nebula Run",
+  "theme": 10,
+  "goal": 180100,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv152",
+  "index": 151,
+  "name": "Starlight Sprint",
+  "theme": 10,
+  "goal": 181300,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv153",
+  "index": 152,
+  "name": "Glow Gummy Grotto",
+  "theme": 10,
+  "goal": 182500,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv154",
+  "index": 153,
+  "name": "Comet Candy Circuit",
+  "theme": 10,
+  "goal": 183700,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv155",
+  "index": 154,
+  "name": "Aurora Arcade",
+  "theme": 10,
+  "goal": 184900,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv156",
+  "index": 155,
+  "name": "Rainbow Nightlight Licorice",
+  "theme": 9,
+  "goal": 186100,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv157",
+  "index": 156,
+  "name": "Galaxy Gumball Gate",
+  "theme": 10,
+  "goal": 187300,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv158",
+  "index": 157,
+  "name": "Neon Nougat Nebula",
+  "theme": 10,
+  "goal": 188500,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv159",
+  "index": 158,
+  "name": "Starlit Sherbet Sprint",
+  "theme": 10,
+  "goal": 189700,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv160",
+  "index": 159,
+  "name": "Cosmic Candy Crown",
+  "theme": 10,
+  "goal": 190900,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv161",
+  "index": 160,
+  "name": "Dreamland Castle Run",
+  "theme": 11,
+  "goal": 192100,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv162",
+  "index": 161,
+  "name": "Rainbow Cloud Candy Causeway",
+  "theme": 9,
+  "goal": 193300,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv163",
+  "index": 162,
+  "name": "Pastel Planet Path",
+  "theme": 11,
+  "goal": 194500,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv164",
+  "index": 163,
+  "name": "Rainbow Moon Rail",
+  "theme": 11,
+  "goal": 195700,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv165",
+  "index": 164,
+  "name": "Sunbeam Sugar Sprint",
+  "theme": 11,
+  "goal": 196900,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv166",
+  "index": 165,
+  "name": "Star Sprinkle Skyway",
+  "theme": 11,
+  "goal": 198100,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv167",
+  "index": 166,
+  "name": "Heart Cloud Hop",
+  "theme": 11,
+  "goal": 199300,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv168",
+  "index": 167,
+  "name": "Rainbow Floating Lollipop Lane",
+  "theme": 9,
+  "goal": 200500,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv169",
+  "index": 168,
+  "name": "Fluffy Rainbow Ridge",
+  "theme": 11,
+  "goal": 201700,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv170",
+  "index": 169,
+  "name": "Dreamcastle Crown",
+  "theme": 11,
+  "goal": 202900,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv171",
+  "index": 170,
+  "name": "Twilight Castle Trail",
+  "theme": 12,
+  "goal": 204100,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv172",
+  "index": 171,
+  "name": "Starry Cloud Crossing",
+  "theme": 12,
+  "goal": 205300,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv173",
+  "index": 172,
+  "name": "Moonbeam Candy Way",
+  "theme": 12,
+  "goal": 206500,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv174",
+  "index": 173,
+  "name": "Rainbow Night Rainbow Ridge",
+  "theme": 9,
+  "goal": 207700,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv175",
+  "index": 174,
+  "name": "Dusk Lollipop Lane",
+  "theme": 12,
+  "goal": 208900,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv176",
+  "index": 175,
+  "name": "Comet Cloud Circuit",
+  "theme": 12,
+  "goal": 210100,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv177",
+  "index": 176,
+  "name": "Velvet Dusk Dunes",
+  "theme": 12,
+  "goal": 211300,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv178",
+  "index": 177,
+  "name": "Planet Parade Path",
+  "theme": 12,
+  "goal": 212500,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv179",
+  "index": 178,
+  "name": "Sleepy Star Sprint",
+  "theme": 12,
+  "goal": 213700,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv180",
+  "index": 179,
+  "name": "Rainbow Twilight Crown Run",
+  "theme": 9,
+  "goal": 214900,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv181",
+  "index": 180,
+  "name": "Sunrise Castle Road",
+  "theme": 13,
+  "goal": 216100,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv182",
+  "index": 181,
+  "name": "Peach Cloud Causeway",
+  "theme": 13,
+  "goal": 217300,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv183",
+  "index": 182,
+  "name": "Golden Rainbow Rise",
+  "theme": 13,
+  "goal": 218500,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv184",
+  "index": 183,
+  "name": "Dawn Candy Crossing",
+  "theme": 13,
+  "goal": 219700,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv185",
+  "index": 184,
+  "name": "Sunbeam Lollipop Lane",
+  "theme": 13,
+  "goal": 220900,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv186",
+  "index": 185,
+  "name": "Rainbow Morning Star Sprint",
+  "theme": 9,
+  "goal": 222100,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv187",
+  "index": 186,
+  "name": "Apricot Cloud Hop",
+  "theme": 13,
+  "goal": 223300,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv188",
+  "index": 187,
+  "name": "Sunny Planet Path",
+  "theme": 13,
+  "goal": 224500,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv189",
+  "index": 188,
+  "name": "Rosy Rainbow Ridge",
+  "theme": 13,
+  "goal": 225700,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv190",
+  "index": 189,
+  "name": "Sunrise Crown Run",
+  "theme": 13,
+  "goal": 226900,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv191",
+  "index": 190,
+  "name": "Alien Candy Galaxy",
+  "theme": 14,
+  "goal": 228100,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv192",
+  "index": 191,
+  "name": "Rainbow Chocolate Cafe Crossing",
+  "theme": 9,
+  "goal": 229300,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv193",
+  "index": 192,
+  "name": "Mushroom Gummy Grove",
+  "theme": 15,
+  "goal": 230500,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv194",
+  "index": 193,
+  "name": "Iced Latte Lane",
+  "theme": 15,
+  "goal": 231700,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv195",
+  "index": 194,
+  "name": "Root Beer Rapids",
+  "theme": 15,
+  "goal": 232900,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv196",
+  "index": 195,
+  "name": "Donut Drift Dash",
+  "theme": 15,
+  "goal": 234100,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv197",
+  "index": 196,
+  "name": "Foam Float Way",
+  "theme": 15,
+  "goal": 235300,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv198",
+  "index": 197,
+  "name": "Rainbow Caramel Mushroom Mesa",
+  "theme": 9,
+  "goal": 236500,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv199",
+  "index": 198,
+  "name": "Chocolate Fountain Falls",
+  "theme": 15,
+  "goal": 237700,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv200",
+  "index": 199,
+  "name": "Sprinkle Shake Sprint",
+  "theme": 15,
+  "goal": 238900,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv201",
+  "index": 200,
+  "name": "Cafe Crown Run",
+  "theme": 15,
+  "goal": 240100,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv202",
+  "index": 201,
+  "name": "Cake Kingdom Road",
+  "theme": 16,
+  "goal": 241300,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv203",
+  "index": 202,
+  "name": "Sponge Hill Sprint",
+  "theme": 16,
+  "goal": 242500,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv204",
+  "index": 203,
+  "name": "Rainbow Frosting Falls Run",
+  "theme": 9,
+  "goal": 243700,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv205",
+  "index": 204,
+  "name": "Layer Cake Lane",
+  "theme": 16,
+  "goal": 244900,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv206",
+  "index": 205,
+  "name": "Candle Glow Circuit",
+  "theme": 16,
+  "goal": 246100,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv207",
+  "index": 206,
+  "name": "Cherry Cake Crossing",
+  "theme": 16,
+  "goal": 247300,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv208",
+  "index": 207,
+  "name": "Velvet Crumb Dash",
+  "theme": 16,
+  "goal": 248500,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv209",
+  "index": 208,
+  "name": "Sugar Rose Ridge",
+  "theme": 16,
+  "goal": 249700,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv210",
+  "index": 209,
+  "name": "Rainbow Tiered Treat Trail",
+  "theme": 9,
+  "goal": 250900,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv211",
+  "index": 210,
+  "name": "Cake Crown Run",
+  "theme": 16,
+  "goal": 252100,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv212",
+  "index": 211,
+  "name": "Boardwalk Churro Run",
+  "theme": 17,
+  "goal": 253300,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv213",
+  "index": 212,
+  "name": "Sprinkle Donut Dash",
+  "theme": 17,
+  "goal": 254500,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv214",
+  "index": 213,
+  "name": "Eclair Lane",
+  "theme": 17,
+  "goal": 255700,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv215",
+  "index": 214,
+  "name": "Wafer Roll Rush",
+  "theme": 17,
+  "goal": 256900,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv216",
+  "index": 215,
+  "name": "Rainbow Caramel Drop Crossing",
+  "theme": 9,
+  "goal": 258100,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv217",
+  "index": 216,
+  "name": "Whipped Cream Hop",
+  "theme": 17,
+  "goal": 259300,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv218",
+  "index": 217,
+  "name": "Boardwalk Candy Sprint",
+  "theme": 17,
+  "goal": 260500,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv219",
+  "index": 218,
+  "name": "Churro Crown Circuit",
+  "theme": 17,
+  "goal": 261700,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv220",
+  "index": 219,
+  "name": "Sugar Stroll Way",
+  "theme": 17,
+  "goal": 262900,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv221",
+  "index": 220,
+  "name": "Sweet Treats Crown",
+  "theme": 17,
+  "goal": 264100,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv222",
+  "index": 221,
+  "name": "Rainbow Cotton Cloud Run",
+  "theme": 9,
+  "goal": 265300,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv223",
+  "index": 222,
+  "name": "Pink Fluff Path",
+  "theme": 18,
+  "goal": 266500,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv224",
+  "index": 223,
+  "name": "Spun Sugar Sprint",
+  "theme": 18,
+  "goal": 267700,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv225",
+  "index": 224,
+  "name": "Candy Floss Hop",
+  "theme": 18,
+  "goal": 268900,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv226",
+  "index": 225,
+  "name": "Fluffy Rainbow Lane",
+  "theme": 18,
+  "goal": 270100,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv227",
+  "index": 226,
+  "name": "Cloud Puff Crossing",
+  "theme": 18,
+  "goal": 271300,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv228",
+  "index": 227,
+  "name": "Rainbow Blue Swirl Sprint",
+  "theme": 9,
+  "goal": 272500,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv229",
+  "index": 228,
+  "name": "Sugar Cloud Circuit",
+  "theme": 18,
+  "goal": 273700,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv230",
+  "index": 229,
+  "name": "Floss Crown Dash",
+  "theme": 18,
+  "goal": 274900,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv231",
+  "index": 230,
+  "name": "Cotton Candy Crown",
+  "theme": 18,
+  "goal": 276100,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv232",
+  "index": 231,
+  "name": "Midnight Cane Run",
+  "theme": 19,
+  "goal": 277300,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv233",
+  "index": 232,
+  "name": "Neon Rainbow Ridge",
+  "theme": 19,
+  "goal": 278500,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv234",
+  "index": 233,
+  "name": "Rainbow Gummy Bear Grotto",
+  "theme": 9,
+  "goal": 279700,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv235",
+  "index": 234,
+  "name": "Crystal Candy Cove",
+  "theme": 19,
+  "goal": 280900,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv236",
+  "index": 235,
+  "name": "Ice Cream Cone Pass",
+  "theme": 19,
+  "goal": 282100,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv237",
+  "index": 236,
+  "name": "Starlit Cane Sprint",
+  "theme": 19,
+  "goal": 283300,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv238",
+  "index": 237,
+  "name": "Frosted Fluff Night",
+  "theme": 19,
+  "goal": 284500,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv239",
+  "index": 238,
+  "name": "Glow Gummy Grove",
+  "theme": 19,
+  "goal": 285700,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv240",
+  "index": 239,
+  "name": "Rainbow Thundercloud Parade",
+  "theme": 9,
+  "goal": 286900,
+  "tint": 16777215,
+  "rainbow": true
+ },
+ {
+  "id": "lv241",
+  "index": 240,
+  "name": "Midnight Candy Crown",
+  "theme": 19,
+  "goal": 288100,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv242",
+  "index": 241,
+  "name": "Hatching Chick Hollow",
+  "theme": 20,
+  "goal": 289300,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv243",
+  "index": 242,
+  "name": "Gummy Bear Egg Hunt",
+  "theme": 21,
+  "goal": 290500,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv244",
+  "index": 243,
+  "name": "Rainy Rainbow Nests",
+  "theme": 22,
+  "goal": 291700,
+  "tint": 14202110,
+  "rainbow": false
+ },
+ {
+  "id": "lv245",
+  "index": 244,
+  "name": "Gummy Garden Grove",
+  "theme": 23,
+  "goal": 292900,
+  "tint": 16765286,
+  "rainbow": false
+ },
+ {
+  "id": "lv246",
+  "index": 245,
+  "name": "Cupcake Chick Cottage",
+  "theme": 24,
+  "goal": 294100,
+  "tint": 10217727,
+  "rainbow": false
+ },
+ {
+  "id": "lv247",
+  "index": 246,
+  "name": "Midnight Fast Food Rush",
+  "theme": 25,
+  "goal": 295300,
+  "tint": 16757721,
+  "rainbow": false
+ },
+ {
+  "id": "lv248",
+  "index": 247,
+  "name": "Candy Runway Dash",
+  "theme": 25,
+  "goal": 296500,
+  "tint": 11989152,
+  "rainbow": false
+ },
+ {
+  "id": "lv249",
+  "index": 248,
+  "name": "Burger Boulevard Dash",
+  "theme": 25,
+  "goal": 297700,
+  "tint": 16766185,
+  "rainbow": false
+ },
+ {
+  "id": "lv250",
+  "index": 249,
+  "name": "Golden Coop Run",
+  "theme": 25,
+  "goal": 298900,
+  "tint": 16761556,
+  "rainbow": false
+ },
+ {
+  "id": "lv251",
+  "index": 250,
+  "name": "Gummy Bear Parade",
+  "theme": 25,
+  "goal": 300100,
+  "tint": 16173194,
+  "rainbow": false
+ },
+ {
+  "id": "lv252",
+  "index": 251,
+  "name": "Crystal Nest Circuit",
+  "theme": 25,
+  "goal": 301300,
+  "tint": 14202110,
+  "rainbow": false
+ }
 ];
 
-/** The world (theme) a level belongs to. */
+
 export const candyWorldFor = (level) => CANDY_WORLDS[level.theme] || CANDY_WORLDS[0];
