@@ -1054,6 +1054,7 @@ export const SPRINKLEPUFF = special(
 );
 
 import { CANDY_CHARACTERS } from './candyCharacters.js';
+import { CANDY_WORLDS } from './candyWorlds.js';
 
 export const SPECIALS = [
   SPRINKLEPUFF,
@@ -1648,6 +1649,25 @@ for (let i = 0; i < specialsNeeded; i += 1) {
     blurb,
   ));
 }
+
+// The 26 Candy Rush worlds, added as realms after the existing ones so every
+// saved realm index stays the same. Each world keeps its own colours.
+const candyRealm = (w) => {
+  const sprinkles = w.sprinkles.length ? w.sprinkles : [w.rail];
+  const pick = (i) => sprinkles[i % sprinkles.length];
+  return realm(
+    `cr-${w.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    w.name,
+    'Candy Rush World',
+    {
+      grass: w.grass, grassAlt: pick(1), dirt: w.sponge, rock: w.rail, rockDark: w.hurdle,
+      leaf: pick(2), leafDark: w.hurdle, blossom: pick(0), crystal: pick(3), sky: w.sky, fog: w.fog,
+    },
+    ['Candy Rain', 'Sprinkle Squall'],
+    `The ${w.name} world from Candy Rush.`,
+  );
+};
+for (const w of CANDY_WORLDS) BIOMES.push(candyRealm(w));
 
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [
