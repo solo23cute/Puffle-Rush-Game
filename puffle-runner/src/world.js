@@ -819,11 +819,11 @@ const POWER_COLORS = {
 };
 
 const BIOME_POWERUPS = {
-  candy: ['candyBurst', 'magnet', 'shield', 'spring'],
-  donut: ['candyBurst', 'boost', 'magnet', 'spring'],
+  candy: ['candyBurst', 'candyMagnet', 'bubblegumShield', 'gummyBounce', 'sugarFever'],
+  donut: ['candyBurst', 'sugarRush', 'candyMagnet', 'mintChill'],
   chocolate: ['candyBurst', 'shield', 'boost', 'megaCoin'],
-  lollipop: ['candyBurst', 'rainbowDash', 'pollenBurst', 'dash'],
-  gummy: ['candyBurst', 'spring', 'shield', 'tidalFloat'],
+  lollipop: ['candyBurst', 'rainbowDash', 'taffyTurbo', 'tripleSprinkle'],
+  gummy: ['candyBurst', 'gummyBounce', 'bubblegumShield', 'candyComet'],
   caneforest: ['candyBurst', 'magnet', 'shield', 'spring'],
   chocolatelava: ['dash', 'rocket', 'candyBurst', 'pogo'],
   luckygalaxy: ['glide', 'jetpack', 'luckyStar', 'zipline', 'tripleXp'],
