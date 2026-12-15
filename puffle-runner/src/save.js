@@ -86,8 +86,9 @@ const fresh = () => ({
   eggs: { common: 0, rare: 0, epic: 0, legendary: 0 },
   habitatLevel: 0,
   wild: {},
-  species: ['special.sprinklepuff', 'nature.common', 'candy.common'],
-  selectedSpecies: 'special.sprinklepuff',
+  species: ['special.puffle', 'special.sprinklepuff', 'nature.common', 'candy.common'],
+  selectedSpecies: 'special.puffle',
+  candyPuffleGranted: true,
   trails: ['sakura'],
   selectedTrail: 'sakura',
   boards: ['petal'],
@@ -153,6 +154,13 @@ export class Save {
       // drop ids from the old flat puffle roster so the collection stays valid
       d.species = (d.species || []).filter((id) => typeof id === 'string' && id.includes('.'));
       if (!d.species.length) d.species = ['special.sprinklepuff'];
+      // The Candy Rush Puffle is the runner's default now. Saves from before it
+      // get it once, and it is equipped; the player can pick any other puffle.
+      if (!d.candyPuffleGranted) {
+        d.candyPuffleGranted = true;
+        if (!d.species.includes('special.puffle')) d.species.push('special.puffle');
+        d.selectedSpecies = 'special.puffle';
+      }
       if (!d.species.includes(d.selectedSpecies)) d.selectedSpecies = d.species[0];
       d.team = (d.team || []).filter((id) => d.species.includes(id));
       d.floors = Array.isArray(saved.floors) ? saved.floors.filter((id) => typeof id === 'string') : [];

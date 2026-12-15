@@ -9,6 +9,7 @@ import { Save, currentSeason, realmUnlockPrice } from './save.js';
 import { softCircleTexture } from './shapes.js';
 import { getSpecies, getTrail, getBoard, getFloor, BIOMES } from './catalog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { applyCandyLook } from './candyLook.js';
 
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -8607,15 +8608,6 @@ const loadTexture = async (name, fallback) => {
     return fallback();
   }
 };
-const loadPuffleModel = async () => {
-  try {
-    const gltf = await new GLTFLoader().loadAsync('/assets/sprite-puffle.glb');
-    return gltf.scene;
-  } catch (error) {
-    console.error('[assets] Could not load sprite-puffle.glb; using the built-in Puffle model.', error);
-    return null;
-  }
-};
 const [skyTex, sparkleTex, grassTex, fieldTex] = await Promise.all([
   loadTexture('sky-islands.webp', gradientFallback),
   loadTexture('sparkle.webp', () => softCircleTexture(128, 0.5)),
@@ -8637,17 +8629,33 @@ grassTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 fieldTex.wrapS = THREE.RepeatWrapping;
 fieldTex.wrapT = THREE.RepeatWrapping;
 fieldTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
-const playerModel = await loadPuffleModel();
-// The Candy Rush characters load in the background. The map fills as each
-// GLB arrives, and a species without its model yet uses the built-in body.
+// The Candy Rush characters. Each one gets its look from candyLook.js: its
+// painted texture or accent colour, and its eyes. The Puffle loads first, since
+// it is Barkin's body; the rest load in the background, and a species without
+// its model yet uses the built-in body.
 const characterModels = {};
+const lookTextures = {};
+const CHARACTER_TEXTURES = ['bunny_base.png', 'puffle_new_atlas.png'];
+await Promise.all(CHARACTER_TEXTURES.map(async (file) => {
+  try {
+    const tex = await new THREE.TextureLoader().loadAsync(`/assets/characters/textures/${file}`);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
+    tex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    lookTextures[file] = tex;
+  } catch (error) {
+    console.error(`[assets] Could not load ${file}`, error);
+  }
+}));
 const CHARACTER_FILES = ['bunny', 'blue_puffle', 'crystal_creature', 'donut_sphere', 'fluffy_creature', 'galaxy_ram',
   'penguin', 'pink_fluffy', 'puffle', 'puffle2', 'puffle_copy', 'puffle_new'];
+const loadCharacter = (name) => new GLTFLoader()
+  .loadAsync(`/assets/characters/${name}.glb`)
+  .then((gltf) => { characterModels[name] = applyCandyLook(gltf.scene, name, lookTextures); })
+  .catch((error) => console.error(`[assets] Could not load ${name}.glb`, error));
+await loadCharacter('puffle');
 for (const name of CHARACTER_FILES) {
-  new GLTFLoader()
-    .loadAsync(`/assets/characters/${name}.glb`)
-    .then((gltf) => { characterModels[name] = gltf.scene; })
-    .catch((error) => console.error(`[assets] Could not load ${name}.glb`, error));
+  if (name !== 'puffle') loadCharacter(name);
 }
 
 /**
@@ -11316,7 +11324,6 @@ const game = new Game({
   save,
   onBiome: setBiomeTheme,
   keyboard: desktopPreview,
-  playerModel,
   characterModels,
 });
 
