@@ -92,12 +92,16 @@ function patternMask(kind, x, y, z, scale) {
   // where they read as dirt instead of a pattern.
   const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
   switch (kind) {
-    case 'stripes': return 0.5 + 0.5 * Math.sin(y * 15 * s + a * 0.3);
+    case 'stripes': return 0.5 + 0.5 * Math.sin(y * 15 * s + a * 1);
     case 'spots': return Math.max(0, Math.sin(x * 6 * s) * Math.sin(y * 7 * s) * Math.sin(z * 6 * s));
-    case 'swirl': return 0.5 + 0.5 * Math.sin(a * 3.2 + y * 5.5 * s);
-    case 'checker': return (Math.floor((a / (Math.PI * 2) + 0.5) * 4 * s) + Math.floor((y + 1) * 3.2 * s)) % 2 ? 1 : 0;
+    case 'swirl': return 0.5 + 0.5 * Math.sin(a * 3 + y * 5.5 * s);
+    case 'checker': {
+      const n = Math.max(2, 2 * Math.round(2 * s));
+      const cell = Math.floor((a / (Math.PI * 2) + 0.5 + 0.5 / n) * n) % n;
+      return (cell + Math.floor((y + 1) * 3.2 * s)) % 2 ? 1 : 0;
+    }
     case 'speckle': return Math.pow(Math.max(0, Math.sin(x * 7.5 * s) * Math.cos(z * 7 * s) * Math.sin(y * 6.5 * s)), 0.6);
-    case 'waves': return 0.5 + 0.5 * Math.sin(y * 12 * s + Math.sin(a * 2.2) * 1.5);
+    case 'waves': return 0.5 + 0.5 * Math.sin(y * 12 * s + Math.sin(a * 2) * 1.5);
     case 'rings': return 0.5 + 0.5 * Math.sin(y * 13 * s);
     case 'patches': return Math.sin(x * 3 * s) * Math.cos(z * 2.6 * s) + Math.sin(y * 3.4 * s) > 0.25 ? 1 : 0;
     case 'sparkle': return Math.pow(Math.max(0, Math.sin(x * 6.5 * s) * Math.sin(z * 7.5 * s) * Math.sin(y * 6 * s)), 3);
@@ -110,7 +114,7 @@ function patternMask(kind, x, y, z, scale) {
       const d = Math.hypot(gx - Math.round(gx), gy - Math.round(gy), gz - Math.round(gz));
       return d < 0.46 ? Math.pow(1 - d / 0.46, 0.8) : 0;
     }
-    case 'streaks': return 0.5 + 0.5 * Math.sin(a * 22 * s);
+    case 'streaks': return 0.5 + 0.5 * Math.sin(a * Math.max(1, Math.round(22 * s)));
     case 'doodle': return Math.sin(x * 5.5 * s) * Math.cos(z * 4.5 * s) + Math.sin(y * 5 * s) > 0.2 ? 1 : 0;
     case 'goldstars': return Math.pow(Math.max(0, Math.sin(x * 8 * s) * Math.sin(z * 9 * s) * Math.sin(y * 7 * s)), 2);
     // Candy skins: packed glossy jelly blobs and a fine sugar crust.
@@ -126,19 +130,20 @@ function patternMask(kind, x, y, z, scale) {
     // dark oil-slick marble.
     case 'prismswirl': {
       const r = Math.hypot(x, y * 1.1, z);
-      return 0.5 + 0.5 * Math.sin(r * 16 * s + a * 2.2);
+      return 0.5 + 0.5 * Math.sin(r * 16 * s + a * 2);
     }
-    case 'oilslick': return 0.5 + 0.5 * Math.sin(y * 7 * s + Math.sin(a * 2.6) * 2.4 + x * 3 * s);
+    case 'oilslick': return 0.5 + 0.5 * Math.sin(y * 7 * s + Math.sin(a * 3) * 2.4 + x * 3 * s);
     // Op-art wedges and molten veins.
     case 'sunburst': {
-      const t = (a / (Math.PI * 2) + 0.5) * 22 * s;
+      const n = Math.max(2, 2 * Math.round(11 * s));
+      const t = (a / (Math.PI * 2) + 0.5 + 0.25 / n) * n;
       return t - Math.floor(t) < 0.5 ? 1 : 0;
     }
-    case 'embervein': return Math.pow(Math.max(0, Math.sin(y * 8 * s + Math.sin(a * 3.2) * 3.1 + Math.sin(x * 2.4) * 1.6)), 10);
+    case 'embervein': return Math.pow(Math.max(0, Math.sin(y * 8 * s + Math.sin(a * 3) * 3.1 + Math.sin(x * 2.4) * 1.6)), 10);
     // Light rain: soft vertical shafts, and the same in rose with bokeh dots.
-    case 'lightfall': return Math.pow(0.5 + 0.5 * Math.sin(a * 14 * s), 2);
+    case 'lightfall': return Math.pow(0.5 + 0.5 * Math.sin(a * Math.max(1, Math.round(14 * s))), 2);
     case 'rosebeam': {
-      const beams = Math.pow(0.5 + 0.5 * Math.sin(a * 12 * s), 3);
+      const beams = Math.pow(0.5 + 0.5 * Math.sin(a * Math.max(1, Math.round(12 * s))), 3);
       const dots = Math.pow(Math.max(0, Math.sin(x * 9 * s) * Math.sin(y * 9 * s) * Math.sin(z * 9 * s)), 6);
       return Math.max(beams, dots);
     }
@@ -147,11 +152,11 @@ function patternMask(kind, x, y, z, scale) {
     case 'rainbowfleece': return Math.pow(0.5 + 0.5 * Math.sin(y * 20 * s + Math.sin(x * 4.2) * 2.6 + Math.sin(z * 3.1) * 1.4), 3);
     case 'pastelwisp': return Math.pow(0.5 + 0.5 * Math.sin(x * 3.6 * s + Math.sin(y * 3.2) * 2.2 + Math.sin(z * 2.4) * 1.6), 2);
     // A dense pelt of long rainbow fur: fine strands in soft S-curls.
-    case 'prismpelt': return Math.pow(0.5 + 0.5 * Math.sin(y * 24 * s + Math.sin(a * 3.4 + y * 2.2) * 3.2), 0.65);
+    case 'prismpelt': return Math.pow(0.5 + 0.5 * Math.sin(y * 24 * s + Math.sin(a * 3 + y * 2.2) * 3.2), 0.65);
     // Three more long-fur coats: aurora curtains, sunset bands and candy floss.
-    case 'aurorafur': return Math.pow(0.5 + 0.5 * Math.sin(a * 5.2 + y * 3.4 * s), 1.1);
+    case 'aurorafur': return Math.pow(0.5 + 0.5 * Math.sin(a * 5 + y * 3.4 * s), 1.1);
     case 'sunsetfur': return Math.pow(0.5 + 0.5 * Math.sin((x + y * 0.8) * 7 * s), 0.9);
-    case 'candyfur': return Math.pow(0.5 + 0.5 * Math.sin(a * 2.6 + y * 6 * s + Math.sin(x * 3) * 1.2), 0.8);
+    case 'candyfur': return Math.pow(0.5 + 0.5 * Math.sin(a * 3 + y * 6 * s + Math.sin(x * 3) * 1.2), 0.8);
     case 'comettail': {
       const band = Math.exp(-Math.pow((x + y * 0.7 + 0.2) * 3.4 * s, 2));
       const stars = Math.pow(Math.max(0, Math.sin(x * 20 * s) * Math.sin(y * 21 * s) * Math.sin(z * 20 * s)), 5);
@@ -168,29 +173,30 @@ function patternMask(kind, x, y, z, scale) {
 /** Picks the colour a multi-colour skin paints with, from its own palette. */
 function patternTint(kind, x, y, z, scale, palette) {
   if (kind === 'streaks') {
-    const t = Math.atan2(z, x) / (Math.PI * 2) + 0.5;
-    return palette[Math.min(palette.length - 1, Math.floor(t * palette.length))];
+    const t = Math.atan2(z, x) / (Math.PI * 2) + 0.5 + 0.5 / palette.length;
+    return palette[Math.floor(t * palette.length) % palette.length];
   }
   if (kind === 'prismswirl') {
     const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
     const r = Math.hypot(x, y * 1.1, z);
-    const idx = Math.abs(Math.floor((r * 16 * s + Math.atan2(z, x) * 2.2) / Math.PI)) % palette.length;
+    const idx = Math.abs(Math.floor((r * 16 * s + Math.sin(Math.atan2(z, x) * 2) * 2) / Math.PI)) % palette.length;
     return palette[idx];
   }
   if (kind === 'oilslick') {
     const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
-    const v = Math.sin(y * 7 * s + Math.sin(Math.atan2(z, x) * 2.6) * 2.4 + x * 3 * s);
+    const v = Math.sin(y * 7 * s + Math.sin(Math.atan2(z, x) * 3) * 2.4 + x * 3 * s);
     const idx = Math.abs(Math.floor((v + 1) * 0.5 * palette.length)) % palette.length;
     return palette[idx];
   }
   if (kind === 'sunburst') {
     const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
-    const idx = Math.abs(Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 0.5) * 8 * s)) % palette.length;
+    const n = Math.max(2, 2 * Math.round(4 * s));
+    const idx = Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 0.5 + 0.5 / n) * n) % n % palette.length;
     return palette[idx];
   }
   if (kind === 'embervein') {
     const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
-    const v = Math.sin(y * 8 * s + Math.sin(Math.atan2(z, x) * 3.2) * 3.1 + Math.sin(x * 2.4) * 1.6);
+    const v = Math.sin(y * 8 * s + Math.sin(Math.atan2(z, x) * 3) * 3.1 + Math.sin(x * 2.4) * 1.6);
     return palette[Math.abs(Math.floor((v + 1) * 0.5 * palette.length)) % palette.length];
   }
   if (kind === 'rainbowfleece') {
@@ -201,17 +207,19 @@ function patternTint(kind, x, y, z, scale, palette) {
   if (kind === 'aurorafur' || kind === 'sunsetfur' || kind === 'candyfur') {
     const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
     const a = Math.atan2(z, x);
-    const v = kind === 'aurorafur'
-      ? (a / (Math.PI * 2) + 0.5) * 5 + y * 1.6 * s
-      : kind === 'sunsetfur'
-        ? (x + y * 0.8) * 3.4 * s
-        : (a / (Math.PI * 2) + 0.5) * 4 + y * 2.2 * s;
+    // Whole bands around the body, centred off the wrap, so the cut never shows.
+    const bands = kind === 'aurorafur' ? 5 : 4;
+    const cell = Math.floor((a / (Math.PI * 2) + 0.5 + 0.5 / bands) * bands) % bands;
+    const v = kind === 'sunsetfur'
+      ? (x + y * 0.8) * 3.4 * s
+      : cell + y * (kind === 'aurorafur' ? 1.6 : 2.2) * s;
     return palette[Math.abs(Math.floor(v)) % palette.length];
   }
   if (kind === 'prismpelt') {
     const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
     const a = Math.atan2(z, x);
-    const v = (a / (Math.PI * 2) + 0.5) * 7 + Math.sin(y * 5.5 * s) * 1.4;
+    const cell = Math.floor((a / (Math.PI * 2) + 0.5 + 0.5 / 7) * 7) % 7;
+    const v = cell + Math.sin(y * 5.5 * s) * 1.4;
     return palette[Math.abs(Math.floor(v * s)) % palette.length];
   }
   if (kind === 'pastelwisp' || kind === 'comettail' || kind === 'petalglow') {
@@ -222,13 +230,15 @@ function patternTint(kind, x, y, z, scale, palette) {
   }
   if (kind === 'lightfall') {
     const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
-    const idx = Math.abs(Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 0.5) * 5 * s)) % palette.length;
+    const n = Math.max(2, 2 * Math.round(2.5 * s));
+    const idx = Math.floor((Math.atan2(z, x) / (Math.PI * 2) + 0.5 + 0.5 / n) * n) % n % palette.length;
     return palette[idx];
   }
   if (kind === 'bokeh' || kind === 'goldstars' || kind === 'gummy' || kind === 'sugared') {
     const s = 0.7 + (Math.max(0.8, scale) - 0.8) * 0.45;
     const [fx, fy, fz] = kind === 'gummy' ? [3.2, 3.6, 3.2] : kind === 'sugared' ? [21, 22, 23] : [4.2, 4.8, 4.2];
-    const h = Math.sin(Math.floor(x * fx * s) * 127.1 + Math.floor(y * fy * s) * 311.7 + Math.floor(z * fz * s) * 74.7) * 43758.5453;
+    // The 0.37 offset keeps the cell edges off the z = 0 plane, where the angle wraps.
+    const h = Math.sin(Math.floor(x * fx * s + 0.37) * 127.1 + Math.floor(y * fy * s + 0.37) * 311.7 + Math.floor(z * fz * s + 0.37) * 74.7) * 43758.5453;
     return palette[Math.abs(Math.floor(h)) % palette.length];
   }
   return palette[0];
