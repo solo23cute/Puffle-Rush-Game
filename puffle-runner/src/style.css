@@ -13,6 +13,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Bungee";
+  src: url("/assets/bungee.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ── design tokens ───────────────────────────────────────────── */
 :root {
   /* text */
@@ -1554,32 +1562,171 @@ html[data-font='mono'] body {
   text-shadow: 0 1px 8px rgba(70, 20, 70, 0.45);
 }
 
+/* Arcade candy title: chunky Bungee block letters with glossy fills, dark outline and 3D block depth. */
 .brand h1 {
-  font-size: clamp(50px, 12.6vw, 80px);
-  /* Heavy deep-berry title with a white outline: readable over any sky. */
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: 0.005em;
+  font-family: "Bungee", "Fredoka", system-ui, sans-serif;
+  font-size: clamp(44px, 11.8vw, 76px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
   color: var(--ink);
-  -webkit-text-fill-color: var(--ink);
-  -webkit-text-stroke: 1.4px #fffafd;
-  text-shadow:
-    0 0 3px #fffafd,
-    2px 2px 0 #fffafd,
-    -2px 2px 0 #fffafd,
-    2px -2px 0 #fffafd,
-    -2px -2px 0 #fffafd,
-    0 7px 18px rgba(72, 12, 70, 0.5);
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
 }
 
-.brand h1 .brand-line {
+.brand h1 .title-word {
   display: block;
-  font-size: 0.56em;
-  letter-spacing: 0.02em;
-  margin-top: 2px;
-  color: var(--pink-lo);
-  -webkit-text-fill-color: var(--pink-lo);
-  -webkit-text-stroke: 1.6px #fffafd;
+  white-space: nowrap;
+  line-height: 0.98;
+}
+
+.brand h1 .title-word + .title-word {
+  font-size: 0.84em;
+  margin-top: 0.04em;
+}
+
+.brand h1 .tl {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+  margin: 0 0.008em;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0;
+  background: none;
+  text-shadow: none;
+  transform-origin: 50% 90%;
+  animation: titleBob 1.15s cubic-bezier(0.36, 0, 0.66, 0.56) infinite;
+}
+
+.brand h1 .tl:nth-child(even) {
+  animation-name: titleBobAlt;
+}
+
+.brand h1 .title-puffle .tl:nth-child(1) { animation-delay: 0s; }
+.brand h1 .title-puffle .tl:nth-child(2) { animation-delay: 0.075s; }
+.brand h1 .title-puffle .tl:nth-child(3) { animation-delay: 0.15s; }
+.brand h1 .title-puffle .tl:nth-child(4) { animation-delay: 0.225s; }
+.brand h1 .title-puffle .tl:nth-child(5) { animation-delay: 0.3s; }
+.brand h1 .title-puffle .tl:nth-child(6) { animation-delay: 0.375s; }
+.brand h1 .title-rush .tl:nth-child(1) { animation-delay: 0.12s; }
+.brand h1 .title-rush .tl:nth-child(2) { animation-delay: 0.2s; }
+.brand h1 .title-rush .tl:nth-child(3) { animation-delay: 0.28s; }
+.brand h1 .title-rush .tl:nth-child(4) { animation-delay: 0.36s; }
+
+@keyframes titleBob {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg) scaleY(0.97);
+  }
+  45% {
+    transform: translateY(-0.11em) rotate(2deg) scaleY(1.04);
+  }
+  65% {
+    transform: translateY(-0.02em) rotate(0.5deg) scaleY(0.99);
+  }
+}
+
+@keyframes titleBobAlt {
+  0%, 100% {
+    transform: translateY(-0.055em) rotate(2deg) scaleY(0.98);
+  }
+  45% {
+    transform: translateY(0.01em) rotate(-2deg) scaleY(1.02);
+  }
+  65% {
+    transform: translateY(-0.05em) rotate(-0.5deg) scaleY(1);
+  }
+}
+
+/* Dark outline and extruded 3D block behind each letter. */
+.brand h1 .tl::before {
+  content: attr(data-ch);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  color: #4a0d2c;
+  -webkit-text-fill-color: #4a0d2c;
+  -webkit-text-stroke: 0.1em #4a0d2c;
+  text-shadow:
+    0.015em 0.03em 0 #5c1036,
+    0.03em 0.06em 0 #5c1036,
+    0.045em 0.09em 0 #5c1036,
+    0.06em 0.12em 0 #4c0c2c,
+    0.075em 0.15em 0 #3c0823,
+    0.09em 0.19em 0.06em rgba(40, 6, 28, 0.45);
+}
+
+/* Glossy candy gradient fill with a light bevel rim. */
+.brand h1 .tl::after {
+  content: attr(data-ch);
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(
+    180deg,
+    #fff 0%,
+    var(--top) 9%,
+    var(--top) 24%,
+    var(--mid) 44%,
+    var(--mid) 52%,
+    var(--bot) 78%,
+    var(--edge) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 0.03em rgba(255, 255, 255, 0.75);
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+
+/* Moving gloss sweep across each letter. */
+.brand h1 .tl::after {
+  background-image:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) 42%,
+      rgba(255, 255, 255, 0.85) 50%,
+      rgba(255, 255, 255, 0) 58%
+    ),
+    linear-gradient(
+      180deg,
+      #fff 0%,
+      var(--top) 9%,
+      var(--top) 24%,
+      var(--mid) 44%,
+      var(--mid) 52%,
+      var(--bot) 78%,
+      var(--edge) 100%
+    );
+  background-size: 260% 100%, 100% 100%;
+  background-position: 150% 0, 0 0;
+  background-repeat: no-repeat;
+  animation: titleShine 2.4s ease-in-out infinite;
+}
+
+.brand h1 .title-puffle .tl:nth-child(1)::after { animation-delay: 0s; }
+.brand h1 .title-puffle .tl:nth-child(2)::after { animation-delay: 0.12s; }
+.brand h1 .title-puffle .tl:nth-child(3)::after { animation-delay: 0.24s; }
+.brand h1 .title-puffle .tl:nth-child(4)::after { animation-delay: 0.36s; }
+.brand h1 .title-puffle .tl:nth-child(5)::after { animation-delay: 0.48s; }
+.brand h1 .title-puffle .tl:nth-child(6)::after { animation-delay: 0.6s; }
+.brand h1 .title-rush .tl:nth-child(1)::after { animation-delay: 0.1s; }
+.brand h1 .title-rush .tl:nth-child(2)::after { animation-delay: 0.22s; }
+.brand h1 .title-rush .tl:nth-child(3)::after { animation-delay: 0.34s; }
+.brand h1 .title-rush .tl:nth-child(4)::after { animation-delay: 0.46s; }
+
+@keyframes titleShine {
+  0%, 42% {
+    background-position: 150% 0, 0 0;
+  }
+  100% {
+    background-position: -50% 0, 0 0;
+  }
 }
 
 .brand p {
@@ -4782,33 +4929,6 @@ html[data-font='mono'] body {
   letter-spacing: 0.16em;
   text-shadow: 0 1px 0 #a8185a;
   box-shadow: 0 3px 0 #b5226a, 0 6px 12px rgba(140, 30, 90, 0.25);
-}
-.brand h1 {
-  text-transform: uppercase;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #ffe36e;
-  -webkit-text-fill-color: #ffe36e;
-  -webkit-text-stroke: 0;
-  line-height: 0.94;
-  text-shadow:
-    3px 0 #d92c6e, -3px 0 #d92c6e, 0 3px #d92c6e, 0 -3px #d92c6e,
-    3px 3px #d92c6e, -3px 3px #d92c6e, 3px -3px #d92c6e, -3px -3px #d92c6e,
-    0 8px 0 #8f1548,
-    0 12px 18px rgba(90, 10, 50, 0.4);
-}
-.brand h1 .brand-line {
-  display: block;
-  font-size: 0.78em;
-  letter-spacing: 0.06em;
-  margin-top: 8px;
-  color: #ff8ec8;
-  -webkit-text-fill-color: #ff8ec8;
-  text-shadow:
-    3px 0 #d92c6e, -3px 0 #d92c6e, 0 3px #d92c6e, 0 -3px #d92c6e,
-    3px 3px #d92c6e, -3px 3px #d92c6e, 3px -3px #d92c6e, -3px -3px #d92c6e,
-    0 8px 0 #8f1548,
-    0 12px 18px rgba(90, 10, 50, 0.4);
 }
 .brand p {
   display: inline-block;
