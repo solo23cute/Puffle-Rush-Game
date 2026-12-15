@@ -3690,6 +3690,8 @@ export class World {
 
   /** The tile material for one road tile, sliced so the floor art runs long. */
   rushTileMaterial(row, lane) {
+    // Candy realms lay the waffle floor on every lane tile, not the rainbow tiles.
+    if (this.isCandyTrack()) return this.waffleMaterial();
     return M.rushTiles[Math.abs(row + lane + 3) % M.rushTiles.length];
   }
 
@@ -3866,7 +3868,7 @@ export class World {
       // buried in them. The line then rides above the band.
       under.position.set(laneEdge, 0.2, 0);
       group.add(under);
-      const line = new THREE.Mesh(boxGeo, M.lane);
+      const line = new THREE.Mesh(boxGeo, this.isCandyTrack() ? (laneEdge < 0 ? neonCyanMat : neonMagentaMat) : M.lane);
       line.scale.set(0.32, 0.04, len - 0.6);
       line.position.set(laneEdge, 0.24, 0);
       group.add(line);
