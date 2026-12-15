@@ -1,6 +1,8 @@
 import './style.css';
 import '@fontsource/pixelify-sans/700.css';
 import * as THREE from 'three';
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
 import { World, pastelLook } from './world.js';
 import { Particles } from './particles.js';
 import { Game } from './game.js';
@@ -12626,8 +12628,16 @@ document.querySelector('[data-plinko-open]')?.addEventListener('click', () => {
 const titleQuit = document.getElementById('titleQuit');
 document.getElementById('btnTitleQuit')?.addEventListener('click', () => titleQuit?.classList.remove('hidden'));
 document.getElementById('btnTitleQuitNo')?.addEventListener('click', () => titleQuit?.classList.add('hidden'));
-document.getElementById('btnTitleQuitYes')?.addEventListener('click', () => {
+document.getElementById('btnTitleQuitYes')?.addEventListener('click', async () => {
   titleQuit?.classList.add('hidden');
-  // A browser tab can only be closed by the browser itself; in the app this ends the session.
+  // In the Android app this exits the activity; in a browser tab only the browser can close it.
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await App.exitApp();
+      return;
+    } catch (err) {
+      console.warn('exitApp failed', err);
+    }
+  }
   window.close();
 });
