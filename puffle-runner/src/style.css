@@ -5648,7 +5648,7 @@ html[data-font='mono'] body {
 }
 
 /* ---- Title menu: candy quit circle and confirm, like the start menu art. ---- */
-#title .title-quit {
+.title-quit {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
   right: 12px;
@@ -5687,7 +5687,7 @@ html[data-font='mono'] body {
   color: #fff;
   font-weight: 900;
 }
-#title .title-quit { position: fixed; z-index: 40; }
+.title-quit { position: fixed; z-index: 40; }
 #titleQuit {
   position: fixed;
   inset: 0;
