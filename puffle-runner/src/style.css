@@ -5816,3 +5816,18 @@ html[data-font='mono'] body {
   text-shadow: 0 4px 0 #5a0628, 0 0 12px rgba(255, 220, 120, 0.6);
 }
 #pause .pause-ribbon h2 { text-transform: uppercase; }
+
+/* ---- Title letters: wider and heavier, like the reference wordmark. ---- */
+.brand h1 .tl {
+  letter-spacing: 0.04em;
+  transform: scaleX(1.18);
+}
+.brand h1 .tl::before {
+  -webkit-text-stroke: 0.16em #4a0d2c;
+}
+.brand h1 .tl::after {
+  -webkit-text-stroke: 0.07em rgba(255, 255, 255, 0.85);
+}
+.brand h1 .tl::after {
+  -webkit-text-stroke: 0.02em rgba(255, 255, 255, 0.4);
+}
