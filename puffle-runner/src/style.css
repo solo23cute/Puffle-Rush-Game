@@ -5365,3 +5365,46 @@ html[data-font='mono'] body {
   #title .title-word .tl, #title .candy-start, #title .candy-start::after, #title .menu-row button { animation: none; }
 }
 #title .candy-start span { color: #fff6c2; -webkit-text-fill-color: #fff6c2; font-family: inherit; }
+
+/* ---- Candy pause and quit menus: ribbon titles, red and teal candy buttons. ---- */
+#pause .panel-card,
+#quitConfirm .panel-card {
+  background: #fff7e6;
+  border: 6px solid #ffd45c;
+  border-radius: 26px;
+  box-shadow: 0 10px 0 rgba(120, 40, 80, 0.25), 0 18px 36px rgba(60, 20, 80, 0.3);
+}
+#pause .panel-card h2 { background: linear-gradient(#8fe3ff, #2f9ce8); border-color: #ffd45c; color: #fff; text-shadow: 0 3px 0 #1d6aa8; }
+#quitConfirm .panel-card h2 { background: linear-gradient(#ff8ad0, #e0479e); border-color: #ffd45c; color: #fff; text-shadow: 0 3px 0 #9b1140; }
+#pause .panel-card .sub,
+#quitConfirm .panel-card .sub { color: #8a4a6b; }
+#pause .play-btn,
+#quitConfirm #btnQuitYes {
+  background: linear-gradient(#ff5d7a, #d7214f);
+  border: 4px solid #ffd45c;
+  border-radius: 16px;
+  box-shadow: 0 5px 0 #8c0f38;
+  color: #fff6c2;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 0 #8c0f38;
+}
+#quitConfirm #btnKeepRunning {
+  background: linear-gradient(#5ff3e0, #14b5a6);
+  border: 4px solid #ffd45c;
+  border-radius: 16px;
+  box-shadow: 0 5px 0 #0b7d73;
+  color: #fff;
+  font-weight: 900;
+  text-shadow: 0 2px 0 #0b7d73;
+}
+#pause .ghost-btn,
+#quitConfirm .ghost-btn {
+  background: linear-gradient(#fff, #ffe3f1);
+  border: 3px solid #ffd45c;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(160, 60, 110, 0.35);
+  color: #9b2a62;
+  font-weight: 900;
+}
+#quitConfirm .quit-copy { color: #6d3a58; }
