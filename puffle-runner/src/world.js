@@ -82,6 +82,45 @@ const laneUnderMat = new THREE.MeshBasicMaterial({
   opacity: 0.42,
   depthWrite: false,
 });
+/** Candy realms run on a waffle floor with neon lane lines, as in the Candy Rush art. */
+const CANDY_TRACK_REALMS = new Set(['pastelcloudway', 'berryswirl', 'sugarrush', 'bubblegumbayou', 'cinnamonspire', 'candymoon', 'candyfloss']);
+const neonCyanMat = new THREE.MeshBasicMaterial({ color: 0x5ff3ff, toneMapped: false });
+const neonMagentaMat = new THREE.MeshBasicMaterial({ color: 0xff5ad8, toneMapped: false });
+let waffleTex = null;
+/** A waffle tile: golden squares with dimples, split by chocolate grooves. Two cells per picture. */
+function waffleTexture() {
+  if (waffleTex) return waffleTex;
+  const n = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = n;
+  const g = canvas.getContext('2d');
+  g.fillStyle = '#6b3d22';
+  g.fillRect(0, 0, n, n);
+  const cell = n / 2;
+  for (let y = 0; y < 2; y++) {
+    for (let x = 0; x < 2; x++) {
+      const cx = x * cell + cell / 2;
+      const cy = y * cell + cell / 2;
+      const grad = g.createRadialGradient(cx, cy, 6, cx, cy, cell * 0.62);
+      grad.addColorStop(0, '#ffe2a6');
+      grad.addColorStop(1, '#d88f3a');
+      g.fillStyle = grad;
+      g.fillRect(x * cell + 9, y * cell + 9, cell - 18, cell - 18);
+      g.fillStyle = 'rgba(120, 60, 20, 0.32)';
+      for (const [dx, dy] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) {
+        g.beginPath();
+        g.arc(cx + dx * cell, cy + dy * cell, cell * 0.075, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  }
+  waffleTex = new THREE.CanvasTexture(canvas);
+  waffleTex.wrapS = THREE.RepeatWrapping;
+  waffleTex.wrapT = THREE.RepeatWrapping;
+  waffleTex.colorSpace = THREE.SRGBColorSpace;
+  waffleTex.anisotropy = 8;
+  return waffleTex;
+}
 const contactShadowGeo = new THREE.CircleGeometry(0.95, 20);
 const contactShadowMat = new THREE.MeshBasicMaterial({
   color: 0x2a1626,
@@ -3506,11 +3545,13 @@ export class World {
       mesh.receiveShadow = true;
       groupAdd(mesh);
     };
-    for (const laneEdge of [-LANE_W / 2, LANE_W / 2]) {
-      // A soft dark strip under each line, then the wider line on top.
+    const candyTrack = this.isCandyTrack();
+    [-LANE_W / 2, LANE_W / 2].forEach((laneEdge, i) => {
+      // A soft dark strip under each line, then the wider line on top. Candy
+      // realms glow cyan on the left and magenta on the right.
       makeGuide(laneEdge, 0.4, laneUnderMat, 0.06);
-      makeGuide(laneEdge, 0.16, M.lane, 0.13);
-    }
+      makeGuide(laneEdge, 0.16, candyTrack ? (i === 0 ? neonCyanMat : neonMagentaMat) : M.lane, 0.13);
+    });
     for (const edge of [-1, 1]) makeGuide(edge * TRACK_HALF * 0.9, 0.12, M.pathEdge, 0.05);
     // The same glow rim, bent over the slope with the deck.
     for (const edge of [-1, 1]) makeGuide(edge * (TRACK_HALF - 0.06), 0.075, this.glowMat, 0.12);
@@ -3659,7 +3700,21 @@ export class World {
     return this.skinMaterial(skin, 'floor');
   }
 
+  /** True in the sweet realms, which take the waffle floor and the neon lane lines. */
+  isCandyTrack() {
+    const id = this.biome?.id || '';
+    return id.startsWith('cr-') || CANDY_TRACK_REALMS.has(id);
+  }
+
+  waffleMaterial() {
+    if (!this.waffleMat) {
+      this.waffleMat = new THREE.MeshStandardMaterial({ map: waffleTexture(), roughness: 0.62, metalness: 0 });
+    }
+    return this.waffleMat;
+  }
+
   skinMaterial(skin, kind) {
+    if (kind === 'floor' && this.isCandyTrack()) return this.waffleMaterial();
     // Never fall back to the bare grass colour: that is the flat green patch
     // that used to show across the road. Use a real floor picture instead.
     if (!skin) skin = this.biomeSkin || this.universalSkins[0] || null;
