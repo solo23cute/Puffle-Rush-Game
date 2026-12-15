@@ -15,7 +15,6 @@ import { createCustomPuffle, loadCustomPuffles } from './custom-puffles.js';
 import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABILITIES, ABILITY_IDS, TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK } from './catalog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
-
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -56,7 +55,6 @@ renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = !isMobile;
 renderer.shadowMap.type = THREE.PCFShadowMap;
-
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(BIOMES[0].fog, 62, 185);
 scene.background = new THREE.Color(0xffd6ea);
@@ -80,6 +78,37 @@ const canvasTexture = (draw, width = 512, height = 256) => {
   draw(canvas.getContext('2d'), width, height);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+};
+// A painted sky waits as a tiny placeholder until a level first shows it. The
+// whole gallery used to paint on boot, which stalled phones for many seconds.
+const lazySkyTexture = (paint, width = 2048, height = 1024, { repeat = false, wash = 0.7 } = {}) => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2;
+  canvas.height = 2;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#cfe4ff';
+    ctx.fillRect(0, 0, 2, 2);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) texture.wrapS = THREE.RepeatWrapping;
+  texture.userData.sky = { paint, width, height, wash, painted: false };
+  return texture;
+};
+const paintSkyTexture = (texture) => {
+  const sky = texture?.userData?.sky;
+  if (!sky || sky.painted) return texture;
+  sky.painted = true;
+  const canvas = texture.image;
+  canvas.width = sky.width;
+  canvas.height = sky.height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return texture;
+  sky.paint(ctx, sky.width, sky.height);
+  if (sky.wash) paintPastelWash(ctx, sky.width, sky.height, sky.wash);
+  texture.needsUpdate = true;
   return texture;
 };
 const gradientFallback = () =>
@@ -8667,7 +8696,6 @@ const starCloudGroundTex = wrapTexture(floorTexture(cloudBankFloor({
   size: 110,
   stars: true,
 }), 0.34));
-
 const loadTexture = async (name, fallback) => {
   try {
     const texture = await texLoader.loadAsync(`/assets/${name}`);
@@ -8724,25 +8752,46 @@ fieldTex.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 // New character files only. The old sprite-puffle.glb is not used at all.
 // The white character file is the model every Puffle wears. It replaces the
 // old Confetti model; the Confetti and Glitter files are not loaded at all.
-const whiteModel = await loadPuffleModel('puffle-white2.glb');
+// Wait only a short time for the model file. If it is slow (some Android
+// WebViews stall on the fetch), the built-in Puffle keeps the game playable,
+// and the model swaps in as soon as it arrives.
+const whiteModelRequest = loadPuffleModel('puffle-white2.glb');
+let whiteModel = await Promise.race([
+  whiteModelRequest,
+  new Promise((resolve) => setTimeout(() => resolve(null), 3500)),
+]);
 // The result screen draws the player with the old Confetti name, so that name
 // now points at the white model too.
 const puffleModels = { confetti: whiteModel, white: whiteModel };
-const playerModel = whiteModel;
+let playerModel = whiteModel;
 setPuffleFile(whiteModel);
-// The Candy Rush characters from the GitHub repo load in the background.
-// Each one is a playable Puffle species with its own 3D model.
+// The Candy Rush characters from the GitHub repo load in the background, one
+// at a time and after the title is up, so they never slow the start or a run.
 const characterModels = {};
 const CHARACTER_FILES = ['bunny', 'blue_puffle', 'crystal_creature', 'donut_sphere', 'fluffy_creature', 'galaxy_ram',
   'penguin', 'pink_fluffy', 'puffle', 'puffle2', 'puffle_copy', 'puffle_new'];
 let refreshCandyCharacter = null;
-for (const name of CHARACTER_FILES) {
-  loadPuffleModel(`characters/${name}.glb`).then((model) => {
-    if (!model) return;
-    characterModels[name] = model;
-    refreshCandyCharacter?.(name);
-  });
-}
+const loadCharacterModels = async () => {
+  for (const name of CHARACTER_FILES) {
+    const model = await loadPuffleModel(`characters/${name}.glb`);
+    if (model) {
+      characterModels[name] = model;
+      refreshCandyCharacter?.(name);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 80));
+  }
+};
+setTimeout(loadCharacterModels, 1200);
+let applyLateWhiteModel = null;
+whiteModelRequest.then((model) => {
+  if (!model || model === whiteModel) return;
+  whiteModel = model;
+  playerModel = model;
+  puffleModels.confetti = model;
+  puffleModels.white = model;
+  setPuffleFile(model);
+  applyLateWhiteModel?.(model);
+});
 
 /**
  * Keep the painted sky's own cloud colours and only lift its shadows a little,
@@ -8751,12 +8800,15 @@ for (const name of CHARACTER_FILES) {
 const vividSky = (source) => {
   const image = source?.image;
   if (!image?.width) return source;
+  // The sky art arrives at 4096 wide. Halve it before the pixel pass: the dome
+  // never needs more than 2048, and a 4096 canvas read-back stalls Android WebView.
+  const scale = Math.min(1, 2048 / Math.max(image.width, 1));
   const canvas = document.createElement('canvas');
-  canvas.width = image.width;
-  canvas.height = image.height;
-  const ctx = canvas.getContext('2d');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return source;
-  ctx.drawImage(image, 0, 0);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
   const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const data = frame.data;
   for (let i = 0; i < data.length; i += 4) {
@@ -8778,7 +8830,7 @@ const skyBase = vividSky(skyTex);
 let skyFallbackTex = skyBase;
 // Lucky Galaxy keeps its own painted sky, straight from the art.
 const luckySkyTex = await loadTexture('sky-lucky.webp', gradientFallback);
-const luckySkyBase = luckySkyTex;
+const luckySkyBase = washedTexture(luckySkyTex.image, null, 0.7);
 // Sugarcloud Castle's own sky: a lavender to pink dusk, a wide pastel rainbow,
 // cloud banks, a crocheted sun, a crescent moon and candy stars.
 const paintSugarcloudSky = (ctx, width, height) => {
@@ -8851,7 +8903,7 @@ const paintSugarcloudSky = (ctx, width, height) => {
     ctx.restore();
   }
 };
-const sugarcloudSkyBase = canvasTexture(paintSugarcloudSky, 2048, 1024);
+const sugarcloudSkyBase = lazySkyTexture(paintSugarcloudSky, 2048, 1024);
 
 /** Rainbow smoke in front of a violet night, thick with white star dust. */
 const paintNebulaRainbowSky = (ctx, width, height) => {
@@ -9964,14 +10016,14 @@ const paintPastelSkyRunSky = (ctx, width, height) => {
   }
 };
 
-const lullabySkyBase = canvasTexture(paintLullabySky, 2048, 1024);
-const bubbleGlowSkyBase = canvasTexture(paintBubbleGlowSky, 2048, 1024);
-const starShineSkyBase = canvasTexture(paintStarShineSky, 2048, 1024);
-const glitterMarbleSkyBase = canvasTexture(paintGlitterMarbleSky, 2048, 1024);
-const pastelRaySkyBase = canvasTexture(paintPastelRaySky, 2048, 1024);
-const silkVeilSkyBase = canvasTexture(paintSilkVeilSky, 2048, 1024);
-const starWishSkyBase = canvasTexture(paintStarWishSky, 2048, 1024);
-const rainbowVeilSkyBase = canvasTexture(paintRainbowVeilSky, 2048, 1024);
+const lullabySkyBase = lazySkyTexture(paintLullabySky, 2048, 1024);
+const bubbleGlowSkyBase = lazySkyTexture(paintBubbleGlowSky, 2048, 1024);
+const starShineSkyBase = lazySkyTexture(paintStarShineSky, 2048, 1024);
+const glitterMarbleSkyBase = lazySkyTexture(paintGlitterMarbleSky, 2048, 1024);
+const pastelRaySkyBase = lazySkyTexture(paintPastelRaySky, 2048, 1024);
+const silkVeilSkyBase = lazySkyTexture(paintSilkVeilSky, 2048, 1024);
+const starWishSkyBase = lazySkyTexture(paintStarWishSky, 2048, 1024);
+const rainbowVeilSkyBase = lazySkyTexture(paintRainbowVeilSky, 2048, 1024);
 /* ── four skies from the level plan: cloudway, berry, crochet and grand prix ── */
 const paintPlanSky = (ctx, width, height, look) => {
   const bg = ctx.createLinearGradient(0, 0, 0, height);
@@ -10199,57 +10251,47 @@ const paintCuddleCloudSky = (ctx, width, height) => paintPlanSky(ctx, width, hei
   rainbow: true, sun: true, star: '#fff6c8',
 });
 
-const sorbetSkyBase = canvasTexture(paintSorbetSky, 2048, 1024);
-const pastelCloudwaySkyBase = canvasTexture(paintPastelCloudwaySky, 2048, 1024);
-const berrySwirlSkyBase = canvasTexture(paintBerrySwirlSky, 2048, 1024);
-const crochetCosmosSkyBase = canvasTexture(paintCrochetCosmosSky, 2048, 1024);
-const sugarRushSkyBase = canvasTexture(paintSugarRushSky, 2048, 1024);
-const bubblegumBayouSkyBase = canvasTexture(paintBubblegumBayouSky, 2048, 1024);
-const neonNectarSkyBase = canvasTexture(paintNeonNectarSky, 2048, 1024);
-const opalTundraSkyBase = canvasTexture(paintOpalTundraSky, 2048, 1024);
-const cinnamonSpireSkyBase = canvasTexture(paintCinnamonSpireSky, 2048, 1024);
-const lagoonLaceSkyBase = canvasTexture(paintLagoonLaceSky, 2048, 1024);
-const peachParfaitSkyBase = canvasTexture(paintPeachParfaitSky, 2048, 1024);
-const mintMeridianSkyBase = canvasTexture(paintMintMeridianSky, 2048, 1024);
-const violetVortexSkyBase = canvasTexture(paintVioletVortexSky, 2048, 1024);
-const roseReefSkyBase = canvasTexture(paintRoseReefSky, 2048, 1024);
-const lemonLaneSkyBase = canvasTexture(paintLemonLaneSky, 2048, 1024);
-const frostFernSkyBase = canvasTexture(paintFrostFernSky, 2048, 1024);
-const amberAutumnSkyBase = canvasTexture(paintAmberAutumnSky, 2048, 1024);
-const pearlPierSkyBase = canvasTexture(paintPearlPierSky, 2048, 1024);
-const glitterSwirlSkyBase = canvasTexture(paintGlitterSwirlSky, 2048, 1024);
-const iridescentRibbonSkyBase = canvasTexture(paintIridescentRibbonSky, 2048, 1024);
-const candyMoonSkyBase = canvasTexture(paintCandyMoonSky, 2048, 1024);
-const candyflossNebulaSkyBase = canvasTexture(paintCandyflossNebulaSky, 2048, 1024);
-const starglitterSkyBase = canvasTexture(paintStarglitterSky, 2048, 1024);
-const gummyStarSkyBase = canvasTexture(paintGummyStarSky, 2048, 1024);
-const fruitParadeSkyBase = canvasTexture(paintFruitParadeSky, 2048, 1024);
-const woolCosmosSkyBase = canvasTexture(paintWoolCosmosSky, 2048, 1024);
-const mallowSwirlSkyBase = canvasTexture(paintMallowSwirlSky, 2048, 1024);
-const creamRainbowSkyBase = canvasTexture(paintCreamRainbowSky, 2048, 1024);
-const woolRainbowSkyBase = canvasTexture(paintWoolRainbowSky, 2048, 1024);
-const cuddleCloudSkyBase = canvasTexture(paintCuddleCloudSky, 2048, 1024);
-const toyboxSkyBase = canvasTexture(paintToyboxSky, 2048, 1024);
-const nebulaRainbowSkyBase = canvasTexture(paintNebulaRainbowSky, 2048, 1024);
-const spectrumSkyBase = canvasTexture(paintSpectrumSky, 2048, 1024);
-const opalMoonSkyBase = canvasTexture(paintOpalMoonSky, 2048, 1024);
-const pastelSkyRunSkyBase = canvasTexture(paintPastelSkyRunSky, 2048, 1024);
+const sorbetSkyBase = lazySkyTexture(paintSorbetSky, 2048, 1024);
+const pastelCloudwaySkyBase = lazySkyTexture(paintPastelCloudwaySky, 2048, 1024);
+const berrySwirlSkyBase = lazySkyTexture(paintBerrySwirlSky, 2048, 1024);
+const crochetCosmosSkyBase = lazySkyTexture(paintCrochetCosmosSky, 2048, 1024);
+const sugarRushSkyBase = lazySkyTexture(paintSugarRushSky, 2048, 1024);
+const bubblegumBayouSkyBase = lazySkyTexture(paintBubblegumBayouSky, 2048, 1024);
+const neonNectarSkyBase = lazySkyTexture(paintNeonNectarSky, 2048, 1024);
+const opalTundraSkyBase = lazySkyTexture(paintOpalTundraSky, 2048, 1024);
+const cinnamonSpireSkyBase = lazySkyTexture(paintCinnamonSpireSky, 2048, 1024);
+const lagoonLaceSkyBase = lazySkyTexture(paintLagoonLaceSky, 2048, 1024);
+const peachParfaitSkyBase = lazySkyTexture(paintPeachParfaitSky, 2048, 1024);
+const mintMeridianSkyBase = lazySkyTexture(paintMintMeridianSky, 2048, 1024);
+const violetVortexSkyBase = lazySkyTexture(paintVioletVortexSky, 2048, 1024);
+const roseReefSkyBase = lazySkyTexture(paintRoseReefSky, 2048, 1024);
+const lemonLaneSkyBase = lazySkyTexture(paintLemonLaneSky, 2048, 1024);
+const frostFernSkyBase = lazySkyTexture(paintFrostFernSky, 2048, 1024);
+const amberAutumnSkyBase = lazySkyTexture(paintAmberAutumnSky, 2048, 1024);
+const pearlPierSkyBase = lazySkyTexture(paintPearlPierSky, 2048, 1024);
+const glitterSwirlSkyBase = lazySkyTexture(paintGlitterSwirlSky, 2048, 1024);
+const iridescentRibbonSkyBase = lazySkyTexture(paintIridescentRibbonSky, 2048, 1024);
+const candyMoonSkyBase = lazySkyTexture(paintCandyMoonSky, 2048, 1024);
+const candyflossNebulaSkyBase = lazySkyTexture(paintCandyflossNebulaSky, 2048, 1024);
+const starglitterSkyBase = lazySkyTexture(paintStarglitterSky, 2048, 1024);
+const gummyStarSkyBase = lazySkyTexture(paintGummyStarSky, 2048, 1024);
+const fruitParadeSkyBase = lazySkyTexture(paintFruitParadeSky, 2048, 1024);
+const woolCosmosSkyBase = lazySkyTexture(paintWoolCosmosSky, 2048, 1024);
+const mallowSwirlSkyBase = lazySkyTexture(paintMallowSwirlSky, 2048, 1024);
+const creamRainbowSkyBase = lazySkyTexture(paintCreamRainbowSky, 2048, 1024);
+const woolRainbowSkyBase = lazySkyTexture(paintWoolRainbowSky, 2048, 1024);
+const cuddleCloudSkyBase = lazySkyTexture(paintCuddleCloudSky, 2048, 1024);
+const toyboxSkyBase = lazySkyTexture(paintToyboxSky, 2048, 1024);
+const nebulaRainbowSkyBase = lazySkyTexture(paintNebulaRainbowSky, 2048, 1024);
+const spectrumSkyBase = lazySkyTexture(paintSpectrumSky, 2048, 1024);
+const opalMoonSkyBase = lazySkyTexture(paintOpalMoonSky, 2048, 1024);
+const pastelSkyRunSkyBase = lazySkyTexture(paintPastelSkyRunSky, 2048, 1024, { wash: 0 });
 
 /* ── neon event skies ──────────────────────────────────────────────
    Four painted-once skies that can replace a realm's clouds for a run:
    a blue/orange laser web, a field of neon shards, a web crossed by glowing
    frames, and an iridescent marble pour. The realm skies stay the default. */
-const altSkyTexture = (paint) => {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  paint(ctx, canvas.width, canvas.height);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.RepeatWrapping;
-  return texture;
-};
+const altSkyTexture = (paint) => lazySkyTexture(paint, 1024, 512, { repeat: true });
 
 const neonStroke = (ctx, x1, y1, x2, y2, color, width) => {
   ctx.save();
@@ -10977,7 +11019,6 @@ altSkies.push(
   { id: 'cuddleCloud', fog: '#ffe4f4', sun: '#fff6e0', wash: 0.9, tex: cuddleCloudSkyBase },
   { id: 'pastelSky', fog: '#f3cbe8', sun: '#fff6fd', wash: 0.92, tex: pastelSkyRunSkyBase }
 );
-
 /* ── sky dome ─────────────────────────────────────────────────── */
 const sky = new THREE.Mesh(
   new THREE.SphereGeometry(420, 48, 32),
@@ -11069,7 +11110,6 @@ const skyArt = (() => {
   sky.add(group);
   return group;
 })();
-
 /* ── lights ───────────────────────────────────────────────────── */
 const hemisphere = new THREE.HemisphereLight(0xffffff, 0xa9b0d8, 1.9);
 scene.add(hemisphere);
@@ -11089,7 +11129,6 @@ sun.shadow.bias = -0.0009;
 sun.shadow.normalBias = 0.03;
 scene.add(sun);
 scene.add(sun.target);
-
 /* ── systems ──────────────────────────────────────────────────── */
 const save = new Save();
 const customPuffles = loadCustomPuffles();
@@ -11101,7 +11140,6 @@ if (save.d.customPuffles.length) save.persist();
 save.recordDayPlayed();
 const ui = new UI();
 ui.setSave(save);
-
 const dotTex = softCircleTexture(128, 0.82);
 const world = new World(scene, {
   // The six coat pictures, drawn on a floor copy inside the game.
@@ -11395,52 +11433,56 @@ const REALM_SKY = {
   cuddlecloud: cuddleCloudSkyBase,
 };
 // Every painted realm sky takes the same candy-cloud wash, so the realms stay
-// different pictures but share the pastel rainbow colours. The pastel sky
-// already carries the palette, so it is left as painted.
-{
-  const cache = new Map();
-  // Wash a sky in place. A sky painted on a canvas is recoloured as it is; an
-  // imported picture is redrawn on a canvas first and the copy is used.
-  const washSky = (tex) => {
-    if (!tex || tex === pastelSkyRunSkyBase) return tex;
-    if (cache.has(tex)) return cache.get(tex);
-    const image = tex.image;
-    let out = tex;
-    if (image && typeof image.getContext === 'function') {
-      paintPastelWash(image.getContext('2d'), image.width, image.height, 0.7);
-      tex.needsUpdate = true;
-    } else if (image && image.width && image.height) {
-      out = washedTexture(image, null, 0.7);
-    }
-    cache.set(tex, out);
-    return out;
-  };
-  for (const key of Object.keys(REALM_SKY)) REALM_SKY[key] = washSky(REALM_SKY[key]);
-  // The random event skies take the same wash, so a rolled sky never drops a
-  // dark picture into an otherwise pastel level.
-  for (const entry of altSkies) entry.tex = washSky(entry.tex);
-  // Realms with no painted sky of their own use the shared island sky.
-  skyFallbackTex = washSky(skyBase);
-  if (sky.material.map === skyBase) {
-    sky.material.map = skyFallbackTex;
-    sky.material.needsUpdate = true;
-  }
+// different pictures but share the pastel rainbow colours. The wash now
+// happens when the sky is first painted, not for every sky on boot.
+// Realms with no painted sky of their own use the shared island sky.
+skyFallbackTex = washedTexture(skyBase.image, null, 0.7);
+if (sky.material.map === skyBase) {
+  sky.material.map = skyFallbackTex;
+  sky.material.needsUpdate = true;
 }
 
 // Every sky in the game: the realm skies first, then the random gallery.
-ui.skyGallery = [
-  ...Object.entries(REALM_SKY).map(([id, tex]) => ({
+// A gallery card draws its small picture only when the Skies tab asks for it.
+const skyGalleryArt = (tex) => {
+  const sky = tex?.userData?.sky;
+  let url = null;
+  if (sky) {
+    return () => {
+      if (url === null) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 160;
+        canvas.height = 80;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return (url = '');
+        ctx.save();
+        ctx.scale(canvas.width / sky.width, canvas.height / sky.height);
+        sky.paint(ctx, sky.width, sky.height);
+        if (sky.wash) paintPastelWash(ctx, sky.width, sky.height, sky.wash);
+        ctx.restore();
+        url = canvas.toDataURL('image/jpeg', 0.72);
+      }
+      return url;
+    };
+  }
+  return () => (url ??= tex?.image ? artThumb(tex.image, 160, 80) : '');
+};
+const skyCard = (id, name, realm, tex) => {
+  const art = skyGalleryArt(tex);
+  return {
     id,
-    name: BIOMES.find((b) => b.id === id)?.name || prettyName(id),
-    realm: true,
-    art: artThumb(tex.image, 320, 160),
-  })),
-  ...altSkies.map((s) => ({
-    id: s.id,
-    name: prettyName(s.id),
-    realm: false,
-    art: artThumb(s.tex.image, 320, 160),
-  })),
+    name,
+    realm,
+    get art() {
+      return art();
+    },
+  };
+};
+ui.skyGallery = [
+  ...Object.entries(REALM_SKY).map(([id, tex]) =>
+    skyCard(id, BIOMES.find((b) => b.id === id)?.name || prettyName(id), true, tex)
+  ),
+  ...altSkies.map((s) => skyCard(s.id, prettyName(s.id), false, s.tex)),
 ];
 /** The stage and look the sky must show, for the run as it is now. */
 const runTheme = () => {
@@ -11486,6 +11528,7 @@ const setBiomeTheme = (biome) => {
     ? altSkyLook.tex
     : REALM_SKY[biome.id] || skyFallbackTex;
   if (!activeStage && !pastelLookFor(biome) && sky.material.map !== nextSkyMap) {
+    paintSkyTexture(nextSkyMap);
     sky.material.map = nextSkyMap;
     sky.material.needsUpdate = true;
   }
@@ -11803,6 +11846,11 @@ const game = new Game({
   // The title card shows the Puffle with any selected model skin on it.
   wearer: (id) => skinWearer(id, save),
 });
+applyLateWhiteModel = () => {
+  game.playerModel = whiteModel;
+  game.setSpecies(save.d.selectedSpecies);
+  ui.showTitle(game.titleState());
+};
 // A Candy Rush character GLB arrived after boot: refresh the look if it is worn.
 refreshCandyCharacter = (name) => {
   const current = getSpecies(save.d.selectedSpecies);
@@ -11816,7 +11864,6 @@ refreshCandyCharacter = (name) => {
 applyControlMode(save.d.controlMode || 'drag');
 game.setFollowSpeed(save.d.followSpeed);
 audio.setMusicStyle(save.d.musicStyle || 'rock');
-
 /* ── wiring ───────────────────────────────────────────────────── */
 ui.handlers.play = () => game.start();
 ui.handlers.again = () => game.start();
@@ -12544,6 +12591,7 @@ window.__sprite = {
       return null;
     }
     altSkyLook = look;
+    paintSkyTexture(look.tex);
     sky.material.map = look.tex;
     sky.material.needsUpdate = true;
     hemisphere.color.set(look.sun);

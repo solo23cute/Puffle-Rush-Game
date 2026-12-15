@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
  * Candy Dream level art: a smooth dark road with glowing lane lines and
@@ -304,12 +304,12 @@ D.crystal = [0x8ff4ff, 0xff9ee8, 0xc09bff].map((c) =>
 
 const G = {
   box: new THREE.BoxGeometry(1, 1, 1),
-  cyl: new THREE.CylinderGeometry(1, 1, 1, 20),
-  sph: new THREE.SphereGeometry(1, 18, 14),
-  cone: new THREE.ConeGeometry(1, 1, 20),
-  torus: new THREE.TorusGeometry(1, 0.25, 10, 24),
-  octa: new THREE.OctahedronGeometry(1, 0),
-  cup: new THREE.CylinderGeometry(0.44, 0.3, 1.18, 18),
+  cyl: new THREE.CylinderGeometry(1, 1, 1, 12),
+  sph: new THREE.SphereGeometry(1, 12, 9),
+  cone: new THREE.ConeGeometry(1, 1, 12),
+  torus: new THREE.TorusGeometry(1, 0.25, 8, 18),
+  octa: mergeVertices(new THREE.OctahedronGeometry(1, 0), 1e-4),
+  cup: new THREE.CylinderGeometry(0.44, 0.3, 1.18, 12),
   gable: (() => {
     const shape = new THREE.Shape();
     shape.moveTo(-1, 0);
@@ -318,11 +318,18 @@ const G = {
     shape.closePath();
     const geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false });
     geo.translate(0, 0, -0.5);
-    return geo;
+    // Keep every shared geometry indexed, so one merged piece stays small.
+    return mergeVertices(geo, 1e-4);
   })(),
 };
 
 /* ── merged-geometry builder ──────────────────────────────────── */
+
+const _m4 = new THREE.Matrix4();
+const _v3 = new THREE.Vector3();
+const _q4 = new THREE.Quaternion();
+const _e3 = new THREE.Euler();
+const _s3 = new THREE.Vector3();
 
 class Builder {
   constructor() {
@@ -330,19 +337,20 @@ class Builder {
   }
 
   add(geo, mat, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) {
-    let g = geo.index ? geo.toNonIndexed() : geo.clone();
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(x, y, z),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)),
-      new THREE.Vector3(sx, sy, sz)
-    );
-    g.applyMatrix4(m);
+    // Keep the shared geometry indexed: cloning and merging it is much cheaper.
+    const g = geo.clone();
+    _e3.set(rx, ry, rz);
+    _q4.setFromEuler(_e3);
+    _v3.set(x, y, z);
+    _s3.set(sx, sy, sz);
+    g.applyMatrix4(_m4.compose(_v3, _q4, _s3));
     let bucket = this.buckets.get(mat.uuid);
     if (!bucket) this.buckets.set(mat.uuid, (bucket = { mat, geos: [] }));
     bucket.geos.push(g);
   }
 
-  finish(parent) {
+  finishGroup() {
+    const group = new THREE.Group();
     for (const { mat, geos } of this.buckets.values()) {
       const merged = mergeGeometries(geos, false);
       for (const g of geos) g.dispose();
@@ -350,10 +358,10 @@ class Builder {
       const mesh = new THREE.Mesh(merged, mat);
       mesh.receiveShadow = true;
       mesh.userData.dream = true;
-      parent.add(mesh);
-      parent.userData.townGeos?.push(merged);
+      group.add(mesh);
     }
     this.buckets.clear();
+    return group;
   }
 }
 
@@ -590,7 +598,7 @@ function propSprinkleTree(b, x, y, z, s) {
   P(G.cone, D.cream, 0, 2.55, 0, 1.28, 2.9, 1.28);
   P(G.sph, D.cream, 0, 4.0, 0, 0.52, 0.5, 0.52);
   P(G.torus, D.frosting, 0, 1.14, 0, 1.1, 1.1, 0.6, Math.PI / 2);
-  for (let i = 0; i < 22; i += 1) {
+  for (let i = 0; i < 10; i += 1) {
     const a = rand(0, Math.PI * 2);
     const t = rand(0.08, 0.8);
     const rad = 1.24 * (1 - t * 0.92);
@@ -615,8 +623,6 @@ function propCottonTree(b, x, y, z, s, wafer = false) {
     [0.15, 6.0, 0.1, 1.65],
     [-0.95, 5.7, 0.45, 1.3],
     [1.0, 5.5, -0.4, 1.3],
-    [0, 4.25, 0.85, 1.45],
-    [0.1, 5.2, -0.95, 1.45],
   ];
   const mats = [D.cottonA, D.cottonB, D.cottonC];
   puffs.forEach(([px, py, pz, r], i) => {
@@ -736,13 +742,13 @@ function propWaffleMountain(b, x, y, z, s, iceMat = D.frostingLight) {
   P(G.sph, D.frostingLight, 0.6, 12.3, 0.2, 2.3, 1.85, 2.3);
   P(G.sph, D.frostingDeep, -0.5, 13.5, 0, 1.55, 1.3, 1.55);
   // Icing drips on the bottom scoop.
-  for (let i = 0; i < 10; i += 1) {
-    const a = (i / 10) * Math.PI * 2;
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2;
     const r = 2.7;
     P(G.sph, iceMat, Math.cos(a) * r, 9.75 - (i % 3) * 0.25, Math.sin(a) * r * 0.5, 0.45, 0.65, 0.45);
   }
   // Colourful sprinkles.
-  for (let i = 0; i < 26; i += 1) {
+  for (let i = 0; i < 10; i += 1) {
     const a = rand(0, Math.PI * 2);
     const el = rand(0.15, 1.25);
     P(G.box, pick(D.sprinkle), Math.cos(a) * Math.cos(el) * 2.4, 12.1 + Math.sin(el) * 1.9, 0.8 + Math.sin(a) * Math.cos(el) * 1.6, 0.14, 0.14, 0.42, rand(-1, 1), rand(0, 3), rand(-1, 1));
@@ -790,7 +796,7 @@ function addPlatform(b, side, z0, len) {
     }
   }
   // Piped icing bumps and hanging drips along the road face.
-  for (let z = z0 + 0.5; z < z0 + len - 0.4; z += rand(0.8, 1.3)) {
+  for (let z = z0 + 0.5; z < z0 + len - 0.4; z += rand(1.4, 2.1)) {
     b.add(G.sph, D.frostingLight, side * (inner + 0.34), topY + 0.1, z, 0.12, 0.1, 0.19);
     if (Math.random() < 0.75) {
       const dlen = rand(0.22, 0.58);
@@ -893,16 +899,19 @@ function addHill(b, x, z, s) {
  * Dress one straight piece with pink frosting platforms, sweets, cotton-candy
  * trees and icing hills. Everything merges into a few meshes.
  */
-export function decorateDreamPiece(scenery, pieceLen, pieceIndex = 0, style = 'candy') {
+const TEMPLATE_LEN = 36;
+const dreamTemplates = new Map();
+
+function buildTemplate(pieceIndex, style) {
   applyDreamStyle(style);
   const b = new Builder();
   const ROAD = DREAM_ROAD_HALF;
   let theme = (pieceIndex * 2) % (dreamStyle === 'cloud' ? CLOUD_THEMES.length : THEMES.length);
   for (const side of [-1, 1]) {
-    let z = -pieceLen / 2 + 0.6;
-    while (z < pieceLen / 2 - 6.5) {
+    let z = -TEMPLATE_LEN / 2 + 0.6;
+    while (z < TEMPLATE_LEN / 2 - 6.5) {
       let blockLen = rand(12.5, 16.5);
-      if (z + blockLen > pieceLen / 2 - 2.5) blockLen = pieceLen / 2 - 0.8 - z;
+      if (z + blockLen > TEMPLATE_LEN / 2 - 2.5) blockLen = TEMPLATE_LEN / 2 - 0.8 - z;
       if (blockLen < 7.5) break;
       addPlatform(b, side, z, blockLen);
       addPlatformProps(b, side, z, blockLen, theme);
@@ -910,48 +919,48 @@ export function decorateDreamPiece(scenery, pieceLen, pieceIndex = 0, style = 'c
       z += blockLen + 1.5;
     }
     // Cotton-candy trees stand in a row behind the platforms.
-    for (let tz = -pieceLen / 2 + rand(2, 6); tz < pieceLen / 2; tz += rand(6.6, 9.4)) {
+    for (let tz = -TEMPLATE_LEN / 2 + rand(2, 6); tz < TEMPLATE_LEN / 2; tz += rand(9, 13)) {
       const tx = side * (ROAD + 7.6 + rand(0.4, 3.4));
       if (Math.random() < 0.7) propCottonTree(b, tx, 0.4, tz, rand(0.86, 1.3), false);
       else propCottonTree(b, tx, 0.4, tz, rand(0.86, 1.22), true);
     }
     // Soft icing hills further back. They stay low, so the candy mountains
     // and cloud castles in front of them are never hidden.
-    for (let hz = -pieceLen / 2 + rand(4, 20); hz < pieceLen / 2 + 12; hz += rand(24, 34)) {
+    for (let hz = -TEMPLATE_LEN / 2 + rand(4, 20); hz < TEMPLATE_LEN / 2 + 12; hz += rand(24, 34)) {
       const hx = side * (ROAD + 22 + Math.random() * 12);
       addHill(b, hx, hz, rand(0.7, 1.15));
     }
     if (dreamStyle === 'candy') {
       // Giant waffle-cone mountains with ice-cream scoops: the landmark of the
       // candy land, close enough to read above the candy houses.
-      for (let mz = -pieceLen / 2 + rand(4, 12); mz < pieceLen / 2 + 8; mz += rand(15, 21)) {
+      for (let mz = -TEMPLATE_LEN / 2 + rand(4, 12); mz < TEMPLATE_LEN / 2 + 8; mz += rand(24, 32)) {
         const mx = side * (ROAD + 11.5 + rand(0, 4.5));
         const ice = pick([D.frostingLight, D.marshmallow, D.frosting, D.choco]);
         propWaffleMountain(b, mx, 0, mz, rand(0.8, 1.15), ice);
       }
       // Big swirl lollipops in the mid ground make the roadside read as candy.
-      for (let lz = -pieceLen / 2 + rand(2, 9); lz < pieceLen / 2; lz += rand(11, 17)) {
+      for (let lz = -TEMPLATE_LEN / 2 + rand(2, 9); lz < TEMPLATE_LEN / 2; lz += rand(16, 24)) {
         const lx = side * (ROAD + 10.2 + rand(0, 2.6));
         propLollipop(b, lx, 0.4, lz, rand(1.25, 1.9));
       }
       // Soft cloud puffs behind the platforms, like the reference sky line.
-      for (let cz = -pieceLen / 2 + rand(2, 10); cz < pieceLen / 2; cz += rand(14, 21)) {
+      for (let cz = -TEMPLATE_LEN / 2 + rand(2, 10); cz < TEMPLATE_LEN / 2; cz += rand(22, 32)) {
         propCloudPuff(b, side * (ROAD + 19 + rand(0, 7)), 6.5 + rand(0, 4), cz, rand(1.8, 2.8), Math.random() < 0.5 ? D.cloudWhite : D.cloudPink);
       }
     } else {
       // Cloud style: big cloud boats with castles and giant fruit behind.
-      for (let cz = -pieceLen / 2 + rand(4, 12); cz < pieceLen / 2 + 8; cz += rand(22, 30)) {
+      for (let cz = -TEMPLATE_LEN / 2 + rand(4, 12); cz < TEMPLATE_LEN / 2 + 8; cz += rand(22, 30)) {
         const cx = side * (ROAD + 13 + rand(0, 7));
         propCloudPuff(b, cx - side * 4, 1.0, cz + 3, rand(2.2, 3.4), D.cloudPink);
         propCloudPuff(b, cx + side * 2.5, 0.8, cz - 4, rand(1.8, 2.6), D.cloudWhite);
         propCloudCastle(b, cx, 0.6, cz, rand(1.15, 1.6));
       }
-      for (let fz = -pieceLen / 2 + rand(3, 10); fz < pieceLen / 2; fz += rand(13, 19)) {
+      for (let fz = -TEMPLATE_LEN / 2 + rand(3, 10); fz < TEMPLATE_LEN / 2; fz += rand(13, 19)) {
         propCitrus(b, side * (ROAD + 9.8 + rand(0, 2.2)), 1.6 + rand(-0.2, 0.3), fz, rand(1.5, 2.1));
         propLollipop(b, side * (ROAD + 11 + rand(0, 2.5)), 0.2, fz + 5, rand(1.2, 1.8));
       }
       // Cloud banks rolling along the far edge of the platform.
-      for (let cz = -pieceLen / 2 + rand(2, 8); cz < pieceLen / 2; cz += rand(9, 13)) {
+      for (let cz = -TEMPLATE_LEN / 2 + rand(2, 8); cz < TEMPLATE_LEN / 2; cz += rand(9, 13)) {
         propCloudPuff(b, side * (ROAD + 12.5 + rand(0, 3)), 3.2 + rand(0, 1.6), cz, rand(1.8, 2.8), Math.random() < 0.5 ? D.cloudWhite : D.cloudPink);
       }
     }
@@ -959,15 +968,35 @@ export function decorateDreamPiece(scenery, pieceLen, pieceIndex = 0, style = 'c
   // A big marshmallow or citrus slice peeks over the platform edges now and then.
   for (const side of [-1, 1]) {
     if (Math.random() < 0.6) {
-      const mz = rand(-pieceLen / 2 + 4, pieceLen / 2 - 4);
+      const mz = rand(-TEMPLATE_LEN / 2 + 4, TEMPLATE_LEN / 2 - 4);
       propMarshmallow(b, side * (ROAD + 2.2 + rand(0, 2)), 1.08, mz, rand(1.0, 1.5));
     }
     if (dreamStyle === 'cloud' && Math.random() < 0.7) {
-      const cz = rand(-pieceLen / 2 + 4, pieceLen / 2 - 4);
+      const cz = rand(-TEMPLATE_LEN / 2 + 4, TEMPLATE_LEN / 2 - 4);
       propCloudPuff(b, side * (ROAD + 8.2), 2.4, cz, rand(1.1, 1.7), D.cloudWhite);
     }
   }
-  b.finish(scenery);
+  return b.finishGroup();
+}
+
+/**
+ * Dress one straight piece with pink frosting platforms, sweets, cotton-candy
+ * trees and icing hills. Three layouts per art style are built once and cloned,
+ * so every new piece is ready in an instant.
+ */
+export function decorateDreamPiece(scenery, pieceLen, pieceIndex = 0, style = 'candy') {
+  applyDreamStyle(style);
+  const key = `${style}:${pieceIndex % 3}`;
+  let template = dreamTemplates.get(key);
+  if (!template) {
+    template = buildTemplate(pieceIndex, style);
+    dreamTemplates.set(key, template);
+  }
+  const copy = template.clone(true);
+  copy.scale.z = pieceLen / TEMPLATE_LEN;
+  copy.userData = {};
+  scenery.userData.townGeos = [];
+  scenery.add(copy);
 }
 
 /* ── day skies: bright candy land and pastel cloud kingdom ───── */

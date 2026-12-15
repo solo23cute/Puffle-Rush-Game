@@ -575,8 +575,7 @@ export class Game {
     this.padRide = null;
     this.rescueCd = 0;
     this.finished = false;
-    // An intro sweep at the start too, so a fresh level shows its realm.
-    this.introSweep = 1.8;
+    // No camera sweep on entry: the run starts at once.
     this.disposeGhost();
     this.ghostBanished = false;
     this.ghostWarned = false;
@@ -804,31 +803,19 @@ export class Game {
     this.audio.init();
     this.audio.resume();
     this.resetRun();
-    // Build the slide tube while nothing is drawn, so a ride never stalls on
-    // its first frame to compile the tube.
-    this.primeSlideTube();
     this.audio.playBiomeMusic(BIOMES[this.biome], 0);
-    const styles = LAUNCH_STYLES[BIOMES[this.biome].id] || ['paddle', 'slingshot'];
-    const launchRoll = Math.random();
-    // Any level can throw you in any way at all: the realm's own rigs are just
-    // weighted higher, and board / donut are the rarer specials.
-    const EVERY_STYLE = ['paddle', 'slingshot', 'cannon', 'geyser', 'cannonball', 'rocket', 'boomerang'];
-    const pool = [...styles, ...styles, ...EVERY_STYLE];
-    this.launchStyle = launchRoll < 0.1
-      ? 'board'
-      : launchRoll < 0.2
-        ? 'donut'
-        : pool[Math.floor(Math.random() * pool.length)];
-    // The Lucky Galaxy always sends you in through the lucky horseshoe.
-    if (BIOMES[this.biome].id === 'luckygalaxy') this.launchStyle = 'horseshoe';
-    this.launchT = 0;
+    // Straight into the run: no launch intro or loading wait on entry.
+    this.launchStyle = '';
+    this.launchT = 1;
     this.launchBlast = false;
     this.launchBurst = false;
     this.launchBounce = 0;
-    this.buildLaunchProp(this.launchStyle);
-    this.world.addLaunchRig(this.launchStyle, this.launchStyle === 'donut' ? RUN_START_S : RUN_START_S - 3);
-    this.player.grounded = false;
-    this.state = 'launching';
+    this.clearLaunchProp();
+    this.world.clearLaunchRig();
+    this.player.y = this.world.groundHeight(this.player.s);
+    this.player.grounded = true;
+    this.syncPlayer();
+    this.state = 'playing';
     this.ui.hideTitle();
     this.ui.hideOver();
     this.ui.hidePause();
@@ -838,17 +825,7 @@ export class Game {
     this.slideQueued = false;
     this.move.state = 'run';
     this.move.t = 0;
-    // Entering a run names the one level you are on; the launch style already
-    // reads as big text on screen, so the toast carries the level instead.
     this.ui.toast(`LEVEL ${this.stageNo} · ${BIOMES[this.biome].name.toUpperCase()}`, 'good');
-    const launchRate = this.launchStyle === 'cannon' || this.launchStyle === 'cannonball'
-      ? 0.65
-      : this.launchStyle === 'donut'
-        ? 1.05
-        : this.launchStyle === 'rocket'
-          ? 1.6
-          : 1.35;
-    this.audio.play('jump', { rate: launchRate, gain: 0.9 });
     this.snapCamera();
   }
 
@@ -4785,15 +4762,13 @@ export class Game {
     this.stageNo = (this.stageNo || 1) + 1;
     this.save.noteEntry(this.stageNo, this.save.d.selectedSpecies);
     this.world.setBiome(index);
-    // Sweep the camera round the new realm so you actually see where you are.
-    this.introSweep = 1.8;
-    // A new level, a new cap to carry through it.
+    // A new level, a new cap to carry through it. No banner, camera sweep or
+    // pad ride on entry, so the next level is playable at once.
     this.applyRealmCap(index, { announce: true });
     this.applyRealmPuffle();
     this.onBiome?.(BIOMES[index], true);
     this.save.visitRealm(index);
     this.audio.playBiomeMusic(BIOMES[index], 0);
-    this.ui.realmShift?.(index + 1, BIOMES[index], 'enter');
     this.ui.toast(
       badge
         ? `LEVEL ${index + 1} · BADGE COLLECTED · ${this.save.badgeCount()}/${BIOMES.length}`
@@ -4807,8 +4782,6 @@ export class Game {
       life: 1.05,
       gravity: -1.4,
     });
-    // Half the portals drop you onto a bouncy pad ride through the new level.
-    if (Math.random() < 0.5) this.startPadRide();
   }
 
   announceMissions(list) {
