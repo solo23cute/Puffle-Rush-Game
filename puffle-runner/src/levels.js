@@ -1,7 +1,8 @@
 /**
  * The written course for the four plan realms.
  * Each row is [metres from the start, lane 0..2, item code].
- * h = hurdle, f = fruit slice, b = bounce pad, g = gem.
+ * h = hurdle, f = fruit slice, b = bounce pad, g = gem,
+ * d = donut arch, p = peppermint disc.
  */
 const course = (rows) => rows.map(([s, lane, type]) => ({ s, lane, type })).sort((a, b) => a.s - b.s);
 
@@ -18,9 +19,9 @@ export const PLAN_COURSES = {
   ]),
   berryswirl: course([
     [24, 0, 'h'], [24, 2, 'g'], [38, 1, 'b'], [52, 2, 'f'], [66, 0, 'f'],
-    [66, 1, 'g'], [82, 1, 'h'], [98, 2, 'b'], [115, 0, 'h'], [115, 1, 'h'],
-    [132, 2, 'g'], [136, 2, 'g'], [155, 1, 'f'], [175, 0, 'b'], [195, 2, 'h'],
-    [215, 1, 'f'], [240, 0, 'h'], [240, 2, 'f'], [265, 1, 'b'], [290, 0, 'g'],
+    [66, 1, 'g'], [82, 1, 'h'], [98, 2, 'b'], [115, 0, 'd'], [115, 1, 'h'],
+    [132, 2, 'g'], [136, 2, 'g'], [155, 1, 'p'], [175, 0, 'b'], [195, 2, 'h'],
+    [215, 1, 'f'], [240, 0, 'd'], [240, 2, 'f'], [265, 1, 'b'], [290, 0, 'g'],
   ]),
   starlightcrochet: course([
     [25, 1, 'b'], [40, 0, 'h'], [40, 2, 'h'], [58, 1, 'g'], [62, 1, 'g'],
@@ -30,19 +31,19 @@ export const PLAN_COURSES = {
   ]),
   sugarrush: course([
     [22, 0, 'h'], [22, 1, 'b'], [38, 2, 'f'], [52, 0, 'f'], [52, 2, 'h'],
-    [68, 1, 'g'], [72, 1, 'g'], [88, 2, 'b'], [106, 0, 'h'], [106, 1, 'f'],
+    [68, 1, 'g'], [72, 1, 'g'], [88, 2, 'b'], [106, 0, 'd'], [106, 1, 'p'],
     [125, 2, 'h'], [145, 0, 'b'], [165, 1, 'f'], [165, 2, 'f'], [188, 0, 'g'],
-    [210, 1, 'h'], [235, 2, 'b'], [260, 0, 'f'], [260, 1, 'h'], [290, 2, 'g'],
+    [210, 1, 'h'], [235, 2, 'b'], [260, 0, 'p'], [260, 1, 'd'], [290, 2, 'g'],
     [320, 1, 'b'], [350, 0, 'h'], [350, 2, 'f'], [385, 1, 'g'], [410, 1, 'b'],
   ]),
   // The four newest realms follow written courses too.
   bubblegumbayou: course([
     [24, 1, 'b'], [30, 0, 'g'], [34, 0, 'g'], [44, 2, 'h'], [58, 1, 'b'],
     [72, 0, 'f'], [78, 2, 'g'], [82, 2, 'g'], [96, 1, 'b'], [112, 2, 'f'],
-    [126, 0, 'h'], [140, 1, 'g'], [144, 1, 'g'], [160, 1, 'b'], [176, 0, 'f'],
-    [176, 2, 'h'], [196, 1, 'g'], [212, 2, 'f'], [232, 0, 'b'], [250, 1, 'h'],
+    [126, 0, 'h'], [140, 1, 'g'], [144, 1, 'g'], [160, 1, 'b'], [176, 0, 'p'],
+    [176, 2, 'd'], [196, 1, 'g'], [212, 2, 'f'], [232, 0, 'b'], [250, 1, 'h'],
     [270, 2, 'g'], [290, 1, 'b'], [320, 0, 'f'], [320, 2, 'h'], [350, 1, 'g'],
-    [380, 2, 'b'], [410, 0, 'h'], [440, 1, 'f'],
+    [380, 2, 'b'], [410, 0, 'd'], [440, 1, 'p'],
   ]),
   neonnectar: course([
     [22, 0, 'h'], [22, 2, 'g'], [36, 1, 'b'], [50, 2, 'f'], [64, 0, 'h'],
@@ -62,12 +63,12 @@ export const PLAN_COURSES = {
   ]),
   cinnamonspire: course([
     [22, 0, 'h'], [22, 1, 'b'], [36, 2, 'f'], [50, 0, 'f'], [50, 2, 'h'],
-    [66, 1, 'g'], [70, 1, 'g'], [86, 2, 'b'], [104, 0, 'h'], [104, 1, 'f'],
+    [66, 1, 'g'], [70, 1, 'g'], [86, 2, 'b'], [104, 0, 'd'], [104, 1, 'p'],
     [122, 2, 'h'], [142, 0, 'b'], [162, 1, 'f'], [162, 2, 'f'], [184, 0, 'g'],
-    [206, 1, 'h'], [230, 2, 'b'], [254, 0, 'f'], [254, 1, 'h'], [280, 2, 'g'],
+    [206, 1, 'h'], [230, 2, 'b'], [254, 0, 'p'], [254, 1, 'd'], [280, 2, 'g'],
     [306, 1, 'b'], [334, 0, 'h'], [334, 2, 'f'], [362, 1, 'g'], [390, 1, 'b'],
-    [420, 0, 'h'], [450, 2, 'f'], [480, 1, 'g'], [510, 0, 'b'], [540, 2, 'h'],
-    [570, 1, 'f'], [600, 0, 'g'], [630, 2, 'b'], [660, 1, 'h'], [690, 0, 'f'],
+    [420, 0, 'h'], [450, 2, 'f'], [480, 1, 'g'], [510, 0, 'b'], [540, 2, 'd'],
+    [570, 1, 'p'], [600, 0, 'g'], [630, 2, 'b'], [660, 1, 'h'], [690, 0, 'f'],
   ]),
   lagoonlace: course([
     [24, 1, 'b'], [34, 0, 'g'], [38, 0, 'g'], [50, 2, 'h'], [64, 1, 'b'],
@@ -163,18 +164,18 @@ export const PLAN_COURSES = {
   ]),
   candymoon: course([
     [25, 1, 'b'], [42, 0, 'h'], [42, 2, 'h'], [60, 1, 'g'], [64, 1, 'g'],
-    [82, 2, 'f'], [102, 0, 'b'], [124, 1, 'h'], [124, 2, 'f'], [146, 0, 'g'],
-    [168, 1, 'b'], [192, 0, 'f'], [216, 2, 'h'], [240, 1, 'f'], [240, 2, 'f'],
-    [266, 0, 'b'], [292, 1, 'h'], [320, 2, 'g'], [350, 0, 'f'], [380, 1, 'b'],
-    [412, 2, 'h'], [446, 0, 'g'], [480, 1, 'f'], [516, 2, 'b'], [552, 0, 'h'],
+    [82, 2, 'f'], [102, 0, 'b'], [124, 1, 'd'], [124, 2, 'f'], [146, 0, 'g'],
+    [168, 1, 'b'], [192, 0, 'p'], [216, 2, 'h'], [240, 1, 'f'], [240, 2, 'f'],
+    [266, 0, 'b'], [292, 1, 'h'], [320, 2, 'g'], [350, 0, 'p'], [380, 1, 'b'],
+    [412, 2, 'd'], [446, 0, 'g'], [480, 1, 'f'], [516, 2, 'b'], [552, 0, 'h'],
   ]),
   candyfloss: course([
     [22, 0, 'h'], [22, 1, 'b'], [40, 2, 'f'], [58, 0, 'f'], [58, 2, 'h'],
-    [78, 1, 'g'], [82, 1, 'g'], [102, 2, 'b'], [124, 0, 'h'], [124, 1, 'f'],
+    [78, 1, 'g'], [82, 1, 'g'], [102, 2, 'b'], [124, 0, 'd'], [124, 1, 'p'],
     [146, 2, 'h'], [170, 0, 'b'], [194, 1, 'f'], [194, 2, 'f'], [220, 0, 'g'],
-    [246, 1, 'h'], [274, 2, 'b'], [302, 0, 'f'], [302, 1, 'h'], [332, 2, 'g'],
+    [246, 1, 'h'], [274, 2, 'b'], [302, 0, 'p'], [302, 1, 'd'], [332, 2, 'g'],
     [362, 1, 'b'], [394, 0, 'h'], [394, 2, 'f'], [426, 1, 'g'], [458, 1, 'b'],
-    [492, 0, 'h'], [526, 2, 'f'], [560, 1, 'g'], [596, 0, 'b'], [630, 2, 'h'],
+    [492, 0, 'h'], [526, 2, 'f'], [560, 1, 'g'], [596, 0, 'b'], [630, 2, 'd'],
   ]),
   // The four newest picture levels: sparkle galaxy, gummy stars, candy fruit
   // garden and woolly cosmos.
@@ -241,14 +242,14 @@ export const PLAN_COURSES = {
   ]),
 };
 export const PLAN_META = {
-  pastelcloudway: { speed: 18, length: 442, props: ['castle', 'cloud', 'lollipop', 'moon', 'sun'] },
-  berryswirl: { speed: 22, length: 544, props: ['castle', 'cloud', 'lollipop'] },
+  pastelcloudway: { speed: 18, length: 442, props: ['castle', 'cloud', 'lollipop', 'moon', 'sun', 'cottage', 'cottonTree', 'iceCone'] },
+  berryswirl: { speed: 22, length: 544, props: ['castle', 'cloud', 'lollipop', 'cottage', 'cottonTree', 'iceCone'] },
   starlightcrochet: { speed: 25, length: 646, props: ['moon', 'sun', 'cloud'] },
-  sugarrush: { speed: 29, length: 748, props: ['castle', 'cloud', 'lollipop', 'sun'] },
-  bubblegumbayou: { speed: 20, length: 480, props: ['cloud', 'lollipop', 'castle'] },
+  sugarrush: { speed: 29, length: 748, props: ['castle', 'cloud', 'lollipop', 'sun', 'cottage', 'cottonTree', 'iceCone'] },
+  bubblegumbayou: { speed: 20, length: 480, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
   neonnectar: { speed: 23, length: 560, props: ['moon', 'sun', 'cloud'] },
   opaltundra: { speed: 26, length: 650, props: ['moon', 'cloud', 'sun'] },
-  cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud'] },
+  cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud', 'cottage', 'cottonTree', 'iceCone'] },
   lagoonlace: { speed: 21, length: 500, props: ['cloud', 'moon', 'lollipop', 'castle'] },
   peachparfait: { speed: 24, length: 590, props: ['sun', 'cloud', 'castle'] },
   mintmeridian: { speed: 27, length: 680, props: ['sun', 'moon', 'cloud', 'lollipop'] },
@@ -280,6 +281,9 @@ export const PLAN_OBSTACLES = {
   h: 'caneHurdle',
   c: 'caneBar',
   f: 'citrusWheel',
+  // Candy-realm obstacles: a glazed donut arch and a peppermint disc.
+  d: 'donutArch',
+  p: 'peppermint',
   b: 'bounceRainbowPad',
   g: 'gem',
 };

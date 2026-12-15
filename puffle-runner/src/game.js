@@ -4234,8 +4234,13 @@ export class Game {
   }
 
   applyPower(kind, pk) {
-    const def = POWERUPS[kind];
+    let def = POWERUPS[kind];
     if (!def) return;
+    // Candy Rush power-ups reuse an existing effect; the alias says which one.
+    if (def.alias && POWERUPS[def.alias]) {
+      kind = def.alias;
+      def = POWERUPS[kind];
+    }
     const at = pk.mesh.position;
     this.particles.burst(at.x, at.y, at.z, 22, {
       colors: [def.color, 0xffffff],

@@ -1150,6 +1150,20 @@ export const POWERUPS = {
   goldRush: { name: 'Gold Rush', color: '#ffe27a', icon: '×5', duration: 10 },
   bulldoze: { name: 'Bulldoze', color: '#ff9f4a', icon: '⇉', duration: 7 },
   ghostBane: { name: 'Ghost Bane', color: '#c6a8ff', icon: '👻', duration: 0 },
+  candyMagnet: { name: 'Candy Magnet', color: '#ff3e8e', icon: '🧲', duration: 9.5, alias: 'magnet' },
+  bubblegumShield: { name: 'Bubblegum Shield', color: '#ff7ae0', icon: '🫧', duration: 14, alias: 'shield' },
+  sugarFever: { name: '2x Sugar Fever', color: '#ffd84d', icon: '2×', duration: 10, alias: 'doubleRewards' },
+  gummyBounce: { name: 'Gummy Bounce', color: '#6ef5a8', icon: '⇧', duration: 10, alias: 'spring' },
+  sugarRush: { name: 'Sugar Rush', color: '#ff4d9e', icon: '»', duration: 6.5, alias: 'boost' },
+  candyRain: { name: 'Candy Rain', color: '#b366ff', icon: '🍬', duration: 7, alias: 'coinStorm' },
+  mintChill: { name: 'Mint Chill', color: '#6be8ff', icon: '❄', duration: 8, alias: 'freeze' },
+  jawbreakerCrush: { name: 'Jawbreaker Crush', color: '#3d7bff', icon: '●', duration: 7.5, alias: 'bulldoze' },
+  caramelGlide: { name: 'Caramel Glide', color: '#ffb347', icon: '☁', duration: 8, alias: 'glide' },
+  tripleSprinkle: { name: '3x Sprinkle Fever', color: '#ff6fd8', icon: '×3', duration: 8, alias: 'tripleXp' },
+  caneComboLock: { name: 'Cane Combo Lock', color: '#ff4d6d', icon: '⚓', duration: 9, alias: 'luckyStar' },
+  taffyTurbo: { name: 'Taffy Turbo', color: '#ff9a3c', icon: '⚡', duration: 6, alias: 'dash' },
+  candyComet: { name: 'Candy Comet', color: '#7af0ff', icon: '☄', duration: 5, alias: 'rocket' },
+  sugarWings: { name: 'Sugar Wings', color: '#b8f0ff', icon: '✈', duration: 4, alias: 'glide' },
 };
 
 /* ── collectibles / currencies ────────────────────────────────── */
@@ -1194,6 +1208,8 @@ export const SPRINKLEPUFF = special(
   'The first Sprite Puffle. Cotton candy fur, a rainbow frosting tuft and sprinkle-covered cheeks.',
   { price: 0, currency: 'coins', rainbow: true, magnetised: true, skill: 'Rainbow Bounce', accessory: 'prime', starter: true }
 );
+
+import { CANDY_WORLDS } from './candyWorlds.js';
 
 export const SPECIALS = [
   SPRINKLEPUFF,
@@ -2245,6 +2261,25 @@ for (let i = 0; i < specialsNeeded; i += 1) {
     blurb,
   ));
 }
+
+// The 26 Candy Rush worlds, added as realms after the existing ones so every
+// saved realm index stays the same. Each world keeps its own colours.
+const candyRealm = (w) => {
+  const sprinkles = w.sprinkles.length ? w.sprinkles : [w.rail];
+  const pick = (i) => sprinkles[i % sprinkles.length];
+  return realm(
+    `cr-${w.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    w.name,
+    'Candy Rush World',
+    {
+      grass: w.grass, grassAlt: pick(1), dirt: w.sponge, rock: w.rail, rockDark: w.hurdle,
+      leaf: pick(2), leafDark: w.hurdle, blossom: pick(0), crystal: pick(3), sky: w.sky, fog: w.fog,
+    },
+    ['Candy Rain', 'Sprinkle Squall'],
+    `The ${w.name} world from Candy Rush.`,
+  );
+};
+for (const w of CANDY_WORLDS) BIOMES.push(candyRealm(w));
 
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [

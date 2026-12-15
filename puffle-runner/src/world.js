@@ -179,6 +179,10 @@ const addCandyGlow = (group, tex, color, sx = 2.8, sy = 2.2, y = 1.0, opacity = 
 };
 const smileGeo = new THREE.TorusGeometry(0.13, 0.03, 8, 16, Math.PI);
 const caneHookGeo = new THREE.TorusGeometry(0.24, 0.1, 8, 16, Math.PI);
+// Donut arch: a half ring of dough that stands across the lane.
+const donutArchGeo = new THREE.TorusGeometry(1, 0.42, 14, 36, Math.PI);
+// Peppermint disc: a striped wheel standing on its edge, like a rolling mint.
+const peppermintGeo = new THREE.CylinderGeometry(1, 1, 0.12, 40);
 const eggMarkGeo = new THREE.OctahedronGeometry(0.14, 0);
 const lampGeo = new THREE.SphereGeometry(0.2, 10, 8);
 const foliageGeo = new THREE.SphereGeometry(1, 14, 12);
@@ -904,11 +908,11 @@ const POWER_COLORS = {
 };
 
 const BIOME_POWERUPS = {
-  candy: ['candyBurst', 'magnet', 'shield', 'spring'],
-  donut: ['candyBurst', 'boost', 'magnet', 'spring'],
+  candy: ['candyBurst', 'candyMagnet', 'bubblegumShield', 'gummyBounce', 'sugarFever'],
+  donut: ['candyBurst', 'sugarRush', 'candyMagnet', 'mintChill'],
   chocolate: ['candyBurst', 'shield', 'boost', 'megaCoin'],
-  lollipop: ['candyBurst', 'rainbowDash', 'pollenBurst', 'dash'],
-  gummy: ['candyBurst', 'spring', 'shield', 'tidalFloat'],
+  lollipop: ['candyBurst', 'rainbowDash', 'taffyTurbo', 'tripleSprinkle'],
+  gummy: ['candyBurst', 'gummyBounce', 'bubblegumShield', 'candyComet'],
   caneforest: ['candyBurst', 'magnet', 'shield', 'spring'],
   chocolatelava: ['dash', 'rocket', 'candyBurst', 'pogo'],
   luckygalaxy: ['glide', 'jetpack', 'luckyStar', 'zipline', 'tripleXp'],
@@ -8779,6 +8783,49 @@ export class World {
       plinth.scale.set(Math.min(width, 1.95) + 0.15, 0.2, 1);
       plinth.position.y = 0.1;
       g.add(plinth);
+    } else if (kind === 'donutArch') {
+      // A glazed donut arch across the lane: hop over it or change lane.
+      height = 1.25;
+      const half = Math.min(width, 2.6) / 2;
+      const arch = new THREE.Mesh(donutArchGeo, M.caramel);
+      arch.scale.set(half, half, 0.9);
+      arch.position.set(0, 0, 0);
+      arch.castShadow = true;
+      g.add(arch);
+      // Pink icing along the top of the ring, with sprinkles.
+      const icing = new THREE.Mesh(donutArchGeo, M.candy);
+      icing.scale.set(half * 0.98, half * 0.98, 1.02);
+      icing.position.set(0, 0, 0.05);
+      g.add(icing);
+      for (let i = 0; i < 9; i += 1) {
+        const a = (i / 8) * Math.PI;
+        const sprinkle = new THREE.Mesh(boxGeo, [M.gumball, M.candyCream, M.crystal][i % 3]);
+        sprinkle.scale.set(0.12, 0.05, 0.05);
+        sprinkle.position.set(Math.cos(a) * half * 0.98, Math.sin(a) * half * 0.98, 0.42);
+        sprinkle.rotation.z = a + Math.PI / 2;
+        g.add(sprinkle);
+      }
+      addDeckShadow(g, width * 0.7, 0.5);
+    } else if (kind === 'peppermint') {
+      // A peppermint disc on its edge: jump it or change lane.
+      height = 1.85;
+      const disc = new THREE.Mesh(peppermintGeo, M.candyCream);
+      disc.scale.set(0.9, 1.0, 1.0);
+      disc.rotation.x = Math.PI / 2;
+      disc.position.y = 0.95;
+      disc.castShadow = true;
+      g.add(disc);
+      // Alternate red swirls on each face, so it reads as a striped mint.
+      for (let i = 0; i < 8; i += 1) {
+        const stripe = new THREE.Mesh(peppermintGeo, i % 2 ? M.candy : M.candyCream);
+        stripe.scale.set(0.9, 0.9 / 8, 1.0);
+        stripe.rotation.x = Math.PI / 2;
+        stripe.rotation.z = (i / 8) * Math.PI;
+        stripe.position.set(0, 0.95, 0.07);
+        g.add(stripe);
+      }
+      addDeckShadow(g, 1.5, 0.5);
+      addCandyGlow(g, this.tex.sparkle, 0xff6fb4, 3.2, 3.2, 1.0, 0.8);
     } else if (kind === 'pit') {
       height = 0;
       // The Candy Cane Forest's pits are molten lava, not empty holes.
@@ -9549,6 +9596,61 @@ export class World {
         swirl.scale.set(1.05, 1.05, 1.05);
         swirl.position.z = 0.2;
         prop.add(swirl);
+      } else if (kind === 'cottage') {
+        // A gingerbread cottage with a frosted roof, sprinkles and lit windows,
+        // as in the Candy Rush art.
+        const walls = new THREE.Mesh(boxGeo, M.candyCream);
+        walls.scale.set(2.2, 1.6, 1.8);
+        walls.position.y = 0.8;
+        prop.add(walls);
+        const roof = new THREE.Mesh(coneGeo, M.candy);
+        roof.scale.set(2.6, 1.3, 2.3);
+        roof.position.y = 2.2;
+        roof.rotation.y = Math.PI / 4;
+        prop.add(roof);
+        for (const wx of [-0.6, 0.6]) {
+          const win = new THREE.Mesh(boxGeo, M.gold);
+          win.scale.set(0.5, 0.6, 0.06);
+          win.position.set(wx, 0.9, 0.92);
+          prop.add(win);
+        }
+        const door = new THREE.Mesh(boxGeo, M.caramel);
+        door.scale.set(0.5, 0.9, 0.08);
+        door.position.set(0, 0.45, 0.93);
+        prop.add(door);
+      } else if (kind === 'cottonTree') {
+        // A cotton-candy tree with fluffy crowns and string lights.
+        const trunk = new THREE.Mesh(cylGeo, M.caramel);
+        trunk.scale.set(0.22, 2.2, 0.22);
+        trunk.position.y = -0.2;
+        prop.add(trunk);
+        for (let p = 0; p < 4; p += 1) {
+          const puff = new THREE.Mesh(foliageGeo, p % 2 ? M.cotton : M.candyCloud);
+          puff.scale.set(rand(1.1, 1.5), rand(0.9, 1.2), rand(1.1, 1.4));
+          puff.position.set(rand(-0.9, 0.9), rand(1.0, 1.8), rand(-0.6, 0.6));
+          prop.add(puff);
+        }
+        for (let l = 0; l < 5; l += 1) {
+          const bulb = new THREE.Mesh(icoGeo, l % 2 ? M.gold : M.crystal);
+          bulb.scale.setScalar(0.14);
+          bulb.position.set(rand(-1.1, 1.1), rand(0.2, 1.4), rand(-0.8, 0.8));
+          prop.add(bulb);
+        }
+      } else if (kind === 'iceCone') {
+        // An ice cream cone tower with a scoop of pink frosting on top.
+        const cone = new THREE.Mesh(coneGeo, M.caramel);
+        cone.scale.set(1.3, 3.2, 1.3);
+        cone.rotation.x = Math.PI;
+        cone.position.y = -0.6;
+        prop.add(cone);
+        const scoop = new THREE.Mesh(foliageGeo, M.candyCream);
+        scoop.scale.set(1.1, 0.9, 1.1);
+        scoop.position.y = 1.6;
+        prop.add(scoop);
+        const cherry = new THREE.Mesh(icoGeo, M.candy);
+        cherry.scale.setScalar(0.22);
+        cherry.position.y = 2.4;
+        prop.add(cherry);
       } else if (kind === 'moon') {
         const moon = new THREE.Mesh(ringGeo, M.gold);
         moon.scale.set(1.6, 1.6, 1.6);
