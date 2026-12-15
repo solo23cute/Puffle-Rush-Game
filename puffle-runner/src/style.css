@@ -5699,3 +5699,10 @@ html[data-font='mono'] body {
 }
 #titleQuit.hidden { display: none; }
 #titleQuit .panel-card { width: min(340px, 92vw); }
+
+/* ---- Title font: chunky pixel letters, like the reference wordmark. ---- */
+.brand h1 .tl {
+  font-family: 'Pixelify Sans', 'Press Start 2P', system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
