@@ -5536,3 +5536,102 @@ html[data-font='mono'] body {
 #panelBody .level-row.is-locked::after { content: "🔒"; text-shadow: none; }
 #panelBody .level-row.is-here { border-color: #7fd8ff; }
 #panelBody .level-check { display: none; }
+
+/* ---- Candy shop, Character Lab and collection cards: bold cards, red and teal candy buttons. ---- */
+#panelBody .card {
+  background: linear-gradient(#ffffff, #fff4fa);
+  border: 4px solid #ffd45c;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 rgba(160, 60, 110, 0.3), 0 8px 14px rgba(120, 30, 90, 0.12);
+}
+#panelBody .card .cta,
+#panelBody .card button.cta {
+  background: linear-gradient(#ff5d7a, #d7214f);
+  border: 3px solid #ffd45c;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #8c0f38;
+  color: #fff6c2;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 0 #8c0f38;
+}
+#panelBody .card .cta.owned,
+#panelBody .card .cta:disabled.owned {
+  background: linear-gradient(#5ff3e0, #14b5a6);
+  box-shadow: 0 4px 0 #0b7d73;
+  text-shadow: 0 2px 0 #0b7d73;
+  color: #fff;
+}
+#panelBody .card .cta.locked-btn,
+#panelBody .card .cta:disabled:not(.owned) {
+  background: linear-gradient(#ffb3c9, #e983a4);
+  box-shadow: 0 4px 0 #b25a7c;
+  text-shadow: 0 2px 0 #b25a7c;
+}
+
+/* ---- Daily awards: gold badges, candy progress bars and reward pills. ---- */
+#panelBody .mission {
+  background: linear-gradient(#ffffff, #fff4fa);
+  border: 4px solid #ffd45c;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 rgba(160, 60, 110, 0.3);
+}
+#panelBody .mission .m-icon {
+  background: linear-gradient(#ffe27a, #f0a81a);
+  border: 3px solid #fff;
+  color: #6a3a00;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #b86b00;
+}
+#panelBody .mission.done .m-icon { background: linear-gradient(#5ff3e0, #14b5a6); color: #fff; box-shadow: 0 3px 0 #0b7d73; }
+#panelBody .mission .m-bar { background: #ffe3f1; border-radius: 999px; overflow: hidden; height: 10px; }
+#panelBody .mission .m-bar i { background: linear-gradient(90deg, #ff8ad0, #ffd84a); border-radius: 999px; display: block; height: 100%; }
+#panelBody .mission .m-reward {
+  background: #fff3b0;
+  border: 2px solid #ffd45c;
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: #9b5b00;
+  font-weight: 900;
+}
+#panelBody .mission.done .m-reward { background: #d6fff9; border-color: #5ff3e0; color: #0b7d73; }
+#panelBody .card .cta.locked-btn,
+#panelBody .card .cta:disabled:not(.owned) { color: #7a2a4a; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); }
+
+/* ---- Candy Plinko: pink board, coloured pegs, and bright prize slots like the candy art. ---- */
+#plinko .plinko-board {
+  background: linear-gradient(#ffd6ea, #ffeef7);
+  border: 4px solid #ffd45c;
+  border-radius: 20px;
+  box-shadow: inset 0 0 0 3px #fff, 0 5px 0 rgba(160, 60, 110, 0.3);
+}
+#plinko .plinko-peg-row i:nth-child(6n+1) { background: #ff5d7a; }
+#plinko .plinko-peg-row i:nth-child(6n+2) { background: #ffb300; }
+#plinko .plinko-peg-row i:nth-child(6n+3) { background: #7bd96a; }
+#plinko .plinko-peg-row i:nth-child(6n+4) { background: #4fc3f7; }
+#plinko .plinko-peg-row i:nth-child(6n+5) { background: #b388ff; }
+#plinko .plinko-peg-row i:nth-child(6n+6) { background: #ff8ad0; }
+#plinko .plinko-peg-row i { box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18), 0 0 0 2px #fff; }
+#plinko .plinko-slots { background: linear-gradient(#ffb6d8, #ff7fb4); border-top: 3px solid #ffd45c; }
+#plinko .plinko-slots span {
+  border: 3px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 rgba(120, 30, 90, 0.4);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 0 rgba(120, 30, 90, 0.5);
+}
+#plinko .plinko-slots span:nth-child(1) { background: linear-gradient(#ffe27a, #f0a81a); }
+#plinko .plinko-slots span:nth-child(2) { background: linear-gradient(#ff9ad5, #e0479e); }
+#plinko .plinko-slots span:nth-child(3) { background: linear-gradient(#b3f0ff, #3fb8e8); }
+#plinko .plinko-slots span:nth-child(4) { background: linear-gradient(#d7b3ff, #9a6bf0); }
+#plinko .plinko-slots span:nth-child(5) { background: linear-gradient(#c6ffb0, #62c94a); }
+#plinko .plinko-slots span:nth-child(6) { background: linear-gradient(#ffd0a8, #ff9a5c); }
+#plinko .plinko-slots span:nth-child(7) { background: linear-gradient(#fff3b0, #ffd84a); }
+
+/* ---- Character Lab: each character stands on a candy pedestal. ---- */
+#panelBody .card .pf-slot {
+  background: radial-gradient(ellipse at 50% 65%, #ffffff 0 35%, #c9d6ea 36% 58%, transparent 60%);
+  border-radius: 50%;
+}
+#panelBody .card .pf-slot canvas { filter: drop-shadow(0 6px 4px rgba(90, 40, 110, 0.25)); }
