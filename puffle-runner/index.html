@@ -27,6 +27,9 @@
 
       <!-- ═══ HUD ═══ -->
       <div id="hud" class="layer hidden">
+          <div class="stage-progress-track fever-track" role="progressbar" aria-label="Holo fever charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <i id="feverFill"></i>
+          </div>
         <div class="hud-top">
           <div class="hud-score">
             <div class="score" id="score">0</div>
@@ -85,9 +88,6 @@
           <div class="fever-head">
             <b id="feverLabel">HOLO FEVER</b>
             <span id="hudCombo">1x COMBO</span>
-          </div>
-          <div class="stage-progress-track fever-track" role="progressbar" aria-label="Holo fever charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <i id="feverFill"></i>
           </div>
         </div>
 

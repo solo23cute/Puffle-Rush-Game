@@ -5636,3 +5636,13 @@ html[data-font='mono'] body {
 }
 #panelBody .card .pf-slot canvas { filter: drop-shadow(0 6px 4px rgba(90, 40, 110, 0.25)); }
 #title .candy-start { color: #ffe27a !important; -webkit-text-fill-color: #ffe27a !important; -webkit-text-stroke: 2px #8c0f38; paint-order: stroke fill; text-shadow: 0 3px 0 #8c0f38; }
+#over .panel-card { max-height: 92vh; overflow-y: auto; }
+#over .revive-btn {
+  background: linear-gradient(#5ff3e0, #14b5a6);
+  border: 4px solid #ffd45c;
+  border-radius: 16px;
+  box-shadow: 0 5px 0 #0b7d73;
+  color: #fff;
+  font-weight: 900;
+  text-shadow: 0 2px 0 #0b7d73;
+}
