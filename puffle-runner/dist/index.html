@@ -14,10 +14,10 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='13' r='9' fill='%23ffb3d4'/%3E%3Ccircle cx='9' cy='12' r='2.6' fill='%23fff'/%3E%3Ccircle cx='15' cy='12' r='2.6' fill='%23fff'/%3E%3Ccircle cx='9' cy='12.5' r='1.4' fill='%234a2a52'/%3E%3Ccircle cx='15' cy='12.5' r='1.4' fill='%234a2a52'/%3E%3Cpath d='M12 3l1.6 2.6L12 8l-1.6-2.4z' fill='%238ff0ff'/%3E%3C/svg%3E"
     />
     <title>Puffle Rush — Run. Dodge. Collect.</title>
-    <script type="module" crossorigin src="/assets/index-QYWbsxJo.js"></script>
+    <script type="module" crossorigin src="/assets/index-VYdQSgYb.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/three.core-DYovrwfO.js">
     <link rel="modulepreload" crossorigin href="/assets/dist-BD91r3g6.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-Dk3YHxHx.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-CUwnyu49.css">
   </head>
   <body>
     <div id="app">
@@ -315,13 +315,17 @@
 
       <!-- ═══ PAUSE ═══ -->
       <div id="pause" class="layer hidden">
-        <div class="panel-card small">
-          <h2>Paused</h2>
-          <p class="sub">catch your breath</p>
-          <div class="mini-missions" id="pauseMissions"></div>
-          <button class="play-btn" id="btnResume">RESUME</button>
-          <button class="ghost-btn" id="btnPausePlinko">PLINKO REWARD</button>
-          <button class="ghost-btn" id="btnQuit">QUIT RUN</button>
+        <div class="pause-card">
+          <div class="pause-ribbon"><h2>Paused</h2></div>
+          <div class="pause-body">
+            <button class="candy-btn" id="btnResume">RESUME</button>
+            <button class="candy-btn" id="btnRestart">RESTART</button>
+            <div class="mini-missions" id="pauseMissions"></div>
+            <div class="pause-links">
+              <button class="pause-link" id="btnPausePlinko">PLINKO REWARD</button>
+              <button class="pause-link" id="btnQuit">QUIT RUN</button>
+            </div>
+          </div>
         </div>
       </div>
 

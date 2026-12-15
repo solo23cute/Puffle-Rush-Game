@@ -311,13 +311,17 @@
 
       <!-- ═══ PAUSE ═══ -->
       <div id="pause" class="layer hidden">
-        <div class="panel-card small">
-          <h2>Paused</h2>
-          <p class="sub">catch your breath</p>
-          <div class="mini-missions" id="pauseMissions"></div>
-          <button class="play-btn" id="btnResume">RESUME</button>
-          <button class="ghost-btn" id="btnPausePlinko">PLINKO REWARD</button>
-          <button class="ghost-btn" id="btnQuit">QUIT RUN</button>
+        <div class="pause-card">
+          <div class="pause-ribbon"><h2>Paused</h2></div>
+          <div class="pause-body">
+            <button class="candy-btn" id="btnResume">RESUME</button>
+            <button class="candy-btn" id="btnRestart">RESTART</button>
+            <div class="mini-missions" id="pauseMissions"></div>
+            <div class="pause-links">
+              <button class="pause-link" id="btnPausePlinko">PLINKO REWARD</button>
+              <button class="pause-link" id="btnQuit">QUIT RUN</button>
+            </div>
+          </div>
         </div>
       </div>
 

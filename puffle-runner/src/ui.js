@@ -289,6 +289,7 @@ export class UI {
       btnAgain: $('btnAgain'),
       btnHome: $('btnHome'),
       btnResume: $('btnResume'),
+      btnRestart: $('btnRestart'),
       btnQuit: $('btnQuit'),
       btnJump: $('btnJump'),
       btnSlide: $('btnSlide'),
@@ -330,6 +331,7 @@ export class UI {
     this.el.btnAgain.onclick = () => this.handlers.again?.();
     this.el.btnHome.onclick = () => this.handlers.home?.();
     this.el.btnResume.onclick = () => this.handlers.resume?.();
+    this.el.btnRestart.onclick = () => this.handlers.restart?.();
     this.el.btnQuit.onclick = () => this.handlers.quit?.();
     this.el.btnRevive.onclick = () => this.handlers.revive?.();
     this.el.btnPauseIcon.onclick = () => this.handlers.pause?.();

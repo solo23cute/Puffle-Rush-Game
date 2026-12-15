@@ -11884,6 +11884,12 @@ ui.handlers.again = () => game.start();
 ui.handlers.home = () => game.home();
 ui.handlers.revive = () => game.revive();
 ui.handlers.resume = () => game.togglePause();
+ui.handlers.restart = () => {
+  // Drop the current run and start a fresh one on the same stage.
+  ui.hidePause();
+  game.home();
+  game.start();
+};
 ui.handlers.pause = () => game.togglePause();
 ui.handlers.quit = () => {
   if (game.state === 'playing') game.togglePause();
