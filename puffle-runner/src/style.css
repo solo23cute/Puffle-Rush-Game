@@ -6169,3 +6169,18 @@ html[data-font='mono'] body {
 #title .wallet .chip:nth-child(6)::before { background-image: url("/assets/ui/icons/ticket.png"); }
 #title .menu-row button { font-size: 12px; padding: 6px 9px 6px 24px; }
 #title .menu-row button::before { left: 4px; width: 17px; height: 17px; }
+
+/* ---- Three puffle friends on the title screen, sitting behind the panels in the corners. ---- */
+#title .title-creatures { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+#title .title-bar,
+#title .title-panels,
+#title .title-bottom { position: relative; z-index: 1; }
+#title .tc {
+  position: absolute;
+  width: clamp(74px, 19vw, 170px);
+  height: auto;
+  filter: drop-shadow(0 6px 0 rgba(90, 20, 56, 0.22));
+}
+#title .tc-pink { right: 2%; top: 17%; transform: rotate(6deg); }
+#title .tc-crystal { left: 1%; bottom: 17%; transform: rotate(-4deg); }
+#title .tc-galaxy { right: 1%; bottom: 17%; transform: rotate(4deg); }
