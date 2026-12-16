@@ -12266,8 +12266,8 @@ ui.handlers.placeFurniture = (id, slot) => {
 ui.handlers.clearFurniture = (slot) => {
   save.clearFurniture(slot);
 };
-ui.handlers.mountHome = (container, { puffles, level, view, furniture }) => {
-  mountHome(container, { puffles, level, view, furniture, modelFor: (species) => ui.handlers.modelFor?.(species) });
+ui.handlers.mountHome = (container, { puffles, villagers, level, view, furniture }) => {
+  mountHome(container, { puffles, villagers, level, view, furniture, modelFor: (species) => ui.handlers.modelFor?.(species) });
 };
 
 ui.handlers.uiFont = (id) => {

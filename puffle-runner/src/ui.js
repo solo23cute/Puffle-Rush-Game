@@ -406,7 +406,8 @@ export class UI {
       }
       const homeView = e.target.closest('[data-home-view]');
       if (homeView) {
-        this.homeView = homeView.dataset.homeView === 'outside' ? 'outside' : 'inside';
+        const next = homeView.dataset.homeView;
+        this.homeView = ['outside', 'village'].includes(next) ? next : 'inside';
         this.renderPanel();
         return;
       }
@@ -2104,7 +2105,23 @@ export class UI {
       this.save.canAfford(next.coins, 'coins') &&
       this.save.canAfford(next.blossoms, 'blossoms');
     const nameOf = (id) => SPECIES.find((s) => s.id === id)?.name || id;
-    const view = this.homeView === 'outside' ? 'outside' : 'inside';
+    const view = ['outside', 'village'].includes(this.homeView) ? this.homeView : 'inside';
+    const allOwned = (d.species || [])
+      .map((id) => SPECIES.find((s) => s.id === id))
+      .filter(Boolean);
+    const villagers = (d.species || [])
+      .filter((id) => !id.startsWith('special.'))
+      .slice(0, 5)
+      .map((id) => SPECIES.find((s) => s.id === id))
+      .filter(Boolean);
+    const couple = d.couple || null;
+    const couplePuffles = couple
+      ? [couple.a, couple.b].map((id) => SPECIES.find((s) => s.id === id)).filter(Boolean)
+      : [];
+    // With no couple yet, show two of the player's own Puffles at home.
+    const homePuffles = couplePuffles.length
+      ? couplePuffles
+      : (villagers.length ? villagers.slice(0, 2) : allOwned.slice(0, 2));
     const furniture = this.save.furnitureState();
     const furnDraft = this.furnDraft || null;
     const furnitureShop = FURNITURE.map((item) => {
@@ -2120,14 +2137,20 @@ export class UI {
       const label = piece ? furnitureById(piece)?.name || piece : 'Empty';
       return `<button class="chip-btn ${piece ? 'on' : ''}" data-furn-slot="${i}">${spot.label} · ${label}</button>`;
     }).join('');
-    const couple = d.couple || null;
     const draft = this.coupleDraft || [];
     const coupleLabel = couple ? `${nameOf(couple.a)} &amp; ${nameOf(couple.b)}` : 'No couple yet';
     const pickers = (d.species || [])
       .filter((id) => !id.startsWith('special.'))
       .map((id) => `<button class="chip-btn ${draft.includes(id) ? 'on' : ''}" data-couple-pick="${id}">${nameOf(id)}</button>`)
       .join('');
-    this.el.panelBody.innerHTML = `<div class="habitat-card" style="--habitat-level:${level}">
+    this.el.panelBody.innerHTML = `<div class="filter-row">
+        <button class="chip-btn ${view === 'inside' ? 'on' : ''}" data-home-view="inside">Inside</button>
+        <button class="chip-btn ${view === 'outside' ? 'on' : ''}" data-home-view="outside">Outside</button>
+        <button class="chip-btn ${view === 'village' ? 'on' : ''}" data-home-view="village">Hollow village</button>
+      </div>
+      <div class="home-room" data-home-room></div>
+      <div class="sheet-note">Drag the view to turn it. Your home sits inside the hollow tree, and the village shows every home.</div>
+      <div class="habitat-card" style="--habitat-level:${level}">
         <div class="habitat-art" aria-hidden="true">${decorations[level]}</div>
         <div class="habitat-label">YOUR PUFFLE HOME · LEVEL ${level}</div>
         <h3>${current.name}</h3>
@@ -2141,12 +2164,6 @@ export class UI {
           ? `<button class="cta ${canUpgrade ? 'owned' : 'locked-btn'}" data-habitat-upgrade ${canUpgrade ? '' : 'disabled'}>BUILD ${next.name.toUpperCase()} · ${next.coins} COINS · ${next.blossoms} BLOSSOMS</button>`
           : '<div class="sheet-note">Every habitat has been restored. Your team earns the full home bonus.</div>'}
       </div>
-      <div class="filter-row">
-        <button class="chip-btn ${view === 'inside' ? 'on' : ''}" data-home-view="inside">Inside</button>
-        <button class="chip-btn ${view === 'outside' ? 'on' : ''}" data-home-view="outside">Outside</button>
-      </div>
-      <div class="home-room" data-home-room></div>
-      <div class="sheet-note">Drag the room to turn it. Your couple lives here.</div>
       <div class="sheet-title" style="margin:14px 0 6px">Your couple · ${coupleLabel}</div>
       <div class="sheet-note">Pick two Puffles from your collection, then pair them.</div>
       <div class="filter-row">${pickers}</div>
@@ -2162,7 +2179,8 @@ export class UI {
       <div class="sheet-note">Each home upgrade permanently boosts run coin rewards and improves the chance that found eggs hatch into a higher rarity.</div>`;
     const room = this.el.panelBody.querySelector('[data-home-room]');
     this.handlers.mountHome?.(room, {
-      puffles: couple ? [couple.a, couple.b].map((id) => SPECIES.find((s) => s.id === id)).filter(Boolean) : [],
+      puffles: homePuffles,
+      villagers,
       level,
       view,
       furniture: furniture.placed,

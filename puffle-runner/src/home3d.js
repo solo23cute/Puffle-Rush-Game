@@ -149,6 +149,47 @@ function panellingTexture(ctx) {
   }, 2, 1);
 }
 
+/** Rough bark ridges, for the hollow tree. */
+function barkTexture(ctx, repeatX = 1, repeatY = 1) {
+  return paintTexture(ctx, (g) => {
+    const rnd = seeded(41);
+    g.fillStyle = '#9b6b43';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 26; i++) {
+      const x = rnd() * 256;
+      g.strokeStyle = rnd() > 0.5 ? 'rgba(82,50,26,0.55)' : 'rgba(196,146,96,0.5)';
+      g.lineWidth = 2 + rnd() * 5;
+      g.beginPath();
+      g.moveTo(x, 0);
+      for (let y = 0; y <= 256; y += 32) g.lineTo(x + (rnd() - 0.5) * 16, y);
+      g.stroke();
+    }
+    for (let i = 0; i < 60; i++) {
+      g.fillStyle = 'rgba(70,42,22,0.25)';
+      g.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 3, 8 + rnd() * 18);
+    }
+  }, repeatX, repeatY);
+}
+
+/** A small storybook cottage for the hollow village. */
+function villageCottage(scene, { x, z, ry = 0, wall = '#fff3e6', roof = '#ff9fc4', scale = 1 }) {
+  const g = new THREE.Group();
+  boxAt(g, 1.5, 1.0, 1.25, wall, 0, 0.5, 0);
+  const roofMesh = put(g, new THREE.ConeGeometry(1.25, 0.95, 4), roof, 0, 1.45, 0);
+  roofMesh.rotation.y = Math.PI / 4;
+  boxAt(g, 0.42, 0.68, 0.06, '#8a5a34', 0, 0.34, 0.64);
+  for (const wx of [-0.45, 0.45]) {
+    boxAt(g, 0.3, 0.3, 0.06, '#ffd27a', wx, 0.62, 0.64, { emissive: '#ffcf6e', emissiveIntensity: 0.45 });
+    boxAt(g, 0.38, 0.05, 0.1, '#8a5a34', wx, 0.44, 0.68);
+  }
+  boxAt(g, 0.22, 0.55, 0.22, '#a39c93', 0.42, 1.45, -0.25);
+  ballAt(g, 0.1, '#ffb3cf', 0.42, 1.8, -0.25);
+  g.position.set(x, 0, z);
+  g.rotation.y = ry;
+  g.scale.setScalar(scale);
+  scene.add(g);
+}
+
 /** Stand a model on the floor and scale it to a fixed height. */
 function fitOnFloor(model, height) {
   const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
@@ -164,7 +205,7 @@ function fitOnFloor(model, height) {
 
 /** Put the two Puffles of the couple at the given spots, bobbing gently. */
 function placeCouple(ctx, { puffles, modelFor, spots }) {
-  puffles.slice(0, 2).forEach((species, index) => {
+  puffles.slice(0, spots.length).forEach((species, index) => {
     const model = modelFor(species);
     if (!model) return;
     const spot = spots[index];
@@ -248,12 +289,23 @@ function buildInside(ctx, { puffles, modelFor, level, furniture = [] }) {
   for (let i = -2; i <= 2; i++) boxAt(scene, 0.18, 0.22, 5.4, '#8a5a34', i * 1.2, 3.2, -0.2);
   boxAt(scene, 6.2, 0.22, 0.18, '#8a5a34', 0, 3.2, -2.4);
 
+  // The room sits inside a giant hollow tree: a thick bark rim at the open front
+  // and gnarled roots at both sides.
+  const bark = barkTexture(ctx, 2, 2);
+  put(scene, new THREE.TorusGeometry(3.55, 0.42, 12, 48, Math.PI), '#ffffff', 0, 0.12, 2.55, { map: bark });
+  for (const side of [-1, 1]) {
+    const root = cylAt(scene, 0.42, 0.62, 3.4, '#ffffff', side * 3.35, 1.7, 2.5, { map: bark });
+    root.rotation.z = side * 0.05;
+    ballAt(scene, 0.5, '#7cc46a', side * 3.35, 3.5, 2.5);
+    ballAt(scene, 0.3, '#ffb3cf', side * 3.1, 3.72, 2.42);
+  }
+
   // Stone fireplace with a fire that flickers.
-  put(scene, new THREE.BoxGeometry(1.9, 2.2, 0.6), '#ffffff', -1.3, 1.1, -2.2, { map: stoneTexture(ctx) });
-  boxAt(scene, 2.2, 0.18, 0.8, '#8a5a34', -1.3, 2.3, -2.1);
-  boxAt(scene, 0.95, 0.7, 0.1, '#2a1d18', -1.3, 0.55, -1.88);
+  put(scene, new THREE.BoxGeometry(1.9, 2.2, 0.6), '#ffffff', -1.0, 1.1, -2.2, { map: stoneTexture(ctx) });
+  boxAt(scene, 2.2, 0.18, 0.8, '#8a5a34', -1.0, 2.3, -2.1);
+  boxAt(scene, 0.95, 0.7, 0.1, '#2a1d18', -1.0, 0.55, -1.88);
   const flames = [-0.2, 0, 0.2].map((dx, i) => {
-    const flame = put(scene, new THREE.ConeGeometry(0.14, 0.45, 12), '#ffb347', -1.3 + dx, 0.38, -1.85, {
+    const flame = put(scene, new THREE.ConeGeometry(0.14, 0.45, 12), '#ffb347', -1.0 + dx, 0.38, -1.85, {
       emissive: '#ff7a1a',
       emissiveIntensity: 1.2,
     });
@@ -263,27 +315,27 @@ function buildInside(ctx, { puffles, modelFor, level, furniture = [] }) {
     for (const { flame, phase } of flames) flame.scale.y = 0.8 + 0.35 * Math.sin(t * 12 + phase * 2);
   });
   const fireLight = new THREE.PointLight('#ffa552', 1.2, 4);
-  fireLight.position.set(-1.3, 0.7, -1.4);
+  fireLight.position.set(-1.0, 0.7, -1.4);
   scene.add(fireLight);
-  const clockFace = cylAt(scene, 0.26, 0.26, 0.06, '#ffd1e6', -1.3, 2.85, -2.2, {}, false);
+  const clockFace = cylAt(scene, 0.26, 0.26, 0.06, '#ffd1e6', -1.0, 2.85, -2.2, {}, false);
   clockFace.rotation.x = Math.PI / 2;
-  boxAt(scene, 0.32, 0.32, 0.03, '#ffc2dd', -1.8, 2.45, -2.18);
-  boxAt(scene, 0.32, 0.32, 0.03, '#ffc2dd', -0.8, 2.45, -2.18);
+  boxAt(scene, 0.32, 0.32, 0.03, '#ffc2dd', -1.5, 2.45, -2.18);
+  boxAt(scene, 0.32, 0.32, 0.03, '#ffc2dd', -0.5, 2.45, -2.18);
 
   // Window with curtains.
-  boxAt(scene, 1.2, 1.5, 0.1, '#fbe9d8', 1.5, 1.8, -2.44);
-  planeAt(scene, 0.95, 1.25, '#bfe9ff', 1.5, 1.8, -2.38, 0, { emissive: '#9fdcff', emissiveIntensity: 0.7 });
-  boxAt(scene, 0.16, 1.5, 0.06, '#ffc2dd', 1.0, 1.8, -2.3);
-  boxAt(scene, 0.16, 1.5, 0.06, '#ffc2dd', 2.0, 1.8, -2.3);
+  boxAt(scene, 1.2, 1.5, 0.1, '#fbe9d8', 1.35, 1.8, -2.44);
+  planeAt(scene, 0.95, 1.25, '#bfe9ff', 1.35, 1.8, -2.38, 0, { emissive: '#9fdcff', emissiveIntensity: 0.7 });
+  boxAt(scene, 0.16, 1.5, 0.06, '#ffc2dd', 0.85, 1.8, -2.3);
+  boxAt(scene, 0.16, 1.5, 0.06, '#ffc2dd', 1.85, 1.8, -2.3);
 
   // Kitchen cabinets with jars, and a bookcase.
-  boxAt(scene, 2.0, 0.9, 0.6, '#b7d49a', -2.1, 0.45, -2.2);
-  boxAt(scene, 2.1, 0.08, 0.66, '#f5efe6', -2.1, 0.94, -2.2);
-  [-2.5, -2.3, -2.1, -1.9].forEach((x, i) => ballAt(scene, 0.07, FLOWER_COLOURS[i % 3], x, 1.04, -2.2));
-  boxAt(scene, 0.9, 2.1, 0.42, '#a96f3e', 2.4, 1.05, -2.25);
+  boxAt(scene, 1.0, 0.9, 0.6, '#b7d49a', -2.55, 0.45, -2.2);
+  boxAt(scene, 1.1, 0.08, 0.66, '#f5efe6', -2.55, 0.94, -2.2);
+  [-2.9, -2.7, -2.5, -2.3].forEach((x, i) => ballAt(scene, 0.07, FLOWER_COLOURS[i % 3], x, 1.04, -2.2));
+  boxAt(scene, 0.9, 2.1, 0.42, '#a96f3e', 2.5, 1.05, -2.25);
   for (let k = 0; k < 4; k++) {
-    boxAt(scene, 0.8, 0.06, 0.38, '#c98a52', 2.4, 0.25 + k * 0.5, -2.25);
-    for (let j = 0; j < 3; j++) ballAt(scene, 0.08, LIGHTS[(k + j) % 4], 2.25 + j * 0.15, 0.4 + k * 0.5, -2.25);
+    boxAt(scene, 0.8, 0.06, 0.38, '#c98a52', 2.5, 0.25 + k * 0.5, -2.25);
+    for (let j = 0; j < 3; j++) ballAt(scene, 0.08, LIGHTS[(k + j) % 4], 2.35 + j * 0.15, 0.4 + k * 0.5, -2.25);
   }
 
   // Pink sofa, cushions and a patchwork blanket.
@@ -296,19 +348,19 @@ function buildInside(ctx, { puffles, modelFor, level, furniture = [] }) {
   boxAt(scene, 0.5, 0.05, 0.8, '#c9e8ff', 1.3, 0.93, 0.7);
 
   // Flower rug, coffee table with tea things, and a knitted pouf.
-  cylAt(scene, 0.9, 0.9, 0.02, '#fff3d9', 0.3, 0.012, 0.0);
+  cylAt(scene, 0.9, 0.9, 0.02, '#fff3d9', 0.3, 0.012, 1.2);
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3;
-    cylAt(scene, 0.4, 0.4, 0.02, '#ffc2dd', 0.3 + Math.cos(a) * 0.85, 0.014, Math.sin(a) * 0.85);
+    cylAt(scene, 0.4, 0.4, 0.02, '#ffc2dd', 0.3 + Math.cos(a) * 0.85, 0.014, 1.2 + Math.sin(a) * 0.85);
   }
-  cylAt(scene, 0.5, 0.5, 0.12, '#9a6a3f', 0.3, 0.36, -0.5);
-  cylAt(scene, 0.12, 0.12, 0.34, '#7a4f2e', 0.3, 0.17, -0.5);
-  ballAt(scene, 0.12, '#fff8f0', 0.12, 0.5, -0.5);
-  ballAt(scene, 0.06, '#ffffff', 0.45, 0.46, -0.42);
-  ballAt(scene, 0.06, '#ffffff', 0.5, 0.46, -0.58);
-  const pouf = ballAt(scene, 0.36, '#f5a9c8', -0.9, 0.26, 0.5);
+  cylAt(scene, 0.5, 0.5, 0.12, '#9a6a3f', 0.3, 0.36, 1.75);
+  cylAt(scene, 0.12, 0.12, 0.34, '#7a4f2e', 0.3, 0.17, 1.75);
+  ballAt(scene, 0.12, '#fff8f0', 0.12, 0.5, 1.75);
+  ballAt(scene, 0.06, '#ffffff', 0.45, 0.46, 1.83);
+  ballAt(scene, 0.06, '#ffffff', 0.5, 0.46, 1.67);
+  const pouf = ballAt(scene, 0.36, '#f5a9c8', -1.4, 0.26, 1.4);
   pouf.scale.y = 0.7;
-  const beanbag = ballAt(scene, 0.5, '#ffe1b0', 2.0, 0.4, 1.1);
+  const beanbag = ballAt(scene, 0.5, '#ffe1b0', 1.8, 0.4, 1.5);
   beanbag.scale.y = 0.8;
 
   // Plants, a floor lamp and string lights.
@@ -356,8 +408,8 @@ function buildInside(ctx, { puffles, modelFor, level, furniture = [] }) {
     puffles,
     modelFor,
     spots: [
-      { x: -0.2, y: 0.62, z: 0.8, height: 0.85, ry: 0.2 },
-      { x: 0.8, y: 0.62, z: 0.8, height: 0.85, ry: -0.2 },
+      { x: -0.2, y: 0.68, z: 0.8, height: 0.85, ry: 0.2 },
+      { x: 0.8, y: 0.68, z: 0.8, height: 0.85, ry: -0.2 },
     ],
   });
 }
@@ -389,6 +441,26 @@ function buildOutside(ctx, { puffles, modelFor }) {
   put(scene, gableGeometry, '#ffffff', 0, 2.2, -1.47, { map: plasterTexture(ctx, 1, 1) });
   boxAt(scene, 0.5, 1.3, 0.5, '#a39c93', 1.2, 3.3, -0.5);
 
+  // The cottage is tucked into the hollow of a giant tree: a broad trunk behind
+  // it, a bark arch framing the front, spreading roots and a leafy crown.
+  const bark = barkTexture(ctx, 2, 3);
+  put(scene, new THREE.CylinderGeometry(2.6, 3.2, 5.8, 24), '#ffffff', 0, 2.2, -4.6, { map: bark });
+  put(scene, new THREE.TorusGeometry(2.9, 0.5, 12, 44, Math.PI), '#ffffff', 0, -0.15, -1.5, { map: bark });
+  for (const side of [-1, 1]) {
+    for (const [z, tilt] of [[-0.5, 1.15], [0.5, 1.35]]) {
+      const root = cylAt(scene, 0.16, 0.38, 2.1, '#ffffff', side * 2.6, 0.22, z, { map: bark });
+      root.rotation.z = -side * tilt;
+      root.rotation.y = side * 0.25;
+    }
+  }
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2;
+    const leaf = ballAt(scene, 1.05 + (i % 3) * 0.2, i % 4 === 3 ? '#8fd47a' : i % 2 ? '#7cc46a' : '#69b85c',
+      Math.cos(a) * 2.7, 5.2 + (i % 3) * 0.4, -4.6 + Math.sin(a) * 2.1);
+    leaf.scale.y = 0.8;
+  }
+  for (let i = 0; i < 5; i++) ballAt(scene, 0.3, '#ffb3cf', -2.1 + i * 1.05, 5.3 + (i % 2) * 0.45, -2.6);
+
   // Smoke from the chimney.
   const smoke = [];
   for (let i = 0; i < 6; i++) {
@@ -408,8 +480,8 @@ function buildOutside(ctx, { puffles, modelFor }) {
   // Flowers along the ridge of the roof.
   for (let i = 0; i < 7; i++) {
     const x = -1.5 + i * 0.5;
-    ballAt(scene, 0.18, '#ff8fb8', x, 3.1, (i % 2) * 0.3 - 0.15);
-    ballAt(scene, 0.05, '#ffe27a', x, 3.2, (i % 2) * 0.3 - 0.15);
+    ballAt(scene, 0.18, '#ff8fb8', x, 3.3, 0);
+    ballAt(scene, 0.05, '#ffe27a', x, 3.4, 0);
   }
 
   // Door, lit windows with pink shutters and flower boxes.
@@ -428,8 +500,8 @@ function buildOutside(ctx, { puffles, modelFor }) {
   boxAt(scene, 6.1, 0.06, 0.05, '#fff7ee', 0, 0.42, 3.3);
   cylAt(scene, 0.14, 0.2, 1.6, '#8a5a34', -3.0, 0.8, 1.2);
   for (let k = 0; k < 7; k++) ballAt(scene, 0.55, '#ffb3cf', -3.0 + Math.cos(k) * 0.45, 2.0 + (k % 2) * 0.2, 1.2 + Math.sin(k) * 0.45);
-  cylAt(scene, 0.95, 0.95, 0.04, '#7fd0f0', 3.0, 0.03, 2.3);
-  for (let k = 0; k < 3; k++) cylAt(scene, 0.12, 0.12, 0.02, '#ff9fc4', 2.6 + k * 0.4, 0.07, 2.2 + (k % 2) * 0.3);
+  cylAt(scene, 0.85, 0.85, 0.04, '#7fd0f0', 2.8, 0.03, 2.0);
+  for (let k = 0; k < 3; k++) cylAt(scene, 0.12, 0.12, 0.02, '#ff9fc4', 2.45 + k * 0.35, 0.07, 1.95 + (k % 2) * 0.25);
 
   // Scattered flowers on the lawn, kept off the house.
   let seed = 7;
@@ -459,6 +531,76 @@ function buildOutside(ctx, { puffles, modelFor }) {
   });
 }
 
+function buildVillage(ctx, { puffles = [], modelFor }) {
+  const { scene } = ctx;
+  scene.background = new THREE.Color('#dff3ff');
+
+  // Round grassy island with a stepping-stone path up the middle.
+  cylAt(scene, 7.2, 7.6, 0.35, '#a6d77a', 0, -0.18, 0);
+  cylAt(scene, 7.4, 7.9, 0.4, '#8a5a34', 0, -0.5, 0);
+  for (let i = 0; i < 7; i++) {
+    cylAt(scene, 0.34, 0.34, 0.03, '#e9e1d4', Math.sin(i * 0.8) * 0.55, 0.02, 4.5 - i * 0.9);
+  }
+
+  // The big hollow tree with the couple's door.
+  const bark = barkTexture(ctx, 2, 2);
+  put(scene, new THREE.CylinderGeometry(2.0, 2.6, 4.8, 22), '#ffffff', 0, 2.4, -3.4, { map: bark });
+  boxAt(scene, 1.05, 1.7, 0.2, '#6d4526', 0, 0.85, -0.8);
+  ballAt(scene, 0.1, '#ffd27a', 0.34, 0.9, -0.68);
+  planeAt(scene, 0.55, 0.55, '#ffd27a', -1.05, 2.45, -1.32, 0, { emissive: '#ffcf6e', emissiveIntensity: 0.45 });
+  planeAt(scene, 0.55, 0.55, '#ffd27a', 1.05, 2.45, -1.32, 0, { emissive: '#ffcf6e', emissiveIntensity: 0.45 });
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2;
+    const leaf = ballAt(scene, 1.0 + (i % 3) * 0.18, i % 4 === 3 ? '#8fd47a' : i % 2 ? '#7cc46a' : '#69b85c',
+      Math.cos(a) * 2.4, 5.4 + (i % 3) * 0.4, -3.4 + Math.sin(a) * 1.9);
+    leaf.scale.y = 0.8;
+  }
+
+  // The Puffles' cottages around the clearing.
+  villageCottage(scene, { x: -5.0, z: -1.4, ry: 0.55, wall: '#fff3e6', roof: '#ff9fc4' });
+  villageCottage(scene, { x: 5.0, z: -1.4, ry: -0.55, wall: '#fff3e6', roof: '#9fd8ff' });
+  villageCottage(scene, { x: -3.6, z: 2.2, ry: 0.8, wall: '#ffe9d2', roof: '#ffd27a' });
+  villageCottage(scene, { x: 3.6, z: 2.2, ry: -0.8, wall: '#f2e9ff', roof: '#c8b0ff' });
+
+  // Blossom trees and a low fence at the front.
+  for (const [tx, tz] of [[-5.6, 4.0], [6.2, -2.8]]) {
+    cylAt(scene, 0.16, 0.24, 1.8, '#8a5a34', tx, 0.9, tz);
+    for (let k = 0; k < 6; k++) {
+      ballAt(scene, 0.55, '#ffb3cf', tx + Math.cos(k + 1) * 0.42, 2.2 + (k % 2) * 0.2, tz + Math.sin(k + 1) * 0.42);
+    }
+  }
+  for (let x = -3.6; x <= 3.61; x += 0.6) boxAt(scene, 0.07, 0.45, 0.07, '#fff7ee', x, 0.22, 5.2);
+  boxAt(scene, 7.2, 0.06, 0.05, '#fff7ee', 0, 0.36, 5.2);
+
+  // Flowers across the lawn.
+  const rnd = seeded(23);
+  for (let i = 0; i < 44; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = 2.2 + rnd() * 4.6;
+    const fx = Math.cos(a) * r;
+    const fz = Math.sin(a) * r * 0.8 + 0.4;
+    if (Math.abs(fx) < 1.0 && fz > 0.4) continue;
+    ballAt(scene, 0.08, FLOWER_COLOURS[i % FLOWER_COLOURS.length], fx, 0.08, fz);
+  }
+
+  scene.add(new THREE.AmbientLight('#fff4ea', 1.4));
+  const sun = new THREE.DirectionalLight('#fff0dc', 1.1);
+  sun.position.set(4, 8, 5);
+  scene.add(sun);
+
+  placeCouple(ctx, {
+    puffles,
+    modelFor,
+    spots: [
+      { x: -1.3, y: 0, z: 3.0, height: 1.05, ry: 0.4 },
+      { x: 1.3, y: 0, z: 3.0, height: 1.05, ry: -0.4 },
+      { x: -2.4, y: 0, z: 4.1, height: 1.0, ry: 0.7 },
+      { x: 2.4, y: 0, z: 4.1, height: 1.0, ry: -0.7 },
+      { x: 0, y: 0, z: 4.2, height: 1.0, ry: 0 },
+    ],
+  });
+}
+
 export function unmountHome() {
   if (!current) return;
   cancelAnimationFrame(current.frame);
@@ -473,7 +615,7 @@ export function unmountHome() {
   current = null;
 }
 
-export function mountHome(container, { puffles = [], modelFor, level = 0, view = 'inside', furniture = [] } = {}) {
+export function mountHome(container, { puffles = [], villagers = [], modelFor, level = 0, view = 'inside', furniture = [] } = {}) {
   unmountHome();
   if (!container || !modelFor) return;
 
@@ -490,18 +632,26 @@ export function mountHome(container, { puffles = [], modelFor, level = 0, view =
   const scene = new THREE.Scene();
   const ctx = { scene, animators: [], textures: [] };
   const outside = view === 'outside';
-  if (outside) buildOutside(ctx, { puffles, modelFor });
-  else buildInside(ctx, { puffles, modelFor, level, furniture });
+  const village = view === 'village';
+  if (village) {
+    const residents = villagers.length ? villagers.slice(0, 5) : puffles;
+    buildVillage(ctx, { puffles: residents, modelFor });
+  } else if (outside) {
+    buildOutside(ctx, { puffles, modelFor });
+  } else {
+    buildInside(ctx, { puffles, modelFor, level, furniture });
+  }
 
-  const camera = new THREE.PerspectiveCamera(outside ? 38 : 42, width / height, 0.1, 60);
-  if (outside) camera.position.set(6.8, 5.6, 9.2);
+  const camera = new THREE.PerspectiveCamera(village ? 40 : outside ? 38 : 42, width / height, 0.1, 80);
+  if (village) camera.position.set(7.8, 5.4, 10.6);
+  else if (outside) camera.position.set(7.0, 6.2, 9.8);
   else camera.position.set(0, 2.6, 6.3);
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, outside ? 1.4 : 1.25, outside ? 0.5 : -0.4);
+  controls.target.set(0, village ? 1.5 : outside ? 1.8 : 1.25, village ? 0.2 : outside ? 0.3 : -0.4);
   controls.enableDamping = true;
   controls.enablePan = false;
   controls.minDistance = 3;
-  controls.maxDistance = 13;
+  controls.maxDistance = village ? 18 : 13;
   controls.maxPolarAngle = Math.PI * 0.55;
   controls.update();
 
