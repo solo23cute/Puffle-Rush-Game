@@ -4,7 +4,7 @@ import { BIOMES } from './catalog.js';
 import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm } from './stages.js';
-import { buildDreamDeck, decorateDreamPiece, buildDreamSky } from './dream-world.js';
+import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
 import { FOODS, foodKind, foodOf, buildFoodMesh } from './foods.js';
 import { METRO_REALMS, CRITTER_REALMS, SKY_REALMS, updateMetro, critterBillboardTexture, skySwirlTexture } from './metro-city.js';
 
@@ -6443,6 +6443,7 @@ export class World {
     }
     if (this.pastelSkyGroup) return this.pastelSkyGroup;
     const sky = buildDreamSky(art);
+    sky.group.visible = !isPaintedScenery();
     scene.add(sky.group);
     this.pastelSkyGroup = sky.group;
     this.dreamSkyUpdate = sky.update;

@@ -582,6 +582,10 @@ function SKY_PALETTE() {
   return SKY_COLORS;
 }
 let dreamStyle = 'candy';
+// Painted levels: the painting is the scenery, so only the road is built.
+let paintedScenery = false;
+export function setPaintedScenery(on) { paintedScenery = !!on; }
+export function isPaintedScenery() { return paintedScenery; }
 function applyDreamStyle(style) {
   const custom = STAGE_STYLES[style] || null;
   dreamStyle = custom ? style : style === 'cloud' ? 'cloud' : style === 'metro' ? 'metro' : style === 'critter' ? 'critter' : style === 'sky' ? 'sky' : 'candy';
@@ -1615,6 +1619,8 @@ function buildTemplate(pieceIndex, style) {
   if (STAGE_STYLES[dreamStyle]) {
     // The Finishing Touches stages use their own themed platforms, props and
     // backdrop instead of the candy-land houses, fruit wheels and lollipops.
+    // A painted level skips all of it: the painting provides the scenery.
+    if (paintedScenery) return b.finishGroup();
     for (const side of [-1, 1]) {
       let z = -TEMPLATE_LEN / 2 + 0.6;
       let blockIndex = 0;
@@ -1712,7 +1718,7 @@ function buildTemplate(pieceIndex, style) {
  */
 export function decorateDreamPiece(scenery, pieceLen, pieceIndex = 0, style = 'candy') {
   applyDreamStyle(style);
-  const key = `${style}:${pieceIndex % 3}`;
+  const key = `${style}:${pieceIndex % 3}:${paintedScenery ? 'p' : 'd'}`;
   let template = dreamTemplates.get(key);
   if (!template) {
     template = buildTemplate(pieceIndex, style);

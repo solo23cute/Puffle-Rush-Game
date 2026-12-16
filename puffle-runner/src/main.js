@@ -22,6 +22,7 @@ import { mountHome } from './home3d.js';
 import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABILITIES, ABILITY_IDS, TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK } from './catalog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
+import { setPaintedScenery } from './dream-world.js';
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -11699,6 +11700,7 @@ const setBiomeTheme = (biome) => {
     scene.background = hiddenSceneBackground;
     hiddenSceneBackground = null;
   }
+  setPaintedScenery(!!painted);
   if (painted && levelBackdrop) {
     if (levelBackdrop.dataset.src !== painted) {
       levelBackdrop.style.backgroundImage = `url("${painted}")`;
