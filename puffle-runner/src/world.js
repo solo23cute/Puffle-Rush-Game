@@ -1427,6 +1427,7 @@ export class World {
     this.biomeIndex = 0;
     this.biome = BIOMES[0];
     this.courseMode = 'biomes';
+    this.paintedLevel = false;
     this.time = 0;
     this.playerS = 0;
     this.meltMaterials = {
@@ -1834,6 +1835,10 @@ export class World {
     this.biome = b;
     // One of the plan stages owns its own sky, track and rails.
     this.stage = isStageRealm(index) ? stageForRealm(index) : null;
+    // Painted stages show their painted art as the level: the 3D deck, the
+    // melt floor and the roadside scenery stay hidden so the painting shows.
+    this.paintedLevel = !!(this.stage && this.stage.painted);
+    if (this.melt) this.melt.visible = !this.paintedLevel;
     // The rolling road art: bright candy land, or the pastel cloud castle.
     this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : SKY_REALMS.has(b.id) ? 'sky' : this.stage && ['cloud', 'crystal', 'volcano', 'boba', 'waffle', 'neon', 'winter'].includes(this.stage.art) ? this.stage.art : 'candy';
     // Four realms follow a written course of items, one row per distance.
@@ -3130,6 +3135,12 @@ export class World {
       this.addStraight(rand(30, 40));
       return;
     }
+    // A painted level keeps the straight road of its painting all the way:
+    // no corners, cliffs, caves or set pieces over the art.
+    if (this.paintedLevel) {
+      this.addStraight(rand(28, 44));
+      return;
+    }
 
     if (this.bridgeTurnPending) {
       this.bridgeTurnPending = false;
@@ -4216,10 +4227,12 @@ export class World {
     this.root.add(group);
 
     const rolling = this.courseMode === 'rolling';
+    // Painted stages: the painting is the road, so build no 3D deck at all.
+    const painted = this.paintedLevel;
     // The candy dream deck: smooth dark road, glowing lane lines, candy rails.
-    if (rolling) buildDreamDeck(group, len, this.dreamArt || 'candy');
+    if (rolling && !painted) buildDreamDeck(group, len, this.dreamArt || 'candy');
     // Biome runs keep the wide floor picture across the whole deck.
-    const lanes = rolling
+    const lanes = rolling || painted
       ? []
       : [{ lateral: 0, half: TRACK_HALF, mat: floorMat, tilesX: (TRACK_HALF * 2) / 2.4 }];
     const tilesZ = len / 3.8;
@@ -4239,7 +4252,7 @@ export class World {
 
 
 
-    if (!rolling) {
+    if (!rolling && !painted) {
       const base = new THREE.Mesh(boxGeo, M.base);
       base.scale.set(TRACK_HALF * 2 + 0.9, 5.2, len + 1.2);
       base.position.y = -2.62;
@@ -4275,7 +4288,7 @@ export class World {
     // clutter over the track, so only the cliff course keeps its rim light.
     if (mode === 'cliff') this.addPlatformGlow(group, len);
 
-    if (!rolling) {
+    if (!rolling && !painted) {
       // Raised color rails and bright lane guides make the three routes readable at speed.
       for (const edge of [-1, 1]) {
         const curb = new THREE.Mesh(boxGeo, M.pathEdge);
@@ -5220,6 +5233,14 @@ export class World {
     scenery.clear();
     scenery.scale.setScalar(1);
     if (piece.roller) return;
+    // Painted stages: the painting supplies all the roadside scenery.
+    if (this.paintedLevel) {
+      piece.waterSurfaces = [];
+      piece.waterRipples = [];
+      piece.waterfalls = [];
+      scenery.userData.windMeshes = [];
+      return;
+    }
     // Rolling levels wear the candy dream art: frosting platforms piled with
     // sweets, cotton-candy trees and icing hills beside the road.
     if (this.courseMode === 'rolling' || this.dreamArt === 'metro' || this.dreamArt === 'critter' || this.dreamArt === 'sky') {
