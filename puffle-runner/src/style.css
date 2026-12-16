@@ -6095,3 +6095,22 @@ html[data-font='mono'] body {
 #title .title-bottom { width: min(620px, 96vw); }
 #title .menu-row { width: 100%; box-sizing: border-box; }
 #title .menu-row button { flex: 0 0 auto; }
+
+/* ---- Resource counters as one horizontal bar across the top, like the start-menu mock-up. ---- */
+#title .title-bar { align-items: center; }
+#title .wallet {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+}
+#title .title-panels { margin-top: 64px; }
+#title .title-panels { margin-top: 96px; }
+#title .brand h1 .drawn-line-1 { width: min(46vw, 230px); }
+#title .brand h1 .drawn-line-2 { width: min(31vw, 150px); margin-top: -10px; }
+#title .tp-stages .stage-card { padding-bottom: 2px; }
+#title .tp-stages .stage-swatch { height: 12px; }
