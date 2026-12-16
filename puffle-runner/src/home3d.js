@@ -18,7 +18,8 @@ let current = null;
 const materials = new Map();
 
 function mat(color, extra = {}) {
-  const key = color + JSON.stringify(extra);
+  const keyOf = (value) => (value && value.isTexture ? value.uuid : JSON.stringify(value));
+  const key = color + Object.entries(extra).map(([k, v]) => k + keyOf(v)).join('|');
   if (!materials.has(key)) {
     materials.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0, ...extra }));
   }
@@ -59,6 +60,93 @@ function woodTexture(ctx) {
   texture.colorSpace = THREE.SRGBColorSpace;
   ctx.textures.push(texture);
   return texture;
+}
+
+/** A seeded random number source, so every home looks the same each time. */
+function seeded(seed) {
+  let value = seed;
+  return () => {
+    value = (value * 16807) % 2147483647;
+    return value / 2147483647;
+  };
+}
+
+/** Make a repeating texture from a drawing function on a small canvas. */
+function paintTexture(ctx, draw, repeatX = 1, repeatY = 1) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  draw(canvas.getContext('2d'));
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(repeatX, repeatY);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  ctx.textures.push(texture);
+  return texture;
+}
+
+/** Cream plaster with soft blotches and speckles, like the painted walls. */
+function plasterTexture(ctx, repeatX = 1, repeatY = 1) {
+  return paintTexture(ctx, (g) => {
+    const rnd = seeded(11);
+    g.fillStyle = '#f7f1e6';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 40; i++) {
+      const x = rnd() * 256;
+      const y = rnd() * 256;
+      const r = 20 + rnd() * 40;
+      const blotch = g.createRadialGradient(x, y, 0, x, y, r);
+      blotch.addColorStop(0, 'rgba(206,170,128,0.16)');
+      blotch.addColorStop(1, 'rgba(206,170,128,0)');
+      g.fillStyle = blotch;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = rnd() > 0.5 ? 'rgba(120,92,64,0.16)' : 'rgba(255,255,255,0.5)';
+      g.fillRect(rnd() * 256, rnd() * 256, 1 + rnd() * 1.5, 1 + rnd() * 1.5);
+    }
+  }, repeatX, repeatY);
+}
+
+/** Grey stone blocks in courses, for the fireplace. */
+function stoneTexture(ctx) {
+  return paintTexture(ctx, (g) => {
+    const rnd = seeded(29);
+    const shades = ['#a79f96', '#bdb5aa', '#988f85', '#c7bfb3', '#b0a79b'];
+    g.fillStyle = '#7d766d';
+    g.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 8; row++) {
+      let x = -rnd() * 40;
+      while (x < 256) {
+        const width = 42 + rnd() * 26;
+        g.fillStyle = shades[Math.floor(rnd() * shades.length)];
+        g.beginPath();
+        g.roundRect(x + 2, row * 32 + 2, width - 4, 28, 6);
+        g.fill();
+        x += width;
+      }
+    }
+  }, 1.5, 1.2);
+}
+
+/** Vertical wood panelling for the lower walls. */
+function panellingTexture(ctx) {
+  return paintTexture(ctx, (g) => {
+    const rnd = seeded(5);
+    g.fillStyle = '#e6c9a2';
+    g.fillRect(0, 0, 256, 256);
+    for (let x = 0; x < 256; x += 32) {
+      g.fillStyle = (x / 32) % 2 ? '#c99a66' : '#d8ad7c';
+      g.fillRect(x, 0, 32, 256);
+      g.fillStyle = '#9a6d43';
+      g.fillRect(x, 0, 2, 256);
+      for (let k = 0; k < 6; k++) {
+        g.fillStyle = 'rgba(120,80,45,0.25)';
+        g.fillRect(x + 4 + rnd() * 24, 0, 1, 256);
+      }
+    }
+  }, 2, 1);
 }
 
 /** Stand a model on the floor and scale it to a fixed height. */
@@ -138,7 +226,8 @@ function buildFurniture(scene, id) {
 
 function buildInside(ctx, { puffles, modelFor, level, furniture = [] }) {
   const { scene } = ctx;
-  const wall = WALLS[Math.min(level, WALLS.length - 1)];
+  // The level colour is only a light tint on the plaster, so the walls stay cream.
+  const wall = new THREE.Color(WALLS[Math.min(level, WALLS.length - 1)]).lerp(new THREE.Color('#ffffff'), 0.55).getHexString();
   scene.background = new THREE.Color('#f7e4d0');
 
   // Floor, walls and ceiling beams.
@@ -148,15 +237,19 @@ function buildInside(ctx, { puffles, modelFor, level, furniture = [] }) {
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, -0.2);
   scene.add(floor);
-  planeAt(scene, 6.2, 3.4, wall, 0, 1.7, -2.5);
-  planeAt(scene, 5.4, 3.4, wall, -3.1, 1.7, -0.2, Math.PI / 2);
-  planeAt(scene, 5.4, 3.4, wall, 3.1, 1.7, -0.2, -Math.PI / 2);
-  boxAt(scene, 6.2, 0.12, 0.06, '#c9986a', 0, 0.06, -2.46);
+  planeAt(scene, 6.2, 3.4, wall, 0, 1.7, -2.5, 0, { map: plasterTexture(ctx, 2.5, 1.3) });
+  planeAt(scene, 5.4, 3.4, wall, -3.1, 1.7, -0.2, Math.PI / 2, { map: plasterTexture(ctx, 2, 1.3) });
+  planeAt(scene, 5.4, 3.4, wall, 3.1, 1.7, -0.2, -Math.PI / 2, { map: plasterTexture(ctx, 2, 1.3) });
+  const panels = panellingTexture(ctx);
+  put(scene, new THREE.BoxGeometry(6.2, 0.9, 0.05), '#ffffff', 0, 0.45, -2.46, { map: panels });
+  put(scene, new THREE.BoxGeometry(0.05, 0.9, 5.4), '#ffffff', -3.07, 0.45, -0.2, { map: panels });
+  put(scene, new THREE.BoxGeometry(0.05, 0.9, 5.4), '#ffffff', 3.07, 0.45, -0.2, { map: panels });
+  boxAt(scene, 6.2, 0.12, 0.06, '#c9986a', 0, 0.96, -2.44);
   for (let i = -2; i <= 2; i++) boxAt(scene, 0.18, 0.22, 5.4, '#8a5a34', i * 1.2, 3.2, -0.2);
   boxAt(scene, 6.2, 0.22, 0.18, '#8a5a34', 0, 3.2, -2.4);
 
   // Stone fireplace with a fire that flickers.
-  boxAt(scene, 1.9, 2.2, 0.6, '#a79f96', -1.3, 1.1, -2.2);
+  put(scene, new THREE.BoxGeometry(1.9, 2.2, 0.6), '#ffffff', -1.3, 1.1, -2.2, { map: stoneTexture(ctx) });
   boxAt(scene, 2.2, 0.18, 0.8, '#8a5a34', -1.3, 2.3, -2.1);
   boxAt(scene, 0.95, 0.7, 0.1, '#2a1d18', -1.3, 0.55, -1.88);
   const flames = [-0.2, 0, 0.2].map((dx, i) => {
@@ -279,7 +372,7 @@ function buildOutside(ctx, { puffles, modelFor }) {
   for (let i = 0; i < 5; i++) cylAt(scene, 0.28, 0.28, 0.03, '#e4ddd2', 0, 0.01, 2.1 + i * 0.55);
 
   // Cottage: cream walls, timber strips, pink roof and a stone chimney.
-  boxAt(scene, 3.4, 2.2, 2.8, '#fbf1e0', 0, 1.1, 0);
+  put(scene, new THREE.BoxGeometry(3.4, 2.2, 2.8), '#ffffff', 0, 1.1, 0, { map: plasterTexture(ctx, 2, 1) });
   for (const x of [-1.5, -0.5, 0.5, 1.5]) boxAt(scene, 0.12, 2.2, 0.08, '#8a5a34', x, 1.1, 1.42);
   boxAt(scene, 3.4, 0.12, 0.08, '#8a5a34', 0, 2.0, 1.42);
   const roofFront = boxAt(scene, 3.8, 0.16, 2.1, '#f08aa9', 0, 2.7, 0.92);
@@ -292,8 +385,8 @@ function buildOutside(ctx, { puffles, modelFor }) {
   gable.lineTo(0, 1.0);
   gable.lineTo(-1.7, 0);
   const gableGeometry = new THREE.ExtrudeGeometry(gable, { depth: 0.06, bevelEnabled: false });
-  put(scene, gableGeometry, '#fbf1e0', 0, 2.2, 1.41);
-  put(scene, gableGeometry, '#fbf1e0', 0, 2.2, -1.47);
+  put(scene, gableGeometry, '#ffffff', 0, 2.2, 1.41, { map: plasterTexture(ctx, 1, 1) });
+  put(scene, gableGeometry, '#ffffff', 0, 2.2, -1.47, { map: plasterTexture(ctx, 1, 1) });
   boxAt(scene, 0.5, 1.3, 0.5, '#a39c93', 1.2, 3.3, -0.5);
 
   // Smoke from the chimney.
