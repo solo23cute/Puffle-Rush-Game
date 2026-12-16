@@ -12042,17 +12042,19 @@ const game = new Game({
 applyLateWhiteModel = () => {
   game.playerModel = whiteModel;
   game.setSpecies(save.d.selectedSpecies);
-  ui.showTitle(game.titleState());
+  if (game.state === 'title') ui.showTitle(game.titleState());
 };
 // The first title draw can run before the new character file has arrived, so
 // the plate is drawn again once the file has had time to load.
-setTimeout(() => ui.showTitle(game.titleState()), 4000);
+setTimeout(() => {
+  if (game.state === 'title') ui.showTitle(game.titleState());
+}, 4000);
 // A Candy Rush character GLB arrived after boot: refresh the look if it is worn.
 refreshCandyCharacter = (name) => {
   const current = getSpecies(save.d.selectedSpecies);
   if (current?.model === name) {
     game.setSpecies(current.id, skinWearer(current.id, save), true);
-    ui.showTitle(game.titleState());
+    if (game.state === 'title') ui.showTitle(game.titleState());
   }
   ui.drawModelPreviewsOnce();
 };
