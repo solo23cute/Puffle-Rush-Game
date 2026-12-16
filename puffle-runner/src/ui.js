@@ -32,10 +32,14 @@ import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
 
 /**
- * The four newest picture levels. They sit deep in the trail, so they stay
- * open to play from the level list on any save.
+ * The newest picture levels. They sit deep in the trail, so they stay open to
+ * play from the level list on any save. The last six are The Finishing Touches.
  */
-export const NEW_LEVEL_IDS = ['mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud'];
+export const NEW_LEVEL_IDS = [
+  'mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud',
+  'crystalcavernglaze', 'bubblegumsodavolcano', 'midnightbobabazaar',
+  'waffleconeskyway', 'neonarcadetaffy', 'winterfestivalfrosting',
+];
 
 /** A check that the level list shows every level once, with a name and a course. */
 export function levelListReport(listedCount) {
@@ -958,17 +962,45 @@ export class UI {
    * The four plan stages, as swatch cards under the title. A tap picks the
    * stage number the next run starts at. `onPick(n)` gets 1..4.
    */
-  renderStageStrip(current, onPick) {
+  renderStageStrip(current, onPick, showPage = null) {
     const strip = this.el.stageStrip;
     if (!strip) return;
     this.stagePick = onPick || this.stagePick;
-    strip.innerHTML = PLAN_STAGES.map(
+    // The title opens on page 2, "The Finishing Touches", like the new art.
+    if (this.stagePage !== 1 && this.stagePage !== 2) this.stagePage = 2;
+    if (showPage === 1 || showPage === 2) this.stagePage = showPage;
+    const page = this.stagePage;
+    const stages = PLAN_STAGES.filter((s) => (page === 1 ? s.n <= 6 : s.n > 6));
+    strip.innerHTML = stages.map(
         (s) => `<button class="stage-card ${s.n === current ? 'active' : ''}" data-stage="${s.n}" aria-label="Start at stage ${s.n}: ${s.name}">
           <i class="stage-swatch" style="background:${s.swatch}"></i>
           <b>STAGE ${s.n}</b><span>${s.name}</span><em>${s.length} m · SPEED ${s.speed}</em>
         </button>`
       )
       .join('');
+    const ribbon = document.getElementById('stageRibbon');
+    if (ribbon) ribbon.textContent = page === 2 ? 'STAGES · PAGE 2' : 'STAGES · PAGE 1';
+    const title = document.getElementById('stagePageTitle');
+    if (title) {
+      title.textContent = page === 2 ? 'The Finishing Touches' : 'Pick Your Stage';
+      title.classList.toggle('is-finish', page === 2);
+    }
+    const pager = document.getElementById('stagePager');
+    if (pager) {
+      pager.querySelectorAll('[data-page-jump]').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.pageJump) === page);
+      });
+      const prev = pager.querySelector('[data-page-step="-1"]');
+      const next = pager.querySelector('[data-page-step="1"]');
+      if (prev) prev.disabled = page === 1;
+      if (next) next.disabled = page === 2;
+      pager.onclick = (e) => {
+        const jump = e.target.closest('[data-page-jump]');
+        const step = e.target.closest('[data-page-step]');
+        if (jump) this.renderStageStrip(current, this.stagePick, Number(jump.dataset.pageJump));
+        else if (step) this.renderStageStrip(current, this.stagePick, Math.min(2, Math.max(1, page + Number(step.dataset.pageStep))));
+      };
+    }
     strip.onclick = (e) => {
       const card = e.target.closest('[data-stage]');
       const pick = this.stagePick || this.handlers?.pickPlanStage;

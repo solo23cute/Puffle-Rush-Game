@@ -8665,6 +8665,97 @@ const creamRainbowPainter = softCandyFloorPainter('#ffe0f0', '#fff0e0', '#e0fff0
 const woolRainbowPainter = softCandyFloorPainter('#ffe0d0', '#d8e0ff', '#fff0c8', ['#ffb0c0', '#a8d8ff', '#ffe8a0', '#ffffff']);
 const cuddleCloudPainter = softCandyFloorPainter('#ffd8f0', '#e8d0ff', '#d0f0ff', ['#ffb0e0', '#c8e8ff', '#ffe8a0', '#ffffff']);
 
+/* The Finishing Touches: one themed floor for each new stage. */
+const finishingFloorPainter = (kind) => (ctx, width, height) => {
+  const n = 4, s = width / n;
+  if (kind === 'crystal') {
+    ctx.fillStyle = '#241448'; ctx.fillRect(0, 0, width, height);
+    const cols = ['#7a52e8', '#44c8f4', '#b07cff', '#5ad8f0'];
+    for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+      ctx.fillStyle = cols[(r * 2 + c) % cols.length];
+      ctx.fillRect(c * s + 5, r * s + 5, s - 10, s - 10);
+      const g = ctx.createLinearGradient(c * s, r * s, c * s + s, r * s + s);
+      g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(20,6,60,0.28)');
+      ctx.fillStyle = g; ctx.fillRect(c * s + 5, r * s + 5, s - 10, s - 10);
+      ctx.strokeStyle = 'rgba(240,248,255,0.8)'; ctx.lineWidth = 4; ctx.strokeRect(c * s + 5, r * s + 5, s - 10, s - 10);
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(c * s + s * 0.7, r * s + s * 0.3, 5, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (kind === 'volcano') {
+    ctx.fillStyle = '#ff8fc0'; ctx.fillRect(0, 0, width, height);
+    const cols = ['#e6c38b', '#7a4527', '#f0d29a', '#68381f'];
+    for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+      ctx.fillStyle = cols[(r * 2 + c) % cols.length];
+      ctx.fillRect(c * s + 8, r * s + 8, s - 16, s - 16);
+      ctx.fillStyle = 'rgba(255,225,190,0.25)'; ctx.fillRect(c * s + 14, r * s + 14, s - 28, 14);
+      ctx.fillStyle = 'rgba(60,25,10,0.32)';
+      for (let i = 0; i < 5; i += 1) { ctx.beginPath(); ctx.arc(c * s + 24 + ((i * 47 + r * 23 + c * 17) % (s - 48)), r * s + 32 + ((i * 31 + c * 19) % (s - 58)), 5, 0, Math.PI * 2); ctx.fill(); }
+    }
+    for (let i = 0; i < 22; i += 1) { ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.8)' : '#ffe6f4'; ctx.beginPath(); ctx.arc((i * 139) % width, (i * 271) % height, 4 + (i % 4), 0, Math.PI * 2); ctx.fill(); }
+  } else if (kind === 'boba') {
+    ctx.fillStyle = '#f2ddbd'; ctx.fillRect(0, 0, width, height);
+    const pair = ['#c98552', '#f7e6c8'];
+    for (let r = 0; r < 2; r += 1) for (let c = 0; c < 2; c += 1) {
+      const cx = c * (width / 2) + width / 4, cy = r * (width / 2) + width / 4;
+      for (let i = 7; i > 0; i -= 1) {
+        ctx.fillStyle = pair[i % 2]; ctx.beginPath();
+        ctx.arc(cx, cy, (width * 0.26) * (i / 7), i * 0.9, i * 0.9 + Math.PI * 1.55); ctx.lineTo(cx, cy); ctx.closePath(); ctx.fill();
+      }
+    }
+    for (let i = 0; i < 24; i += 1) {
+      const px = (i * 173 + 37) % width, py = (i * 97 + 51) % height, rr = 9 + (i % 5);
+      const g = ctx.createRadialGradient(px - 3, py - 4, 1, px, py, rr);
+      g.addColorStop(0, '#6a4a3a'); g.addColorStop(0.5, '#24130d'); g.addColorStop(1, '#0d0705');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, rr, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,240,220,0.55)'; ctx.beginPath(); ctx.arc(px - rr * 0.3, py - rr * 0.35, rr * 0.22, 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (kind === 'waffle') {
+    ctx.fillStyle = '#e8b472'; ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = '#bd8044'; ctx.lineWidth = 9;
+    for (let i = -width; i < width * 2; i += 64) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + width, width); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i, width); ctx.lineTo(i + width, 0); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,229,178,0.65)'; ctx.lineWidth = 3;
+    for (let i = -width; i < width * 2; i += 64) {
+      ctx.beginPath(); ctx.moveTo(i + 4, 6); ctx.lineTo(i + width + 4, width + 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i + 4, width - 6); ctx.lineTo(i + width + 4, -6); ctx.stroke();
+    }
+    const cols = ['#ff7fae', '#5fd0ff', '#ffe066', '#8ff08a', '#ffffff'];
+    for (let i = 0; i < 38; i += 1) { ctx.save(); ctx.translate((i * 137 + 23) % width, (i * 211 + 47) % height); ctx.rotate((i * 0.7) % 3); ctx.fillStyle = cols[i % cols.length]; ctx.fillRect(-8, -3, 16, 6); ctx.restore(); }
+  } else if (kind === 'neon') {
+    ctx.fillStyle = '#120a2e'; ctx.fillRect(0, 0, width, height);
+    for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+      ctx.fillStyle = (r + c) % 2 ? '#1e1252' : '#24165c'; ctx.fillRect(c * s, r * s, s, s);
+      ctx.strokeStyle = (r + c) % 2 ? '#39e8ff' : '#ff4fd8'; ctx.lineWidth = 5; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 12;
+      ctx.strokeRect(c * s + 5, r * s + 5, s - 10, s - 10); ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(c * s + 18, r * s + s * 0.42, s - 36, 5);
+    }
+    ctx.fillStyle = '#ffe066'; for (let i = 0; i < 22; i += 1) { ctx.beginPath(); ctx.arc((i * 151 + 11) % width, (i * 89 + 29) % height, 2.5, 0, Math.PI * 2); ctx.fill(); }
+  } else if (kind === 'winter') {
+    ctx.fillStyle = '#f4fbff'; ctx.fillRect(0, 0, width, height);
+    const cols = ['#bfeaff', '#d9f4ff', '#a9e0ff', '#e8f9ff'];
+    for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+      ctx.fillStyle = cols[(r + c * 2) % cols.length]; ctx.fillRect(c * s + 7, r * s + 7, s - 14, s - 14);
+      const g = ctx.createLinearGradient(c * s, r * s, c * s + s, r * s + s);
+      g.addColorStop(0, 'rgba(255,255,255,0.75)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(90,150,200,0.25)');
+      ctx.fillStyle = g; ctx.fillRect(c * s + 7, r * s + 7, s - 14, s - 14);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 7; ctx.strokeRect(c * s + 4, r * s + 4, s - 8, s - 8);
+    }
+    for (let i = 0; i < 16; i += 1) {
+      ctx.save(); ctx.translate((i * 149 + 31) % width, (i * 197 + 17) % height); ctx.fillStyle = '#ffffff';
+      for (let k = 0; k < 3; k += 1) { ctx.rotate(Math.PI / 3); ctx.fillRect(-12, -2.5, 24, 5); }
+      ctx.restore();
+    }
+    ctx.fillStyle = '#ff7f9a'; for (let i = 0; i < 10; i += 1) { ctx.beginPath(); ctx.arc((i * 211 + 80) % width, (i * 157 + 90) % height, 6, 0, Math.PI * 2); ctx.fill(); }
+  }
+};
+const crystalCavernGlazePainter = finishingFloorPainter('crystal');
+const bubblegumSodaVolcanoPainter = finishingFloorPainter('volcano');
+const midnightBobaBazaarPainter = finishingFloorPainter('boba');
+const waffleConeSkywayPainter = finishingFloorPainter('waffle');
+const neonArcadeTaffyPainter = finishingFloorPainter('neon');
+const winterFestivalFrostingPainter = finishingFloorPainter('winter');
+
 const bubblegumBayouGroundTex = floorTexture(bubblegumBayouPainter, 0.03);
 const lagoonLaceGroundTex = floorTexture(lagoonLacePainter, 0.03);
 const peachParfaitGroundTex = floorTexture(peachParfaitPainter, 0.03);
@@ -8687,6 +8778,12 @@ const mallowSwirlGroundTex = floorTexture(mallowSwirlPainter, 0.03);
 const creamRainbowGroundTex = floorTexture(creamRainbowPainter, 0.03);
 const woolRainbowGroundTex = floorTexture(woolRainbowPainter, 0.03);
 const cuddleCloudGroundTex = floorTexture(cuddleCloudPainter, 0.03);
+const crystalCavernGlazeGroundTex = floorTexture(crystalCavernGlazePainter, 0.03);
+const bubblegumSodaVolcanoGroundTex = floorTexture(bubblegumSodaVolcanoPainter, 0.03);
+const midnightBobaBazaarGroundTex = floorTexture(midnightBobaBazaarPainter, 0.03);
+const waffleConeSkywayGroundTex = floorTexture(waffleConeSkywayPainter, 0.03);
+const neonArcadeTaffyGroundTex = floorTexture(neonArcadeTaffyPainter, 0.03);
+const winterFestivalFrostingGroundTex = floorTexture(winterFestivalFrostingPainter, 0.03);
 const neonNectarGroundTex = floorTexture(neonNectarPainter, 0.03);
 const opalTundraGroundTex = floorTexture(opalTundraPainter, 0.03);
 const cinnamonSpireGroundTex = floorTexture(cinnamonSpirePainter, 0.03);
@@ -11296,6 +11393,12 @@ const world = new World(scene, {
   creamRainbowGround: creamRainbowGroundTex,
   woolRainbowGround: woolRainbowGroundTex,
   cuddleCloudGround: cuddleCloudGroundTex,
+  crystalCavernGlazeGround: crystalCavernGlazeGroundTex,
+  bubblegumSodaVolcanoGround: bubblegumSodaVolcanoGroundTex,
+  midnightBobaBazaarGround: midnightBobaBazaarGroundTex,
+  waffleConeSkywayGround: waffleConeSkywayGroundTex,
+  neonArcadeTaffyGround: neonArcadeTaffyGroundTex,
+  winterFestivalFrostingGround: winterFestivalFrostingGroundTex,
   neonNectarGround: neonNectarGroundTex,
   opalTundraGround: opalTundraGroundTex,
   cinnamonSpireGround: cinnamonSpireGroundTex,
@@ -11524,7 +11627,8 @@ const setBiomeTheme = (biome) => {
   cloudTint = new THREE.Color().setHSL(Math.random(), 0.52, 0.86);
   // A plan stage paints its own sky: its three colours, its fog and its sun.
   // Every other level wears the pastel look the player picked.
-  activeStage = stageForRealm(BIOMES.indexOf(biome));
+  const realmIndex = BIOMES.indexOf(biome);
+  activeStage = isStageRealm(realmIndex) ? stageForRealm(realmIndex) : null;
   lastWeather = null;
   // Every level entry rolls a fresh sky from the whole gallery. The realm's own
   // painted sky stays in the pool with a small weight, so it still turns up on

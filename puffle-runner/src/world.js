@@ -1105,6 +1105,12 @@ const LEAD_FLOORS = {
   creamrainbow: 'creamRainbow',
   woolrainbow: 'woolRainbow',
   cuddlecloud: 'cuddleCloud',
+  crystalcavernglaze: 'crystalCavernGlaze',
+  bubblegumsodavolcano: 'bubblegumSodaVolcano',
+  midnightbobabazaar: 'midnightBobaBazaar',
+  waffleconeskyway: 'waffleConeSkyway',
+  neonarcadetaffy: 'neonArcadeTaffy',
+  winterfestivalfrosting: 'winterFestivalFrosting',
 };
 const FLOWER_MATS = [0xffffff, 0xffe6f2, 0xffb2d6, 0xa8d2ff, 0xc7b4ff, 0xfff0b0].map(
   (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0 })
@@ -1384,6 +1390,12 @@ export class World {
       textures.creamRainbowGround ? { name: 'creamRainbow', tex: textures.creamRainbowGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
       textures.woolRainbowGround ? { name: 'woolRainbow', tex: textures.woolRainbowGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
       textures.cuddleCloudGround ? { name: 'cuddleCloud', tex: textures.cuddleCloudGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.crystalCavernGlazeGround ? { name: 'crystalCavernGlaze', tex: textures.crystalCavernGlazeGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.bubblegumSodaVolcanoGround ? { name: 'bubblegumSodaVolcano', tex: textures.bubblegumSodaVolcanoGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.midnightBobaBazaarGround ? { name: 'midnightBobaBazaar', tex: textures.midnightBobaBazaarGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.waffleConeSkywayGround ? { name: 'waffleConeSkyway', tex: textures.waffleConeSkywayGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.neonArcadeTaffyGround ? { name: 'neonArcadeTaffy', tex: textures.neonArcadeTaffyGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
+      textures.winterFestivalFrostingGround ? { name: 'winterFestivalFrosting', tex: textures.winterFestivalFrostingGround, white: true, for: UNIVERSAL_SKIN_BIOMES } : null,
     ].filter(Boolean);
     this.biomeSkin = null;
     this.biomeId = '';
@@ -1822,7 +1834,7 @@ export class World {
     // One of the plan stages owns its own sky, track and rails.
     this.stage = isStageRealm(index) ? stageForRealm(index) : null;
     // The rolling road art: bright candy land, or the pastel cloud castle.
-    this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : this.stage && this.stage.art === 'cloud' ? 'cloud' : 'candy';
+    this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : this.stage && ['cloud', 'crystal', 'volcano', 'boba', 'waffle', 'neon', 'winter'].includes(this.stage.art) ? this.stage.art : 'candy';
     // Four realms follow a written course of items, one row per distance.
     this.plan = PLAN_COURSES[b.id] || null;
     this.planCursor = 0;

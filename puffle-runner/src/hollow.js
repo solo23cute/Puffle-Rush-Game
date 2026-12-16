@@ -2309,6 +2309,35 @@ for (const level of CANDY_LEVELS) {
   }));
 }
 
+// The Finishing Touches: the last six stages of the plan. They go after every
+// other realm, so saved realm numbers never move.
+BIOMES.push(
+  realm('crystalcavernglaze', 'Crystal Cavern Glaze', 'Crystal Cavern',
+    { grass: '#8f6bff', grassAlt: '#5ad8ff', dirt: '#3a2470', rock: '#4a2f9e', rockDark: '#241448', leaf: '#6fe8ff', leafDark: '#a678ff', blossom: '#ff9ee8', crystal: '#c8b4ff', sky: '#4a2a9a', fog: '#b59cff' },
+    ['Crystal Glitter', 'Cave Sparkle'],
+    'A glowing cavern of sugar crystals, glass tiles and twinkling lights.'),
+  realm('bubblegumsodavolcano', 'Bubblegum Soda Volcano', 'Soda Volcano',
+    { grass: '#ff9ecb', grassAlt: '#e6c38b', dirt: '#7a4527', rock: '#6b3b24', rockDark: '#3d2114', leaf: '#ffb4d8', leafDark: '#ff6fa8', blossom: '#fff0d8', crystal: '#ffd84a', sky: '#ff8f9f', fog: '#ffc8d8' },
+    ['Soda Bubble', 'Fizzy Mist'],
+    'A brown-cookie volcano with pink soda falls, gumdrop rocks and marshmallow clouds.'),
+  realm('midnightbobabazaar', 'Midnight Boba Bazaar', 'Boba Bazaar',
+    { grass: '#5a3a7a', grassAlt: '#2c2166', dirt: '#3a2014', rock: '#2a1710', rockDark: '#140b08', leaf: '#ffb85c', leafDark: '#e86a3c', blossom: '#ff7f9a', crystal: '#ffd9a0', sky: '#241a5a', fog: '#3a2a5e' },
+    ['Lantern Glow', 'Pearl Shower'],
+    'A night market of glowing lanterns, giant boba cups and caramel-swirl tiles.'),
+  realm('waffleconeskyway', 'Waffle Cone Skyway', 'Waffle Skyway',
+    { grass: '#ffd0e0', grassAlt: '#e7b26f', dirt: '#c98a50', rock: '#d99a5e', rockDark: '#9c6435', leaf: '#ff9ecb', leafDark: '#f0789e', blossom: '#fff2dc', crystal: '#8fe6ff', sky: '#8fc8ff', fog: '#ffe4ec' },
+    ['Sprinkle Breeze', 'Balloon Drift'],
+    'A pastel skyway of waffle tiles, ice-cream cone towers, cherries and balloons.'),
+  realm('neonarcadetaffy', 'Neon Arcade Taffy', 'Neon Arcade',
+    { grass: '#3a1a6e', grassAlt: '#1a4a7a', dirt: '#23144e', rock: '#1a1048', rockDark: '#0d0828', leaf: '#45f4ff', leafDark: '#ff5fd8', blossom: '#ffe066', crystal: '#9b6bff', sky: '#2a1460', fog: '#23144e' },
+    ['Neon Spark', 'Synthwave Glow'],
+    'A neon arcade lane of taffy tiles, glowing arches, cabinets and laser stars.'),
+  realm('winterfestivalfrosting', 'Winter Festival Frosting', 'Winter Festival',
+    { grass: '#dff4ff', grassAlt: '#aee8ff', dirt: '#8fa8d8', rock: '#6a7ac8', rockDark: '#3a4680', leaf: '#3dae6a', leafDark: '#257a48', blossom: '#ff9cc0', crystal: '#ffffff', sky: '#3a4a9a', fog: '#e4e8ff' },
+    ['Snow Flurry', 'Frost Lights'],
+    'A holiday village of frosted gingerbread castles, candy canes, string lights and snow.'),
+);
+
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [
   'Mango', 'Melon', 'Sky', 'Fern', 'Cocoa', 'Plum', 'Lime', 'Rose', 'Aqua', 'Amber',

@@ -290,15 +290,294 @@ const METRO_COLORS = {
   cotton: [0xffffff, 0xffe2f4, 0xffc4e8],
   cottonEm: 0x6a4a66,
 };
+
+/* ── The Finishing Touches: six themed road and rail skins ──────── */
+
+const stageTex512 = (draw) => {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  draw(c.getContext('2d'), 512, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+};
+
+const stageRailTex = (a, b, c = null) => stageTex512((x, w, h) => {
+  x.fillStyle = a;
+  x.fillRect(0, 0, w, h);
+  x.fillStyle = b;
+  for (let i = -w; i < w * 2; i += 128) {
+    x.beginPath();
+    x.moveTo(i, 0); x.lineTo(i + 64, 0); x.lineTo(i + 64 + h, h); x.lineTo(i + h, h);
+    x.closePath();
+    x.fill();
+  }
+  if (c) {
+    x.fillStyle = c;
+    for (let i = -w; i < w * 2; i += 256) x.fillRect(i + 72, 0, 18, h);
+  }
+});
+
+const crystalRoadTexture = stageTex512((x, w, h) => {
+  x.fillStyle = '#241448';
+  x.fillRect(0, 0, w, h);
+  const cols = ['#7a52e8', '#44c8f4', '#b07cff', '#5ad8f0'];
+  const n = 4, s = w / n;
+  for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+    x.fillStyle = cols[(r * 2 + c) % cols.length];
+    x.fillRect(c * s + 6, r * s + 6, s - 12, s - 12);
+    const g = x.createLinearGradient(c * s, r * s, c * s + s, r * s + s);
+    g.addColorStop(0, 'rgba(255,255,255,0.45)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.05)');
+    g.addColorStop(1, 'rgba(20,6,60,0.25)');
+    x.fillStyle = g;
+    x.fillRect(c * s + 6, r * s + 6, s - 12, s - 12);
+    x.strokeStyle = 'rgba(235,245,255,0.75)';
+    x.lineWidth = 4;
+    x.strokeRect(c * s + 6, r * s + 6, s - 12, s - 12);
+    x.fillStyle = 'rgba(255,255,255,0.35)';
+    x.beginPath();
+    x.moveTo(c * s + 26, r * s + 26); x.lineTo(c * s + s - 26, r * s + 26); x.lineTo(c * s + 26, r * s + s - 26);
+    x.closePath();
+    x.fill();
+    x.fillStyle = '#ffffff';
+    x.beginPath();
+    x.arc(c * s + s * 0.68, r * s + s * 0.32, 6, 0, Math.PI * 2);
+    x.fill();
+  }
+});
+
+const volcanoRoadTexture = stageTex512((x, w, h) => {
+  x.fillStyle = '#ff8fc0';
+  x.fillRect(0, 0, w, h);
+  const cols = ['#e6c38b', '#7a4527', '#f0d29a', '#68381f'];
+  const n = 4, s = w / n;
+  for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+    const id = (r * 2 + c) % cols.length;
+    x.fillStyle = cols[id];
+    x.fillRect(c * s + 8, r * s + 8, s - 16, s - 16);
+    x.fillStyle = 'rgba(255,220,180,0.22)';
+    x.fillRect(c * s + 14, r * s + 14, s - 28, 14);
+    x.fillStyle = 'rgba(60,25,10,0.35)';
+    for (let i = 0; i < 5; i += 1) {
+      const px = c * s + 25 + ((i * 47 + r * 23 + c * 17) % (s - 50));
+      const py = r * s + 30 + ((i * 31 + c * 19) % (s - 60));
+      x.beginPath(); x.arc(px, py, 5, 0, Math.PI * 2); x.fill();
+    }
+  }
+  x.fillStyle = '#ffe6f4';
+  for (let i = 0; i < 24; i += 1) {
+    const px = (i * 139) % w, py = (i * 271) % h;
+    x.beginPath(); x.arc(px, py, 4 + (i % 4), 0, Math.PI * 2); x.fill();
+    x.fillStyle = i % 2 ? 'rgba(255,255,255,0.75)' : '#ffe6f4';
+  }
+});
+
+const bobaRoadTexture = stageTex512((x, w, h) => {
+  x.fillStyle = '#f2ddbd';
+  x.fillRect(0, 0, w, h);
+  const sw = [['#c98552', '#f7e6c8'], ['#8a5434', '#e8c39a']];
+  const n = 2, s = w / n;
+  for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+    const cx = c * s + s / 2, cy = r * s + s / 2;
+    const pair = sw[(r + c) % 2];
+    for (let i = 7; i > 0; i -= 1) {
+      x.fillStyle = pair[i % 2];
+      x.beginPath();
+      x.arc(cx, cy, (s * 0.52) * (i / 7), (i * 0.9), (i * 0.9) + Math.PI * 1.55);
+      x.lineTo(cx, cy);
+      x.closePath();
+      x.fill();
+    }
+  }
+  x.strokeStyle = 'rgba(70,35,18,0.45)';
+  x.lineWidth = 5;
+  for (let i = 0; i <= n; i += 1) {
+    x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s, h); x.stroke();
+    x.beginPath(); x.moveTo(0, i * s); x.lineTo(w, i * s); x.stroke();
+  }
+  for (let i = 0; i < 26; i += 1) {
+    const px = (i * 173 + 37) % w, py = (i * 97 + 51) % h, rr = 9 + (i % 5);
+    const g = x.createRadialGradient(px - 3, py - 4, 1, px, py, rr);
+    g.addColorStop(0, '#6a4a3a');
+    g.addColorStop(0.5, '#24130d');
+    g.addColorStop(1, '#0d0705');
+    x.fillStyle = g;
+    x.beginPath(); x.arc(px, py, rr, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,240,220,0.55)';
+    x.beginPath(); x.arc(px - rr * 0.3, py - rr * 0.35, rr * 0.22, 0, Math.PI * 2); x.fill();
+  }
+});
+
+const waffleRoadTexture = stageTex512((x, w, h) => {
+  x.fillStyle = '#e8b472';
+  x.fillRect(0, 0, w, h);
+  x.strokeStyle = '#bd8044';
+  x.lineWidth = 9;
+  for (let i = -w; i < w * 2; i += 64) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i + w, w); x.stroke();
+    x.beginPath(); x.moveTo(i, w); x.lineTo(i + w, 0); x.stroke();
+  }
+  x.strokeStyle = 'rgba(255,229,178,0.65)';
+  x.lineWidth = 3;
+  for (let i = -w; i < w * 2; i += 64) {
+    x.beginPath(); x.moveTo(i + 4, 6); x.lineTo(i + w + 4, w + 6); x.stroke();
+    x.beginPath(); x.moveTo(i + 4, w - 6); x.lineTo(i + w + 4, -6); x.stroke();
+  }
+  const colors = ['#ff7fae', '#5fd0ff', '#ffe066', '#8ff08a', '#ffffff'];
+  for (let i = 0; i < 42; i += 1) {
+    const px = (i * 137 + 23) % w, py = (i * 211 + 47) % h;
+    x.save();
+    x.translate(px, py);
+    x.rotate((i * 0.7) % 3);
+    x.fillStyle = colors[i % colors.length];
+    x.fillRect(-8, -3, 16, 6);
+    x.restore();
+  }
+});
+
+const neonRoadTexture = stageTex512((x, w, h) => {
+  x.fillStyle = '#120a2e';
+  x.fillRect(0, 0, w, h);
+  const n = 4, s = w / n;
+  for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+    x.fillStyle = (r + c) % 2 ? '#1e1252' : '#24165c';
+    x.fillRect(c * s, r * s, s, s);
+    x.strokeStyle = (r + c) % 2 ? '#39e8ff' : '#ff4fd8';
+    x.lineWidth = 5;
+    x.shadowColor = (r + c) % 2 ? '#39e8ff' : '#ff4fd8';
+    x.shadowBlur = 14;
+    x.strokeRect(c * s + 5, r * s + 5, s - 10, s - 10);
+    x.shadowBlur = 0;
+    x.fillStyle = 'rgba(255,255,255,0.1)';
+    x.fillRect(c * s + 18, r * s + s * 0.42, s - 36, 5);
+  }
+  x.fillStyle = '#ffe066';
+  for (let i = 0; i < 22; i += 1) {
+    const px = (i * 151 + 11) % w, py = (i * 89 + 29) % h;
+    x.beginPath(); x.arc(px, py, 2.5, 0, Math.PI * 2); x.fill();
+  }
+});
+
+const winterRoadTexture = stageTex512((x, w, h) => {
+  x.fillStyle = '#f4fbff';
+  x.fillRect(0, 0, w, h);
+  const cols = ['#bfeaff', '#d9f4ff', '#a9e0ff', '#e8f9ff'];
+  const n = 4, s = w / n;
+  for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) {
+    x.fillStyle = cols[(r + c * 2) % cols.length];
+    x.fillRect(c * s + 7, r * s + 7, s - 14, s - 14);
+    const g = x.createLinearGradient(c * s, r * s, c * s + s, r * s + s);
+    g.addColorStop(0, 'rgba(255,255,255,0.75)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0)');
+    g.addColorStop(1, 'rgba(90,150,200,0.25)');
+    x.fillStyle = g;
+    x.fillRect(c * s + 7, r * s + 7, s - 14, s - 14);
+    x.strokeStyle = '#ffffff';
+    x.lineWidth = 7;
+    x.strokeRect(c * s + 4, r * s + 4, s - 8, s - 8);
+  }
+  x.fillStyle = '#ffffff';
+  for (let i = 0; i < 18; i += 1) {
+    const px = (i * 149 + 31) % w, py = (i * 197 + 17) % h;
+    x.save(); x.translate(px, py);
+    for (let k = 0; k < 3; k += 1) {
+      x.rotate(Math.PI / 3);
+      x.fillRect(-12, -2.5, 24, 5);
+    }
+    x.restore();
+  }
+  x.fillStyle = '#ff7f9a';
+  for (let i = 0; i < 10; i += 1) {
+    x.beginPath(); x.arc((i * 211 + 80) % w, (i * 157 + 90) % h, 6, 0, Math.PI * 2); x.fill();
+  }
+});
+
+const STAGE_STYLES = {
+  crystal: {
+    roadMap: crystalRoadTexture, railMap: stageRailTex('#5df4ff', '#a678ff', '#ffffff'),
+    roadColor: 0xffffff, roadEdge: 0x6a48c8, roadBase: 0x241448, cream: 0xb8a4ff,
+    frosting: 0x8f6bff, frostingLight: 0xc8b4ff, frostingDeep: 0x5ad8ff,
+    hill: 0x4a2f9e, hillCap: 0x9fe8ff, cotton: [0x8fe6ff, 0xc8b4ff, 0xffb4f0], cottonEm: 0x3a2470,
+  },
+  volcano: {
+    roadMap: volcanoRoadTexture, railMap: stageRailTex('#ff8fc0', '#fff0f6', '#ffd84a'),
+    roadColor: 0xffffff, roadEdge: 0x8a4a2c, roadBase: 0x5a2c18, cream: 0xffe0ee,
+    frosting: 0xff8fc0, frostingLight: 0xffd0e6, frostingDeep: 0xff5fa8,
+    hill: 0x7a4527, hillCap: 0xffd6e6, cotton: [0xffe6f4, 0xffc4e0, 0xfff0f8], cottonEm: 0x8a3a5e,
+  },
+  boba: {
+    roadMap: bobaRoadTexture, railMap: stageRailTex('#3a1e12', '#f2cf9b', '#ffb85c'),
+    roadColor: 0xffffff, roadEdge: 0x4a2614, roadBase: 0x2a1408, cream: 0xf2cf9b,
+    frosting: 0xe8a45a, frostingLight: 0xffd9a8, frostingDeep: 0x8a5230,
+    hill: 0x4a2860, hillCap: 0xffb85c, cotton: [0xffb86a, 0xff7f8a, 0xf2cf9b], cottonEm: 0x5a2a3a,
+  },
+  waffle: {
+    roadMap: waffleRoadTexture, railMap: stageRailTex('#ffb4d8', '#fff4fa', '#ffe066'),
+    roadColor: 0xffffff, roadEdge: 0xc98a50, roadBase: 0x9c6435, cream: 0xffe4f0,
+    frosting: 0xffb4d8, frostingLight: 0xfff2f8, frostingDeep: 0xff8fbc,
+    hill: 0xe7b26f, hillCap: 0xfff2dc, cotton: [0xffffff, 0xffe4f4, 0xd8ecff], cottonEm: 0x8a5a7a,
+  },
+  neon: {
+    roadMap: neonRoadTexture, railMap: stageRailTex('#3df2ff', '#ff4fd8', '#ffe066'),
+    roadColor: 0xffffff, roadEdge: 0xff4fd8, roadBase: 0x120a2e, cream: 0x6b5ad8,
+    frosting: 0x6b4ad8, frostingLight: 0xb08cff, frostingDeep: 0xff4fd8,
+    hill: 0x24165c, hillCap: 0x45f4ff, cotton: [0x45f4ff, 0xff7cf0, 0xffe066], cottonEm: 0x2a1a6a,
+  },
+  winter: {
+    roadMap: winterRoadTexture, railMap: stageRailTex('#f0435c', '#fff6f8', '#3dae6a'),
+    roadColor: 0xffffff, roadEdge: 0x8fb8e8, roadBase: 0x4a5a9a, cream: 0xffffff,
+    frosting: 0xdff4ff, frostingLight: 0xffffff, frostingDeep: 0xaee8ff,
+    hill: 0x8fb8e8, hillCap: 0xffffff, cotton: [0xffffff, 0xe8f4ff, 0xffe4f0], cottonEm: 0x6a7ab0,
+  },
+};
+
+const SM = {
+  rock: std(0x40306e, { roughness: 0.82 }),
+  rockWarm: std(0x6b3b24, { roughness: 0.82 }),
+  wafer: std(0xd99a5e, { roughness: 0.72 }),
+  chocScoop: phys(0x6b3a28, { roughness: 0.4, clearcoat: 0.5 }),
+  creamScoop: phys(0xfff3dc, { roughness: 0.45, clearcoat: 0.4 }),
+  pinkScoop: phys(0xff9ecb, { roughness: 0.4, clearcoat: 0.5 }),
+  cherry: phys(0xe82542, { roughness: 0.25, clearcoat: 0.8 }),
+  stem: std(0x3d7a3a, { roughness: 0.6 }),
+  cup: phys(0xf0d2a8, { roughness: 0.28, clearcoat: 0.8 }),
+  tea: std(0xc58c5a, { roughness: 0.5 }),
+  pearl: std(0x2a1710, { roughness: 0.18, metalness: 0.1 }),
+  straw: phys(0x7ef0c0, { roughness: 0.3, clearcoat: 0.6 }),
+  lantern: std(0xff9d4a, { emissive: 0xff6a1a, emissiveIntensity: 1.1, roughness: 0.5 }),
+  lanternRed: std(0xff5a5f, { emissive: 0xff2233, emissiveIntensity: 1.0, roughness: 0.5 }),
+  gold: std(0xfff0c0, { emissive: 0xffcf6a, emissiveIntensity: 0.8, roughness: 0.4 }),
+  neonCyan: std(0x7df7ff, { emissive: 0x2fd8ff, emissiveIntensity: 1.0, roughness: 0.3 }),
+  neonPink: std(0xff7cf0, { emissive: 0xff2fd0, emissiveIntensity: 1.0, roughness: 0.3 }),
+  arcadeBody: std(0x2a1a5a, { roughness: 0.4 }),
+  pad: std(0x1b1148, { roughness: 0.55 }),
+  carrot: std(0xff8a3c, { roughness: 0.5 }),
+  screen: basic(0x8ff6ff),
+  snow: std(0xf8fcff, { roughness: 0.85 }),
+  ice: new THREE.MeshPhysicalMaterial({ color: 0xaee8ff, roughness: 0.15, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.85, emissive: 0x3fc8ff, emissiveIntensity: 0.25 }),
+  ginger: std(0xc9804a, { roughness: 0.65 }),
+  icing: std(0xfff6fb, { roughness: 0.5 }),
+  red: std(0xe6394f, { roughness: 0.45 }),
+  green: std(0x3dae6a, { roughness: 0.45 }),
+  pinkGlow: std(0xff9ccb, { emissive: 0x7a1c50, emissiveIntensity: 0.5, roughness: 0.5 }),
+  window: std(0xffe193, { emissive: 0xffc85a, emissiveIntensity: 0.8, roughness: 0.5 }),
+};
 let dreamStyle = 'candy';
 function applyDreamStyle(style) {
-  dreamStyle = style === 'cloud' ? 'cloud' : style === 'metro' ? 'metro' : style === 'critter' ? 'critter' : 'candy';
-  const C = dreamStyle === 'cloud' ? CLOUD_COLORS : dreamStyle === 'metro' ? METRO_PALETTE() : dreamStyle === 'critter' ? CRITTER_PALETTE() : CANDY_COLORS;
+  const custom = STAGE_STYLES[style] || null;
+  dreamStyle = custom ? style : style === 'cloud' ? 'cloud' : style === 'metro' ? 'metro' : style === 'critter' ? 'critter' : 'candy';
+  const C = custom || (dreamStyle === 'cloud' ? CLOUD_COLORS : dreamStyle === 'metro' ? METRO_PALETTE() : dreamStyle === 'critter' ? CRITTER_PALETTE() : CANDY_COLORS);
   D.road.map = C.roadMap;
   D.road.color.set(C.roadColor);
   D.road.needsUpdate = true;
   D.roadEdge.color.set(C.roadEdge);
   D.roadBase.color.set(C.roadBase);
+  D.cream.color.set(C.cream ?? 0xfff0d8);
+  D.rail.color.set(C.railColor ?? 0xffffff);
   D.rail.map = C.railMap;
   D.rail.needsUpdate = true;
   D.frosting.color.set(C.frosting);
@@ -933,6 +1212,383 @@ function addHill(b, x, z, s) {
  * Dress one straight piece with pink frosting platforms, sweets, cotton-candy
  * trees and icing hills. Everything merges into a few meshes.
  */
+/* ── The Finishing Touches: themed platforms, props and backdrops ── */
+
+/** One themed platform beside the road: crystal rock, soda stream, tea deck,
+ *  frosting cookie, arcade floor or snow bank. */
+function addStagePlatform(b, side, z0, len, style) {
+  const m = SM;
+  const inner = DREAM_ROAD_HALF + 0.26;
+  const width = 5.8;
+  const cx = side * (inner + width / 2);
+  const topY = 1.0;
+  const cz = z0 + len / 2;
+  const rimX = side * (inner + 0.03);
+  if (style === 'crystal') {
+    b.add(G.box, m.rock, cx, topY / 2, cz, width, topY, len);
+    b.add(G.box, D.frostingLight, cx, topY + 0.05, cz, width + 0.1, 0.15, len + 0.14);
+    b.add(G.cyl, m.neonCyan, rimX, topY + 0.05, cz, 0.11, len + 0.16, 0.11, Math.PI / 2);
+    for (let z = z0 + rand(0.8, 2); z < z0 + len - 0.6; z += rand(2.4, 3.8)) {
+      b.add(G.octa, pick(D.crystal), side * (inner + rand(0.6, 1.5)), topY + rand(0.35, 0.7), z, 0.26, rand(0.5, 1.0), 0.26, rand(-0.2, 0.2), rand(0, 3), side * rand(-0.2, 0.2));
+      if (Math.random() < 0.5) {
+        b.add(G.octa, pick(D.crystal), side * (inner + rand(2.4, 4.9)), topY + 0.5, z + rand(-1, 1), 0.22, rand(0.45, 0.8), 0.22, rand(-0.2, 0.2), rand(0, 3), rand(-0.2, 0.2));
+      }
+    }
+  } else if (style === 'volcano') {
+    b.add(G.box, m.rockWarm, cx, topY / 2, cz, width, topY, len);
+    b.add(G.box, m.wafer, cx, topY + 0.05, cz, width + 0.1, 0.15, len + 0.14);
+    b.add(G.box, m.pinkGlow, side * (inner + 0.6), topY + 0.14, cz, 0.46, 0.08, len - 0.5);
+    b.add(G.box, m.pinkGlow, side * (inner + width - 0.55), topY + 0.14, cz, 0.36, 0.07, len - 0.8);
+    for (let z = z0 + rand(0.5, 1.5); z < z0 + len - 0.4; z += rand(1.6, 2.6)) {
+      const r = rand(0.14, 0.3);
+      b.add(G.sph, Math.random() < 0.5 ? m.snow : m.pinkGlow, side * (inner + 0.6 + rand(-0.2, 0.2)), topY + 0.2, z, r, r, r);
+      if (Math.random() < 0.55) b.add(G.sph, m.pinkGlow, side * (inner + rand(1.6, 4.8)), topY + rand(0.18, 0.4), z + rand(-0.5, 0.5), r * 1.2, r * 0.9, r * 1.2);
+    }
+  } else if (style === 'boba') {
+    b.add(G.box, D.trunkDark, cx, topY / 2, cz, width, topY, len);
+    b.add(G.box, m.cup, cx, topY + 0.05, cz, width + 0.1, 0.15, len + 0.14);
+    b.add(G.cyl, D.trunkDark, rimX, topY + 0.05, cz, 0.12, len + 0.16, 0.12, Math.PI / 2);
+    for (let z = z0 + rand(0.6, 2); z < z0 + len - 0.5; z += rand(2.2, 3.6)) {
+      const r = rand(0.15, 0.25);
+      b.add(G.sph, m.pearl, side * (inner + rand(0.5, 1.0)), topY + 0.2, z, r, r * 0.9, r);
+      if (Math.random() < 0.55) b.add(G.sph, m.pearl, side * (inner + rand(2.4, 4.7)), topY + rand(0.25, 0.4), z + rand(-0.8, 0.8), r * 1.15, r, r * 1.15);
+    }
+  } else if (style === 'waffle') {
+    b.add(G.box, m.wafer, cx, topY / 2, cz, width, topY, len);
+    b.add(G.box, m.pinkScoop, cx, topY + 0.05, cz, width + 0.1, 0.15, len + 0.14);
+    b.add(G.cyl, m.icing, rimX, topY + 0.05, cz, 0.14, len + 0.16, 0.14, Math.PI / 2);
+    for (let z = z0 + 0.5; z < z0 + len - 0.4; z += rand(1.4, 2.2)) {
+      const dlen = rand(0.22, 0.55);
+      b.add(G.sph, m.icing, side * (inner + 0.03), topY - 0.08 - dlen * 0.45, z, 0.14, dlen, 0.24);
+      if (Math.random() < 0.6) b.add(G.box, pick(D.sprinkle), side * (inner + rand(0.8, 4.8)), topY + 0.17, z + rand(-0.5, 0.5), 0.12, 0.08, 0.34, 0, rand(0, 3), 0);
+    }
+  } else if (style === 'neon') {
+    b.add(G.box, m.arcadeBody, cx, topY / 2, cz, width, topY, len);
+    b.add(G.box, m.pad, cx, topY + 0.05, cz, width + 0.1, 0.15, len + 0.14);
+    b.add(G.box, m.neonCyan, rimX, topY + 0.08, cz, 0.12, 0.1, len + 0.16);
+    b.add(G.box, m.neonPink, side * (inner + width - 0.08), topY + 0.08, cz, 0.12, 0.1, len + 0.14);
+    for (let z = z0 + rand(0.8, 2); z < z0 + len - 0.6; z += rand(2.6, 4)) {
+      b.add(G.box, Math.random() < 0.5 ? m.neonCyan : m.gold, cx, topY + 0.14, z, width - 1.4, 0.05, 0.18);
+    }
+  } else if (style === 'winter') {
+    b.add(G.box, D.frosting, cx, topY / 2, cz, width, topY, len);
+    b.add(G.box, m.snow, cx, topY + 0.05, cz, width + 0.1, 0.15, len + 0.14);
+    for (let z = z0 + rand(0.4, 1.2); z < z0 + len - 0.3; z += rand(1.4, 2.2)) {
+      const r = rand(0.26, 0.5);
+      b.add(G.sph, m.snow, side * (inner + 0.35), topY + 0.05, z, r * 0.9, r * 0.7, r * 1.4);
+      if (Math.random() < 0.4) b.add(G.octa, m.ice, side * (inner + rand(1.2, 4.8)), topY + 0.45, z + rand(-0.5, 0.5), 0.22, 0.55, 0.22, rand(-0.15, 0.15), rand(0, 3), rand(-0.15, 0.15));
+    }
+  }
+}
+
+/** Themed props that sit on the stage platforms. */
+function addStagePlatformProps(b, side, z0, len, style, idx, pieceIndex) {
+  const m = SM;
+  const inner = DREAM_ROAD_HALF + 0.26;
+  const baseY = 1.12;
+  const count = Math.max(2, Math.round(len / 5.4));
+  for (let i = 0; i < count; i += 1) {
+    const z = z0 + 1.3 + ((len - 2.6) / count) * (i + 0.5) + rand(-0.35, 0.35);
+    const far = i % 2 === 0;
+    const x = side * (inner + (far ? rand(3.1, 4.6) : rand(1.2, 2.0)));
+    const variant = (idx + i + pieceIndex) % 3;
+    const put = (geo, mat, px, py, pz, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) =>
+      b.add(geo, mat, x + px, baseY + py, z + pz, sx, sy, sz, rx, ry, rz);
+    if (style === 'crystal') {
+      if (variant === 0) {
+        put(G.box, m.rock, 0, 0.22, 0, 1.5, 0.44, 1.3);
+        put(G.octa, D.crystal[(idx + pieceIndex) % 3], 0, 1.05, 0, 0.42, 1.0, 0.42, 0.08, rand(0, 3), 0.06);
+        put(G.octa, D.crystal[(idx + pieceIndex + 1) % 3], 0.45, 0.78, 0.15, 0.24, 0.6, 0.24, -0.1, rand(0, 3), -0.3);
+        put(G.octa, D.crystal[(idx + pieceIndex + 2) % 3], -0.4, 0.7, -0.1, 0.22, 0.52, 0.22, 0.12, rand(0, 3), 0.28);
+        put(G.octa, m.gold, 0.1, 0.5, 0.55, 0.14, 0.2, 0.14);
+      } else if (variant === 1) {
+        const n = 2 + (i % 2);
+        for (let k = 0; k < n; k += 1) {
+          const h = rand(1.0, 2.1) * (k === 0 ? 1.15 : 0.66);
+          put(G.octa, D.crystal[(k + idx + pieceIndex) % 3], rand(-0.5, 0.5), h * 0.5, rand(-0.35, 0.35), rand(0.26, 0.42), h * 0.55, rand(0.26, 0.42), rand(-0.22, 0.22), rand(0, 3), rand(-0.22, 0.22));
+        }
+      } else {
+        put(G.cyl, m.rock, 0, 0.12, 0, 1.0, 0.24, 1.0);
+        put(G.octa, D.crystal[(idx + 1) % 3], 0, 0.85, 0, 0.55, 0.9, 0.55, 0, rand(0, 3), 0);
+        put(G.octa, m.gold, 0.55, 0.35, 0.4, 0.2, 0.28, 0.2);
+      }
+    } else if (style === 'volcano') {
+      if (variant === 0) {
+        put(G.cup, D.cup, 0, 0.66, 0, 1.25, 1.25, 1.25);
+        put(G.cyl, D.cupLid, 0, 1.46, 0, 0.54, 0.1, 0.54);
+        put(G.cyl, D.straw, 0.12, 2.0, 0, 0.07, 1.0, 0.07, 0, 0, -0.18);
+        put(G.sph, D.cupLid, 0.02, 0.9, 0.44, 0.2, 0.27, 0.05);
+      } else if (variant === 1) {
+        put(G.cone, m.wafer, 0, 0.9, 0, 1.15, 1.8, 1.15);
+        put(G.cyl, m.pinkGlow, 0, 1.78, 0, 0.5, 0.2, 0.5);
+        put(G.sph, m.pinkGlow, -0.42, 1.42, 0.38, 0.22, 0.5, 0.22);
+        put(G.sph, m.pinkGlow, 0.36, 1.25, 0.42, 0.18, 0.42, 0.18);
+        put(G.sph, m.snow, 0.16, 2.12, 0, 0.24, 0.24, 0.24);
+        put(G.sph, m.snow, -0.22, 2.28, 0, 0.16, 0.16, 0.16);
+      } else {
+        put(G.sph, m.pinkScoop, 0, 0.42, 0, 0.5, 0.5, 0.5);
+        put(G.sph, m.neonCyan, 0.56, 0.33, 0.15, 0.34, 0.34, 0.34);
+        put(G.sph, m.gold, -0.32, 0.32, 0.42, 0.3, 0.3, 0.3);
+        put(G.sph, D.cup, 0.1, 0.3, -0.5, 0.28, 0.28, 0.28);
+      }
+    } else if (style === 'boba') {
+      if (variant === 0) {
+        put(G.cyl, m.cup, 0, 0.78, 0, 0.58, 1.56, 0.58);
+        put(G.cyl, m.creamScoop, 0, 1.62, 0, 0.62, 0.14, 0.62);
+        put(G.cyl, m.straw, 0.15, 2.3, 0, 0.075, 1.2, 0.075, 0, 0, -0.2);
+        for (const [px, py, pz] of [[-0.3, 0.24, 0.4], [0.02, 0.2, 0.52], [0.32, 0.24, 0.42], [-0.1, 0.52, 0.44]]) put(G.sph, m.pearl, px, py, pz, 0.17, 0.17, 0.12);
+      } else if (variant === 1) {
+        put(G.cyl, D.trunkDark, 0, 1.6, 0, 0.1, 3.2, 0.1);
+        put(G.box, D.trunkDark, 0, 3.2, 0, 1.15, 0.1, 0.1);
+        put(G.sph, (idx + i) % 2 ? m.lantern : m.lanternRed, 0.45, 2.95, 0, 0.36, 0.44, 0.36);
+        put(G.box, D.trunkDark, 0.45, 3.3, 0, 0.2, 0.07, 0.2);
+      } else {
+        put(G.box, D.trunkDark, 0, 0.38, 0, 0.92, 0.76, 0.82, 0, 0.18, 0);
+        put(G.box, m.wafer, 0, 0.36, 0.12, 0.8, 0.7, 0.78, 0, 0.36, 0);
+        put(G.box, D.trunkDark, 0.5, 0.3, -0.18, 0.62, 0.6, 0.58, 0, -0.25, 0);
+      }
+    } else if (style === 'waffle') {
+      if (variant === 0) {
+        put(G.cone, m.wafer, 0, 1.05, 0, 0.62, 2.1, 0.62);
+        put(G.sph, m.pinkScoop, 0, 2.2, 0, 0.68, 0.55, 0.68);
+        put(G.sph, m.creamScoop, 0.12, 2.78, 0.1, 0.46, 0.4, 0.46);
+        put(G.sph, m.cherry, 0.14, 3.26, 0.1, 0.2, 0.2, 0.2);
+        put(G.cyl, m.stem, 0.14, 3.52, 0.1, 0.035, 0.3, 0.035);
+        for (let k = 0; k < 3; k += 1) put(G.box, pick(D.sprinkle), rand(-0.4, 0.4), 2.42 + rand(0, 0.3), rand(0.1, 0.5), 0.07, 0.07, 0.22, rand(-1, 1), rand(0, 3), rand(-1, 1));
+      } else if (variant === 1) {
+        put(G.torus, D.bun, 0, 0.52, 0, 0.62, 0.6, 0.82);
+        put(G.torus, m.pinkScoop, 0, 0.57, 0.01, 0.6, 0.58, 0.74);
+        put(G.torus, D.bun, 0.16, 1.05, -0.1, 0.5, 0.48, 0.68);
+        put(G.torus, m.creamScoop, 0.16, 1.1, -0.09, 0.48, 0.46, 0.62);
+        for (let k = 0; k < 4; k += 1) put(G.box, pick(D.sprinkle), 0.16 + rand(-0.3, 0.3), 1.2, 0.2, 0.07, 0.05, 0.2, 0.4, rand(0, 3), 0);
+      } else {
+        put(G.cup, m.creamScoop, 0, 0.5, 0, 1.15, 0.85, 1.15);
+        put(G.sph, m.pinkScoop, 0, 1.12, 0, 0.62, 0.5, 0.62);
+        put(G.sph, m.chocScoop, 0.42, 1.05, 0.1, 0.4, 0.34, 0.4);
+        put(G.sph, m.cherry, 0, 1.62, 0, 0.18, 0.18, 0.18);
+      }
+    } else if (style === 'neon') {
+      if (variant === 0) {
+        put(G.box, m.arcadeBody, 0, 1.18, 0, 1.15, 2.3, 0.85);
+        put(G.box, m.screen, 0, 1.52, 0.44, 0.78, 0.5, 0.06);
+        put(G.box, (idx + i) % 2 ? m.neonPink : m.neonCyan, 0, 1.98, 0.44, 0.86, 0.14, 0.06);
+        put(G.box, m.neonPink, 0, 2.4, 0, 1.28, 0.16, 0.94);
+        put(G.box, m.pad, 0, 0.96, 0.45, 0.84, 0.12, 0.26);
+        put(G.cyl, m.neonCyan, 0.12, 0.8, 0.46, 0.15, 0.14, 0.15, Math.PI / 2);
+      } else if (variant === 1) {
+        put(G.cyl, m.arcadeBody, 0, 0.25, 0, 0.44, 0.5, 0.44);
+        put(G.cyl, m.icing, 0, 1.55, 0, 0.16, 2.1, 0.16);
+        for (let k = 0; k < 5; k += 1) {
+          put(G.torus, [m.neonPink, m.neonCyan, m.gold][k % 3], 0, 0.55 + k * 0.4, 0, 0.48 - k * 0.05, 0.48 - k * 0.05, 0.32, Math.PI / 2, 0, k * 0.25);
+        }
+        put(G.sph, m.neonPink, 0, 2.75, 0, 0.22, 0.22, 0.22);
+      } else {
+        put(G.box, m.arcadeBody, 0, 1.3, 0, 0.3, 2.6, 0.3);
+        put(G.box, m.arcadeBody, 0, 2.8, 0, 1.15, 0.3, 0.3);
+        put(G.torus, (idx + i) % 2 ? m.neonCyan : m.neonPink, 0, 2.45, 0.05, 0.62, 0.62, 0.4);
+        put(G.octa, m.gold, 0, 2.45, 0.18, 0.22, 0.28, 0.16);
+      }
+    } else if (style === 'winter') {
+      if (variant === 0) {
+        put(G.cyl, D.trunkDark, 0, 0.4, 0, 0.16, 0.8, 0.16);
+        put(G.cone, m.green, 0, 1.15, 0, 0.92, 1.5, 0.92);
+        put(G.cone, m.snow, 0, 1.55, 0, 0.66, 0.72, 0.66);
+        put(G.cone, m.green, 0, 1.85, 0, 0.7, 1.25, 0.7);
+        put(G.cone, m.snow, 0, 2.18, 0, 0.5, 0.62, 0.5);
+        put(G.cone, m.green, 0, 2.45, 0, 0.48, 1.05, 0.48);
+        put(G.cone, m.snow, 0, 2.72, 0, 0.34, 0.52, 0.34);
+      } else if (variant === 1) {
+        put(G.sph, m.snow, 0, 0.42, 0, 0.52, 0.46, 0.52);
+        put(G.sph, m.snow, 0, 0.98, 0, 0.38, 0.36, 0.38);
+        put(G.sph, m.snow, 0, 1.42, 0, 0.28, 0.27, 0.28);
+        put(G.cone, m.carrot, 0, 1.42, 0.32, 0.07, 0.28, 0.07, Math.PI / 2);
+        put(G.sph, m.pearl, -0.1, 1.49, 0.24, 0.035, 0.04, 0.03);
+        put(G.sph, m.pearl, 0.1, 1.49, 0.24, 0.035, 0.04, 0.03);
+        put(G.box, m.red, 0, 1.2, 0.08, 0.56, 0.12, 0.34);
+        put(G.box, m.red, 0.22, 1.02, 0.28, 0.12, 0.36, 0.08, 0, 0, 0.15);
+      } else {
+        put(G.box, m.red, 0, 0.4, 0, 0.72, 0.72, 0.72, 0, 0.15, 0);
+        put(G.box, m.gold, 0, 0.77, 0, 0.12, 0.06, 0.76, 0, 0.15, 0);
+        put(G.box, m.gold, 0, 0.42, 0, 0.76, 0.76, 0.12, 0, 0.15, 0);
+        put(G.box, m.green, 0.6, 0.3, 0.15, 0.5, 0.55, 0.5, 0, -0.2, 0);
+        put(G.box, m.icing, 0.6, 0.59, 0.15, 0.08, 0.05, 0.54, 0, -0.2, 0);
+      }
+    }
+  }
+}
+
+/** Tall themed scenery behind the platforms, to replace the candy trees and hills. */
+function addStageBackdrop(b, side, style, ROAD) {
+  const m = SM;
+  const z0 = -TEMPLATE_LEN / 2;
+  if (style === 'crystal') {
+    for (let z = z0 + rand(4, 10); z < TEMPLATE_LEN / 2 + 6; z += rand(13, 19)) {
+      const x = side * (ROAD + rand(13, 17));
+      b.add(G.box, m.rock, x, 0.6, z, rand(5, 7), rand(1.2, 2.4), rand(4, 6));
+      for (let i = 0; i < 3; i += 1) {
+        const h = rand(6, 12) * (i === 0 ? 1 : 0.6);
+        b.add(G.octa, D.crystal[i % 3], x + rand(-1.8, 1.8), 1.2 + h * 0.45, z + rand(-1.4, 1.4), rand(1.1, 1.8), h * 0.55, rand(1.1, 1.8), rand(-0.24, 0.24), rand(0, 3), rand(-0.24, 0.24));
+      }
+    }
+  } else if (style === 'volcano') {
+    for (let z = z0 + rand(4, 10); z < TEMPLATE_LEN / 2 + 6; z += rand(12, 17)) {
+      const x = side * (ROAD + rand(14, 18));
+      const h = rand(7, 12);
+      b.add(G.cone, m.rockWarm, x, h * 0.5, z, rand(4, 6), h, rand(4, 6));
+      b.add(G.cyl, m.pinkGlow, x, h + 0.1, z, rand(1.8, 2.4), 0.6, rand(1.8, 2.4));
+      for (let i = 0; i < 4; i += 1) b.add(G.sph, i % 2 ? m.pinkScoop : D.cloudWhite, x + rand(-2.6, 2.6), h + rand(1.2, 4.2), z + rand(-1.6, 1.6), rand(0.5, 0.9));
+    }
+  } else if (style === 'waffle') {
+    for (let z = z0 + rand(3, 9); z < TEMPLATE_LEN / 2 + 4; z += rand(13, 19)) {
+      const x = side * (ROAD + rand(14, 20));
+      const y = rand(4.5, 8.5);
+      for (let i = 0; i < 4; i += 1) b.add(G.sph, i % 2 ? D.cloudWhite : D.cloudPink, x + rand(-3.2, 3.2), y + rand(-0.7, 0.9), z + rand(-2, 2), rand(1.8, 3.2), rand(1.3, 2.2), rand(1.8, 3));
+    }
+  } else if (style === 'neon') {
+    for (let z = z0 + rand(3, 9); z < TEMPLATE_LEN / 2 + 4; z += rand(11, 16)) {
+      const x = side * (ROAD + rand(9.5, 13));
+      const h = rand(8, 13);
+      b.add(G.box, m.arcadeBody, x, h * 0.5, z, rand(1.4, 2.2), h, rand(1.4, 2.2));
+      const strip = Math.random() < 0.5 ? m.neonCyan : m.neonPink;
+      b.add(G.box, strip, x - side * 0.85, h * 0.5, z + 0.4, 0.24, h * 0.9, 0.24);
+      b.add(G.box, m.gold, x, h + 0.3, z, 1.8, 0.22, 1.8);
+      b.add(G.torus, strip, x, h + 1.7, z, 0.9, 0.9, 0.5, Math.PI / 2, 0, 0);
+    }
+  } else if (style === 'winter') {
+    for (let z = z0 + rand(3, 9); z < TEMPLATE_LEN / 2 + 4; z += rand(13, 19)) {
+      const x = side * (ROAD + rand(12.5, 15.5));
+      const s = rand(1.0, 1.4);
+      b.add(G.cyl, D.trunkDark, x, 0.8 * s, z, 0.28 * s, 1.6 * s, 0.28 * s);
+      b.add(G.cone, m.green, x, 1.6 + 1.15 * s, z, 1.5 * s, 1.5 * s, 1.5 * s);
+      b.add(G.cone, m.snow, x, 1.6 + 1.15 * s + 0.4 * s, z, 1.06 * s, 0.72 * s, 1.06 * s);
+      b.add(G.cone, m.green, x, 1.6 + 1.95 * s, z, 1.12 * s, 1.25 * s, 1.12 * s);
+      b.add(G.cone, m.snow, x, 1.6 + 1.95 * s + 0.38 * s, z, 0.78 * s, 0.62 * s, 0.78 * s);
+      b.add(G.cone, m.green, x, 1.6 + 2.65 * s, z, 0.78 * s, 1.05 * s, 0.78 * s);
+      b.add(G.cone, m.snow, x, 1.6 + 2.65 * s + 0.33 * s, z, 0.52 * s, 0.52 * s, 0.52 * s);
+      b.add(G.sph, m.snow, x + side * 1.8 * s, 0.5, z + 1.4 * s, 1.6 * s, 0.8 * s, 1.4 * s);
+    }
+  }
+}
+
+/** Add the themed landmark pieces of The Finishing Touches on one side. */
+function addStageLandmarks(b, side, style, ROAD) {
+  const m = SM;
+  const z0 = -TEMPLATE_LEN / 2;
+  if (style === 'crystal') {
+    for (let z = z0 + rand(2, 6); z < TEMPLATE_LEN / 2 + 4; z += rand(10, 15)) {
+      const x = side * (ROAD + rand(6.8, 10.5));
+      b.add(G.box, m.rock, x, 0.5, z, 5.6, 1.0, 4.6);
+      const n = 2 + ((Math.random() * 2) | 0);
+      for (let i = 0; i < n; i += 1) {
+        const mat = D.crystal[i % D.crystal.length];
+        const h = rand(4.6, 9.6) * (i === 0 ? 1 : 0.62);
+        b.add(G.octa, mat, x + rand(-1.6, 1.6), 1.2 + h * 0.45, z + rand(-1.2, 1.2), rand(0.9, 1.5), h * 0.55, rand(0.9, 1.5), rand(-0.22, 0.22), rand(0, 3), rand(-0.22, 0.22));
+      }
+      b.add(G.octa, m.gold, x, 1.4, z + 0.4, 0.4, 0.55, 0.4);
+    }
+  } else if (style === 'volcano') {
+    for (let z = z0 + rand(2, 8); z < TEMPLATE_LEN / 2 + 6; z += rand(12, 17)) {
+      const x = side * (ROAD + rand(8.5, 12.5));
+      const h = rand(5.5, 9);
+      b.add(G.cyl, m.rockWarm, x, 0.35, z, 3.8, 0.7, 3.8);
+      b.add(G.cone, m.wafer, x, 0.4 + h * 0.5, z, rand(3.0, 4.2), h, rand(3.0, 4.2));
+      b.add(G.cyl, m.pinkGlow, x, 0.4 + h + 0.1, z, 2.1, 0.6, 2.1);
+      for (let i = 0; i < 4; i += 1) {
+        const a = (i / 4) * Math.PI * 2;
+        b.add(G.sph, m.pinkGlow, x + Math.cos(a) * 2.0, 0.4 + h - rand(0.6, 1.8), z + Math.sin(a) * 2.0, 0.7, 1.3, 0.7);
+      }
+      for (let i = 0; i < 3; i += 1) {
+        const a = -0.5 + i * 0.5;
+        b.add(G.sph, m.pinkGlow, x + Math.sin(a) * 1.8, 0.4 + h * rand(0.35, 0.8), z + Math.cos(a) * 2.4, 0.42, rand(0.5, 0.95), 0.42);
+      }
+      // Pink and white soda foam bubbling out of the crater.
+      for (let i = 0; i < 7; i += 1) {
+        const a = (i / 7) * Math.PI * 2;
+        const yy = 0.4 + h + 0.9 + (i % 3) * 0.65;
+        const rr = rand(0.45, 0.8) * (i === 0 ? 1.3 : 1);
+        b.add(G.sph, i % 2 ? D.cloudWhite : m.pinkScoop, x + Math.cos(a) * rand(0.4, 1.4), yy, z + Math.sin(a) * rand(0.4, 1.4), rr, rr * 0.9, rr);
+      }
+    }
+  } else if (style === 'boba') {
+    for (let z = z0 + rand(3, 8); z < TEMPLATE_LEN / 2 + 4; z += rand(13, 18)) {
+      const x = side * (ROAD + rand(8.8, 12));
+      const k = rand(0.62, 0.74);
+      b.add(G.cyl, m.cup, x, 2.9 * k, z, 2.6 * k, 5.4 * k, 2.6 * k);
+      b.add(G.cyl, m.creamScoop, x, 5.7 * k, z, 2.85 * k, 0.45 * k, 2.85 * k);
+      b.add(G.cyl, m.straw, x + 0.45 * k, 7.5 * k, z, 0.34 * k, 3.6 * k, 0.34 * k, 0, 0, -0.22);
+      for (let i = 0; i < 7; i += 1) {
+        const a = -0.9 + i * 0.3;
+        b.add(G.sph, m.pearl, x + Math.sin(a) * 2.5 * k, 0.45 + (i % 2) * 0.5, z + Math.cos(a) * 2.5 * k, 0.5 * k);
+      }
+      b.add(G.sph, m.lantern, x - side * 3.2, 6.6 * k + 0.8, z, 0.72, 0.9, 0.72);
+    }
+    for (let z = z0 + rand(2, 7); z < TEMPLATE_LEN / 2 - 2; z += rand(6, 9)) {
+      const x = side * (ROAD + rand(7.0, 8.2));
+      b.add(G.cyl, D.trunkDark, x, 1.9, z, 0.12, 1.8, 0.12);
+      b.add(G.sph, Math.random() < 0.5 ? m.lantern : m.lanternRed, x, 3.0, z, 0.48, 0.58, 0.48);
+      b.add(G.box, D.trunkDark, x, 3.55, z, 0.24, 0.08, 0.24);
+    }
+  } else if (style === 'waffle') {
+    for (let z = z0 + rand(3, 9); z < TEMPLATE_LEN / 2 + 6; z += rand(13, 18)) {
+      const x = side * (ROAD + rand(8, 12));
+      const h = rand(5.2, 8);
+      b.add(G.cone, m.wafer, x, h * 0.5, z, 2.4, h, 2.4);
+      b.add(G.sph, Math.random() < 0.5 ? m.pinkScoop : m.creamScoop, x - 0.7, h + 0.4, z, 1.9, 1.5, 1.9);
+      b.add(G.sph, Math.random() < 0.5 ? m.creamScoop : m.chocScoop, x + 0.9, h + 0.9, z + 0.3, 1.7, 1.4, 1.7);
+      b.add(G.sph, m.cherry, x + 0.1, h + 2.5, z, 0.55);
+      b.add(G.cyl, m.stem, x + 0.15, h + 3.15, z, 0.08, 0.8, 0.08);
+      for (let i = 0; i < 5; i += 1) {
+        b.add(G.box, pick(D.sprinkle), x + rand(-1.5, 1.5), h + 1.5 + rand(-0.3, 0.5), z + rand(-1.2, 1.2), 0.14, 0.14, 0.42, rand(-1, 1), rand(0, 3), rand(-1, 1));
+      }
+      const bx = x + side * rand(2, 4.5), by = h + rand(5, 9);
+      b.add(G.sph, Math.random() < 0.5 ? m.cherry : m.pinkScoop, bx, by, z, 1.0, 1.2, 1.0);
+      b.add(G.box, D.white, bx, by - 1.8, z, 0.04, 2.8, 0.04);
+    }
+  } else if (style === 'neon') {
+    for (let z = z0 + rand(4, 10); z < TEMPLATE_LEN / 2 + 4; z += rand(14, 19)) {
+      const x = side * (ROAD + rand(9, 12.5));
+      if (Math.random() < 0.55) {
+        const strip = Math.random() < 0.5 ? m.neonCyan : m.neonPink;
+        b.add(G.torus, strip, x, 4.8, z, 4.0, 4.0, 4.0, 0, Math.PI / 2, 0);
+        b.add(G.octa, m.gold, x, 8.8, z, 0.5, 0.7, 0.5);
+      } else {
+        // A big neon billboard beside the road.
+        b.add(G.box, m.arcadeBody, x, 5.4, z, 5.4, 3.2, 0.5);
+        b.add(G.box, m.pad, x, 5.4, z + 0.3, 4.5, 2.3, 0.08);
+        for (let i = 0; i < 3; i += 1) {
+          b.add(G.box, i % 2 ? m.neonPink : m.neonCyan, x - 1.2 + i * 1.2, 5.8 - i * 0.5, z + 0.36, 0.7, 0.3, 0.05);
+        }
+        b.add(G.box, m.gold, x + 1.2, 4.7, z + 0.36, 0.9, 0.25, 0.05);
+        b.add(G.box, m.neonCyan, x, 7.15, z + 0.34, 5.0, 0.18, 0.1);
+        b.add(G.box, m.neonPink, x, 3.65, z + 0.34, 5.0, 0.18, 0.1);
+        b.add(G.box, m.neonPink, x - 2.4, 5.4, z + 0.34, 0.18, 3.0, 0.1);
+        b.add(G.box, m.neonCyan, x + 2.4, 5.4, z + 0.34, 0.18, 3.0, 0.1);
+        b.add(G.box, m.arcadeBody, x, 1.8, z, 0.6, 3.6, 0.6);
+      }
+    }
+  } else if (style === 'winter') {
+    for (let z = z0 + rand(3, 9); z < TEMPLATE_LEN / 2 + 4; z += rand(13, 18)) {
+      const x = side * (ROAD + rand(8.5, 12));
+      b.add(G.box, m.ginger, x, 1.6, z, 3.6, 3.2, 3.2);
+      b.add(G.cone, m.icing, x, 4.4, z, 2.9, 1.9, 2.9);
+      b.add(G.box, m.red, x, 1.0, z + 1.62, 0.85, 1.7, 0.08);
+      b.add(G.box, m.window, x - 1.0, 2.1, z + 1.62, 0.55, 0.6, 0.06);
+      b.add(G.box, m.window, x + 1.0, 2.1, z + 1.62, 0.55, 0.6, 0.06);
+      for (const sx of [-1, 1]) {
+        b.add(G.cyl, m.red, x + sx * 1.75, 1.6, z - 1.5, 0.27, 3.2, 0.27);
+        b.add(G.cyl, m.snow, x + sx * 1.75, 1.6, z - 1.5, 0.29, 0.38, 0.29);
+      }
+      for (let i = 0; i < 5; i += 1) {
+        b.add(G.sph, [m.red, m.green, m.gold][i % 3], x - 1.6 + i * 0.8, 3.5, z + 1.62, 0.18);
+      }
+      b.add(G.sph, m.snow, x + side * 2.4, 0.6, z + 0.5, 1.6, 0.7, 1.5);
+    }
+  }
+  // Soft snow or rock skirt under everything on the custom levels.
+  b.add(G.box, style === 'crystal' ? m.rock : style === 'winter' ? m.snow : style === 'neon' ? m.arcadeBody : style === 'boba' ? m.rockWarm : style === 'volcano' ? m.rockWarm : m.wafer,
+    side * (ROAD + 16), 0.1, 0, 14, 0.4, TEMPLATE_LEN, 0, 0, 0);
+}
+
 const TEMPLATE_LEN = 36;
 const dreamTemplates = new Map();
 
@@ -941,6 +1597,26 @@ function buildTemplate(pieceIndex, style) {
   if (dreamStyle === 'metro' || dreamStyle === 'critter') return buildMetroTemplate(TEMPLATE_LEN, DREAM_ROAD_HALF, pieceIndex, dreamStyle);
   const b = new Builder();
   const ROAD = DREAM_ROAD_HALF;
+  if (STAGE_STYLES[dreamStyle]) {
+    // The Finishing Touches stages use their own themed platforms, props and
+    // backdrop instead of the candy-land houses, fruit wheels and lollipops.
+    for (const side of [-1, 1]) {
+      let z = -TEMPLATE_LEN / 2 + 0.6;
+      let blockIndex = 0;
+      while (z < TEMPLATE_LEN / 2 - 6.5) {
+        let blockLen = rand(12.5, 16.5);
+        if (z + blockLen > TEMPLATE_LEN / 2 - 2.5) blockLen = TEMPLATE_LEN / 2 - 0.8 - z;
+        if (blockLen < 7.5) break;
+        addStagePlatform(b, side, z, blockLen, dreamStyle);
+        addStagePlatformProps(b, side, z, blockLen, dreamStyle, blockIndex, pieceIndex);
+        blockIndex += 1;
+        z += blockLen + 1.5;
+      }
+      addStageLandmarks(b, side, dreamStyle, ROAD);
+      addStageBackdrop(b, side, dreamStyle, ROAD);
+    }
+    return b.finishGroup();
+  }
   let theme = (pieceIndex * 2) % (dreamStyle === 'cloud' ? CLOUD_THEMES.length : THEMES.length);
   for (const side of [-1, 1]) {
     let z = -TEMPLATE_LEN / 2 + 0.6;
@@ -982,7 +1658,7 @@ function buildTemplate(pieceIndex, style) {
       for (let cz = -TEMPLATE_LEN / 2 + rand(2, 10); cz < TEMPLATE_LEN / 2; cz += rand(22, 32)) {
         propCloudPuff(b, side * (ROAD + 19 + rand(0, 7)), 6.5 + rand(0, 4), cz, rand(1.8, 2.8), Math.random() < 0.5 ? D.cloudWhite : D.cloudPink);
       }
-    } else {
+    } else if (dreamStyle === 'cloud') {
       // Cloud style: big cloud boats with castles and giant fruit behind.
       for (let cz = -TEMPLATE_LEN / 2 + rand(4, 12); cz < TEMPLATE_LEN / 2 + 8; cz += rand(22, 30)) {
         const cx = side * (ROAD + 13 + rand(0, 7));
@@ -1126,8 +1802,161 @@ const faceTex = (kind) => canvasTex(256, 256, (x, w, h) => {
 const cloudMat = (color) =>
   new THREE.MeshBasicMaterial({ color, fog: false, toneMapped: false });
 
+/** Themed 3D sky decorations for The Finishing Touches stages. */
+function buildStageDreamSky(style) {
+  applyDreamStyle(style);
+  const group = new THREE.Group();
+  const floaters = [];
+  const mat = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, fog: false, toneMapped: false, ...extra });
+  const add = (geo, material, x, y, z, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => {
+    const mesh = new THREE.Mesh(geo, material);
+    mesh.position.set(x, y, z);
+    mesh.scale.set(sx, sy, sz);
+    mesh.rotation.set(rx, ry, rz);
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    return mesh;
+  };
+  const bob = (mesh, amp = 0.9) => {
+    floaters.push({ mesh, y: mesh.position.y, amp, phase: rand(0, 6) });
+    return mesh;
+  };
+  const stars = (count, color, minY = 36, maxY = 96, size = 2.4) => {
+    const pos = [];
+    for (let i = 0; i < count; i += 1) pos.push(rand(-135, 135), rand(minY, maxY), -150 - rand(0, 34));
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, sizeAttenuation: false, transparent: true, opacity: 0.88, depthWrite: false, fog: false, toneMapped: false }));
+    pts.frustumCulled = false;
+    group.add(pts);
+    return pts;
+  };
+  const cloud = (x, y, z, s, color, opacity = 0.72) => {
+    const mm = mat(color, opacity < 1 ? { transparent: true, opacity } : {});
+    for (const [px, py, pz, r] of [[0, 0, 0, 1], [-1.1, -0.2, 0.1, 0.78], [1.1, -0.15, 0, 0.82], [0.4, 0.55, 0, 0.74], [-0.4, 0.5, 0, 0.66], [0, -0.32, 0.45, 0.72]]) {
+      add(G.sph, mm, x + px * s, y + py * s, z + pz * s, r * s, r * s * 0.82, r * s);
+    }
+  };
+  const disc = (x, y, z, r, color, opacity = 0.9) => add(new THREE.CircleGeometry(r, 36), mat(color, { transparent: true, opacity }), x, y, z);
+  if (style === 'crystal') {
+    stars(110, 0xd8f0ff, 24, 96, 2.2);
+    for (let i = 0; i < 34; i += 1) {
+      const colors = [0x6fe8ff, 0xc8b4ff, 0xff9ee8, 0x8f6bff];
+      const m = add(G.octa, mat(colors[i % colors.length], { transparent: true, opacity: 0.86 }), rand(-108, 108), rand(22, 88), -126 - rand(0, 36), rand(1.4, 4.6), rand(3, 8), rand(1.4, 4.6), rand(-0.4, 0.4), rand(0, 3), rand(-0.4, 0.4));
+      if (i % 3 === 0) bob(m, 0.7);
+    }
+    for (let i = 0; i < 20; i += 1) {
+      add(G.octa, mat(i % 2 ? 0x8ff8ff : 0xffb0f0), rand(-100, 100), rand(30, 86), -118 - rand(0, 24), 0.25, 0.4, 0.25);
+    }
+  } else if (style === 'volcano') {
+    disc(58, 62, -170, 15, 0xfff0c0, 0.9);
+    // A soda volcano on the horizon: wafer cone, pink crater and a frothy plume.
+    add(new THREE.ConeGeometry(1, 1, 20), mat(0x9c4a36), 0, 12, -160, 40, 30, 22);
+    add(new THREE.CylinderGeometry(1, 1, 1, 20), mat(0xff7fb0), 0, 27.2, -160, 11, 1.4, 7);
+    for (let i = 0; i < 7; i += 1) {
+      const a = -0.52 + i * 0.174;
+      add(G.sph, mat(i % 2 ? 0xff9ecb : 0xffc4e0), Math.sin(a) * 13, 27 - Math.abs(a) * 6, -150 + Math.cos(a) * 4, 2.6, 1.9, 2.6);
+    }
+    for (let i = 0; i < 12; i += 1) {
+      const a = rand(-0.7, 0.7);
+      add(G.sph, mat(i % 2 ? 0xff8fc0 : 0xffb4d8), Math.sin(a) * rand(11, 19), rand(7, 21), -150 + Math.cos(a) * 6 + rand(-2, 2), rand(1.0, 1.8), rand(0.8, 1.5), rand(1.0, 1.8));
+    }
+    for (let i = 0; i < 8; i += 1) cloud(rand(-98, 98), rand(42, 68), -150 - rand(0, 22), rand(4, 7.5), i % 2 ? 0xffc4d8 : 0xffe2ec, 1);
+    // Soda bubbles: glassy pink spheres with a small white glint, low in the sky.
+    for (let i = 0; i < 20; i += 1) {
+      const r = rand(0.34, 0.82);
+      const bub = new THREE.Group();
+      const body = new THREE.Mesh(G.sph, mat(i % 2 ? 0xffe6f4 : 0xffffff, { transparent: true, opacity: 0.3, depthWrite: false }));
+      body.scale.set(r, r, r);
+      const glint = new THREE.Mesh(G.sph, mat(0xffffff, { transparent: true, opacity: 0.85, depthWrite: false }));
+      glint.scale.set(r * 0.26, r * 0.26, r * 0.26);
+      glint.position.set(-r * 0.34, r * 0.36, r * 0.5);
+      bub.add(body, glint);
+      bub.position.set(rand(-95, 95), rand(13, 46), -104 - rand(0, 24));
+      bub.frustumCulled = false;
+      group.add(bub);
+      if (i % 3 === 0) bob(bub, rand(0.8, 1.7));
+    }
+    stars(40, 0xfff0e0, 55, 96, 2);
+  } else if (style === 'boba') {
+    disc(-48, 64, -154, 18, 0xfff2c0, 0.95);
+    stars(120, 0xfff0c8, 28, 96, 2.3);
+    for (let i = 0; i < 13; i += 1) {
+      const x = -108 + i * 18;
+      const y = 31 + Math.sin(i * 0.8) * 6;
+      const l = add(G.sph, mat(i % 2 ? 0xff8f4a : 0xff5a5f), x, y, -138, 1.6, 2.0, 1.6);
+      bob(l, 0.5);
+      add(G.box, mat(0x3a2418), x, y + 2.4, -138, 0.14, 2.5, 0.14);
+      if (i < 12) add(G.box, mat(0x3a2418), x + 9, y + 2.3 + Math.sin((i + 1) * 0.8) * 3, -138, 18, 0.16, 0.16, 0, 0, Math.cos(i * 0.8) * 0.1);
+    }
+    for (let i = 0; i < 8; i += 1) cloud(rand(-100, 100), rand(16, 34), -142 - rand(0, 20), rand(4, 7), 0x5a3a7a);
+  } else if (style === 'waffle') {
+    disc(62, 58, -172, 17, 0xfff0b0, 0.9);
+    stars(70, 0xffffff, 40, 96, 2.2);
+    const bands = [0xff8fc0, 0xffb07a, 0xffe27a, 0x8cf0ae, 0x7fe6ff, 0xb7a0ff];
+    bands.forEach((color, i) => {
+      add(new THREE.TorusGeometry(66 - i * 2.2, 1.4, 8, 48, Math.PI), mat(color, { transparent: true, opacity: 0.72 }), 0, 4, -172);
+    });
+    for (let i = 0; i < 10; i += 1) cloud(rand(-105, 105), rand(24, 68), -140 - rand(0, 28), rand(4.5, 8.5), i % 2 ? 0xffffff : 0xffe4f4);
+    for (let i = 0; i < 9; i += 1) {
+      const x = rand(-95, 95), y = rand(28, 62), z = -126 - rand(0, 24);
+      const b = add(G.sph, mat(i % 2 ? 0xff5f8f : 0xffd84a), x, y, z, 1.2, 1.5, 1.2);
+      bob(b, 0.8);
+      add(G.box, mat(0xffffff, { transparent: true, opacity: 0.7 }), x, y - 4, z, 0.1, 5, 0.1);
+    }
+  } else if (style === 'neon') {
+    disc(-52, 56, -174, 22, 0xff4fd8, 0.55);
+    add(new THREE.TorusGeometry(25, 1.2, 8, 44), mat(0x5df6ff), -52, 56, -173);
+    add(new THREE.TorusGeometry(31, 0.7, 8, 44), mat(0xffe066), -52, 56, -172, 1, 1, 1, 0, 0, 0.4);
+    // A little neon skyline behind the arcade.
+    for (let i = 0; i < 14; i += 1) {
+      const x = -112 + i * 17 + rand(-3, 3);
+      const z = -134 - rand(0, 14);
+      const h = rand(10, 28);
+      add(G.box, mat(i % 3 === 0 ? 0x1c1248 : 0x241a58), x, h / 2, z, rand(6, 10), h, 6);
+      add(G.box, mat(i % 2 ? 0x45f4ff : 0xff4fd8, { transparent: true, opacity: 0.85 }), x, h + 0.4, z + 2.2, rand(3.6, 6.2), 0.5, 0.5);
+    }
+    stars(140, 0x9ff8ff, 24, 96, 2.4);
+    for (let i = 0; i < 12; i += 1) {
+      const x = rand(-100, 100), y = rand(26, 78), z = -124 - rand(0, 30);
+      const m = i % 3 === 0 ? 0xffe066 : i % 2 ? 0xff4fd8 : 0x45f4ff;
+      const o = add(G.torus, mat(m, { transparent: true, opacity: 0.8 }), x, y, z, rand(1.5, 3), rand(1.5, 3), rand(1.5, 3), rand(0, 3), rand(0, 3), 0);
+      bob(o, 0.9);
+    }
+    for (let i = 0; i < 14; i += 1) {
+      add(G.box, mat(i % 2 ? 0x45f4ff : 0xff4fd8, { transparent: true, opacity: 0.22 }), -104 + i * 16, 2, -128, 0.5, 40, 0.5);
+    }
+  } else if (style === 'winter') {
+    disc(-52, 64, -156, 19, 0xfff6dc, 0.95);
+    stars(110, 0xffffff, 30, 96, 2.4);
+    for (let i = 0; i < 8; i += 1) cloud(rand(-100, 100), rand(22, 52), -140 - rand(0, 24), rand(5, 9), i % 2 ? 0xffffff : 0xdff0ff);
+    for (let i = 0; i < 12; i += 1) {
+      const x = -105 + i * 19, y = 48 + Math.sin(i * 0.75) * 8;
+      add(G.sph, mat([0xff5f7a, 0xffd84a, 0x8fe0a0][i % 3]), x, y, -134, 1.4, 1.4, 1.4);
+      if (i < 11) add(G.box, mat(0xdff0ff, { transparent: true, opacity: 0.65 }), x + 9.5, y + Math.sin((i + 1) * 0.75) * 4, -134, 19, 0.14, 0.14, 0, 0, Math.cos(i * 0.75) * 0.1);
+    }
+    const snowPos = [];
+    for (let i = 0; i < 190; i += 1) snowPos.push(rand(-120, 120), rand(4, 90), -80 - rand(0, 70));
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.Float32BufferAttribute(snowPos, 3));
+    const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 3.2, sizeAttenuation: false, transparent: true, opacity: 0.9, depthWrite: false, fog: false, toneMapped: false }));
+    snow.frustumCulled = false;
+    group.add(snow);
+    floaters.push({ mesh: snow, y: 0, amp: 0, phase: 0, snow: true });
+  }
+  group.userData.fog = false;
+  const update = (t) => {
+    for (const f of floaters) {
+      if (f.snow) f.mesh.rotation.z = Math.sin(t * 0.12) * 0.03;
+      else f.mesh.position.y = f.y + Math.sin(t * 0.7 + f.phase) * f.amp;
+    }
+  };
+  return { group, update };
+}
+
 export function buildDreamSky(style = 'candy') {
   if (style === 'metro' || style === 'critter') return buildMetroSky();
+  if (STAGE_STYLES[style]) return buildStageDreamSky(style);
   applyDreamStyle(style);
   const group = new THREE.Group();
   const cloud = style === 'cloud';
