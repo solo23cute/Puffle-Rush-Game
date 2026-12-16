@@ -5965,3 +5965,9 @@ html[data-font='mono'] body {
 #title .stage-swatch { height: 24px; }
 #title .stage-card { padding-bottom: 5px; }
 #title .title-bottom { gap: 10px; }
+
+/* ---- Title wordmark: Titan One, heavier and wider like the mock-up. ---- */
+.brand h1 .tl {
+  font-family: 'Titan One', 'Lilita One', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}

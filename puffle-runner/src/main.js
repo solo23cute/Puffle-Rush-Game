@@ -1,6 +1,7 @@
 import './style.css';
 import '@fontsource/pixelify-sans/700.css';
 import '@fontsource/lilita-one/400.css';
+import '@fontsource/titan-one/400.css';
 import * as THREE from 'three';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
