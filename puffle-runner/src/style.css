@@ -303,9 +303,10 @@ button {
 }
 
 .stage-progress-head small#stageTag {
-  /* The full stage name gets its own row, so long names never clip. */
+  /* The full stage name gets its own row and wraps, so long names never clip. */
   order: 3;
   flex: 1 1 100%;
+  min-width: 0;
   max-width: none;
   overflow: visible;
   padding: 1px 6px;
@@ -316,6 +317,7 @@ button {
   font-weight: 800;
   letter-spacing: 0.06em;
   line-height: 1.35;
+  text-overflow: clip;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -5365,7 +5367,15 @@ html[data-font='mono'] body {
 #hud .stage-progress-head span,
 #hud .stage-progress-head small,
 #hud .stage-floor { font-size: 10px; }
-#hud .stage-progress-head small#stageTag { padding: 2px 8px; }
+#hud .stage-progress-head small#stageTag {
+  width: 100%;
+  padding: 2px 8px;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
 #hud .fever-head { margin-top: 4px; }
 #hud .fever-track { height: 8px; }
 #hud .fever-track i { background: linear-gradient(90deg, #ff5ad8, #ffd84a, #5ff3ff, #b98cff); }
