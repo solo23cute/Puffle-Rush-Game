@@ -8874,7 +8874,7 @@ setPuffleFile(whiteModel);
 // at a time and after the title is up, so they never slow the start or a run.
 const characterModels = {};
 const CHARACTER_FILES = ['bunny', 'blue_puffle', 'crystal_creature', 'donut_sphere', 'fluffy_creature', 'galaxy_ram',
-  'penguin', 'pink_fluffy', 'puffle', 'puffle2', 'puffle_copy', 'puffle_new'];
+  'penguin', 'cute_penguin', 'pink_fluffy', 'puffle', 'puffle2', 'puffle_copy', 'puffle_new'];
 let refreshCandyCharacter = null;
 const loadCharacterModels = async () => {
   for (const name of CHARACTER_FILES) {
@@ -10266,6 +10266,16 @@ const paintMintMeridianSky = (ctx, width, height) => paintPlanSky(ctx, width, he
   cloud: ['#ffffff', '#e0fff0', '#d8f6ff'],
   sun: true, star: '#ffffff',
 });
+const paintCritterMeadowSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#9ccfff', mid: '#bde0fe', bottom: '#f7c6e0',
+  cloud: ['#ffffff', '#ffe0f0', '#fff5fa'],
+  rainbow: true, sun: true, star: '#ffffff',
+});
+const paintSkyCitySky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
+  top: '#ffb3d9', mid: '#ffd6ea', bottom: '#ffe9f4',
+  cloud: ['#ffffff', '#ffe0f0', '#fff5fa'],
+  sun: true, star: '#ffffff',
+});
 const paintVioletVortexSky = (ctx, width, height) => paintPlanSky(ctx, width, height, {
   top: '#6a4ab0', mid: '#b88aff', bottom: '#e0c8ff',
   cloud: ['#d8c0ff', '#c0a0ff', '#f0e0ff'],
@@ -10366,6 +10376,8 @@ const paintCuddleCloudSky = (ctx, width, height) => paintPlanSky(ctx, width, hei
 const sorbetSkyBase = lazySkyTexture(paintSorbetSky, 2048, 1024);
 const pastelCloudwaySkyBase = lazySkyTexture(paintPastelCloudwaySky, 2048, 1024);
 const berrySwirlSkyBase = lazySkyTexture(paintBerrySwirlSky, 2048, 1024);
+const critterMeadowSkyBase = lazySkyTexture(paintCritterMeadowSky, 2048, 1024, { wash: 0.25 });
+const skyCitySkyBase = lazySkyTexture(paintSkyCitySky, 2048, 1024, { wash: 0.15 });
 const crochetCosmosSkyBase = lazySkyTexture(paintCrochetCosmosSky, 2048, 1024);
 const sugarRushSkyBase = lazySkyTexture(paintSugarRushSky, 2048, 1024);
 const bubblegumBayouSkyBase = lazySkyTexture(paintBubblegumBayouSky, 2048, 1024);
@@ -11532,6 +11544,8 @@ const REALM_SKY = {
   lagoonlace: lagoonLaceSkyBase,
   peachparfait: peachParfaitSkyBase,
   mintmeridian: mintMeridianSkyBase,
+  critterkingdom: critterMeadowSkyBase,
+  skycity: skyCitySkyBase,
   violetvortex: violetVortexSkyBase,
   rosereef: roseReefSkyBase,
   lemonlane: lemonLaneSkyBase,
@@ -11673,6 +11687,9 @@ const setBiomeTheme = (biome) => {
 const pastelLookFor = (biome) => {
   const realm = BIOMES.indexOf(biome);
   if (isStageRealm(realm)) return null;
+  // Candy Critter Kingdom keeps its own sunny meadow sky instead of the
+  // shared dark pastel sky.
+  if (biome.id === 'critterkingdom' || biome.id === 'skycity') return null;
   const id = save.d.pastelLook || 'pastel';
   return pastelLook(id) || pastelLook('pastel');
 };
@@ -11908,9 +11925,14 @@ setTimeout(preloadModelSkins, 2500);
 ui.handlers.modelFor = (key) => {
   // Every Puffle is the new 3D model file, dressed in the coat of its skin.
   if (key && typeof key === 'object') {
-    // Every character, Candy Rush ones included, wears the same new 3D model.
-    // Dress the new character model in the species' coat, so the title plate
-    // and the shop cards show the same 3D model the runner uses.
+    // A Candy Crew character shows its own GLB model once it has loaded.
+    // Other Puffles wear the shared model, dressed in the species' coat.
+    const source = key.model && characterModels[key.model];
+    if (source) {
+      const character = buildPuffle(key, source)?.pivot || null;
+      if (character) character.userData.keepLook = true;
+      return character || playerModel;
+    }
     const dressed = buildPuffle(key, playerModel)?.pivot || null;
     return dressed || playerModel;
   }
@@ -11937,8 +11959,10 @@ ui.showTitle = (state) => {
   if (!s) return;
   const model = ui.handlers.modelFor?.(s);
   if (!model) return;
-  ui.drawModelPreviews(ui.el.titleAvatar, { key: s.puffleModel || 'own', species: s.id, skin: s.modelSkin || '' });
+  ui.drawModelPreviews(ui.el.titleAvatar, { key: s.puffleModel || 'own', species: s.id, skin: s.modelSkin || '', wearer: s });
 };
+// The collection card of the equipped Puffle shows its current colour and skin.
+ui.handlers.wearer = (id) => skinWearer(id, save);
 
 const game = new Game({
   scene,
@@ -12278,6 +12302,33 @@ ui.handlers.featured = (id) => {
   ui.showTitle(game.titleState());
 };
 
+// Save a skin or body colour for one custom 3D character and show it right away.
+ui.handlers.customize = (id, patch = {}) => {
+  const item = getSpecies(id);
+  if (!item?.model) return;
+  const looks = { ...(save.d.looks || {}) };
+  const look = { ...(looks[id] || {}) };
+  if (patch && Object.prototype.hasOwnProperty.call(patch, 'skin')) {
+    const skinId = String(patch.skin || '');
+    look.skin = skinId && getSpecies(skinId) ? skinId : '';
+  }
+  if (patch && Object.prototype.hasOwnProperty.call(patch, 'color')) {
+    const value = String(patch.color || '').toLowerCase();
+    look.color = /^#[0-9a-f]{6}$/i.test(value) ? value : '';
+  }
+  looks[id] = look;
+  save.d.looks = looks;
+  save.persist();
+  ui.featuredSpecies = item;
+  if (save.owns('species', id)) {
+    save.select('species', id);
+    game.setSpecies(id, skinWearer(id, save), true);
+    game.buildPets();
+    ui.showTitle(game.titleState());
+  }
+  ui.toast(`${item.name.toUpperCase()} LOOK SAVED`, 'good');
+};
+
 ui.handlers.customPuffleEquip = (id) => {
   const item = getSpecies(id);
   if (!item?.custom || !save.owns('species', id)) return;
@@ -12302,6 +12353,7 @@ ui.handlers.customPuffleImage = async (file, name) => {
     game.buildPets();
     ui.refreshWallet(save.d);
     ui.renderPanel();
+    ui.showTitle(game.titleState());
     ui.toast(`${item.name.toUpperCase()} READY TO PLAY`, 'good');
   } catch (error) {
     if (status) status.textContent = error.message || 'Could not create this Puffle.';
@@ -12386,8 +12438,9 @@ ui.handlers.gift = () => {
   if (!reward) return;
   audio.init();
   audio.play('coin', 1.15, 1);
+  const joined = reward.puffleName ? ` + ${reward.puffleName.toUpperCase()} JOINED` : '';
   ui.toast(
-    `DAY ${reward.streak} STREAK · ${reward.coins} COINS + ${reward.blossoms} GEMS + ${reward.crystals} CRYSTALS + ${reward.keys} KEY + ${reward.egg.toUpperCase()} EGG`,
+    `DAY ${reward.streak} STREAK · ${reward.coins} COINS + ${reward.blossoms} GEMS + ${reward.crystals} CRYSTALS + ${reward.keys} KEY + ${reward.egg.toUpperCase()} EGG${joined}`,
     'good'
   );
   ui.refreshWallet(save.d);

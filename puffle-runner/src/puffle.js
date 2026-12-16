@@ -209,6 +209,9 @@ function eyesOnlyModel(parent, headSpan, world, back, eyeLine, species) {
   const white = new THREE.MeshBasicMaterial({ color: 0xffffff });
   for (const side of [-1, 1]) {
     const g = new THREE.Group();
+    // The eye rig belongs to the character: skins and colours never touch it.
+    g.userData.eyeRig = true;
+    g.name = 'puffleEye';
     // In front of the file's own eyes: clear of the fur, on the face.
     g.position.set(side * radius * across, y, front * (radius * 0.92 + eyeR * 0.35));
     parent.add(g);
@@ -1652,8 +1655,10 @@ function buildImportedPuffle(species, source) {
   });
   // The file's own texture is kept on every plain Puffle, not on a chosen skin.
   const keepFileTexture = !!sourceMap && !paintedSkin;
+  // A textured file already has its own map coordinates for its atlas. Keep
+  // them when its own texture is drawn; new coat pictures still wrap round.
   model.traverse((object) => {
-    if (object.isMesh && object.geometry) object.geometry = coatUvGeometry(object.geometry);
+    if (object.isMesh && object.geometry && !keepFileTexture) object.geometry = coatUvGeometry(object.geometry);
   });
   // The picture of the skin: the player's coat picture, or the skin's fur.
   // It goes on the shared material, before any copy, so a copy that ignores a
@@ -1787,10 +1792,12 @@ function buildImportedPuffle(species, source) {
   // the iris of the skin. The file's own eyes are under the picture.
   const skinEye = coatIris(species.coatPicture) || (paintedSkin ? species.iris || species.eyeColor || '' : '');
   const eyes = [];
-  // The face goes right on the head, in the same place for every Puffle. Only
-  // the eyes: the file brings its own nose and smile, and its eyes sit under
-  // these, so the skin's eyes cover them.
-  eyesOnlyModel(turntable, headSpan, world, back, eyeLine, skinEye ? { ...species, iris: skinEye } : species);
+  // A textured file brings its own painted face, so keep those eyes alone.
+  // When a skin or body colour replaces the file's picture, add the game's
+  // eye rig so the Puffle still has eyes that stay on its face.
+  if (!keepFileTexture || species.gameEyes) {
+    eyesOnlyModel(turntable, headSpan, world, back, eyeLine, skinEye ? { ...species, iris: skinEye } : species);
+  }
 
   if (!blobShadowTex) blobShadowTex = softCircleTexture(128, 0.35);
   const aura = new THREE.Sprite(
@@ -1825,6 +1832,7 @@ function buildImportedPuffle(species, source) {
   const crownMark = false;
   const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ visible: false }));
   crystal.visible = false;
+  crystal.userData.noSkin = true;
   inner.add(crystal);
 
   const shadow = new THREE.Mesh(
@@ -1839,6 +1847,7 @@ function buildImportedPuffle(species, source) {
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.01;
+  shadow.userData.noSkin = true;
   pivot.add(shadow);
 
   // A Candy Rush character is already complete: its card draws it as it is.
@@ -2110,6 +2119,7 @@ export function buildPuffle(species, importedModel = null) {
   // hidden. The object is always made, because the animation turns it.
   const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ visible: false }));
   crystal.visible = false;
+  crystal.userData.noSkin = true;
   inner.add(crystal);
 
   const glowTex = softCircleTexture(128, 0.5);
@@ -2172,6 +2182,7 @@ export function buildPuffle(species, importedModel = null) {
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.01;
+  shadow.userData.noSkin = true;
   pivot.add(shadow);
 
   return {

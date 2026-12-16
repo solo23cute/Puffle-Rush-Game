@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildMetroTemplate, buildMetroSky, metroRoadTexture } from './metro-city.js';
+import { buildMetroTemplate, buildMetroSky, buildCritterSky, buildSkyCitySky, metroRoadTexture, skyRoadTexture } from './metro-city.js';
 
 /**
  * Candy Dream level art: a smooth dark road with glowing lane lines and
@@ -290,6 +290,14 @@ const METRO_COLORS = {
   cotton: [0xffffff, 0xffe2f4, 0xffc4e8],
   cottonEm: 0x6a4a66,
 };
+const SKY_COLORS = {
+  roadMap: null, roadColor: 0xffffff, roadEdge: 0xff70a6, roadBase: 0x5c2c16,
+  railMap: null,
+  frosting: 0xffd0e8, frostingLight: 0xfff0f8, frostingDeep: 0xff70a6,
+  hill: 0xffb8dc, hillCap: 0xffffff,
+  cotton: [0xffffff, 0xffe0f0, 0xffc4e8],
+  cottonEm: 0x6a4a66,
+};
 
 /* ── The Finishing Touches: six themed road and rail skins ──────── */
 
@@ -566,11 +574,18 @@ const SM = {
   pinkGlow: std(0xff9ccb, { emissive: 0x7a1c50, emissiveIntensity: 0.5, roughness: 0.5 }),
   window: std(0xffe193, { emissive: 0xffc85a, emissiveIntensity: 0.8, roughness: 0.5 }),
 };
+function SKY_PALETTE() {
+  if (!SKY_COLORS.roadMap) {
+    SKY_COLORS.roadMap = skyRoadTexture();
+    SKY_COLORS.railMap = CANDY_COLORS.railMap;
+  }
+  return SKY_COLORS;
+}
 let dreamStyle = 'candy';
 function applyDreamStyle(style) {
   const custom = STAGE_STYLES[style] || null;
-  dreamStyle = custom ? style : style === 'cloud' ? 'cloud' : style === 'metro' ? 'metro' : style === 'critter' ? 'critter' : 'candy';
-  const C = custom || (dreamStyle === 'cloud' ? CLOUD_COLORS : dreamStyle === 'metro' ? METRO_PALETTE() : dreamStyle === 'critter' ? CRITTER_PALETTE() : CANDY_COLORS);
+  dreamStyle = custom ? style : style === 'cloud' ? 'cloud' : style === 'metro' ? 'metro' : style === 'critter' ? 'critter' : style === 'sky' ? 'sky' : 'candy';
+  const C = custom || (dreamStyle === 'cloud' ? CLOUD_COLORS : dreamStyle === 'metro' ? METRO_PALETTE() : dreamStyle === 'critter' ? CRITTER_PALETTE() : dreamStyle === 'sky' ? SKY_PALETTE() : CANDY_COLORS);
   D.road.map = C.roadMap;
   D.road.color.set(C.roadColor);
   D.road.needsUpdate = true;
@@ -1594,7 +1609,7 @@ const dreamTemplates = new Map();
 
 function buildTemplate(pieceIndex, style) {
   applyDreamStyle(style);
-  if (dreamStyle === 'metro' || dreamStyle === 'critter') return buildMetroTemplate(TEMPLATE_LEN, DREAM_ROAD_HALF, pieceIndex, dreamStyle);
+  if (dreamStyle === 'metro' || dreamStyle === 'critter' || dreamStyle === 'sky') return buildMetroTemplate(TEMPLATE_LEN, DREAM_ROAD_HALF, pieceIndex, dreamStyle);
   const b = new Builder();
   const ROAD = DREAM_ROAD_HALF;
   if (STAGE_STYLES[dreamStyle]) {
@@ -1955,7 +1970,9 @@ function buildStageDreamSky(style) {
 }
 
 export function buildDreamSky(style = 'candy') {
-  if (style === 'metro' || style === 'critter') return buildMetroSky();
+  if (style === 'critter') return buildCritterSky();
+  if (style === 'sky') return buildSkyCitySky();
+  if (style === 'metro') return buildMetroSky();
   if (STAGE_STYLES[style]) return buildStageDreamSky(style);
   applyDreamStyle(style);
   const group = new THREE.Group();

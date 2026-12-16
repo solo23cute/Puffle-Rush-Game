@@ -31,6 +31,8 @@ export function faceModel(species, parent, surface, eyes) {
     const y = middleY;
     const z = surface.frontZ(x, y - middleY) + out;
     const g = new THREE.Group();
+    // Eyes are part of the character rig, not the coat: skins must skip them.
+    g.userData.eyeRig = true;
     g.position.set(x, y, z);
     parent.add(g);
     const eyeBall = new THREE.Mesh(
@@ -79,6 +81,7 @@ export function faceModel(species, parent, surface, eyes) {
   );
   nose.position.set(0, noseY, surface.frontZ(0, noseY - middleY) + eyeR * 0.12);
   nose.scale.set(1.25, 0.9, 0.8);
+  nose.userData.faceRig = true;
   parent.add(nose);
   const smile = new THREE.Mesh(
     new THREE.TorusGeometry(eyeR * 0.42, eyeR * 0.09, 6, 16, Math.PI),
@@ -86,5 +89,6 @@ export function faceModel(species, parent, surface, eyes) {
   );
   smile.position.set(0, noseY - eyeR * 0.5, surface.frontZ(0, noseY - eyeR * 0.5 - middleY) + eyeR * 0.17);
   smile.rotation.z = Math.PI;
+  smile.userData.faceRig = true;
   parent.add(smile);
 }

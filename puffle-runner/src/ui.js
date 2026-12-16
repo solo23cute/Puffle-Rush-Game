@@ -492,6 +492,18 @@ export class UI {
         this.renderPanel();
         return;
       }
+      const lookSkin = e.target.closest('[data-look-skin]');
+      if (lookSkin) {
+        this.handlers.customize?.(this.detail, { skin: lookSkin.dataset.lookSkin });
+        this.renderPanel();
+        return;
+      }
+      const lookColor = e.target.closest('[data-look-color]');
+      if (lookColor) {
+        this.handlers.customize?.(this.detail, { color: lookColor.dataset.lookColor });
+        this.renderPanel();
+        return;
+      }
       const card = e.target.closest('[data-detail]');
       if (card) {
         this.detail = card.dataset.detail;
@@ -603,6 +615,10 @@ export class UI {
       if (e.target.matches('[data-custom-image]')) this.handlers.customPuffleImage?.(e.target.files?.[0], this.el.panelBody.querySelector('[data-custom-name]')?.value || '');
       if (e.target.matches('[data-body-picker]')) {
         this.handlers.bodyColor?.(e.target.value, { keep: true, name: 'My colour' });
+        this.renderPanel();
+      }
+      if (e.target.matches('[data-look-picker]')) {
+        this.handlers.customize?.(this.detail, { color: e.target.value });
         this.renderPanel();
       }
       if (e.target.matches('[data-color-image]')) this.handlers.colorFromImage?.(e.target.files?.[0]);
@@ -1079,7 +1095,7 @@ export class UI {
       try {
         const makeView = this.handlers.modelView;
         if (!makeView) return;
-        if (one && !this.handlers.modelFor?.(one.species ? getSpecies(one.species) : one.key)) {
+        if (one && !this.handlers.modelFor?.(one.wearer || (one.species ? getSpecies(one.species) : one.key))) {
           // The model file is still loading: try again on a later frame.
           requestAnimationFrame(draw);
           return;
@@ -1092,7 +1108,7 @@ export class UI {
           canvas.dataset.modelKey = one.key;
           if (one.species) canvas.dataset.modelSpecies = one.species;
           canvas.dataset.modelSkin = one.skin;
-          const oneModel = this.handlers.modelFor?.(one.species ? getSpecies(one.species) : one.key);
+          const oneModel = this.handlers.modelFor?.(one.wearer || (one.species ? getSpecies(one.species) : one.key));
           const view = oneModel ? makeView(oneModel) : null;
           if (view) {
             view.show(one.skin, canvas);
@@ -1105,8 +1121,12 @@ export class UI {
         for (const canvas of scope.querySelectorAll('canvas.model-preview')) {
           // The new files only. An older fur skin with no file shows its picture.
           const cardSpecies = canvas.dataset.modelSpecies ? getSpecies(canvas.dataset.modelSpecies) : null;
-          const model = cardSpecies
-            ? this.handlers.modelFor?.(cardSpecies)
+          // Every card shows its saved skin and body colour.
+          const shownSpecies = cardSpecies && this.handlers.wearer
+            ? this.handlers.wearer(cardSpecies.id)
+            : cardSpecies;
+          const model = shownSpecies
+            ? this.handlers.modelFor?.(shownSpecies)
             : this.handlers.modelFor?.(canvas.dataset.modelKey || 'confetti');
           const view = model ? makeView(model) : null;
           if (!view) continue;
@@ -1477,21 +1497,22 @@ export class UI {
             dust: 'dust',
             boosters: 'boosters',
           };
-          const reward = Object.entries(m.reward)
+          const rewardParts = Object.entries(m.reward)
             .filter(([, amount]) => amount > 0)
-            .map(([currency, amount]) => `${amount} ${rewardNames[currency] || currency}`)
-            .join(' + ');
+            .map(([currency, amount]) => `${amount} ${rewardNames[currency] || currency}`);
+          if (m.award?.name) rewardParts.push(m.award.name);
+          const reward = rewardParts.join(' + ');
           return `<div class="mission ${m.done ? 'done' : ''}">
             <div class="m-icon">${m.done ? '✓' : '✦'}</div>
             <div class="m-body">
               <div class="m-label">${m.label}</div>
               <div class="m-bar"><i style="width:${pct}%"></i></div>
             </div>
-            <div class="m-reward">${m.done ? 'CLAIMED' : reward}</div>
+            <div class="m-reward">${m.done ? (m.award?.name ? `WON ${m.award.name}` : 'CLAIMED') : reward}</div>
           </div>`;
         })
         .join('') +
-      `<div class="sheet-note">${weekly ? 'Weekly challenges refresh every Monday. Rewards land as soon as you finish.' : `Daily missions refresh every day. Login streak: ${d.giftStreak || 0} day${d.giftStreak === 1 ? '' : 's'}. Rewards land as soon as you finish.`}</div>`;
+      `<div class="sheet-note">${weekly ? 'Weekly challenges refresh every Monday. Rewards land as soon as you finish.' : `Daily missions refresh every day. Login streak: ${d.giftStreak || 0} day${d.giftStreak === 1 ? '' : 's'}. Rewards land as soon as you finish. The first daily mission you finish each day also wins a Candy Crew character.`}</div>`;
       return;
     }
 
@@ -1737,6 +1758,46 @@ export class UI {
     this.drawModelPreviewsOnce();
   }
 
+  /** Skin and body colour picker for each custom 3D model. */
+  detailCustomizer(s, d) {
+    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const look = (d.looks && typeof d.looks === 'object' && d.looks[s.id]) || {};
+    const skin = typeof look.skin === 'string' ? look.skin : '';
+    const color = typeof look.color === 'string' ? look.color : '';
+    const furSkins = [...new Map(SPECIES.filter((x) => x.furSkin).map((x) => [x.id, x])).values()];
+    const pictureSkins = (d.customPuffles || []).map((p) => getSpecies(p.id)).filter((x) => x && x.coatPicture);
+    const skinButton = (x, label) => `<button class="chip-btn color-variant ${skin === x.id ? 'on' : ''}" data-look-skin="${esc(x.id)}" aria-label="${esc(x.name)} skin">
+        <span class="variant-swatch" style="--swatch-a:${x.body?.[0] || '#ffffff'};--swatch-b:${x.body?.[1] || '#ffd0ee'}"></span>
+        <span>${esc(x.name)}<small>${esc(label)}</small></span>
+      </button>`;
+    const colorSkins = (d.colorSkins || [])
+      .filter((c) => c && /^#[0-9a-f]{6}$/i.test(c.color))
+      .map((c) => ({ id: c.color.toLowerCase(), name: c.name || 'My colour' }));
+    const swatches = [...new Map([...BODY_COLORS, ...colorSkins].map((c) => [c.id, c])).values()]
+      .map((c) => `<button class="body-swatch ${color === c.id ? 'on' : ''}" data-look-color="${c.id}" style="--swatch:${c.id}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`)
+      .join('');
+    const pickerValue = /^#[0-9a-f]{6}$/i.test(color) ? color : '#8a5cf5';
+    return `<div class="detail-customizer">
+      <div class="look-row">
+        <b>Model skin</b>
+        <div class="detail-shiny color-variants look-skins">
+          <button class="chip-btn ${skin ? '' : 'on'}" data-look-skin="">Own look</button>
+          ${pictureSkins.map((x) => skinButton(x, 'Your picture skin')).join('')}
+          ${furSkins.map((x) => skinButton(x, x.modelSkin || x.coatPicture ? '3D skin' : 'Colour skin')).join('')}
+        </div>
+      </div>
+      <div class="look-row">
+        <b>Body colour</b>
+        <div class="body-swatches">${swatches}
+          <button class="chip-btn ${color ? '' : 'on'}" data-look-color="">Own colours</button>
+          <label class="chip-btn" for="look-color-picker">Pick any colour</label>
+          <input class="body-picker" id="look-color-picker" data-look-picker type="color" value="${pickerValue}" aria-label="Pick a body colour for ${esc(s.name)}">
+        </div>
+      </div>
+      <div class="sheet-note">Body colour applies to Own look. A skin keeps its own colours and picture. This pick is saved for ${esc(s.name)}.</div>
+    </div>`;
+  }
+
   renderDetail(d, s) {
     const owned = d.species.includes(s.id);
     const selected = d.selectedSpecies === s.id;
@@ -1785,11 +1846,12 @@ export class UI {
               ? `<button class="cta locked-btn" data-buy="species:${s.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(s)}</button>`
               : `<button class="cta locked-btn" data-buy="species:${s.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(s)}</button>`}
         </div>
+        ${s.model ? this.detailCustomizer(s, d) : ''}
         ${s.special
           ? s.outOfTime
             ? '<div class="detail-shiny variant-note">An Out of Time Puffle. Unlock it here with Cosmic Crystals.</div>'
             : s.model
-              ? '<div class="detail-shiny variant-note">A Candy Rush character from its own 3D model. Buy it in the collection to play as it.</div>'
+              ? `<div class="detail-shiny variant-note">A Candy Crew character with its own 3D model. Unlock it with cherry blossoms, hatch it from eggs, or win it in the Daily Awards. Use Model skin to customize it.</div>`
               : '<div class="detail-shiny variant-note">Special Puffle colours are sold in the shop.</div>'
           : `<div class="detail-shiny color-variants">${variantButtons}</div>`}
       </div>
@@ -2102,13 +2164,13 @@ export class UI {
 
   renderHatchery(d) {
     const tiers = [
-      { id: 'common', label: 'Common Egg', color: '#80c997', pool: 'Common and uncommon Puffles' },
-      { id: 'rare', label: 'Rare Egg', color: '#66b8ed', pool: 'Rare and epic Puffles' },
-      { id: 'epic', label: 'Epic Egg', color: '#a47ae8', pool: 'Epic and legendary Puffles' },
-      { id: 'legendary', label: 'Legendary Egg', color: '#edaf36', pool: 'Legendary and higher Puffles' },
+      { id: 'common', label: 'Common Egg', color: '#80c997', pool: 'Common and uncommon Puffles · Candy Crew' },
+      { id: 'rare', label: 'Rare Egg', color: '#66b8ed', pool: 'Rare and epic Puffles · Candy Crew' },
+      { id: 'epic', label: 'Epic Egg', color: '#a47ae8', pool: 'Epic and legendary Puffles · Candy Crew' },
+      { id: 'legendary', label: 'Legendary Egg', color: '#edaf36', pool: 'Legendary and higher Puffles · Candy Crew' },
     ];
     const total = Object.values(d.eggs || {}).reduce((sum, count) => sum + count, 0);
-    this.el.panelBody.innerHTML = `<div class="sheet-note">Run the floating paths to find eggs. Hatch them here for a new Puffle, or earn a coin bonus when one you own appears again. ${total} egg${total === 1 ? '' : 's'} ready.</div>
+    this.el.panelBody.innerHTML = `<div class="sheet-note">Run the floating paths to find eggs. Hatch them here for a new Puffle, or earn a coin bonus when one you own appears again. Candy Crew characters can hatch from an egg of their own rarity. ${total} egg${total === 1 ? '' : 's'} ready.</div>
       <div class="egg-grid">${tiers.map((egg) => {
         const count = d.eggs?.[egg.id] || 0;
         return `<div class="egg-card" style="--egg:${egg.color}">

@@ -6,7 +6,7 @@ import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky } from './dream-world.js';
 import { FOODS, foodKind, foodOf, buildFoodMesh } from './foods.js';
-import { METRO_REALMS, CRITTER_REALMS, updateMetro } from './metro-city.js';
+import { METRO_REALMS, CRITTER_REALMS, SKY_REALMS, updateMetro, critterBillboardTexture, skySwirlTexture } from './metro-city.js';
 
 /**
  * A lane-based endless causeway for the Puffle Rush worlds.
@@ -990,6 +990,7 @@ const BIOME_POWERUPS = {
 const BIOME_BOUNCES = {
   candy: ['bounceGumdrop', 'candyBurst'],
   critterkingdom: ['bounceGumdrop', 'bounceGumball'],
+  skycity: ['bounceGumdrop', 'bounceGumball'],
   donut: ['bounceGumball', 'candyBurst'],
   chocolate: ['bounceGumdrop', 'shield'],
   lollipop: ['tree', 'pollenBurst'],
@@ -1834,7 +1835,7 @@ export class World {
     // One of the plan stages owns its own sky, track and rails.
     this.stage = isStageRealm(index) ? stageForRealm(index) : null;
     // The rolling road art: bright candy land, or the pastel cloud castle.
-    this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : this.stage && ['cloud', 'crystal', 'volcano', 'boba', 'waffle', 'neon', 'winter'].includes(this.stage.art) ? this.stage.art : 'candy';
+    this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : SKY_REALMS.has(b.id) ? 'sky' : this.stage && ['cloud', 'crystal', 'volcano', 'boba', 'waffle', 'neon', 'winter'].includes(this.stage.art) ? this.stage.art : 'candy';
     // Four realms follow a written course of items, one row per distance.
     this.plan = PLAN_COURSES[b.id] || null;
     this.planCursor = 0;
@@ -5221,7 +5222,7 @@ export class World {
     if (piece.roller) return;
     // Rolling levels wear the candy dream art: frosting platforms piled with
     // sweets, cotton-candy trees and icing hills beside the road.
-    if (this.courseMode === 'rolling' || this.dreamArt === 'metro' || this.dreamArt === 'critter') {
+    if (this.courseMode === 'rolling' || this.dreamArt === 'metro' || this.dreamArt === 'critter' || this.dreamArt === 'sky') {
       piece.waterSurfaces = [];
       piece.waterRipples = [];
       piece.waterfalls = [];
@@ -8066,7 +8067,8 @@ export class World {
         rift: ['spikes', 'boulder', 'block'],
         creator: ['boulder', 'hurdle', 'fire'],
         farland: ['alienGummy', 'bounceAlienGummy', 'boulder', 'spikes'],
-        critterkingdom: ['chocoTurtle', 'chocoTurtle', 'gummyBearGuard', 'cottonSheep', 'hurdle', 'bounceGumdrop', 'bridge'],
+        critterkingdom: ['chocoTurtle', 'chocoTurtle', 'gummyBearGuard', 'cottonSheep', 'critterSign', 'critterSign', 'hurdle', 'bounceGumdrop', 'bridge'],
+        skycity: ['jawbreaker', 'jawbreaker', 'caneBar', 'caneBar', 'caneHurdle', 'block', 'bounceGumdrop', 'bridge'],
         sugarmetro: ['candyTaxi', 'candyTaxi', 'block', 'hurdle', 'bounceGumdrop', 'bridge'],
         candyskyline: ['candyTaxi', 'block', 'hurdle', 'bounceGumdrop', 'bridge'],
         neonlollipop: ['candyTaxi', 'block', 'fire', 'bounceGumdrop'],
@@ -8134,9 +8136,12 @@ export class World {
     const first = Math.max(usableStart, 26);
     if (usableEnd - first < 12) return;
     const gap = 15;
+    const hazards = this.biome.id === 'skycity'
+      ? ['jawbreaker', 'jawbreaker', 'caneBar', 'caneBar', 'caneHurdle', 'block']
+      : PASTEL_HAZARDS;
     for (let at = first + rand(0, 6); at < usableEnd - 4; at += gap) {
       const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
-      this.addObstacle(pick(PASTEL_HAZARDS), at, lanes[1]);
+      this.addObstacle(pick(hazards), at, lanes[1]);
       const safe = lanes[0];
       // A rainbow pad now and then in the open lane, else a line of coins.
       if (Math.random() < 0.22) {
@@ -8178,7 +8183,7 @@ export class World {
     }
     // A candy cane bar is a duck gate: one lane only, so a runner in the air
     // never meets it, and never over all three lanes.
-    if (kind === 'caneBar') {
+    if (kind === 'caneBar' || kind === 'critterSign') {
       this.addObstacle(kind, at, pick([-1, 0, 1]));
       return;
     }
@@ -8735,10 +8740,64 @@ export class World {
       }
       addDeckShadow(g, width * 0.78, 0.62);
       addCandyGlow(g, this.tex.sparkle, 0xff4f9b, width + 2.0, 2.6, 0.8, 0.85);
+    } else if (kind === 'critterSign') {
+      // Overhead neon critter highway sign: slide under it or change lane.
+      height = 2.3;
+      const gap = 1.0;
+      const boardW = width - 0.18;
+      const boardH = 1.14;
+      const boardY = gap + boardH / 2;
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0x2b0938, roughness: 0.35 });
+      const neonPink = new THREE.MeshStandardMaterial({ color: 0xff2a6d, emissive: 0xff2a6d, emissiveIntensity: 1.05 });
+      const neonBlue = new THREE.MeshStandardMaterial({ color: 0x4cc9f0, emissive: 0x4cc9f0, emissiveIntensity: 1.05 });
+      for (const side of [-1, 1]) {
+        const px = side * (width / 2 - 0.16);
+        const post = new THREE.Mesh(cylGeo, M.candyCream);
+        post.scale.set(0.15, height, 0.15);
+        post.position.set(px, height / 2, 0);
+        post.castShadow = true;
+        g.add(post);
+        for (let i = 0; i < 7; i += 1) {
+          const band = new THREE.Mesh(cylGeo, i % 2 ? M.candy : M.candyCream);
+          band.scale.set(0.18, height / 9, 0.18);
+          band.position.set(px, (i + 0.5) * (height / 8), 0);
+          g.add(band);
+        }
+      }
+      const board = new THREE.Mesh(boxGeo, frameMat);
+      board.scale.set(boardW, boardH, 0.34);
+      board.position.y = boardY;
+      board.castShadow = true;
+      g.add(board);
+      const faceTex = critterBillboardTexture(Math.floor(Math.random() * 4));
+      const faceMat = new THREE.MeshStandardMaterial({
+        map: faceTex, emissive: '#ffffff', emissiveMap: faceTex, emissiveIntensity: 0.5, roughness: 0.3,
+      });
+      for (const dir of [1, -1]) {
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(boardW - 0.26, boardH - 0.26), faceMat);
+        face.position.set(0, boardY, dir * 0.175);
+        if (dir < 0) face.rotation.y = Math.PI;
+        g.add(face);
+      }
+      // Neon tubes around the board rim.
+      for (const [yy, mat] of [[boardY + boardH / 2 - 0.03, neonPink], [boardY - boardH / 2 + 0.03, neonBlue]]) {
+        const tube = new THREE.Mesh(boxGeo, mat);
+        tube.scale.set(boardW + 0.06, 0.07, 0.4);
+        tube.position.set(0, yy, 0);
+        g.add(tube);
+      }
+      for (const side of [-1, 1]) {
+        const tube = new THREE.Mesh(boxGeo, side < 0 ? neonPink : neonBlue);
+        tube.scale.set(0.07, boardH, 0.4);
+        tube.position.set(side * (boardW / 2 - 0.02), boardY, 0);
+        g.add(tube);
+      }
+      addDeckShadow(g, width * 0.78, 0.6);
+      passUnder = gap;
     } else if (kind === 'caneBar') {
       // Overhead candy cane: duck under it or change lane.
       height = 2.3;
-      const gap = 1.15;
+      const gap = 1.0;
       const stripeMats = [M.candy, M.candyCream, M.crystal];
       for (const side of [-1, 1]) {
         const post = new THREE.Mesh(cylGeo, M.candyCream);
@@ -9005,6 +9064,57 @@ export class World {
         stem.position.y = 0.35;
         g.add(stem);
       }
+    } else if (kind === 'block' && this.biome.id === 'skycity') {
+      // Sky City wafer block: a chocolate wafer cube with a pink icing cap.
+      height = 2.05;
+      const bodyW = Math.min(width, 1.85);
+      const body = new THREE.Mesh(boxGeo, M.chocolate);
+      body.scale.set(bodyW, 1.55, 0.95);
+      body.position.y = 0.78;
+      body.castShadow = true;
+      g.add(body);
+      for (const dir of [1, -1]) {
+        for (let i = 0; i < 3; i += 1) {
+          const hLine = new THREE.Mesh(boxGeo, M.caramel);
+          hLine.scale.set(bodyW + 0.02, 0.05, 0.04);
+          hLine.position.set(0, 0.35 + i * 0.42, dir * 0.49);
+          g.add(hLine);
+        }
+        for (let i = 0; i < 4; i += 1) {
+          const vLine = new THREE.Mesh(boxGeo, M.caramel);
+          vLine.scale.set(0.05, 1.55, 0.04);
+          vLine.position.set(-0.66 + i * 0.44, 0.78, dir * 0.49);
+          g.add(vLine);
+        }
+      }
+      const cap = new THREE.Mesh(boxGeo, M.candy);
+      cap.scale.set(bodyW + 0.08, 0.34, 1.03);
+      cap.position.y = 1.72;
+      cap.castShadow = true;
+      g.add(cap);
+      for (let i = 0; i < 4; i += 1) {
+        const drip = new THREE.Mesh(icoGeo, M.candy);
+        drip.scale.set(0.16, 0.22 + (i % 2) * 0.12, 0.12);
+        drip.position.set(-0.62 + i * 0.42, 1.5, 0.5);
+        g.add(drip);
+      }
+      const cream = new THREE.Mesh(icoGeo, M.candyCream);
+      cream.scale.set(0.36, 0.22, 0.36);
+      cream.position.y = 1.96;
+      g.add(cream);
+      addDeckShadow(g, width * 0.78, 0.6);
+    } else if (kind === 'jawbreaker') {
+      // A rolling blue-swirl jawbreaker: jump over it or change lane.
+      height = 1.2;
+      const ball = new THREE.Mesh(
+        new THREE.SphereGeometry(0.62, 20, 16),
+        new THREE.MeshStandardMaterial({ map: skySwirlTexture(), roughness: 0.18, metalness: 0.04 })
+      );
+      ball.position.y = 0.62;
+      ball.castShadow = true;
+      g.add(ball);
+      addDeckShadow(g, width * 0.78, 0.55);
+      addCandyGlow(g, this.tex.sparkle, 0x4cc9f0, 2.8, 2.4, 0.8, 0.8);
     } else if (kind === 'block') {
       height = 2.05;
       const body = new THREE.Mesh(boxGeo, M.statue);
@@ -10177,6 +10287,10 @@ export class World {
         o.mesh.position.y = this.groundHeight(o.s) + o.dropY;
         o.spin += dt * 2.4;
         o.mesh.rotation.set(o.spin * 0.6, o.spin, o.spin * 0.35);
+      } else if (o.kind === 'jawbreaker') {
+        o.spin += dt * 3.0;
+        o.mesh.children[0].rotation.x = o.spin;
+        o.mesh.children[0].rotation.z = o.spin * 0.35;
       } else if (o.kind === 'boulder') {
         o.spin += dt * 3.4;
         o.mesh.children[0].rotation.x = o.spin;

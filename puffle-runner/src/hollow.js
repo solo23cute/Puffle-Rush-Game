@@ -1019,6 +1019,9 @@ export const BIOMES = [
   realm('critterkingdom', 'Candy Critter Kingdom', 'Sugar Critter City',
     { grass: '#80ed99', grassAlt: '#64dd85', dirt: '#8a5a3a', rock: '#c8f0b8', rockDark: '#7ac88a', leaf: '#72efdd', leafDark: '#48d6c0', blossom: '#fff0f6', crystal: '#bde0fe', sky: '#bde0fe', fog: '#f7c6e0' },
     ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A meadow of hopping gummy frogs, cotton-candy woods and bunny bakeries, with turtles and sheep on the road.'),
+  realm('skycity', 'Sky City', 'Sugar Boulevard',
+    { grass: '#ffe5f1', grassAlt: '#ffd6ea', dirt: '#5c2c16', rock: '#ff70a6', rockDark: '#d94a80', leaf: '#ffd166', leafDark: '#ff9f1c', blossom: '#ffffff', crystal: '#4cc9f0', sky: '#ffd6ea', fog: '#ffd6ea' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A candy city in the clouds above Sugar Boulevard, with a chocolate wafer road, lollipop trees, whipped-cream roofs and drifting cotton-candy clouds.'),
 ];
 
 export const WEATHERS = {
@@ -1988,6 +1991,8 @@ export function getPuffle(id) {
       modelSkin: special.modelSkin || '',
       // The character's own GLB file in public/assets/characters.
       model: special.model || '',
+      // Draw the game's own eyes over a textured model that has no painted face.
+      gameEyes: !!special.gameEyes,
       // The eye colour the skin wears on the 3D model. Empty keeps the model's own eyes.
       eyeColor: special.eyeColor || '',
       // True only for the four sheet skins: the ones the shop sells in 3D.
@@ -2262,8 +2267,14 @@ const REALM_SPECIALS = {
   ocean: ['Tidecall Puffle', 'Sings the tide in and back out.'],
 };
 // The Candy Rush characters from the GitHub repo, playable as Puffle species.
+const CANDY_CREW_PRICES = { common: 20, uncommon: 32, rare: 48, epic: 65, legendary: 90 };
 for (const c of CANDY_CHARACTERS) {
-  SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, c.pal, c.rarity, c.blurb, { model: c.model }));
+  SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, c.pal, c.rarity, c.blurb, {
+    model: c.model,
+    gameEyes: !!c.gameEyes,
+    price: c.price ?? CANDY_CREW_PRICES[c.rarity] ?? 45,
+    currency: 'blossoms',
+  }));
 }
 // One realm special for every realm in the table above; the hand-placed
 // specials in SPECIALS sit alongside them.

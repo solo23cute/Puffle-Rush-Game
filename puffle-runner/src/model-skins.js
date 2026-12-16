@@ -96,7 +96,7 @@ export function coatPicture(name) {
  */
 export function rightWayUp(root) {
   root.traverse((object) => {
-    if (!object.isMesh || !object.geometry) return;
+    if (!skinPart(object) || !object.geometry) return;
     if (object.userData.turnedUp) return;
     const uv = object.geometry.getAttribute('uv');
     if (!uv) return;
@@ -286,9 +286,19 @@ export function skinPictureReady(skin) {
 /** The skin picture URL for a skin name, or the name itself when it is one. */
 const pictureOf = (name) => (MODEL_SKINS[name] ? (String(MODEL_SKINS[name].picture).startsWith('data:image/') ? MODEL_SKINS[name].picture : `/assets/${MODEL_SKINS[name].picture}.jpg`) : name);
 
+/** True when an object is an eye, face part or shadow, not a skin-able body. */
+const isFacePart = (object) => {
+  for (let o = object; o; o = o.parent) {
+    if (o.userData && (o.userData.eyeRig || o.userData.faceRig || o.userData.eyeOverlay)) return true;
+  }
+  return false;
+};
+const skinPart = (object) => !!(object && object.isMesh && !object.userData?.noSkin && !isFacePart(object));
+
 /**
  * Find every mesh in a model (or in a copy of it) and keep its own picture
- * and shape, so a second skin can replace the first.
+ * and shape, so a second skin can replace the first. Eye rigs and shadows are
+ * copied with their own material, but never remember a skin-able shape.
  */
 export function rememberModel(root) {
   root.traverse((object) => {
@@ -296,6 +306,7 @@ export function rememberModel(root) {
     const material = object.material?.clone ? object.material.clone() : object.material;
     if (!material) return;
     object.material = material;
+    if (!skinPart(object)) return;
     if (!object.userData.ownMap) object.userData.ownMap = material.map;
     if (!object.userData.ownGeometry) object.userData.ownGeometry = object.geometry;
     if (!object.userData.ownColor && material.color) object.userData.ownColor = `#${material.color.getHexString()}`;
@@ -334,7 +345,7 @@ export function applyModelSkin(root, skin) {
   texture.center.set(0.5, 0.5);
   texture.offset.set(0.25, 0);
   root.traverse((object) => {
-    if (!object.isMesh) return;
+    if (!skinPart(object)) return;
     const skinShape = skinGeometry(object.userData.ownGeometry);
     if (!skinShape) return;
     object.geometry = skinShape;
@@ -357,7 +368,7 @@ export function applyModelSkin(root, skin) {
 /** Take a copied model back to its own picture, shape and coat colour. */
 export function keepModelLook(root) {
   root.traverse((object) => {
-    if (!object.isMesh || !object.userData.ownGeometry) return;
+    if (!skinPart(object) || !object.userData.ownGeometry) return;
     object.geometry = object.userData.ownGeometry;
     if (object.material.map !== object.userData.ownMap) {
       object.material.map = object.userData.ownMap || null;
@@ -395,69 +406,82 @@ let eyeGlintTex = null;
  * texture in the middle of its picture. A skin with no fur picture would keep
  * those dots, so this covers them with one eye per side in the skin's colour.
  * The dark pupil of the model sits in front, so the eyes still blink and move.
+ *
+ * A character that already has its own eye rig keeps it: never add a second
+ * pair. A raw model with no eye rig gets one pair, glued to the root.
  */
 export function dressModelEyes(root, skin, eyeWhite = 0xffffff) {
-    const iris = eyeOf(skin) || coatIris(skin);
-  // A skin with no eye colour still gets a plain white eye with a black pupil,
-  // so the model never shows a bare face.
-  const bounds = new THREE.Box3().setFromObject(root);
+  let hasEyes = false;
+  root.traverse((object) => {
+    if (object.userData?.eyeRig || object.userData?.eyeOverlay) hasEyes = true;
+  });
+  if (hasEyes) return;
+  const iris = eyeOf(skin) || coatIris(skin);
+  // Measure the body in the root's own space, so the eyes stay glued to it
+  // even when the model file is scaled or moved inside its group.
+  root.updateMatrixWorld(true);
+  const inverse = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const bounds = new THREE.Box3();
+  const part = new THREE.Box3();
+  root.traverse((object) => {
+    if (!skinPart(object) || !object.geometry) return;
+    object.geometry.computeBoundingBox();
+    if (!object.geometry.boundingBox) return;
+    part.copy(object.geometry.boundingBox).applyMatrix4(object.matrixWorld).applyMatrix4(inverse);
+    bounds.union(part);
+  });
+  if (bounds.isEmpty()) return;
   const size = bounds.getSize(new THREE.Vector3());
   const width = Math.min(size.x, size.z) || size.x || 1;
   const eye = width * 0.1;
   const y = bounds.min.y + size.y * 0.655;
-  const z = bounds.min.z + size.z * 0.5;
+  const z = bounds.max.z - eye * 0.25;
   if (!eyeWhiteTex) eyeWhiteTex = eyeDotTexture(true);
   if (!eyeGlintTex) eyeGlintTex = eyeDotTexture(false);
-  // Collect the meshes first: adding a child while walking the model would
-  // walk the new child too, and the eyes would never stop growing.
-  const meshes = [];
-  root.traverse((object) => {
-    if (object.isMesh && !object.userData.hasEyeOverlay) meshes.push(object);
-  });
-  for (const object of meshes) {
-    object.userData.hasEyeOverlay = true;
-    for (const side of [-1, 1]) {
-            const group = new THREE.Group();
-      group.userData.eyeOverlay = true;
-      group.position.set(side * width * 0.175, y, z);
-      object.add(group);
-      const make = (radius, dx, dy, dz, material) => {
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 14, 12), material);
-        mesh.position.set(dx, dy, dz);
-        group.add(mesh);
-        return mesh;
-      };
+  const rig = new THREE.Group();
+  rig.userData.eyeOverlay = true;
+  root.add(rig);
+  for (const side of [-1, 1]) {
+    const group = new THREE.Group();
+    group.userData.eyeOverlay = true;
+    group.position.set(side * width * 0.175, y, z);
+    rig.add(group);
+    const make = (radius, dx, dy, dz, material) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 14, 12), material);
+      mesh.position.set(dx, dy, dz);
+      group.add(mesh);
+      return mesh;
+    };
+    make(
+      eye,
+      side * eye * 0.9,
+      0,
+      0,
+      new THREE.MeshBasicMaterial({ map: eyeWhiteTex, color: eyeWhite, transparent: true, depthWrite: false })
+    );
+    if (iris) {
       make(
-        eye,
-        side * eye * 0.9,
-        0,
-        0,
-        new THREE.MeshBasicMaterial({ map: eyeWhiteTex, color: eyeWhite, transparent: true, depthWrite: false })
-      );
-            if (iris) {
-        make(
-          eye * 0.68,
-          side * eye * 0.92,
-          -eye * 0.04,
-          eye * 0.1,
-          new THREE.MeshBasicMaterial({ color: iris, depthWrite: false })
-        );
-      }
-      make(
-        eye * 0.28,
-        side * eye * 0.88,
-        eye * 0.02,
-        eye * 0.22,
-        new THREE.MeshBasicMaterial({ color: 0x14101e, depthWrite: false })
-      );
-      make(
-        eye * 0.2,
-        side * eye * 0.86,
-        eye * 0.3,
-        eye * 0.3,
-        new THREE.MeshBasicMaterial({ map: eyeGlintTex, transparent: true, depthWrite: false })
+        eye * 0.68,
+        side * eye * 0.92,
+        -eye * 0.04,
+        eye * 0.1,
+        new THREE.MeshBasicMaterial({ color: iris, depthWrite: false })
       );
     }
+    make(
+      eye * 0.28,
+      side * eye * 0.88,
+      eye * 0.02,
+      eye * 0.22,
+      new THREE.MeshBasicMaterial({ color: 0x14101e, depthWrite: false })
+    );
+    make(
+      eye * 0.2,
+      side * eye * 0.86,
+      eye * 0.3,
+      eye * 0.3,
+      new THREE.MeshBasicMaterial({ map: eyeGlintTex, transparent: true, depthWrite: false })
+    );
   }
 }
 
@@ -468,10 +492,10 @@ export function clearModelSkin(root) {
       if (object.parent) object.parent.remove(object);
       return;
     }
-    if (!object.isMesh || !object.userData.ownGeometry) return;
+    if (!skinPart(object) || !object.userData.ownGeometry) return;
     object.geometry = object.userData.ownGeometry;
     object.material.map = object.userData.ownMap || null;
-    object.material.color.set('#ffffff');
+    if (object.userData.ownColor && object.material.color) object.material.color.set(object.userData.ownColor);
     object.material.needsUpdate = true;
   });
 }

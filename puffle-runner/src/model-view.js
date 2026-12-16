@@ -30,6 +30,14 @@ function roundUvGeometry(geometry) {
   return geometry;
 }
 
+// Eyes, face parts and shadows keep their shape and map coordinates.
+const isFacePart = (object) => {
+  for (let o = object; o; o = o.parent) {
+    if (o.userData && (o.userData.eyeRig || o.userData.faceRig || o.userData.eyeOverlay || o.userData.noSkin)) return true;
+  }
+  return false;
+};
+
 // Each view draws into its own canvas once, then hands copies to the cards.
 const VIEW_W = 220;
 const VIEW_H = 220;
@@ -112,7 +120,7 @@ export class ModelView {
     // them, so each card shows the fur right way up instead of the model's own
     // picture turned on its head.
     root.traverse((object) => {
-      if (!object.isMesh || !object.geometry) return;
+      if (!object.isMesh || !object.geometry || isFacePart(object)) return;
       if (!object.geometry.userData.roundUv) {
         object.geometry.userData.roundUv = roundUvGeometry(object.geometry.clone());
       }

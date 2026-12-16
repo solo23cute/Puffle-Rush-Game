@@ -202,8 +202,10 @@ export class Game {
     this.state = 'title';
     /** The new 3D model file: every Puffle wears it, plain, with no skin.
      *  A Candy Rush character brings its own GLB model from this.characterModels. */
-    // Every character wears the same new 3D model file.
-    this.characterModel = () =>
+    // A Candy Crew character wears its own GLB model once it has loaded;
+    // every other Puffle wears the shared model file.
+    this.characterModel = (species) =>
+      (species?.model && this.characterModels?.[species.model]) ||
       this.playerModel || this.puffleModels?.white || this.puffleModels?.confetti || null;
     // run | dash | roll | rollJump
     this.move = { state: 'run', t: 0, baseFov: 0 };
@@ -2915,6 +2917,14 @@ export class Game {
         }
         continue;
       }
+      if (o.kind === 'critterSign' || o.kind === 'caneBar') {
+        // Slide under the overhead sign or candy-cane gate, or change lane.
+        // Running into it on foot bumps it clear, like the other solid hazards.
+        if (bodyTop > o.passUnder && heightAboveTrack < o.height) {
+          this.bumpObject(o);
+        }
+        continue;
+      }
       if (o.kind === 'block' || o.kind === 'boulder' || o.kind === 'gumball'
         || o.kind === 'gumdrop' || o.kind === 'gummyBear' || o.kind === 'alienGummy' || o.kind === 'chocolateBlock'
         || o.kind === 'lollipopBlock') {
@@ -4860,6 +4870,7 @@ export class Game {
       if (m.reward.keys) parts.push(`${m.reward.keys} token`);
       if (m.reward.shards) parts.push(`${m.reward.shards} shards`);
       if (m.reward.dust) parts.push(`${m.reward.dust} dust`);
+      if (m.award?.name) parts.push(`${m.award.name} joined!`);
       this.ui.toast(`MISSION · ${parts.join(' + ')}`, 'good');
       this.ui.refreshWallet(this.save.d);
       this.ui.setMissions();

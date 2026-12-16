@@ -2383,6 +2383,32 @@ html[data-font='mono'] body {
   font-weight: 700;
 }
 
+/* Per-model skin and colour picker on a custom 3D character. */
+.detail-customizer {
+  margin: 4px 0 12px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-2);
+}
+
+.look-row {
+  margin: 0 0 8px;
+}
+
+.look-row > b {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.look-skins {
+  max-height: 178px;
+  overflow-y: auto;
+  padding: 2px 4px 2px 2px;
+}
+
 /* ══════════════ shared cards and rows ══════════════ */
 .grid {
   display: grid;

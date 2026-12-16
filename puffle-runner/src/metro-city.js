@@ -12,6 +12,8 @@ import * as THREE from 'three';
 export const METRO_REALMS = new Set(['sugarmetro', 'candyskyline', 'neonlollipop', 'donutdistrict']);
 /** The realms that wear the animal critter theme of the same city. */
 export const CRITTER_REALMS = new Set(['critterkingdom']);
+/** The realms that wear the Sky City theme: a pastel candy city in the clouds. */
+export const SKY_REALMS = new Set(['skycity']);
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 14);
@@ -56,6 +58,61 @@ function roadTex() {
     ctx.fillRect(22, 0, 6, 512);
     ctx.fillRect(484, 0, 6, 512);
   }, [1, 10]);
+}
+
+// Sky City road: chocolate wafer with pink dashed lane dividers and a border
+// of rainbow sprinkles, like the road in the Candy City Dash source.
+function skyRoadTex() {
+  return canvasTexture(512, 512, (ctx) => {
+    ctx.fillStyle = '#5c2c16';
+    ctx.fillRect(0, 0, 512, 512);
+    // Wafer grid pressed into the chocolate.
+    ctx.strokeStyle = '#4a210f';
+    ctx.lineWidth = 4;
+    for (let i = 0; i <= 512; i += 64) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+    }
+    // Pink dashed lane dividers.
+    ctx.fillStyle = '#ff9ecd';
+    for (const x of [170, 342]) {
+      for (let y = 8; y < 512; y += 64) {
+        ctx.beginPath();
+        ctx.roundRect(x - 6, y, 12, 36, 6);
+        ctx.fill();
+      }
+    }
+    // Rainbow sprinkle borders along both edges.
+    const sprinkles = ['#ff4d94', '#ffd166', '#06d6a0', '#4cc9f0', '#ffffff'];
+    for (const x of [10, 488]) {
+      for (let y = 0, i = 0; y < 512; y += 32, i++) {
+        ctx.fillStyle = sprinkles[(i + (x > 256 ? 2 : 0)) % sprinkles.length];
+        ctx.beginPath();
+        ctx.roundRect(x, y + 4, 14, 20, 7);
+        ctx.fill();
+      }
+    }
+  }, [1, 10]);
+}
+
+// Wafer grid for the Sky City candy buildings.
+function skyWaferTex() {
+  return canvasTexture(128, 128, (ctx) => {
+    ctx.fillStyle = '#f6d7b0';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = '#d9a878';
+    ctx.lineWidth = 6;
+    for (let i = 0; i <= 128; i += 32) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 128); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(128, i); ctx.stroke();
+    }
+    ctx.strokeStyle = '#b98355';
+    ctx.lineWidth = 2;
+    for (let i = 16; i <= 128; i += 32) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 128); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(128, i); ctx.stroke();
+    }
+  });
 }
 
 function sidewalkTex() {
@@ -143,6 +200,8 @@ function assets() {
   if (cache) return cache;
   const tex = {
     road: roadTex(),
+    skyRoad: skyRoadTex(),
+    skyWafer: skyWaferTex(),
     sidewalk: sidewalkTex(),
     cane: caneTex(),
     winWafer: windowTex('#c96a3b', '#fff3b0', '#6f3216', 5, 14),
@@ -155,6 +214,12 @@ function assets() {
       billboardTex('FIZZ SODA', '#03045e', '#4cc9f0', '#06d6a0'),
       billboardTex('CHOCO TOWER', '#3d1c0e', '#ffd166', '#ff4d94'),
       billboardTex('GUMMY PLAZA', '#590d22', '#fff0f3', '#ff85a1'),
+    ],
+    critterBillboards: [
+      billboardTex('BUNNY BAKERY', '#2b0938', '#ff70a6', '#ffd166'),
+      billboardTex('KITTY CREAMERY', '#03045e', '#4cc9f0', '#06d6a0'),
+      billboardTex('PANDA PASTRY', '#3d1c0e', '#ffd166', '#ff4d94'),
+      billboardTex('FOXY FUDGE', '#590d22', '#fff0f3', '#ff85a1'),
     ],
   };
   const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.35, ...opts });
@@ -171,12 +236,7 @@ function assets() {
     lampBulb: std({ color: '#fff3b0', emissive: '#ffb703', emissiveIntensity: 0.95, roughness: 0.1 }),
     lights: ['#ff2a6d', '#ffd166', '#06d6a0'].map((col) => std({ color: col, emissive: col, emissiveIntensity: 0.2 })),
     billboardMats: tex.billboards.map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45 })),
-    critterBillMats: [
-      billboardTex('BUNNY BAKERY', '#2b0938', '#ff70a6', '#ffd166'),
-      billboardTex('KITTY CREAMERY', '#03045e', '#4cc9f0', '#06d6a0'),
-      billboardTex('PANDA PASTRY', '#3d1c0e', '#ffd166', '#ff4d94'),
-      billboardTex('FOXY FUDGE', '#590d22', '#fff0f3', '#ff85a1'),
-    ].map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45 })),
+    critterBillMats: tex.critterBillboards.map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45 })),
     earPink: std({ color: '#ff70a6', roughness: 0.2 }),
     bearGold: std({ color: '#ffbe0b', emissive: '#ff9f1c', emissiveIntensity: 0.25 }),
     trunk: std({ map: tex.wafer, roughness: 0.45 }),
@@ -188,6 +248,12 @@ function assets() {
     wafer: std({ map: tex.winWafer, roughness: 0.4 }),
     waferBars: std({ map: tex.wafer, roughness: 0.45 }),
     swirlMats: tex.swirls.map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.25 })),
+    skyBody: ['#ffb3c6', '#bde0fe', '#ffc8dd', '#cdb4db', '#ffd166'].map((color) =>
+      std({ color, map: tex.skyWafer, roughness: 0.5 })),
+    skyRoof: std({ color: '#fffafc', roughness: 0.35 }),
+    skyCherry: std({ color: '#ff2a55', roughness: 0.18, emissive: '#7a0a20', emissiveIntensity: 0.25 }),
+    skyCloudWhite: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95, metalness: 0 }),
+    skyCloudPink: new THREE.MeshStandardMaterial({ color: '#ffe0f0', roughness: 0.95, metalness: 0 }),
   };
   return cache;
 }
@@ -200,6 +266,22 @@ export function metroRoadTexture() {
 /** The sidewalk texture, for the deck's cream edges. */
 export function metroSidewalkTexture() {
   return assets().tex.sidewalk;
+}
+
+/** A critter billboard picture, for the overhead highway sign hazard. */
+export function critterBillboardTexture(index = 0) {
+  const list = assets().tex.critterBillboards;
+  return list[((index % list.length) + list.length) % list.length];
+}
+
+/** The chocolate wafer road texture for Sky City. */
+export function skyRoadTexture() {
+  return assets().tex.skyRoad;
+}
+
+/** The blue swirl texture for the Sky City jawbreaker hazard. */
+export function skySwirlTexture() {
+  return assets().tex.swirls[2];
 }
 
 /** Marks an object so the animation loop can spin it. */
@@ -353,6 +435,50 @@ function critterStreetProp(a, sideSign) {
   return g;
 }
 
+/** A Sky City lollipop tree: a white stick with a big swirl candy disc. */
+function lollipopTree(a) {
+  const g = new THREE.Group();
+  mesh(CYL, a.white, g, 0, 1.9, 0, 0.13, 3.8, 0.13);
+  const disc = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.25, 1.25, 0.42, 20),
+    a.swirlMats[Math.floor(Math.random() * a.swirlMats.length)]
+  );
+  disc.rotation.x = Math.PI / 2;
+  disc.position.y = 4.0;
+  disc.castShadow = true;
+  g.add(disc);
+  return g;
+}
+
+/** A Sky City candy building: pastel wafer box, whipped-cream cone roof, cherry. */
+function skyBuilding(a, width, depth, height) {
+  const g = new THREE.Group();
+  const bodyMat = a.skyBody[Math.floor(Math.random() * a.skyBody.length)];
+  mesh(BOX, bodyMat, g, 0, height / 2, 0, width, height, depth);
+  // White cream band under the roof.
+  mesh(BOX, a.skyRoof, g, 0, height + 0.18, 0, width + 0.28, 0.36, depth + 0.28);
+  // Whipped-cream cone roof.
+  const roof = mesh(new THREE.ConeGeometry(1, 1, 4), a.skyRoof, g, 0, height + 1.45, 0, width * 0.78, 2.4, depth * 0.78);
+  roof.rotation.y = Math.PI / 4;
+  // Cherry on top.
+  mesh(SPHERE, a.skyCherry, g, 0, height + 2.85, 0, 0.42, 0.42, 0.42);
+  return g;
+}
+
+/** A floating cotton-candy cloud made of soft white and pink puffs. */
+function cottonCloud(a, scale = 1) {
+  const g = new THREE.Group();
+  const puffs = [
+    [0, 0, 0, 1.7], [1.4, -0.15, 0, 1.2], [-1.4, -0.15, 0, 1.2],
+    [0.75, 0.65, 0.1, 1.1], [-0.75, 0.55, -0.1, 1.0],
+  ];
+  puffs.forEach(([px, py, pz, r], i) => {
+    mesh(SPHERE, i % 2 ? a.skyCloudPink : a.skyCloudWhite, g, px, py, pz, r, r * 0.85, r);
+  });
+  g.scale.setScalar(scale);
+  return g;
+}
+
 /**
  * The city block for one track piece: lamps, lights and street props along
  * the sidewalks, front-row towers and a background skyline behind them.
@@ -363,6 +489,35 @@ export function buildMetroTemplate(len, road, pieceIndex = 0, theme = 'city') {
   const a = assets();
   const root = new THREE.Group();
   const half = len / 2;
+  if (theme === 'sky') {
+    // Sky City: lollipop trees and cotton-candy clouds on the sidewalks,
+    // pastel wafer buildings with cream cone roofs, and clouds in the air.
+    for (const side of [-1, 1]) {
+      let i = 0;
+      for (let z = -half + 3 + (pieceIndex % 2) * 2; z < half - 2; z += 12, i++) {
+        const tree = lollipopTree(a);
+        tree.position.set(side * (road + 1.15), 0.28, z);
+        root.add(tree);
+        if (i % 2 === 0) {
+          const cloud = cottonCloud(a, 0.55);
+          cloud.position.set(side * (road + 2.5), 0.7, z - 4);
+          root.add(cloud);
+        }
+        const front = skyBuilding(a, 4.2 + Math.random() * 1.8, 4.2 + Math.random() * 1.8, 8 + Math.random() * 8);
+        front.position.set(side * (road + 6.5), 0, z);
+        root.add(front);
+        const back = skyBuilding(a, 5.4 + Math.random() * 2.4, 5.4 + Math.random() * 2.4, 16 + Math.random() * 14);
+        back.position.set(side * (road + 13 + Math.random() * 3), 0, z - 6);
+        root.add(back);
+        if (i % 2 === 0) {
+          const cloud = cottonCloud(a, 1.6 + Math.random() * 1.0);
+          cloud.position.set(side * (road + 8 + Math.random() * 8), 12 + Math.random() * 8, z - 2);
+          root.add(cloud);
+        }
+      }
+    }
+    return root;
+  }
   for (const side of [-1, 1]) {
     let i = 0;
     for (let z = -half + 3 + (pieceIndex % 2) * 2; z < half - 2; z += 12, i++) {
@@ -456,6 +611,101 @@ export function buildMetroSky() {
     blimp.position.x = ((time * 2.2) % 96) - 48;
     blimp.position.y = 34 + Math.sin(time * 1.2) * 1.2;
     train.position.x = Math.sin(time * 0.55) * 26;
+  };
+  return { group, update };
+}
+
+/**
+ * The Candy Critter Kingdom meadow sky: a soft blue-pink sky with a pale sun,
+ * drifting white and pink cotton-candy clouds and low green hills on the
+ * horizon, like the meadow in the source file.
+ */
+export function buildCritterSky() {
+  const group = new THREE.Group();
+  const flat = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, fog: false, toneMapped: false, ...extra });
+  const white = flat('#ffffff');
+  const pink = flat('#ffe0f0');
+  const hillMats = [flat('#8be8a4'), flat('#6ed68e')];
+
+  // Pale meadow sun with a soft halo.
+  const sunMat = flat('#fff2b8');
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 16), sunMat);
+  sun.position.set(44, 56, -158);
+  group.add(sun);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(13, 20, 16), flat('#fff2b8', { transparent: true, opacity: 0.22, depthWrite: false }));
+  halo.position.copy(sun.position);
+  group.add(halo);
+
+  // Low rolling meadow hills along the horizon.
+  for (const [x, y, z, w, h, mi] of [[-64, -2, -152, 30, 12, 0], [-18, -1, -158, 34, 15, 1], [30, 2, -155, 32, 13, 0], [72, 0, -150, 28, 10, 1]]) {
+    const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), hillMats[mi]);
+    hill.scale.set(w, h, w * 0.55);
+    hill.position.set(x, y, z);
+    group.add(hill);
+  }
+
+  // Cotton-candy clouds drifting across the meadow.
+  const clouds = [];
+  const puffs = [[0, 0, 0, 1.8], [1.5, -0.2, 0, 1.3], [-1.5, -0.2, 0, 1.3], [0.8, 0.7, 0, 1.2], [-0.8, 0.6, 0, 1.1]];
+  for (let i = 0; i < 18; i++) {
+    const cloud = new THREE.Group();
+    const mat = i % 2 ? white : pink;
+    for (const [px, py, pz, r] of puffs) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), mat);
+      puff.position.set(px, py, pz);
+      cloud.add(puff);
+    }
+    cloud.scale.setScalar(1.4 + (i % 4) * 0.45);
+    const x = -88 + (i * 53) % 176;
+    const y = 22 + (i % 5) * 4.5;
+    const z = -125 - (i % 6) * 14 - (i % 3) * 8;
+    cloud.position.set(x, y, z);
+    group.add(cloud);
+    clouds.push({ cloud, x, y, phase: i * 1.3, speed: 1.2 + (i % 3) * 0.5 });
+  }
+
+  const update = (time) => {
+    for (const c of clouds) {
+      c.cloud.position.x = ((((c.x + time * c.speed + 90) % 180) + 180) % 180) - 90;
+      c.cloud.position.y = c.y + Math.sin(time * 0.5 + c.phase) * 0.5;
+    }
+    halo.scale.setScalar(1 + Math.sin(time * 1.1) * 0.04);
+  };
+  return { group, update };
+}
+
+/**
+ * The Sky City sky: a soft pink sky full of drifting white and pink
+ * cotton-candy clouds, like the sky in the Candy City Dash source.
+ */
+export function buildSkyCitySky() {
+  const group = new THREE.Group();
+  const flat = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, fog: false, toneMapped: false, ...extra });
+  const white = flat('#ffffff');
+  const pink = flat('#ffe0f0');
+  const clouds = [];
+  const puffs = [[0, 0, 0, 1.8], [1.5, -0.2, 0, 1.3], [-1.5, -0.2, 0, 1.3], [0.8, 0.7, 0, 1.2], [-0.8, 0.6, 0, 1.1]];
+  for (let i = 0; i < 20; i++) {
+    const cloud = new THREE.Group();
+    const mat = i % 2 ? white : pink;
+    for (const [px, py, pz, r] of puffs) {
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), mat);
+      puff.position.set(px, py, pz);
+      cloud.add(puff);
+    }
+    cloud.scale.setScalar(1.5 + (i % 4) * 0.55);
+    const x = -90 + (i * 47) % 180;
+    const y = 16 + (i % 6) * 5;
+    const z = -105 - (i % 7) * 12;
+    cloud.position.set(x, y, z);
+    group.add(cloud);
+    clouds.push({ cloud, x, y, phase: i * 1.3, speed: 1.0 + (i % 3) * 0.45 });
+  }
+  const update = (time) => {
+    for (const c of clouds) {
+      c.cloud.position.x = ((((c.x + time * c.speed + 95) % 190) + 190) % 190) - 95;
+      c.cloud.position.y = c.y + Math.sin(time * 0.5 + c.phase) * 0.6;
+    }
   };
   return { group, update };
 }

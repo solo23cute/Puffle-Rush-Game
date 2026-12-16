@@ -113,6 +113,8 @@ const fresh = () => ({
   giftDate: '',
   giftStreak: 0,
   giftStreakDate: '',
+  giftCandyDate: '',
+  dailyCandyDate: '',
   missionsDate: '',
   missions: [],
   weeklyMissionsDate: '',
@@ -147,6 +149,8 @@ const fresh = () => ({
   bodyColor: '',
   // Colour skins the player kept: [{ color: '#rrggbb', name }].
   colorSkins: [],
+  // One saved skin and body colour for each custom 3D character.
+  looks: {},
 });
 
 export class Save {
@@ -209,6 +213,16 @@ export class Save {
             .map((c) => ({ color: c.color.toLowerCase(), name: String(c.name || 'My colour').slice(0, 20) }))
         : [];
       d.bodyColor = /^#[0-9a-f]{6}$/i.test(saved.bodyColor || '') ? saved.bodyColor.toLowerCase() : '';
+      const savedLooks = saved.looks && typeof saved.looks === 'object' && !Array.isArray(saved.looks) ? saved.looks : {};
+      d.looks = {};
+      for (const [lookId, look] of Object.entries(savedLooks)) {
+        if (!look || typeof look !== 'object') continue;
+        const clean = {};
+        if (typeof look.skin === 'string' && look.skin.includes('.')) clean.skin = look.skin;
+        if (typeof look.color === 'string' && /^#[0-9a-f]{6}$/i.test(look.color)) clean.color = look.color.toLowerCase();
+        else if (look.color === '') clean.color = '';
+        if (Object.keys(clean).length) d.looks[lookId] = clean;
+      }
       d.doorSkins = Array.isArray(saved.doorSkins) ? saved.doorSkins.filter((id) => typeof id === 'string') : [];
       const eggs = d.eggs && typeof d.eggs === 'object' ? d.eggs : {};
       d.eggs = { ...fresh().eggs };
@@ -637,11 +651,17 @@ export class Save {
     const eggPool = EGGS.filter((e) => rarities.includes(e.rarity));
     const eggSpecies = new Set((eggPool.length ? eggPool : EGGS).map((e) => e.speciesId));
     const candidates = SPECIES.filter((s) => eggSpecies.has(s.id));
-    if (!candidates.length) return null;
+    const candyPool = SPECIES.filter((s) => s.model && rarities.includes(s.rarity) && !this.data.species.includes(s.id));
+    if (!candidates.length && !candyPool.length) return null;
 
     this.data.eggs[tier] -= 1;
+    // Candy Crew characters can hatch from an egg of their own rarity too.
+    const candyPick = candyPool.length && Math.random() < 0.35
+      ? candyPool[Math.floor(Math.random() * candyPool.length)]
+      : null;
     const unowned = candidates.filter((s) => !this.data.species.includes(s.id));
-    const pick = (unowned.length ? unowned : candidates)[Math.floor(Math.random() * (unowned.length || candidates.length))];
+    const pool = unowned.length ? unowned : candidates;
+    const pick = candyPick || pool[Math.floor(Math.random() * pool.length)];
     const isNew = !this.data.species.includes(pick.id);
     if (isNew) this.data.species.push(pick.id);
     else {
@@ -692,6 +712,16 @@ export class Save {
     // seasonal bonus during seasonal events
     const season = currentSeason();
     if (season) reward.blossoms += 3;
+    // Some daily gifts also bring home a Candy Crew character.
+    if (this.data.giftCandyDate !== today && Math.random() < 0.35) {
+      const pick = this.randomUnownedCandyCrew();
+      if (pick) {
+        this.data.species.push(pick.id);
+        this.data.giftCandyDate = today;
+        reward.puffle = pick.id;
+        reward.puffleName = pick.name;
+      }
+    }
     this.grant(reward);
     this.addEgg(eggTier);
     return reward;
@@ -978,16 +1008,34 @@ export class Save {
     return this.data.timeOfDay;
   }
 
+  /** One Candy Crew character the player does not own yet, or null. */
+  randomUnownedCandyCrew() {
+    const pool = SPECIES.filter((s) => s.model && !this.data.species.includes(s.id));
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   missionProgress(type, amount, { max = false } = {}) {
     this.ensureDaily();
     this.ensureWeekly();
     const finished = [];
-    for (const missions of [this.data.missions, this.data.weeklyMissions]) {
+    const today = missionDateKey();
+    for (const [missions, daily] of [[this.data.missions, true], [this.data.weeklyMissions, false]]) {
       for (const m of missions) {
         if (m.done || m.type !== type) continue;
         m.progress = max ? Math.max(m.progress, amount) : m.progress + amount;
         if (m.progress >= m.target) {
           m.done = true;
+          // The first daily mission finished each day wins a new Candy Crew
+          // character, so the Daily Awards can hand them out too.
+          if (daily && this.data.dailyCandyDate !== today) {
+            const pick = this.randomUnownedCandyCrew();
+            if (pick) {
+              this.data.species.push(pick.id);
+              this.data.dailyCandyDate = today;
+              m.award = { id: pick.id, name: pick.name };
+            }
+          }
           this.grant(m.reward);
           finished.push(m);
         }

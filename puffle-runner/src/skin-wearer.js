@@ -35,10 +35,11 @@ function shade(hex, amount) {
 /**
  * Dye a Puffle with the picked body colour. A Puffle that wears a picture
  * (a coat, a fur skin, a sheet skin or a player's own picture) keeps it: the
- * colour only goes on plain coats.
+ * colour only goes on plain coats. A custom model can keep its own colour
+ * choice, which wins over the game-wide colour.
  */
-function dyed(species, save) {
-  const color = save?.d?.bodyColor;
+function dyed(species, save, ownColor) {
+  const color = ownColor !== undefined ? ownColor : save?.d?.bodyColor;
   if (typeof color !== 'string' || !HEX.test(color)) return species;
   if (species.coatPicture || species.furImage || species.modelSkin) return species;
   return {
@@ -54,47 +55,67 @@ function dyed(species, save) {
 }
 
 /**
- * A skin that dresses a 3D model can be worn by every Puffle.
- *
- * When one of these skins is selected, any Puffle you pick keeps its own name,
- * skill and ability, but wears the skin's coat, the skin's 3D model and the
- * skin's light. That is how every character can use the new skin.
+ * A custom model can wear any skin in the game and keep its own body colour.
+ * Its saved pick sits in save.d.looks[id]; the character keeps its own name,
+ * skill, rarity and 3D model file.
  */
 export function skinWearer(id, save) {
-  return dyed(skinWearerBase(id, save), save);
+  const look = save?.d?.looks?.[id];
+  const base = skinWearerBase(id, save);
+  // A skin with its own picture or palette keeps that look over a flat dye.
+  if (base.fromSkin) return base;
+  const ownColor = look && Object.prototype.hasOwnProperty.call(look, 'color') ? look.color : undefined;
+  return dyed(base, save, ownColor);
 }
 
 function skinWearerBase(id, save) {
   const target = getSpecies(id);
-  const chosen = save ? getSpecies(save.d.selectedSpecies) : null;
-  if (!chosen || !chosen.modelSkin || chosen.id === target.id) return target;
-  // Only a sheet skin puts its 3D model on another Puffle. An older fur skin
-  // keeps its own picture and colours; the round Puffle shows them.
-  if (!chosen.model3d) {
-    return {
-      ...target,
-      body: chosen.body,
-      aura: chosen.aura,
-      crystal: chosen.crystal,
-      cheek: chosen.cheek,
-      furImage: chosen.furImage || '',
-      furSkin: chosen.furSkin,
-      iris: chosen.iris,
-      eyeColor: chosen.eyeColor || '',
-    };
-  }
-  return {
+  const look = save?.d?.looks?.[id];
+  if (!look || typeof look.skin !== 'string' || !look.skin) return target;
+  const skin = getSpecies(look.skin);
+  if (!skin || skin.id === target.id) return target;
+  const next = {
     ...target,
-    body: chosen.body,
-    aura: chosen.aura,
-    crystal: chosen.crystal,
-    cheek: chosen.cheek,
-    furImage: chosen.furImage || chosen.modelSkin,
-    modelSkin: chosen.modelSkin,
-    puffleModel: chosen.puffleModel,
-    model3d: true,
-    // The eyes of the worn skin, on the model and on the plain Puffle.
-    iris: chosen.iris,
-    eyeColor: chosen.eyeColor || '',
+    body: skin.body || target.body,
+    aura: skin.aura || target.aura,
+    crystal: skin.crystal || target.crystal,
+    cheek: skin.cheek || target.cheek,
+    fluff: skin.fluff || target.fluff,
+    belly: skin.belly || target.belly,
+    iris: skin.iris || target.iris,
+    eyeColor: skin.eyeColor || '',
+    pattern: skin.pattern || target.pattern,
+    patternScale: skin.patternScale || target.patternScale,
+    patternStrength: skin.patternStrength ?? target.patternStrength,
+    patternColors: skin.patternColors || target.patternColors,
+    style: skin.style || target.style,
+    styleName: skin.styleName || target.styleName,
+    furSkin: !!skin.furSkin,
+    fromSkin: true,
+    // Keep the model character's own identity and GLB file.
+    model: target.model,
+    name: target.name,
+    skill: target.skill,
+    ability: target.ability,
+    rarity: target.rarity,
+    type: target.type,
+    special: target.special,
+    price: target.price,
+    currency: target.currency,
   };
+  if (skin.coatPicture) {
+    next.coatPicture = skin.coatPicture;
+    next.furImage = '';
+    next.modelSkin = skin.modelSkin || skin.id;
+  } else if (skin.furImage || skin.modelSkin) {
+    next.coatPicture = '';
+    next.furImage = skin.furImage || skin.modelSkin;
+    next.modelSkin = skin.modelSkin || skin.furImage || skin.id;
+  } else {
+    // A skin with no picture keeps its own coat palette and pattern.
+    next.coatPicture = '';
+    next.furImage = '';
+    next.modelSkin = skin.id;
+  }
+  return next;
 }
