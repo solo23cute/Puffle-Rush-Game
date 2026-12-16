@@ -12256,8 +12256,8 @@ ui.handlers.clearCouple = () => {
   save.clearCouple();
   ui.toast('COUPLE PARTED');
 };
-ui.handlers.mountHome = (container, { puffles, level }) => {
-  mountHome(container, { puffles, level, modelFor: (species) => ui.handlers.modelFor?.(species) });
+ui.handlers.mountHome = (container, { puffles, level, view }) => {
+  mountHome(container, { puffles, level, view, modelFor: (species) => ui.handlers.modelFor?.(species) });
 };
 
 ui.handlers.uiFont = (id) => {

@@ -403,6 +403,12 @@ export class UI {
         this.renderPanel();
         return;
       }
+      const homeView = e.target.closest('[data-home-view]');
+      if (homeView) {
+        this.homeView = homeView.dataset.homeView === 'outside' ? 'outside' : 'inside';
+        this.renderPanel();
+        return;
+      }
       const couplePick = e.target.closest('[data-couple-pick]');
       if (couplePick) {
         const id = couplePick.dataset.couplePick;
@@ -2067,6 +2073,7 @@ export class UI {
       this.save.canAfford(next.coins, 'coins') &&
       this.save.canAfford(next.blossoms, 'blossoms');
     const nameOf = (id) => SPECIES.find((s) => s.id === id)?.name || id;
+    const view = this.homeView === 'outside' ? 'outside' : 'inside';
     const couple = d.couple || null;
     const draft = this.coupleDraft || [];
     const coupleLabel = couple ? `${nameOf(couple.a)} &amp; ${nameOf(couple.b)}` : 'No couple yet';
@@ -2088,6 +2095,10 @@ export class UI {
           ? `<button class="cta ${canUpgrade ? 'owned' : 'locked-btn'}" data-habitat-upgrade ${canUpgrade ? '' : 'disabled'}>BUILD ${next.name.toUpperCase()} · ${next.coins} COINS · ${next.blossoms} BLOSSOMS</button>`
           : '<div class="sheet-note">Every habitat has been restored. Your team earns the full home bonus.</div>'}
       </div>
+      <div class="filter-row">
+        <button class="chip-btn ${view === 'inside' ? 'on' : ''}" data-home-view="inside">Inside</button>
+        <button class="chip-btn ${view === 'outside' ? 'on' : ''}" data-home-view="outside">Outside</button>
+      </div>
       <div class="home-room" data-home-room></div>
       <div class="sheet-note">Drag the room to turn it. Your couple lives here.</div>
       <div class="sheet-title" style="margin:14px 0 6px">Your couple · ${coupleLabel}</div>
@@ -2102,6 +2113,7 @@ export class UI {
     this.handlers.mountHome?.(room, {
       puffles: couple ? [couple.a, couple.b].map((id) => SPECIES.find((s) => s.id === id)).filter(Boolean) : [],
       level,
+      view,
     });
   }
 

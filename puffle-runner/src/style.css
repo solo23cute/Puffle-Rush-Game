@@ -6232,8 +6232,8 @@ html[data-font='mono'] body {
   margin: 12px auto 4px;
   border-radius: 18px;
   overflow: hidden;
-  min-height: 280px;
+  min-height: 300px;
   touch-action: none;
   background: #fff7fb;
 }
-.home-room .home-canvas { display: block; width: 100%; height: 280px; }
+.home-room .home-canvas { display: block; width: 100%; height: 300px; }
