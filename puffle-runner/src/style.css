@@ -5971,3 +5971,21 @@ html[data-font='mono'] body {
   font-family: 'Titan One', 'Lilita One', system-ui, sans-serif;
   letter-spacing: 0.02em;
 }
+
+/* ---- Title wordmark: drawn SVG letters (stroked, glossy, dark outline) matching the mock-up. ---- */
+#title .brand h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  font-size: inherit;
+  margin: 0;
+}
+#title .brand h1 .drawn-line { display: block; }
+#title .brand h1 .drawn-line-1 { width: min(78vw, 400px); }
+#title .brand h1 .drawn-line-2 { width: min(56vw, 280px); margin-top: -4px; }
+#title .brand h1 .drawn-word { display: block; width: 100%; height: auto; overflow: visible; }
+#title .brand h1 .drawn-line-1 { width: min(58vw, 290px); }
+#title .brand h1 .drawn-line-2 { width: min(40vw, 200px); margin-top: -6px; }
+#title .brand h1 .drawn-line-1 { width: min(50vw, 250px); }
+#title .brand h1 .drawn-line-2 { width: min(34vw, 170px); margin-top: -8px; }
