@@ -5843,3 +5843,22 @@ html[data-font='mono'] body {
 .brand h1 .pixel-word { display: block; width: min(64vw, 330px); }
 .brand h1 .pixel-word-2 { width: min(46vw, 230px); }
 .brand h1 .pixel-line { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* ---- Title wordmark: rounded, heavy letters (Lilita One) with candy gradients and a thick outline. ---- */
+.brand h1 {
+  display: block;
+  gap: 0;
+  width: auto;
+  margin: 0;
+}
+.brand h1 .title-word { display: block; }
+.brand h1 .pixel-word,
+.brand h1 .pixel-word-2 { display: block; width: auto; }
+.brand h1 .tl {
+  font-family: 'Lilita One', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  transform: none;
+}
+.brand h1 .tl::before { -webkit-text-stroke: 0.14em #4a0d2c; }
+.brand h1 .tl::after { -webkit-text-stroke: 0.03em rgba(255, 255, 255, 0.5); }
