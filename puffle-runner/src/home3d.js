@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FURNITURE_SLOTS } from './furniture.js';
 
 /**
  * The Puffle home, drawn in 3D inside the Habitat panel. There is a cosy inside
@@ -90,7 +91,52 @@ function placeCouple(ctx, { puffles, modelFor, spots }) {
   });
 }
 
-function buildInside(ctx, { puffles, modelFor, level }) {
+/** One piece of furniture, built around the origin and then moved to its spot. */
+function buildFurniture(scene, id) {
+  switch (id) {
+    case 'armchair':
+      boxAt(scene, 0.8, 0.35, 0.8, '#ffb3d1', 0, 0.3, 0);
+      boxAt(scene, 0.8, 0.6, 0.2, '#ffb3d1', 0, 0.6, -0.3);
+      boxAt(scene, 0.16, 0.5, 0.8, '#ff9fc4', -0.36, 0.45, 0);
+      boxAt(scene, 0.16, 0.5, 0.8, '#ff9fc4', 0.36, 0.45, 0);
+      break;
+    case 'bookcase':
+      boxAt(scene, 0.9, 1.8, 0.35, '#a96f3e', 0, 0.9, 0);
+      for (let k = 0; k < 4; k++) {
+        boxAt(scene, 0.8, 0.05, 0.3, '#c98a52', 0, 0.25 + k * 0.45, 0.02);
+        for (let j = 0; j < 4; j++) boxAt(scene, 0.09, 0.3, 0.16, LIGHTS[(j + k) % LIGHTS.length], -0.3 + j * 0.2, 0.42 + k * 0.45, 0.1);
+      }
+      break;
+    case 'bed':
+      boxAt(scene, 1.2, 0.3, 1.8, '#c98a52', 0, 0.15, 0);
+      boxAt(scene, 1.1, 0.2, 1.7, '#ffd6e8', 0, 0.4, 0);
+      boxAt(scene, 1.12, 0.1, 1.0, '#ffb3cf', 0, 0.5, 0.3);
+      boxAt(scene, 0.5, 0.15, 0.3, '#ffffff', -0.25, 0.55, -0.6);
+      boxAt(scene, 0.5, 0.15, 0.3, '#ffffff', 0.25, 0.55, -0.6);
+      break;
+    case 'tea_table':
+      cylAt(scene, 0.5, 0.5, 0.08, '#9a6a3f', 0, 0.75, 0);
+      cylAt(scene, 0.06, 0.06, 0.7, '#7a4f2e', 0, 0.35, 0);
+      for (let k = 0; k < 3; k++) ballAt(scene, 0.07, '#ffffff', Math.cos(k * 2.1) * 0.28, 0.82, Math.sin(k * 2.1) * 0.28);
+      break;
+    case 'plant':
+      cylAt(scene, 0.25, 0.2, 0.4, '#d98a5a', 0, 0.2, 0);
+      for (let k = 0; k < 3; k++) ballAt(scene, 0.3, '#6fbf6a', Math.cos(k * 2.1) * 0.15, 0.7 + (k % 2) * 0.1, Math.sin(k * 2.1) * 0.15);
+      break;
+    case 'lantern':
+      cylAt(scene, 0.03, 0.03, 1.6, '#8a5a34', 0, 0.8, 0);
+      ballAt(scene, 0.25, '#ffd98a', 0, 1.7, 0, { emissive: '#ffd98a', emissiveIntensity: 0.9 });
+      break;
+    case 'rug':
+      cylAt(scene, 0.9, 0.9, 0.02, '#ffd6ea', 0, 0.01, 0);
+      cylAt(scene, 0.4, 0.4, 0.02, '#fff3d9', 0, 0.02, 0);
+      break;
+    default:
+      break;
+  }
+}
+
+function buildInside(ctx, { puffles, modelFor, level, furniture = [] }) {
   const { scene } = ctx;
   const wall = WALLS[Math.min(level, WALLS.length - 1)];
   scene.background = new THREE.Color('#f7e4d0');
@@ -195,6 +241,16 @@ function buildInside(ctx, { puffles, modelFor, level }) {
   }
   ctx.animators.push((t) => {
     for (const { material, phase } of bulbs) material.emissiveIntensity = 0.9 + 0.4 * Math.sin(t * 3 + phase);
+  });
+
+  // The furniture the player placed, each in its own spot.
+  furniture.forEach((id, slot) => {
+    const spot = FURNITURE_SLOTS[slot];
+    if (!id || !spot) return;
+    const piece = new THREE.Group();
+    buildFurniture(piece, id);
+    piece.position.set(spot.x, 0, spot.z);
+    scene.add(piece);
   });
 
   // Lights.
@@ -324,7 +380,7 @@ export function unmountHome() {
   current = null;
 }
 
-export function mountHome(container, { puffles = [], modelFor, level = 0, view = 'inside' } = {}) {
+export function mountHome(container, { puffles = [], modelFor, level = 0, view = 'inside', furniture = [] } = {}) {
   unmountHome();
   if (!container || !modelFor) return;
 
@@ -342,7 +398,7 @@ export function mountHome(container, { puffles = [], modelFor, level = 0, view =
   const ctx = { scene, animators: [], textures: [] };
   const outside = view === 'outside';
   if (outside) buildOutside(ctx, { puffles, modelFor });
-  else buildInside(ctx, { puffles, modelFor, level });
+  else buildInside(ctx, { puffles, modelFor, level, furniture });
 
   const camera = new THREE.PerspectiveCamera(outside ? 38 : 42, width / height, 0.1, 60);
   if (outside) camera.position.set(6.8, 5.6, 9.2);

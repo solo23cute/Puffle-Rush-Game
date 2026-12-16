@@ -1,3 +1,4 @@
+import { FURNITURE_SLOTS, furnitureById } from './furniture.js';
 import {
   missionDateKey,
   missionWeekKey,
@@ -98,6 +99,7 @@ const fresh = () => ({
   eggs: { common: 0, rare: 0, epic: 0, legendary: 0 },
   habitatLevel: 0,
   couple: null,
+  furniture: { owned: [], placed: [] },
   wild: {},
   species: ['special.sprinklepuff', 'nature.common', 'candy.common', ...ORB_STARTERS],
   selectedSpecies: ORB_STARTERS[1],
@@ -419,6 +421,43 @@ export class Save {
   clearCouple() {
     this.data.couple = null;
     this.persist();
+  }
+
+  /** The furniture you own, and the piece standing in each spot (null when empty). */
+  furnitureState() {
+    const saved = this.data.furniture && typeof this.data.furniture === 'object' ? this.data.furniture : {};
+    const owned = Array.isArray(saved.owned) ? saved.owned.filter((id) => furnitureById(id)) : [];
+    const placed = FURNITURE_SLOTS.map((_, i) => (Array.isArray(saved.placed) && owned.includes(saved.placed[i]) ? saved.placed[i] : null));
+    this.data.furniture = { owned, placed };
+    return this.data.furniture;
+  }
+
+  buyFurniture(id) {
+    const item = furnitureById(id);
+    const state = this.furnitureState();
+    if (!item || state.owned.includes(id)) return false;
+    if (!this.spend(item.price, 'coins')) return false;
+    state.owned.push(id);
+    this.persist();
+    return true;
+  }
+
+  /** Stand a piece you own in a spot. It leaves any other spot it was in. */
+  placeFurniture(id, slot) {
+    const state = this.furnitureState();
+    if (!state.owned.includes(id) || !Number.isInteger(slot) || slot < 0 || slot >= state.placed.length) return false;
+    state.placed = state.placed.map((piece) => (piece === id ? null : piece));
+    state.placed[slot] = id;
+    this.persist();
+    return true;
+  }
+
+  clearFurniture(slot) {
+    const state = this.furnitureState();
+    if (!Number.isInteger(slot) || slot < 0 || slot >= state.placed.length) return false;
+    state.placed[slot] = null;
+    this.persist();
+    return true;
   }
 
   /** Add a wild puffle to the collection (no charge — you caught it). */

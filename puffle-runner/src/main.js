@@ -12256,8 +12256,18 @@ ui.handlers.clearCouple = () => {
   save.clearCouple();
   ui.toast('COUPLE PARTED');
 };
-ui.handlers.mountHome = (container, { puffles, level, view }) => {
-  mountHome(container, { puffles, level, view, modelFor: (species) => ui.handlers.modelFor?.(species) });
+ui.handlers.buyFurniture = (id) => {
+  if (save.buyFurniture(id)) ui.toast('FURNITURE BOUGHT · PLACE IT IN THE ROOM', 'good');
+  else ui.toast('NOT ENOUGH COINS');
+};
+ui.handlers.placeFurniture = (id, slot) => {
+  if (save.placeFurniture(id, slot)) ui.toast('FURNITURE PLACED', 'good');
+};
+ui.handlers.clearFurniture = (slot) => {
+  save.clearFurniture(slot);
+};
+ui.handlers.mountHome = (container, { puffles, level, view, furniture }) => {
+  mountHome(container, { puffles, level, view, furniture, modelFor: (species) => ui.handlers.modelFor?.(species) });
 };
 
 ui.handlers.uiFont = (id) => {

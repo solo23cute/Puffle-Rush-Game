@@ -6237,3 +6237,22 @@ html[data-font='mono'] body {
   background: #fff7fb;
 }
 .home-room .home-canvas { display: block; width: 100%; height: 300px; }
+
+/* ---- Furniture shop and spot picker in the Habitat panel. ---- */
+.furn-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+.furn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 16px;
+  background: #fff7fb;
+  border: 2px solid #ffd6e8;
+}
+.furn-card b { font-size: 14px; }
+.furn-card small { font-size: 12px; opacity: 0.8; }

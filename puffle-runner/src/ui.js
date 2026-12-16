@@ -1,3 +1,4 @@
+import { FURNITURE, FURNITURE_SLOTS, furnitureById } from './furniture.js';
 import {
   SPECIES,
   SPECIALS,
@@ -406,6 +407,36 @@ export class UI {
       const homeView = e.target.closest('[data-home-view]');
       if (homeView) {
         this.homeView = homeView.dataset.homeView === 'outside' ? 'outside' : 'inside';
+        this.renderPanel();
+        return;
+      }
+      const furnBuy = e.target.closest('[data-furn-buy]');
+      if (furnBuy) {
+        this.handlers.buyFurniture?.(furnBuy.dataset.furnBuy);
+        this.renderPanel();
+        return;
+      }
+      const furnSelect = e.target.closest('[data-furn-select]');
+      if (furnSelect) {
+        const id = furnSelect.dataset.furnSelect;
+        this.furnDraft = this.furnDraft === id ? null : id;
+        this.renderPanel();
+        return;
+      }
+      if (e.target.closest('[data-furn-cancel]')) {
+        this.furnDraft = null;
+        this.renderPanel();
+        return;
+      }
+      const furnSlot = e.target.closest('[data-furn-slot]');
+      if (furnSlot) {
+        const slot = Number(furnSlot.dataset.furnSlot);
+        if (this.furnDraft) {
+          this.handlers.placeFurniture?.(this.furnDraft, slot);
+          this.furnDraft = null;
+        } else {
+          this.handlers.clearFurniture?.(slot);
+        }
         this.renderPanel();
         return;
       }
@@ -2074,6 +2105,21 @@ export class UI {
       this.save.canAfford(next.blossoms, 'blossoms');
     const nameOf = (id) => SPECIES.find((s) => s.id === id)?.name || id;
     const view = this.homeView === 'outside' ? 'outside' : 'inside';
+    const furniture = this.save.furnitureState();
+    const furnDraft = this.furnDraft || null;
+    const furnitureShop = FURNITURE.map((item) => {
+      const owned = furniture.owned.includes(item.id);
+      const affordable = this.save.canAfford(item.price, 'coins');
+      const action = owned
+        ? `<button class="chip-btn ${furnDraft === item.id ? 'on' : ''}" data-furn-select="${item.id}">${furnDraft === item.id ? 'Chosen · tap a spot' : 'Place'}</button>`
+        : `<button class="cta ${affordable ? 'owned' : 'locked-btn'}" data-furn-buy="${item.id}" ${affordable ? '' : 'disabled'}>BUY · ${item.price} COINS</button>`;
+      return `<div class="furn-card"><b>${item.name}</b><small>${owned ? 'Owned' : item.blurb}</small>${action}</div>`;
+    }).join('');
+    const furnitureSpots = FURNITURE_SLOTS.map((spot, i) => {
+      const piece = furniture.placed[i];
+      const label = piece ? furnitureById(piece)?.name || piece : 'Empty';
+      return `<button class="chip-btn ${piece ? 'on' : ''}" data-furn-slot="${i}">${spot.label} · ${label}</button>`;
+    }).join('');
     const couple = d.couple || null;
     const draft = this.coupleDraft || [];
     const coupleLabel = couple ? `${nameOf(couple.a)} &amp; ${nameOf(couple.b)}` : 'No couple yet';
@@ -2108,12 +2154,18 @@ export class UI {
         <button class="cta ${draft.length === 2 ? 'owned' : 'locked-btn'}" data-couple-set ${draft.length === 2 ? '' : 'disabled'}>PAIR THESE TWO</button>
         ${couple ? '<button class="chip-btn" data-couple-clear>Part ways</button>' : ''}
       </div>
+      <h4 class="codex-h">Furniture</h4>
+      <div class="sheet-note">Buy furniture with coins. Choose a piece, then tap a spot in the room to place it. Tap a filled spot with nothing chosen to clear it.</div>
+      <div class="furn-grid">${furnitureShop}</div>
+      <div class="filter-row">${furnitureSpots}</div>
+      ${furnDraft ? '<div class="filter-row"><button class="chip-btn" data-furn-cancel>Stop placing</button></div>' : ''}
       <div class="sheet-note">Each home upgrade permanently boosts run coin rewards and improves the chance that found eggs hatch into a higher rarity.</div>`;
     const room = this.el.panelBody.querySelector('[data-home-room]');
     this.handlers.mountHome?.(room, {
       puffles: couple ? [couple.a, couple.b].map((id) => SPECIES.find((s) => s.id === id)).filter(Boolean) : [],
       level,
       view,
+      furniture: furniture.placed,
     });
   }
 
