@@ -6114,3 +6114,12 @@ html[data-font='mono'] body {
 #title .brand h1 .drawn-line-2 { width: min(31vw, 150px); margin-top: -10px; }
 #title .tp-stages .stage-card { padding-bottom: 2px; }
 #title .tp-stages .stage-swatch { height: 12px; }
+#title .brand { margin-top: -36px; }
+#title .brand > p { position: relative; z-index: 3; margin: 4px 0 0; }
+#title .title-panels { margin-top: 118px; }
+#title .brand-tag { position: static; margin: 2px 0 0; font-size: 12px; letter-spacing: 0.12em; color: #8a2c5e; text-align: center; }
+#title .title-panels { margin-top: 56px; }
+#title .title-panels { margin-top: 74px; }
+#title .brand h1 .drawn-line-1 { width: min(42vw, 210px); }
+#title .brand h1 .drawn-line-2 { width: min(28vw, 136px); margin-top: -10px; }
+#title .tp-panel { padding-bottom: 6px; }
