@@ -8735,7 +8735,7 @@ const loadPuffleModel = async (name = 'puffle-confetti.glb') => {
 };
 // Start the character model and all boot textures together, so the model file
 // never waits behind them.
-const whiteModelRequest = loadPuffleModel('puffle-white2.glb');
+const whiteModelRequest = loadPuffleModel('characters/crystal_creature.glb');
 const [skyTex, sparkleTex, grassTex, fieldTex, launcherWallTex] = await Promise.all([
   loadTexture('sky-islands.webp', gradientFallback),
   loadTexture('sparkle.webp', () => softCircleTexture(128, 0.5)),
