@@ -11512,6 +11512,16 @@ const PAINTED_BACKDROPS = {
   bubblegumsodavolcano: '/assets/levels/soda-volcano.jpg',
   midnightbobabazaar: '/assets/levels/boba-bazaar.jpg',
   waffleconeskyway: '/assets/levels/waffle-skyway.jpg',
+  chocolatefactory: '/assets/levels/chocolate-factory.png',
+  lavavolcano: '/assets/levels/lava-volcano.png',
+  underwateratlantis: '/assets/levels/underwater-atlantis.png',
+  gingerbreadcosmos: '/assets/levels/gingerbread-cosmos.png',
+  goldendragonpalace: '/assets/levels/golden-dragon-palace.png',
+  candyrainbowroad: '/assets/levels/candy-rainbow-road.png',
+  crystalpalacecloud: '/assets/levels/crystal-palace-clouds.png',
+  neonstarlane: '/assets/levels/neon-star-lane.png',
+  icecreamcherrysky: '/assets/levels/ice-cream-cherry-sky.png',
+  boardwalkpopcorn: '/assets/levels/boardwalk-popcorn.png',
 };
 const levelBackdrop = document.getElementById('levelBackdrop');
 let hiddenSceneBackground = null;

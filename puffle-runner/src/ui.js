@@ -39,6 +39,16 @@ export const NEW_LEVEL_IDS = [
   'mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud',
   'crystalcavernglaze', 'bubblegumsodavolcano', 'midnightbobabazaar',
   'waffleconeskyway', 'neonarcadetaffy', 'winterfestivalfrosting',
+  'chocolatefactory',
+  'lavavolcano',
+  'underwateratlantis',
+  'gingerbreadcosmos',
+  'goldendragonpalace',
+  'candyrainbowroad',
+  'crystalpalacecloud',
+  'neonstarlane',
+  'icecreamcherrysky',
+  'boardwalkpopcorn',
 ];
 
 /** A check that the level list shows every level once, with a name and a course. */

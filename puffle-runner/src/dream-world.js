@@ -1615,6 +1615,8 @@ function buildTemplate(pieceIndex, style) {
   applyDreamStyle(style);
   if (dreamStyle === 'metro' || dreamStyle === 'critter' || dreamStyle === 'sky') return buildMetroTemplate(TEMPLATE_LEN, DREAM_ROAD_HALF, pieceIndex, dreamStyle);
   const b = new Builder();
+  // Painted levels: the painting is the scenery, so no props are built.
+  if (paintedScenery) return b.finishGroup();
   const ROAD = DREAM_ROAD_HALF;
   if (STAGE_STYLES[dreamStyle]) {
     // The Finishing Touches stages use their own themed platforms, props and

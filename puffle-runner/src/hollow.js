@@ -2348,6 +2348,40 @@ BIOMES.push(
     ['Snow Flurry', 'Frost Lights'],
     'A holiday village of frosted gingerbread castles, candy canes, string lights and snow.'),
 );
+// Painted levels added after the existing list, so every earlier realm index is unchanged.
+BIOMES.push(
+  realm('chocolatefactory', 'Chocolate Factory', 'Copper Cocoa Works',
+    { grass: '#8a4b2a', grassAlt: '#6b3a20', dirt: '#b5652e', rock: '#4a2412', rockDark: '#5a3018', leaf: '#ffd6a0', leafDark: '#ffb347', blossom: '#fff5fb', crystal: '#ffd6a0', sky: '#ffb347', fog: '#ffb347' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A copper cocoa factory with bubbling chocolate pots, steam pipes and conveyor belts.'),
+  realm('lavavolcano', 'Lava Crystal Caverns', 'Molten Ember Depths',
+    { grass: '#3a1a14', grassAlt: '#5c2412', dirt: '#ff5a1f', rock: '#2a0e08', rockDark: '#8a2a10', leaf: '#ffb703', leafDark: '#ff7b00', blossom: '#fff5fb', crystal: '#ffb703', sky: '#ff7b00', fog: '#ff7b00' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A volcano cave of lava waterfalls and glowing crystal ruins over a molten bridge.'),
+  realm('underwateratlantis', 'Underwater Atlantis', 'Coral Pearl Reef',
+    { grass: '#4fd8f0', grassAlt: '#2fb6d8', dirt: '#f2c6e8', rock: '#1a6f9c', rockDark: '#48b6e0', leaf: '#ffd6f5', leafDark: '#f7e8ff', blossom: '#fff5fb', crystal: '#ffd6f5', sky: '#f7e8ff', fog: '#f7e8ff' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'An underwater Atlantis of coral, clam shells, glowing pearls and jellyfish.'),
+  realm('gingerbreadcosmos', 'Gingerbread Cosmos', 'Starlight Crochet Sky',
+    { grass: '#c98a4b', grassAlt: '#a86a34', dirt: '#e7b77a', rock: '#7a4a22', rockDark: '#6b3e1c', leaf: '#8fe9ff', leafDark: '#2a1b4a', blossom: '#fff5fb', crystal: '#8fe9ff', sky: '#2a1b4a', fog: '#2a1b4a' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A gingerbread road through a starry cosmos, with constellation tiles and candy planets.'),
+  realm('goldendragonpalace', 'Golden Dragon Palace', 'Dragon Treasure Peaks',
+    { grass: '#ffd23f', grassAlt: '#f4b400', dirt: '#d6302b', rock: '#9b6b10', rockDark: '#c48a10', leaf: '#ffe27a', leafDark: '#ffb3c1', blossom: '#fff5fb', crystal: '#ffe27a', sky: '#ffb3c1', fog: '#ffb3c1' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A golden palace with dragon guardians, treasure chests and waterfalls.'),
+  realm('candyrainbowroad', 'Candy Rainbow Road', 'Rainbow Gummy Lanes',
+    { grass: '#ffb3e0', grassAlt: '#ffd1f0', dirt: '#ff7ac0', rock: '#ff5fa8', rockDark: '#ffe066', leaf: '#7fe8ff', leafDark: '#fff0fb', blossom: '#fff5fb', crystal: '#7fe8ff', sky: '#fff0fb', fog: '#fff0fb' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A rainbow road of gummy bears, lollipops and chocolate waterfalls.'),
+  realm('crystalpalacecloud', 'Crystal Palace in the Clouds', 'Crystal Cloud Kingdom',
+    { grass: '#bfe9ff', grassAlt: '#e6d6ff', dirt: '#ffb6e8', rock: '#9fd8ff', rockDark: '#c9b8ff', leaf: '#fff3ff', leafDark: '#ffe8fb', blossom: '#fff5fb', crystal: '#fff3ff', sky: '#ffe8fb', fog: '#ffe8fb' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A crystal palace on floating clouds, with gold railings and glowing gems.'),
+  realm('neonstarlane', 'Neon Star Lane', 'Starry Arcade Lane',
+    { grass: '#3b1d6b', grassAlt: '#5a2c9c', dirt: '#8af0ff', rock: '#2a1450', rockDark: '#ff77d0', leaf: '#c3f7ff', leafDark: '#ffffff', blossom: '#fff5fb', crystal: '#c3f7ff', sky: '#ffffff', fog: '#ffffff' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A neon arcade lane under a sky of glowing candy stars and planets.'),
+  realm('icecreamcherrysky', 'Ice Cream Cherry Sky', 'Whipped Cream Sky',
+    { grass: '#ffd0e6', grassAlt: '#ffe6f2', dirt: '#ffb8d9', rock: '#f7c6e8', rockDark: '#ffb3c6', leaf: '#ffffff', leafDark: '#ffe9f4', blossom: '#fff5fb', crystal: '#ffffff', sky: '#ffe9f4', fog: '#ffe9f4' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A sky road of ice cream towers, cherries and waffle cones over chocolate rivers.'),
+  realm('boardwalkpopcorn', 'Boardwalk Popcorn Pier', 'Carnival Seaside Pier',
+    { grass: '#c9824b', grassAlt: '#a86235', dirt: '#ffb347', rock: '#7a4a22', rockDark: '#e8a060', leaf: '#ffe3a6', leafDark: '#ffd0a0', blossom: '#fff5fb', crystal: '#ffe3a6', sky: '#ffd0a0', fog: '#ffd0a0' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A carnival boardwalk pier with popcorn stands, a ferris wheel and roller coasters.'),
+
+);
 
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [
