@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { buildMetroTemplate, buildMetroSky, metroRoadTexture } from './metro-city.js';
 
 /**
  * Candy Dream level art: a smooth dark road with glowing lane lines and
@@ -261,6 +262,14 @@ const CANDY_COLORS = {
   cotton: [0xffffff, 0xffe2f4, 0xffc4e8],
   cottonEm: 0x6a4a66,
 };
+function METRO_PALETTE() {
+  // The city's own road and sidewalk pictures; the rail stays the candy rail.
+  if (!METRO_COLORS.roadMap) {
+    METRO_COLORS.roadMap = metroRoadTexture();
+    METRO_COLORS.railMap = CANDY_COLORS.railMap;
+  }
+  return METRO_COLORS;
+}
 const CLOUD_COLORS = {
   roadMap: cloudRoadTexture, roadColor: 0xffffff, roadEdge: 0xffd6ec, roadBase: 0xffe6f6,
   railMap: cloudRailTexture,
@@ -269,10 +278,18 @@ const CLOUD_COLORS = {
   cotton: [0xffffff, 0xffe0f5, 0xcfe2ff],
   cottonEm: 0x8a74b0,
 };
+const METRO_COLORS = {
+  roadMap: null, roadColor: 0xffffff, roadEdge: 0xffc2df, roadBase: 0x3d1c0e,
+  railMap: null,
+  frosting: 0xffd0e8, frostingLight: 0xfff0f8, frostingDeep: 0xff70a6,
+  hill: 0xffb8dc, hillCap: 0xffffff,
+  cotton: [0xffffff, 0xffe2f4, 0xffc4e8],
+  cottonEm: 0x6a4a66,
+};
 let dreamStyle = 'candy';
 function applyDreamStyle(style) {
-  dreamStyle = style === 'cloud' ? 'cloud' : 'candy';
-  const C = dreamStyle === 'cloud' ? CLOUD_COLORS : CANDY_COLORS;
+  dreamStyle = style === 'cloud' ? 'cloud' : style === 'metro' ? 'metro' : 'candy';
+  const C = dreamStyle === 'cloud' ? CLOUD_COLORS : dreamStyle === 'metro' ? METRO_PALETTE() : CANDY_COLORS;
   D.road.map = C.roadMap;
   D.road.color.set(C.roadColor);
   D.road.needsUpdate = true;
@@ -917,6 +934,7 @@ const dreamTemplates = new Map();
 
 function buildTemplate(pieceIndex, style) {
   applyDreamStyle(style);
+  if (dreamStyle === 'metro') return buildMetroTemplate(TEMPLATE_LEN, DREAM_ROAD_HALF, pieceIndex);
   const b = new Builder();
   const ROAD = DREAM_ROAD_HALF;
   let theme = (pieceIndex * 2) % (dreamStyle === 'cloud' ? CLOUD_THEMES.length : THEMES.length);
@@ -1009,7 +1027,14 @@ export function decorateDreamPiece(scenery, pieceLen, pieceIndex = 0, style = 'c
   copy.scale.z = pieceLen / TEMPLATE_LEN;
   copy.userData = {};
   scenery.userData.townGeos = [];
+  scenery.userData.spinners = [];
   scenery.add(copy);
+  // The city's spinning rooftop signs turn once per frame in the run loop.
+  if (style === 'metro') {
+    copy.traverse((o) => {
+      if (o.userData.spin) scenery.userData.spinners.push(o);
+    });
+  }
 }
 
 /* ── day skies: bright candy land and pastel cloud kingdom ───── */
@@ -1096,6 +1121,7 @@ const cloudMat = (color) =>
   new THREE.MeshBasicMaterial({ color, fog: false, toneMapped: false });
 
 export function buildDreamSky(style = 'candy') {
+  if (style === 'metro') return buildMetroSky();
   applyDreamStyle(style);
   const group = new THREE.Group();
   const cloud = style === 'cloud';

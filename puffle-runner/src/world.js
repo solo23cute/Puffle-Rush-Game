@@ -6,6 +6,7 @@ import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky } from './dream-world.js';
 import { FOODS, foodKind, foodOf, buildFoodMesh } from './foods.js';
+import { METRO_REALMS, updateMetro } from './metro-city.js';
 
 /**
  * A lane-based endless causeway for the Puffle Rush worlds.
@@ -1819,7 +1820,7 @@ export class World {
     // One of the plan stages owns its own sky, track and rails.
     this.stage = isStageRealm(index) ? stageForRealm(index) : null;
     // The rolling road art: bright candy land, or the pastel cloud castle.
-    this.dreamArt = this.stage && this.stage.art === 'cloud' ? 'cloud' : 'candy';
+    this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : this.stage && this.stage.art === 'cloud' ? 'cloud' : 'candy';
     // Four realms follow a written course of items, one row per distance.
     this.plan = PLAN_COURSES[b.id] || null;
     this.planCursor = 0;
@@ -5206,7 +5207,7 @@ export class World {
     if (piece.roller) return;
     // Rolling levels wear the candy dream art: frosting platforms piled with
     // sweets, cotton-candy trees and icing hills beside the road.
-    if (this.courseMode === 'rolling') {
+    if (this.courseMode === 'rolling' || this.dreamArt === 'metro') {
       piece.waterSurfaces = [];
       piece.waterRipples = [];
       piece.waterfalls = [];
@@ -8731,27 +8732,38 @@ export class World {
       passUnder = gap;
       passOver = gap + height;
     } else if (kind === 'candyTaxi') {
-      // A candy-yellow taxi with a frosting roof: hop over it on a jump.
+      // A jellybean taxi with a glowing cabin: jump over it or switch lanes.
       height = 1.3;
-      const carW = Math.min(width * 0.8, 2.1);
-      const body = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ color: 0xffd34a, roughness: 0.35 }));
-      body.scale.set(carW, 0.72, 1.5);
-      body.position.y = 0.5;
+      const body = new THREE.Mesh(
+        boxGeo,
+        new THREE.MeshStandardMaterial({ color: 0xffbe0b, roughness: 0.2 })
+      );
+      body.scale.set(1.75, 0.72, 2.9);
+      body.position.y = 0.52;
       body.castShadow = true;
       g.add(body);
-      const roof = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ color: 0xfff0a8, roughness: 0.3 }));
-      roof.scale.set(carW * 0.68, 0.46, 0.85);
-      roof.position.y = 1.05;
-      g.add(roof);
-      const sign = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.4 }));
-      sign.scale.set(0.5, 0.14, 0.05);
-      sign.position.set(0, 1.32, 0.46);
-      g.add(sign);
-      for (const [wx, wz] of [[-0.5, 0.7], [0.5, 0.7], [-0.5, -0.7], [0.5, -0.7]]) {
-        const wheel = new THREE.Mesh(cylGeo, new THREE.MeshStandardMaterial({ color: 0x3a2233, roughness: 0.6 }));
-        wheel.scale.set(0.42, 0.22, 0.42);
+      const cabin = new THREE.Mesh(
+        boxGeo,
+        new THREE.MeshStandardMaterial({ color: 0xfff3b0, roughness: 0.15 })
+      );
+      cabin.scale.set(1.45, 0.48, 1.5);
+      cabin.position.set(0, 1.05, -0.1);
+      g.add(cabin);
+      for (const hx of [-0.55, 0.55]) {
+        const headlight = new THREE.Mesh(
+          new THREE.SphereGeometry(0.15, 8, 8),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3b0, emissiveIntensity: 1.0 })
+        );
+        headlight.position.set(hx, 0.55, 1.46);
+        g.add(headlight);
+      }
+      for (const [wx, wz] of [[-0.88, 0.95], [0.88, 0.95], [-0.88, -0.95], [0.88, -0.95]]) {
+        const wheel = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.26, 0.26, 0.2, 12),
+          new THREE.MeshStandardMaterial({ color: 0x2b0938 })
+        );
         wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(wx * carW, 0.22, wz);
+        wheel.position.set(wx, 0.26, wz);
         g.add(wheel);
       }
     } else if (kind === 'cloudBlocker') {
@@ -9982,7 +9994,12 @@ export class World {
       this.melt.position.z = under.z;
     }
 
+    // The city's lollipop lights cycle, and its rooftop signs spin.
+    updateMetro(t);
     for (const piece of this.pieces) {
+      for (const sign of piece.scenery?.userData.spinners || []) {
+        sign.rotation.y += dt * 1.6;
+      }
       for (const wind of piece.scenery?.userData.windMeshes || []) {
         wind.mesh.rotation.z = wind.rotation + Math.sin(t * 1.3 + wind.phase) * wind.amount;
       }

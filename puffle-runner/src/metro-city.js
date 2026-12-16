@@ -1,0 +1,390 @@
+import * as THREE from 'three';
+
+/**
+ * Sugar Metropolis: the candy city from Candy City Dash, built into the
+ * dream track. Chocolate avenues with peppermint crossings, pink tiled
+ * sidewalks, candy-cane lamps, lollipop traffic lights, four skyscraper styles
+ * with lit window grids and billboards, and a far skyline of a monorail, a
+ * Ferris wheel and a blimp.
+ */
+
+/** The realms that wear the city. */
+export const METRO_REALMS = new Set(['sugarmetro', 'candyskyline', 'neonlollipop', 'donutdistrict']);
+
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+const CYL = new THREE.CylinderGeometry(1, 1, 1, 14);
+const SPHERE = new THREE.SphereGeometry(1, 12, 10);
+
+/* ── canvas textures ─────────────────────────────────────────── */
+
+function canvasTexture(w, h, draw, repeat) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  draw(canvas.getContext('2d'), w, h);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  if (repeat) tex.repeat.set(repeat[0], repeat[1]);
+  return tex;
+}
+
+function roadTex() {
+  return canvasTexture(512, 512, (ctx) => {
+    ctx.fillStyle = '#3d1c0e';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#4a2312';
+    for (let y = 0; y < 512; y += 32) ctx.fillRect(0, y, 512, 2);
+    // Peppermint-striped crossing at the top of the tile.
+    for (let x = 24; x < 488; x += 32) {
+      ctx.fillStyle = (x / 32) % 2 === 0 ? '#ffffff' : '#ff4d94';
+      ctx.fillRect(x, 12, 28, 48);
+    }
+    // White frosting dashes between the lanes.
+    ctx.fillStyle = '#fff5fa';
+    for (const x of [174, 338]) {
+      for (let y = 84; y < 512; y += 68) {
+        ctx.beginPath();
+        ctx.roundRect(x - 6, y, 12, 38, 6);
+        ctx.fill();
+      }
+    }
+    // Lemon-drop edge lines.
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(22, 0, 6, 512);
+    ctx.fillRect(484, 0, 6, 512);
+  }, [1, 10]);
+}
+
+function sidewalkTex() {
+  return canvasTexture(256, 256, (ctx) => {
+    for (let y = 0; y < 256; y += 64) {
+      for (let x = 0; x < 256; x += 64) {
+        ctx.fillStyle = ((x / 64) + (y / 64)) % 2 === 0 ? '#ffe5f1' : '#ffc2df';
+        ctx.fillRect(x, y, 64, 64);
+        ctx.strokeStyle = '#ff9ecd';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, 64, 64);
+      }
+    }
+  }, [2, 28]);
+}
+
+function windowTex(base, lit, dark, cols, rows) {
+  return canvasTexture(256, 512, (ctx) => {
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, 256, 512);
+    const padX = 14;
+    const padY = 14;
+    const cellW = (256 - padX * 2) / cols;
+    const cellH = (512 - padY * 2) / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        ctx.fillStyle = (r * 7 + c * 13) % 5 !== 0 ? lit : dark;
+        ctx.beginPath();
+        ctx.roundRect(padX + c * cellW + 4, padY + r * cellH + 4, cellW - 8, cellH - 8, 5);
+        ctx.fill();
+      }
+    }
+  });
+}
+
+function billboardTex(text, bg, fg, border) {
+  return canvasTexture(512, 192, (ctx) => {
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect(8, 8, 496, 176, 24);
+    ctx.fill();
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = border;
+    ctx.stroke();
+    ctx.fillStyle = fg;
+    ctx.font = 'bold 62px Fredoka, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 256, 98);
+  });
+}
+
+function caneTex() {
+  return canvasTexture(256, 256, (ctx) => {
+    const stripes = 10;
+    const size = 256 / stripes;
+    for (let i = 0; i < stripes; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#ff2a6d';
+      ctx.fillRect(0, i * size, 256, size + 1);
+    }
+  });
+}
+
+function swirlTex(c2) {
+  return canvasTexture(256, 256, (ctx) => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.translate(128, 128);
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate((Math.PI * 2) / 8);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      for (let r = 0; r < 140; r += 5) ctx.lineTo(Math.cos(r * 0.035) * r, Math.sin(r * 0.035) * r);
+      for (let r = 140; r >= 0; r -= 5) ctx.lineTo(Math.cos(r * 0.035 + 0.38) * r, Math.sin(r * 0.035 + 0.38) * r);
+      ctx.closePath();
+      ctx.fillStyle = c2;
+      ctx.fill();
+    }
+  });
+}
+
+let cache = null;
+/** Every texture and shared material the city uses, built once on first use. */
+function assets() {
+  if (cache) return cache;
+  const tex = {
+    road: roadTex(),
+    sidewalk: sidewalkTex(),
+    cane: caneTex(),
+    winWafer: windowTex('#c96a3b', '#fff3b0', '#6f3216', 5, 14),
+    winBerry: windowTex('#8338ec', '#ffbe0b', '#3a0ca3', 6, 16),
+    winMint: windowTex('#0096c7', '#e0fbfc', '#023e8a', 6, 15),
+    winPink: windowTex('#d90429', '#ffd166', '#6a040f', 5, 12),
+    swirls: [swirlTex('#ff3b7f'), swirlTex('#06d6a0'), swirlTex('#4cc9f0')],
+    billboards: [
+      billboardTex('SUGAR CORP', '#2b0938', '#ff70a6', '#ffd166'),
+      billboardTex('FIZZ SODA', '#03045e', '#4cc9f0', '#06d6a0'),
+      billboardTex('CHOCO TOWER', '#3d1c0e', '#ffd166', '#ff4d94'),
+      billboardTex('GUMMY PLAZA', '#590d22', '#fff0f3', '#ff85a1'),
+    ],
+  };
+  const std = (opts) => new THREE.MeshStandardMaterial({ roughness: 0.35, ...opts });
+  cache = {
+    tex,
+    cane: std({ map: tex.cane, roughness: 0.25 }),
+    cream: std({ color: '#fff0f6', roughness: 0.3 }),
+    white: std({ color: '#ffffff', roughness: 0.2 }),
+    pink: std({ color: '#ff70a6', roughness: 0.3 }),
+    dark: std({ color: '#4a2312', roughness: 0.4 }),
+    housing: std({ color: '#2b0938', roughness: 0.3 }),
+    glass: std({ color: '#4cc9f0', transparent: true, opacity: 0.55, roughness: 0.1 }),
+    benchWhite: std({ color: '#ffffff', roughness: 0.3 }),
+    lampBulb: std({ color: '#fff3b0', emissive: '#ffb703', emissiveIntensity: 0.95, roughness: 0.1 }),
+    lights: ['#ff2a6d', '#ffd166', '#06d6a0'].map((col) => std({ color: col, emissive: col, emissiveIntensity: 0.2 })),
+    billboardMats: tex.billboards.map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45 })),
+    wafer: std({ map: tex.winWafer, roughness: 0.4 }),
+    swirlMats: tex.swirls.map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.25 })),
+  };
+  return cache;
+}
+
+/** The road texture for the deck of a city realm. */
+export function metroRoadTexture() {
+  return assets().tex.road;
+}
+
+/** The sidewalk texture, for the deck's cream edges. */
+export function metroSidewalkTexture() {
+  return assets().tex.sidewalk;
+}
+
+/** Marks an object so the animation loop can spin it. */
+const spinnable = (o) => {
+  o.userData.spin = true;
+  return o;
+};
+
+const mesh = (geo, mat, parent, x, y, z, sx = 1, sy = 1, sz = 1) => {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.scale.set(sx, sy, sz);
+  parent.add(m);
+  return m;
+};
+
+/* ── buildings ───────────────────────────────────────────────── */
+
+function skyscraper(a, width, depth, height, background, sideSign) {
+  const g = new THREE.Group();
+  const style = Math.floor(Math.random() * 4);
+  if (style === 0) {
+    // Wafer-bar high-rise with lit windows, a frosting crown and a candy spire.
+    mesh(BOX, a.wafer, g, 0, height / 2, 0, width, height, depth);
+    mesh(BOX, a.cream, g, 0, height + 0.4, 0, width + 0.4, 0.8, depth + 0.4);
+    mesh(new THREE.CylinderGeometry(0.08, 0.3, 1, 8), a.cane, g, 0, height + 2.8, 0, 1, 4.5, 1);
+    if (!background && Math.random() > 0.35) {
+      const bb = a.billboardMats[Math.floor(Math.random() * a.billboardMats.length)];
+      mesh(BOX, bb, g, -sideSign * (width / 2 + 0.2), height * 0.58, 0, 0.35, 2.2, 4.4);
+    }
+  } else if (style === 1) {
+    // Stacked macaron tiers with whipped balconies.
+    const tiers = 3;
+    let y = 0;
+    const maps = [a.tex.winPink, a.tex.winBerry, a.tex.winMint];
+    for (let t = 0; t < tiers; t++) {
+      const scale = 1 - t * 0.2;
+      const th = (height / tiers) * (t === 0 ? 1.2 : 0.9);
+      const r = width * 0.58 * scale;
+      const tierMat = new THREE.MeshStandardMaterial({ map: maps[t], roughness: 0.35 });
+      mesh(CYL, tierMat, g, 0, y + th / 2, 0, r, th, r);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.28, 10, 24), a.cream);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = y + th;
+      g.add(ring);
+      y += th;
+    }
+  } else if (style === 2) {
+    // Soda-pop glass: a glowing core inside a translucent jelly shell.
+    const cols = ['#4cc9f0', '#f72585', '#7209b7', '#06d6a0'];
+    const col = cols[Math.floor(Math.random() * cols.length)];
+    mesh(BOX, new THREE.MeshStandardMaterial({ map: a.tex.winMint, emissive: col, emissiveIntensity: 0.35 }), g, 0, height / 2, 0, width * 0.72, height * 0.96, depth * 0.72);
+    mesh(BOX, new THREE.MeshStandardMaterial({ color: col, transparent: true, opacity: 0.42, roughness: 0.1, metalness: 0.1 }), g, 0, height / 2, 0, width, height, depth);
+  } else {
+    // Art-deco peppermint tower with a spinning lollipop sign on the roof.
+    mesh(BOX, new THREE.MeshStandardMaterial({ map: a.tex.winBerry, roughness: 0.35 }), g, 0, height / 2, 0, width, height, depth);
+    mesh(BOX, a.pink, g, 0, height + 1.1, 0, width * 0.65, 2.2, depth * 0.65);
+    const sign = spinnable(new THREE.Group());
+    sign.position.y = height + 4.2;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.45, 20), a.swirlMats[Math.floor(Math.random() * a.swirlMats.length)]);
+    disc.rotation.x = Math.PI / 2;
+    sign.add(disc);
+    g.add(sign);
+  }
+  return g;
+}
+
+function streetLamp(a, sideSign) {
+  const g = new THREE.Group();
+  mesh(CYL, a.cane, g, 0, 2.6, 0, 0.13, 5.2, 0.13);
+  mesh(CYL, a.white, g, -sideSign * 0.55, 5.1, 0, 0.08, 1.3, 0.08).rotation.z = Math.PI / 2;
+  mesh(SPHERE, a.lampBulb, g, -sideSign * 1.1, 4.95, 0, 0.32, 0.32, 0.32);
+  return g;
+}
+
+function trafficLight(a, sideSign) {
+  const g = new THREE.Group();
+  mesh(CYL, a.dark, g, 0, 2.4, 0, 0.13, 4.8, 0.13);
+  mesh(BOX, a.housing, g, -sideSign * 0.35, 4.3, 0, 0.55, 1.55, 0.55);
+  a.lights.forEach((mat, i) => {
+    mesh(SPHERE, mat, g, -sideSign * 0.35, 4.75 - i * 0.45, 0.25, 0.18, 0.18, 0.18);
+  });
+  return g;
+}
+
+function streetProp(a, sideSign) {
+  const g = new THREE.Group();
+  if (Math.random() > 0.4) {
+    // A candy-striped fire hydrant.
+    mesh(CYL, a.cane, g, 0, 0.42, 0, 0.24, 0.85, 0.24);
+    mesh(SPHERE, a.pink, g, 0, 0.85, 0, 0.23, 0.23, 0.23);
+  } else {
+    // A marshmallow bus stop with a glass back wall.
+    mesh(BOX, a.glass, g, sideSign * 0.6, 1.3, 0, 0.25, 2.6, 3.2);
+    mesh(BOX, a.pink, g, sideSign * 0.1, 2.65, 0, 1.6, 0.3, 3.5);
+    mesh(BOX, a.benchWhite, g, sideSign * 0.25, 0.25, 0, 0.65, 0.45, 2.4);
+  }
+  return g;
+}
+
+/**
+ * The city block for one track piece: lamps, lights and street props along
+ * the sidewalks, front-row towers and a background skyline behind them.
+ * `road` is the half width of the road, so the city sits outside it.
+ */
+export function buildMetroTemplate(len, road, pieceIndex = 0) {
+  const a = assets();
+  const root = new THREE.Group();
+  const half = len / 2;
+  for (const side of [-1, 1]) {
+    let i = 0;
+    for (let z = -half + 3 + (pieceIndex % 2) * 2; z < half - 2; z += 12, i++) {
+      const lamp = streetLamp(a, side);
+      lamp.position.set(side * (road + 0.9), 0.28, z);
+      root.add(lamp);
+
+      const at = i % 3 === 0
+        ? trafficLight(a, side)
+        : streetProp(a, side);
+      at.position.set(side * (road + 2.2), 0.28, z - 3);
+      root.add(at);
+
+      const front = skyscraper(a, 5.4 + Math.random() * 2.4, 5.4 + Math.random() * 2.4, 16 + Math.random() * 22, false, side);
+      front.position.set(side * (road + 6.5), 0, z);
+      root.add(front);
+
+      const back = skyscraper(a, 6.5 + Math.random() * 3.5, 6.5 + Math.random() * 3.5, 28 + Math.random() * 26, true, side);
+      back.position.set(side * (road + 13 + Math.random() * 3), 0, z - 6);
+      root.add(back);
+    }
+  }
+  return root;
+}
+
+/* ── animation ───────────────────────────────────────────────── */
+
+/** Cycles the lollipop traffic lights. Every light shares these three materials. */
+export function updateMetro(t) {
+  if (!cache) return;
+  const active = Math.floor(t * 0.8) % 3;
+  cache.lights.forEach((mat, i) => {
+    mat.emissiveIntensity = i === active ? 1.1 : 0.15;
+  });
+}
+
+/* ── far skyline ─────────────────────────────────────────────── */
+
+/**
+ * The far skyline: a candy monorail on a wafer beam, a peppermint Ferris
+ * wheel and a marshmallow blimp. Returns the group and its per-frame update.
+ */
+export function buildMetroSky() {
+  const a = assets();
+  const group = new THREE.Group();
+
+  const monorail = new THREE.Group();
+  monorail.position.set(0, 0, -90);
+  mesh(BOX, a.cream, monorail, 0, 10.5, 0, 90, 1.4, 2.4);
+  mesh(BOX, a.cane, monorail, 0, 10.5, 0, 90, 0.4, 2.55);
+  for (const px of [-11.5, 11.5]) mesh(CYL, a.wafer, monorail, px, 5.25, 0, 1.7, 10.5, 1.7);
+  const train = new THREE.Group();
+  for (let c = 0; c < 4; c++) {
+    mesh(BOX, new THREE.MeshStandardMaterial({ color: c % 2 === 0 ? '#ff2a7a' : '#4cc9f0', roughness: 0.2 }), train, c * 4.8 - 7.2, 12, 0, 4.4, 1.65, 1.9);
+    mesh(BOX, new THREE.MeshStandardMaterial({ color: '#fff3b0', emissive: '#ffd166', emissiveIntensity: 0.6 }), train, c * 4.8 - 7.2, 12.2, 0, 3.6, 0.65, 1.98);
+  }
+  monorail.add(train);
+  group.add(monorail);
+
+  const ferris = new THREE.Group();
+  ferris.position.set(22, 26, -165);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(24, 0.75, 12, 36), new THREE.MeshStandardMaterial({ color: '#ff4d94', emissive: '#ff2a7a', emissiveIntensity: 0.35 }));
+  ferris.add(rim);
+  for (let s = 0; s < 12; s++) {
+    const angle = (s / 12) * Math.PI * 2;
+    const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 48, 6), a.white);
+    spoke.rotation.z = angle;
+    ferris.add(spoke);
+    const cabin = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), new THREE.MeshStandardMaterial({ color: s % 2 === 0 ? '#ffd166' : '#4cc9f0', emissive: '#ffffff', emissiveIntensity: 0.2 }));
+    cabin.position.set(Math.cos(angle) * 24, Math.sin(angle) * 24, 0);
+    ferris.add(cabin);
+  }
+  group.add(ferris);
+
+  const blimp = new THREE.Group();
+  blimp.position.set(-28, 34, -125);
+  const body = new THREE.Mesh(new THREE.SphereGeometry(4.2, 20, 16), a.cream);
+  body.scale.set(2.4, 0.95, 0.95);
+  blimp.add(body);
+  const stripe = new THREE.Mesh(new THREE.CylinderGeometry(4.05, 4.05, 3.6, 20, 1, true), new THREE.MeshStandardMaterial({ map: a.tex.cane, side: THREE.DoubleSide }));
+  stripe.rotation.z = Math.PI / 2;
+  blimp.add(stripe);
+  const gondola = new THREE.Mesh(BOX, new THREE.MeshStandardMaterial({ color: '#ff2a7a', emissive: '#ff2a7a', emissiveIntensity: 0.3 }));
+  gondola.scale.set(4.2, 1.1, 1.4);
+  gondola.position.y = -4.2;
+  blimp.add(gondola);
+  group.add(blimp);
+
+  const update = (time) => {
+    ferris.rotation.z = time * 0.15;
+    blimp.position.x = ((time * 2.2) % 96) - 48;
+    blimp.position.y = 34 + Math.sin(time * 1.2) * 1.2;
+    train.position.x = Math.sin(time * 0.55) * 26;
+  };
+  return { group, update };
+}

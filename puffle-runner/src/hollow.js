@@ -1004,7 +1004,7 @@ export const BIOMES = [
   realm('cloudcastle', 'Cloud Castle Dream', 'Rainbow Cloud Kingdom',
     { grass: '#ffe0f2', grassAlt: '#f4d0f4', dirt: '#c9a0dc', rock: '#c9b4f2', rockDark: '#9d7fd0', leaf: '#ffb0dc', leafDark: '#c98ff0', blossom: '#ffffff', crystal: '#8ff0ff', sky: '#c8b4ff', fog: '#ffe0f4' },
     ['Rainbow Rain', 'Sparkle Rain', 'Candy Snow'], 'Pastel castles on fluffy clouds under a wide rainbow and a road of candy.'),
-  realm('sugarsubway', 'Sugar Subway City', 'Gumball Metro',
+  realm('sugarmetro', 'Sugar Metropolis', 'Candy Avenue',
     { grass: '#ffd6f0', grassAlt: '#ffc2e6', dirt: '#7a4a6a', rock: '#ff8fc8', rockDark: '#c8508f', leaf: '#8ff0d8', leafDark: '#4fd0b0', blossom: '#ffffff', crystal: '#8fd8ff', sky: '#ffc6ea', fog: '#ffdcf0' },
     ['Sprinkle Squall', 'Gumball Rain', 'Candy Snow'], 'A candy city of lollipop street lamps, frosted skyscrapers and taxis with sugar roofs.'),
   realm('candyskyline', 'Candy Skyline', 'Frosting Towers',
