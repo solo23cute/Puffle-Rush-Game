@@ -650,7 +650,7 @@ export class Game {
     this.heldSinceJump = false;
     this.slamLock = false;
     this.pendingJumps = 0;
-    this.teamed = (this.save.d.team || []).slice(0, 5);
+    this.teamed = [];
     this.board = { active: false, t: 0, used: false };
     this.gateCount = 0;
     // Keep the Holo Fever charge when a run is restarted after a hit.
@@ -5007,16 +5007,9 @@ export class Game {
         disposePuffle(pet);
       }
     }
+    // Companions were removed: no Puffles orbit the player and no team bonus applies.
     this.pets = [];
-    this.teamed = (this.save.d.team || []).slice(0, 5);
-    for (const id of this.teamed) {
-      const petSpecies = getSpecies(id);
-      const pet = buildPuffle(petSpecies, this.characterModel(petSpecies));
-      pet.root.scale.setScalar(0.38);
-      pet.pivot.visible = false;
-      this.scene.add(pet.pivot);
-      this.pets.push(pet);
-    }
+    this.teamed = [];
   }
 
   petBonus(id) {

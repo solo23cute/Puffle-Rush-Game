@@ -5229,6 +5229,7 @@ html[data-font='mono'] body {
 
 /* ---- Candy HUD: compact pills in the top corners, like the candy run art. ---- */
 #hud .hud-top {
+  z-index: 3;
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
   left: 10px;
@@ -5297,17 +5298,22 @@ html[data-font='mono'] body {
 }
 #hud .hud-dist span { font-size: 14px; }
 #hud .hud-pause {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   border: 4px solid #fff;
-  background: repeating-conic-gradient(#ff4d6d 0 25%, #fff 0 50%) 0 0 / 14px 14px;
-  box-shadow: 0 3px 0 rgba(120, 20, 50, 0.35);
-  color: #d22b4d;
-  font-size: 13px;
+  /* A solid button with a white icon: the old checkerboard hid the icon. */
+  background: linear-gradient(#ff8ac0, #e0306f);
+  box-shadow: 0 3px 0 rgba(120, 20, 50, 0.35), 0 6px 12px rgba(60, 20, 80, 0.25);
+  color: #fff;
+  font-size: 16px;
   font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
   display: grid;
   place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
 }
 #hud .hud-hidden-stats { display: none !important; }
 #hud .ghost-gap,
@@ -5315,10 +5321,12 @@ html[data-font='mono'] body {
 /* The stage panel shrinks to a thin line under the score, and the fever reads as a candy boost gauge. */
 #hud .stage-progress {
   position: absolute;
-  top: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(300px, 44vw);
+  /* Below the score, multiplier and coin pills, so it never covers them. */
+  top: calc(max(10px, env(safe-area-inset-top)) + 112px);
+  left: 10px;
+  transform: none;
+  z-index: 1;
+  width: min(280px, calc(100vw - 20px));
   max-width: none;
   right: auto;
   bottom: auto;

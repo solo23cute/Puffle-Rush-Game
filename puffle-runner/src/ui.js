@@ -1609,7 +1609,6 @@ export class UI {
         : `<div class="pf-slot">${avatarMarkup(s)}</div>`}
       <div class="name">${s.name}</div>
       <div class="blurb">${SKILLS[s.skill]?.icon || '✦'} ${s.skill}</div>
-      ${inTeam ? '<span class="team-tag">TEAM</span>' : ''}
       ${cta}
     </div>`;
   }
@@ -1689,8 +1688,7 @@ export class UI {
         <div class="detail-stage">Evolution <b>${stage.name}</b> · ${this.save.petXp(s.id)} xp</div>
         <div class="detail-actions">
           ${owned
-            ? `<button class="cta ${selected ? 'select' : 'owned'}" data-buy="species:${s.id}" ${selected ? 'disabled' : ''}>${selected ? 'EQUIPPED' : 'EQUIP'}</button>
-               <button class="cta ghost" data-team="${s.id}">${inTeam ? 'LEAVE TEAM' : 'ADD TO TEAM'}</button>`
+            ? `<button class="cta ${selected ? 'select' : 'owned'}" data-buy="species:${s.id}" ${selected ? 'disabled' : ''}>${selected ? 'EQUIPPED' : 'EQUIP'}</button>`
             : s.outOfTime
               ? `<button class="cta locked-btn" data-buy="species:${s.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(s)}</button>`
               : `<button class="cta locked-btn" data-buy="species:${s.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(s)}</button>`}
