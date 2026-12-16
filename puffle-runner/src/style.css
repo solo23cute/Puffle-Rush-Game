@@ -5862,3 +5862,8 @@ html[data-font='mono'] body {
 }
 .brand h1 .tl::before { -webkit-text-stroke: 0.14em #4a0d2c; }
 .brand h1 .tl::after { -webkit-text-stroke: 0.03em rgba(255, 255, 255, 0.5); }
+
+/* ---- Title screen artwork: the reference image is the backdrop (its painted wordmark and START button were removed; the game draws its own). ---- */
+#title {
+  background: #f7d9ee url("/assets/ui/title-screen.jpg") center / cover no-repeat !important;
+}
