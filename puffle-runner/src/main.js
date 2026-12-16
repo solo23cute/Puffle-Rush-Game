@@ -11810,7 +11810,9 @@ ui.handlers.modelFor = (key) => {
       if (character) character.userData.keepLook = true;
       return character;
     }
-    const dressed = buildPuffle(key)?.pivot || null;
+    // Dress the new character model in the species' coat, so the title plate
+    // and the shop cards show the same 3D model the runner uses.
+    const dressed = buildPuffle(key, playerModel)?.pivot || null;
     return dressed || playerModel;
   }
 
@@ -11867,6 +11869,9 @@ applyLateWhiteModel = () => {
   game.setSpecies(save.d.selectedSpecies);
   ui.showTitle(game.titleState());
 };
+// The first title draw can run before the new character file has arrived, so
+// the plate is drawn again once the file has had time to load.
+setTimeout(() => ui.showTitle(game.titleState()), 4000);
 // A Candy Rush character GLB arrived after boot: refresh the look if it is worn.
 refreshCandyCharacter = (name) => {
   const current = getSpecies(save.d.selectedSpecies);
