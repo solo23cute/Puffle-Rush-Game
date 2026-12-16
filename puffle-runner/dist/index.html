@@ -14,13 +14,14 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='13' r='9' fill='%23ffb3d4'/%3E%3Ccircle cx='9' cy='12' r='2.6' fill='%23fff'/%3E%3Ccircle cx='15' cy='12' r='2.6' fill='%23fff'/%3E%3Ccircle cx='9' cy='12.5' r='1.4' fill='%234a2a52'/%3E%3Ccircle cx='15' cy='12.5' r='1.4' fill='%234a2a52'/%3E%3Cpath d='M12 3l1.6 2.6L12 8l-1.6-2.4z' fill='%238ff0ff'/%3E%3C/svg%3E"
     />
     <title>Puffle Rush — Run. Dodge. Collect.</title>
-    <script type="module" crossorigin src="/assets/index-bYcEjt7x.js"></script>
+    <script type="module" crossorigin src="/assets/index-DYaK5beP.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/three.core-DYovrwfO.js">
     <link rel="modulepreload" crossorigin href="/assets/dist-BD91r3g6.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-BLwxf-8r.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-CTNJCUoO.css">
   </head>
   <body>
     <div id="app">
+      <div id="levelBackdrop" aria-hidden="true"></div>
       <canvas id="scene"></canvas>
       <div id="splashVeil" aria-hidden="true"></div>
       <div id="faceSplat" class="face-splat" aria-hidden="true"></div>
@@ -155,14 +156,15 @@
 
       <!-- ═══ TITLE ═══ -->
       <div id="title" class="layer">
+        <div class="tt-frame">
         <div class="title-creatures" aria-hidden="true">
           <img class="tc tc-pink" src="/assets/ui/creatures/pink.png" alt="" />
           <img class="tc tc-crystal" src="/assets/ui/creatures/crystal.png" alt="" />
           <img class="tc tc-galaxy" src="/assets/ui/creatures/galaxy.png" alt="" />
         </div>
         <div class="title-bar">
-          <div class="wallet" id="titleWallet"></div>
-          <div class="title-actions">
+          <div class="title-wallet-group">
+            <div class="wallet" id="titleWallet"></div>
             <button class="shop-icon" data-panel="characters" aria-label="Open puffle shop">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5.4 8.1h13.2a1.5 1.5 0 0 1 1.49 1.32l.9 8.2A2.4 2.4 0 0 1 18.5 20.4h-13a2.4 2.4 0 0 1-2.39-2.78l.9-8.2A1.5 1.5 0 0 1 5.4 8.1Z" fill="currentColor" />
@@ -170,6 +172,8 @@
                 <path d="m9.1 14.2.95 1.65 1.65.95-1.65.95-.95 1.65-.95-1.65-1.65-.95 1.65-.95z" fill="#fff" opacity="0.92" />
               </svg>
             </button>
+          </div>
+          <div class="title-actions">
             <button class="gift-btn" id="btnGift">DAILY GIFT</button>
             <button class="gift-btn season-btn hidden" id="btnSeason">SEASON</button>
             <button class="gift-btn tod-btn" id="btnTod">DAY</button>
@@ -185,7 +189,16 @@
 
         <div class="title-panels">
           <section class="tp-panel tp-stages">
-            <div class="tp-ribbon">STAGES</div>
+            <div class="tp-ribbon" id="stageRibbon">STAGES · PAGE 2</div>
+            <div class="tp-stages-head">
+              <b class="stage-page-title is-finish" id="stagePageTitle">The Finishing Touches</b>
+              <div class="stage-pager" id="stagePager" aria-label="Stage pages">
+                <button type="button" data-page-step="-1" aria-label="Previous stage page">«</button>
+                <button type="button" class="pg-num" data-page-jump="1" aria-label="Stage page 1">1</button>
+                <button type="button" class="pg-num active" data-page-jump="2" aria-label="Stage page 2">2</button>
+                <button type="button" data-page-step="1" aria-label="Next stage page">»</button>
+              </div>
+            </div>
             <div class="stage-strip" id="stageStrip" aria-label="Pick a stage"></div>
           </section>
           <section class="tp-panel tp-runner">
@@ -198,6 +211,7 @@
               </div>
             </button>
             <button type="button" class="tp-style" data-panel="style">STYLE</button>
+            <div class="best"><span>best</span><b id="bestDist">0 m</b><i></i><b id="bestScore">0</b></div>
           </section>
         </div>
 
@@ -215,8 +229,8 @@
             <button data-panel="hatchery">EGGS</button>
           </div>
 
-          <div class="best"><span>best</span><b id="bestDist">0 m</b><i></i><b id="bestScore">0</b></div>
           <div class="collect-line" id="collectLine">COLLECTION 0%</div>
+        </div>
         </div>
       </div>
 

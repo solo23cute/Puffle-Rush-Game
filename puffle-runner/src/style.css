@@ -5947,7 +5947,7 @@ html[data-font='mono'] body {
 
 /* ---- Title screen artwork: the reference image is the backdrop (its painted wordmark and START button were removed; the game draws its own). ---- */
 #title {
-  background: #f7d9ee url("/assets/ui/title-screen.jpg") center / cover no-repeat !important;
+  background: #f7d9ee url("/assets/ui/title-art.jpg") center / cover no-repeat !important;
 }
 
 /* ---- Title layout matched to the reference mock-up: ribbon, painted stage cards, pill menu. ---- */
@@ -6312,7 +6312,7 @@ html[data-font='mono'] body {
   gap: 2px;
   padding: calc(6px + var(--safe-top)) clamp(10px, 2vw, 20px) calc(6px + var(--safe-bottom));
   overflow: hidden;
-  background: #f7d9ee url("/assets/ui/title-screen.jpg") center / cover no-repeat !important;
+  background: #bfe6ff url("/assets/ui/title-art.jpg") center / cover no-repeat !important;
   font-family: 'Fredoka', system-ui, sans-serif;
 }
 #title::after { display: none; }
@@ -7013,3 +7013,90 @@ html[data-font='mono'] body {
   #title .tc-crystal { left: 2%; top: 38%; }
   #title .tc-pink, #title .tc-galaxy { width: 96px; opacity: 0.75; }
 }
+
+/* ── Title: the painted art is the screen; the live controls sit over it ── */
+#title {
+  background: #bfe6ff url(/assets/ui/title-art.jpg) center / cover no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#title .tt-frame {
+  position: relative;
+  width: min(100vw, calc(100vh * 1189 / 832));
+  aspect-ratio: 1189 / 832;
+}
+/* The painted art already shows these, so keep them out of the way. */
+#title .title-creatures,
+#title .brand,
+#title .collect-line {
+  display: none;
+}
+#title .title-bar {
+  position: absolute;
+  left: 1.6%;
+  top: 2%;
+  width: 96.8%;
+  height: 6.2%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#title .title-wallet-group { position: absolute; left: 0; top: 0; width: 40%; height: 100%; }
+#title .title-actions { position: absolute; right: 0; top: 0; height: 100%; display: flex; align-items: center; gap: 1%; }
+#title .title-panels {
+  position: absolute;
+  left: 21.8%;
+  top: 41.5%;
+  width: 58%;
+  height: 37%;
+}
+#title .tp-stages { position: absolute; left: 0; top: 0; width: 62%; height: 100%; }
+#title .tp-runner { position: absolute; left: 65.7%; top: 0; width: 32%; height: 100%; }
+#title .title-bottom {
+  position: absolute;
+  left: 0;
+  top: 78%;
+  width: 100%;
+  height: 22%;
+}
+#title .play-btn { position: absolute; left: 38.5%; top: 3.3%; width: 23.5%; height: 35.5%; }
+#title .menu-row { position: absolute; left: 24%; top: 49.7%; width: 51%; height: 27%; }
+/* Painted panels, badges and text show through; the live controls stay clickable. */
+#title .tp-panel,
+#title .tp-runner .char-plate,
+#title .tp-style,
+#title .title-bottom button,
+#title .title-bar button,
+#title .title-wallet-group .wallet,
+#title .stage-strip > * {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+#title .tp-panel > *,
+#title .title-bottom button,
+#title .title-bar button,
+#title .title-wallet-group .wallet {
+  color: transparent !important;
+  text-shadow: none !important;
+}
+
+/* The painted title art is the picture; the live controls are invisible but clickable. */
+#title::before,
+#title::after { display: none !important; }
+#title .tt-frame * { opacity: 0 !important; }
+
+/* Painted level backdrop: sits behind the transparent 3D canvas. */
+#levelBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+#levelBackdrop.on { display: block; }

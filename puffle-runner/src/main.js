@@ -36,6 +36,7 @@ const desktopPreview =
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({
   canvas,
+  alpha: true,
   antialias: !isMobile,
   powerPreference: 'high-performance',
   preserveDrawingBuffer: true,
@@ -11504,6 +11505,18 @@ const particles = new Particles(scene, dotTex, 1200);
 const audio = new AudioEngine();
 
 let activeBiome = BIOMES[0];
+// Painted level backdrops: these stages show their painted art behind the 3D track.
+const PAINTED_BACKDROPS = {
+  crystalcavernglaze: '/assets/levels/crystal-caverns.jpg',
+  bubblegumsodavolcano: '/assets/levels/soda-volcano.jpg',
+  midnightbobabazaar: '/assets/levels/boba-bazaar.jpg',
+  waffleconeskyway: '/assets/levels/waffle-skyway.jpg',
+};
+const levelBackdrop = document.getElementById('levelBackdrop');
+let hiddenSceneBackground = null;
+const paintedDummyBg = new THREE.Color();
+// While a painting shows, the sky colour is still tuned, just not drawn.
+const sceneBg = () => scene.background || paintedDummyBg;
 let activeStage = null;
 let activeLookId = null;
 let stageSkyTex = null;
@@ -11680,6 +11693,27 @@ const setBiomeTheme = (biome) => {
   applyTimeOfDay(save.d.timeOfDay || 'day');
   // Match Level: the panels take on this realm's colours on entry.
   applyUiLook(save.d.uiTheme, save.d.uiFont, biome);
+  // Painted levels: the painting sits behind a transparent 3D canvas.
+  const painted = PAINTED_BACKDROPS[biome.id];
+  if (hiddenSceneBackground) {
+    scene.background = hiddenSceneBackground;
+    hiddenSceneBackground = null;
+  }
+  if (painted && levelBackdrop) {
+    if (levelBackdrop.dataset.src !== painted) {
+      levelBackdrop.style.backgroundImage = `url("${painted}")`;
+      levelBackdrop.dataset.src = painted;
+    }
+    levelBackdrop.classList.add('on');
+    hiddenSceneBackground = scene.background;
+    scene.background = null;
+    sky.visible = false;
+    renderer.setClearAlpha(0);
+  } else {
+    if (levelBackdrop) levelBackdrop.classList.remove('on');
+    sky.visible = true;
+    renderer.setClearAlpha(1);
+  }
 };
 
 /** Apply time-of-day lighting. */
@@ -11730,7 +11764,7 @@ const applyStageLook = (stage, look = null) => {
   sky.material.color.set(0xffffff);
   sky.material.needsUpdate = true;
   skyArt.visible = false;
-  scene.background.copy(bot);
+  sceneBg().copy(bot);
   scene.fog.color.set(fogHex);
   // The stage fog is thick, so the pull-in matches it instead of the realm's.
   const graphicsFast = document.body.dataset.graphics === 'fast';
@@ -11761,13 +11795,13 @@ const applyTimeOfDay = (tod) => {
     scene.fog.color.copy(fogColor.lerp(new THREE.Color(0xffd0a0), 0.48));
     // A light wash only: the painted clouds keep their own pinks and blues.
     sky.material.color.copy(skyColor.clone().lerp(new THREE.Color(0xffc49a), 0.24));
-    scene.background.copy(sky.material.color);
+    sceneBg().copy(sky.material.color);
   } else if (tod === 'night') {
     sun.color.set(0x8090ff);
     sun.intensity = 0.6;
     scene.fog.color.set(0x1a1a3a);
     sky.material.color.set(0x3a3a68);
-    scene.background.set(0x0a0a2a);
+    sceneBg().set(0x0a0a2a);
   } else {
     sun.color.set(altSkyLook ? altSkyLook.sun : activeBiome.sky).lerp(new THREE.Color(0xfff6e8), 0.72);
     sun.intensity = 2.15;
@@ -11787,7 +11821,7 @@ const applyTimeOfDay = (tod) => {
         skyColor.clone().lerp(cloudTint, 0.42).lerp(new THREE.Color(0xffffff), whiteMix * 0.55)
       );
     }
-    scene.background.copy(skyColor.clone().lerp(cloudTint, 0.28));
+    sceneBg().copy(skyColor.clone().lerp(cloudTint, 0.28));
   }
   // A stage keeps its painted sky through the day, sunset and night. Every
   // other level keeps the pastel look the player picked.
@@ -11798,7 +11832,7 @@ const applyTimeOfDay = (tod) => {
   // The pastel sky is painted art: show it as painted, with no time tint.
   if (activeStage || stageLook) {
     sky.material.color.set(0xffffff);
-    scene.background.set(stageLook ? stageLook.skyBot : activeStage.skyBot);
+    sceneBg().set(stageLook ? stageLook.skyBot : activeStage.skyBot);
     scene.fog.color.set(stageLook ? stageLook.fog : activeStage.fogColor);
   }
   skyArt.visible = !activeStage && !stageLook && activeBiome.id === 'pastelcloudway' && tod !== 'night';
@@ -11816,7 +11850,7 @@ const applyWeatherLook = () => {
   const def = game.weatherDef();
   const wc = new THREE.Color(def.color);
   sky.material.color.lerp(wc, 0.45);
-  scene.background.lerp(wc, 0.4);
+  sceneBg().lerp(wc, 0.4);
   scene.fog.color.lerp(wc, 0.34);
 };
 
