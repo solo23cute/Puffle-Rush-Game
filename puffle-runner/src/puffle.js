@@ -1642,7 +1642,8 @@ function buildImportedPuffle(species, source) {
   const turntable = new THREE.Group();
   // A skin picture goes round the body, so every mesh gets map coordinates
   // built from its shape, even when the file has some of its own.
-  const paintedSkin = !!(species.coatPicture || species.furImage || species.modelSkin);
+  // A picked body colour (species.dye) also takes the place of the file's own confetti texture.
+  const paintedSkin = !!(species.coatPicture || species.furImage || species.modelSkin || species.dye);
   // The map of the file itself, copied by every clone. A skin picture replaces
   // it; a skin with no picture keeps it.
   let sourceMap = null;

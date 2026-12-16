@@ -25,6 +25,7 @@ import {
   ABILITIES,
 } from './catalog.js';
 import { currentSeason, HABITAT_UPGRADES, realmUnlockPrice } from './save.js';
+import { BODY_COLORS } from './skin-wearer.js';
 import { PLAN_COURSES } from './levels.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
@@ -500,6 +501,12 @@ export class UI {
         this.renderPanel();
         return;
       }
+      const bodyPick = e.target.closest('[data-body-color]');
+      if (bodyPick) {
+        this.handlers.bodyColor?.(bodyPick.dataset.bodyColor);
+        this.renderPanel();
+        return;
+      }
       const fontPick = e.target.closest('[data-ui-font]');
       if (fontPick) {
         this.handlers.uiFont?.(fontPick.dataset.uiFont);
@@ -532,6 +539,11 @@ export class UI {
     });
     this.el.panelBody.addEventListener('change', (e) => {
       if (e.target.matches('[data-custom-image]')) this.handlers.customPuffleImage?.(e.target.files?.[0], this.el.panelBody.querySelector('[data-custom-name]')?.value || '');
+      if (e.target.matches('[data-body-picker]')) {
+        this.handlers.bodyColor?.(e.target.value, { keep: true, name: 'My colour' });
+        this.renderPanel();
+      }
+      if (e.target.matches('[data-color-image]')) this.handlers.colorFromImage?.(e.target.files?.[0]);
     });
     this.el.panelBody.addEventListener('input', (e) => {
       const slider = e.target.closest('[data-follow-speed]');
@@ -1099,7 +1111,7 @@ export class UI {
       <input data-custom-name id="custom-puffle-name" maxlength="24" placeholder="My Puffle" aria-label="Character name">
       <label class="cta" for="custom-puffle-image">CHOOSE A PICTURE</label>
       <input data-custom-image id="custom-puffle-image" type="file" accept="image/*" aria-label="Choose a picture for your custom Puffle">
-      <div class="blurb" data-custom-status>Saved on this device. Up to 8 characters.</div>
+      <div class="blurb" data-custom-status>Saved on this device, as many as it has room for.</div>
     </div>`;
     const items = [
       { id: 'key', icon: '🔑', name: 'Revive Key', blurb: 'One extra revive when a run ends badly.', price: 450, currency: 'coins', have: d.keys, haveLabel: 'KEYS' },
@@ -1826,9 +1838,32 @@ export class UI {
       <small>${t.note}</small>
     </button>`).join('');
     const fonts = UI_FONTS.map((f) => `<button class="chip-btn ${f.id === font ? 'on' : ''}" data-ui-font="${f.id}" style="font-family:${f.id === 'serif' ? 'Georgia, serif' : f.id === 'mono' ? 'ui-monospace, monospace' : 'inherit'}">${f.name}</button>`).join('');
+    const bodyColor = d.bodyColor || '';
+    const swatch = (c) => `<button class="body-swatch ${c.id === bodyColor ? 'on' : ''}" data-body-color="${c.id}" style="--swatch:${c.id}" title="${c.name}" aria-label="${c.name}"></button>`;
+    const bodySwatches = BODY_COLORS.map(swatch).join('');
+    const keptSwatches = (d.colorSkins || []).map((c) => swatch({ id: c.color, name: c.name })).join('');
+    const pickerValue = /^#[0-9a-f]{6}$/i.test(bodyColor) ? bodyColor : '#8a5cf5';
     this.el.panelBody.innerHTML = `
       <div class="sheet-note">Change the colours of every panel, button and letter in the game, and pick the font you read best. Applies straight away and is saved.</div>
-      <h4 class="codex-h">Colours</h4>
+      <h4 class="codex-h">Puffle colour</h4>
+      <div class="body-swatches">${bodySwatches}<button class="chip-btn ${bodyColor ? '' : 'on'}" data-body-color="">Own colours</button></div>
+      ${keptSwatches ? `<div class="sheet-note">Your colour skins</div><div class="body-swatches">${keptSwatches}</div>` : ''}
+      <div class="body-swatches">
+        <label class="chip-btn" for="body-color-picker">Pick any colour</label>
+        <input class="body-picker" id="body-color-picker" data-body-picker type="color" value="${pickerValue}" aria-label="Pick any body colour">
+        <label class="chip-btn" for="color-from-image">Colour from a picture</label>
+        <input class="body-file" id="color-from-image" data-color-image type="file" accept="image/*" aria-label="Take a body colour from a picture">
+      </div>
+      <div class="sheet-note">Dyes the whole Puffle, including the swirl, flame or crown on its head. Colours you pick or take from a picture are kept here as colour skins. A Puffle wearing a picture skin keeps its picture.</div>
+      <h4 class="codex-h">Skin from a picture</h4>
+      <div class="custom-puffle-maker">
+        <label class="blurb" for="custom-puffle-name">Skin name</label>
+        <input data-custom-name id="custom-puffle-name" maxlength="24" placeholder="My Puffle" aria-label="Skin name">
+        <label class="chip-btn" for="custom-puffle-image">Choose a picture</label>
+        <input class="body-file" data-custom-image id="custom-puffle-image" type="file" accept="image/*" aria-label="Choose a picture for a new skin">
+        <div class="blurb" data-custom-status>The picture is wrapped around a 3D Puffle. Once chosen, every character can wear it. Saved on this device, as many as it has room for.</div>
+      </div>
+      <h4 class="codex-h">Panel colours</h4>
       <div class="theme-grid">${themes}</div>
       <h4 class="codex-h">Font</h4>
       <div class="filter-row">${fonts}</div>

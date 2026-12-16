@@ -140,6 +140,10 @@ const fresh = () => ({
   // The pastel candy-cloud look is the default for a new player.
   uiTheme: 'sakura',
   uiFont: 'fredoka',
+  // A body colour picked in the Style panel. Empty keeps each Puffle's own colours.
+  bodyColor: '',
+  // Colour skins the player kept: [{ color: '#rrggbb', name }].
+  colorSkins: [],
 });
 
 export class Save {
@@ -195,6 +199,13 @@ export class Save {
       if (!d.species.includes(d.selectedSpecies)) d.selectedSpecies = d.species[0];
       d.team = (d.team || []).filter((id) => d.species.includes(id));
       d.floors = Array.isArray(saved.floors) ? saved.floors.filter((id) => typeof id === 'string') : [];
+      // Body colours the player saved as colour skins (picked or taken from a picture).
+      d.colorSkins = Array.isArray(saved.colorSkins)
+        ? saved.colorSkins
+            .filter((c) => c && /^#[0-9a-f]{6}$/i.test(c.color))
+            .map((c) => ({ color: c.color.toLowerCase(), name: String(c.name || 'My colour').slice(0, 20) }))
+        : [];
+      d.bodyColor = /^#[0-9a-f]{6}$/i.test(saved.bodyColor || '') ? saved.bodyColor.toLowerCase() : '';
       d.doorSkins = Array.isArray(saved.doorSkins) ? saved.doorSkins.filter((id) => typeof id === 'string') : [];
       const eggs = d.eggs && typeof d.eggs === 'object' ? d.eggs : {};
       d.eggs = { ...fresh().eggs };

@@ -15,7 +15,8 @@ import { softCircleTexture } from './shapes.js';
 import { buildPuffle, setFastGraphics, setPuffleFile } from './puffle.js';
 import { ModelView } from './model-view.js';
 import { preloadModelSkins, skinPictureReady } from './model-skins.js';
-import { skinWearer } from './skin-wearer.js';
+import { skinWearer, BODY_COLORS } from './skin-wearer.js';
+import { colorFromImage } from './color-from-image.js';
 import { createCustomPuffle, loadCustomPuffles } from './custom-puffles.js';
 import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABILITIES, ABILITY_IDS, TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK } from './catalog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -11869,7 +11870,7 @@ setTimeout(() => ui.showTitle(game.titleState()), 4000);
 refreshCandyCharacter = (name) => {
   const current = getSpecies(save.d.selectedSpecies);
   if (current?.model === name) {
-    game.setSpecies(current.id, current, true);
+    game.setSpecies(current.id, skinWearer(current.id, save), true);
     ui.showTitle(game.titleState());
   }
   ui.drawModelPreviewsOnce();
@@ -12212,6 +12213,36 @@ ui.handlers.uiTheme = (id) => {
   applyUiLook(save.d.uiTheme, save.d.uiFont, activeBiome);
   const name = UI_THEMES.find((t) => t.id === id)?.name;
   ui.toast('NEW COLOURS · ' + (name ? name.toUpperCase() : String(id).toUpperCase()), 'good');
+};
+
+// A body colour from the Style panel. An empty value goes back to each Puffle's own colours.
+// With keep set, the colour is also saved as a colour skin that shows in the panel.
+ui.handlers.bodyColor = (color, { keep = false, name = '' } = {}) => {
+  const valid = typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color);
+  const hex = valid ? color.toLowerCase() : '';
+  save.d.bodyColor = hex;
+  if (valid && keep && !BODY_COLORS.some((c) => c.id === hex)) {
+    const kept = (save.d.colorSkins || []).filter((c) => c.color !== hex);
+    kept.push({ color: hex, name: String(name || 'My colour').slice(0, 20) });
+    save.d.colorSkins = kept;
+  }
+  save.persist();
+  game.setSpecies(save.d.selectedSpecies, skinWearer(save.d.selectedSpecies, save));
+  game.buildPets();
+  ui.showTitle(game.titleState());
+  const label = BODY_COLORS.find((c) => c.id === hex)?.name || (save.d.colorSkins || []).find((c) => c.color === hex)?.name;
+  ui.toast(valid ? 'BODY COLOUR · ' + (label || 'CUSTOM').toUpperCase() : 'OWN COLOURS BACK', 'good');
+};
+
+// A colour skin taken from a picture the player chose.
+ui.handlers.colorFromImage = async (file) => {
+  try {
+    const hex = await colorFromImage(file);
+    ui.handlers.bodyColor(hex, { keep: true, name: 'From picture' });
+    ui.renderPanel();
+  } catch (error) {
+    ui.toast(error.message || 'COULD NOT READ A COLOUR', 'bad');
+  }
 };
 
 ui.handlers.uiFont = (id) => {

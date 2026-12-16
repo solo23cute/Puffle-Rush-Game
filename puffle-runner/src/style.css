@@ -2133,6 +2133,46 @@ html[data-font='mono'] body {
   transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out);
 }
 
+.body-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+
+.body-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid var(--paper);
+  background: var(--swatch);
+  box-shadow: 0 0 0 2px var(--line);
+  cursor: pointer;
+}
+
+.body-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.body-picker {
+  width: 38px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.body-swatch.on {
+  box-shadow: 0 0 0 3px var(--pink);
+}
+
 .chip-btn.on {
   color: #fff;
   background: linear-gradient(180deg, #b08bff 0%, #8a5cf5 100%);

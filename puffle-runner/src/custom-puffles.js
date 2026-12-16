@@ -1,12 +1,11 @@
 import { registerCustomPuffle } from './hollow.js';
 
 const KEY = 'puffle-rush-custom-puffles-v1';
-const MAX_PUFFLES = 8;
 
 export function loadCustomPuffles() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
-    return (Array.isArray(saved) ? saved.slice(0, MAX_PUFFLES) : []).map(registerCustomPuffle).filter(Boolean);
+    return (Array.isArray(saved) ? saved : []).map(registerCustomPuffle).filter(Boolean);
   } catch {
     return [];
   }
@@ -25,7 +24,6 @@ export async function createCustomPuffle(file, name = '') {
   ctx.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
   image.close();
   const saved = JSON.parse(localStorage.getItem(KEY) || '[]');
-  if (saved.length >= MAX_PUFFLES) throw new Error(`You can save up to ${MAX_PUFFLES} custom Puffles.`);
   const record = {
     id: `custom.${crypto.randomUUID()}`,
     name: String(name || 'My Puffle').trim().slice(0, 24) || 'My Puffle',
@@ -35,7 +33,7 @@ export async function createCustomPuffle(file, name = '') {
   try {
     localStorage.setItem(KEY, JSON.stringify(saved));
   } catch {
-    throw new Error('This image is too large to save. Try a smaller image.');
+    throw new Error('This device has no room left to save skins. Delete one or free up browser storage.');
   }
   return registerCustomPuffle(record);
 }

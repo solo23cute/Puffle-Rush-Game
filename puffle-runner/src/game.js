@@ -299,9 +299,11 @@ export class Game {
   /* ── character ─────────────────────────────────────────────── */
 
   setSpecies(id, speciesOverride = null, force = false) {
-    const species = speciesOverride || getSpecies(id);
+    // With no species given, the Puffle is dressed as the title card shows it,
+    // so a saved body colour or worn skin follows every rebuild.
+    const species = speciesOverride || (this.wearer ? this.wearer(id) : getSpecies(id));
     // The worn skin also counts: the same Puffle with a new skin is a new look.
-    const look = species.id + '|' + (species.modelSkin || '') + '|' + (species.coatPicture || '');
+    const look = species.id + '|' + (species.modelSkin || '') + '|' + (species.coatPicture || '') + '|' + (species.dye || '');
     if (!force && this.puffle && this.puffle.speciesId === look) return;
     if (this.shadow) {
       this.scene.remove(this.shadow);
