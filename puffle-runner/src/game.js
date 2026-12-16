@@ -2819,7 +2819,7 @@ export class Game {
 
       // Ride props are mounted from above: a gumball is easy to land on, a
       // chocolate bar has to be jumped onto.
-      const rideHeight = o.kind === 'chocoBar' ? o.height - 0.05 : o.height - 0.7;
+      const rideHeight = o.kind === 'chocoBar' || o.kind === 'candyTaxi' ? o.height - 0.05 : o.height - 0.7;
       if (o.rideable && !this.ride && p.vy <= 0 && heightAboveTrack > rideHeight) {
         this.startRide(o);
         return;
@@ -3025,7 +3025,7 @@ export class Game {
   /** Hop onto a rolling gumball: it carries the run forward while you stand on it. */
   startRide(o) {
     const p = this.player;
-    this.ride = { ball: o, t: 0 };
+    this.ride = { ball: o, t: 0, stars: 0, starT: 0 };
     o.pushVel = 0;
     o.roll = 0;
     p.vy = 0;
@@ -3034,7 +3034,9 @@ export class Game {
     p.slide = 0;
     p.y = this.world.groundHeight(p.s) + o.height - 0.1;
     this.ui.toast(
-      o.kind === 'chocoBar' ? 'CHOCOLATE BAR RIDE · JUMP TO HOP OFF' : 'GUMBALL RIDE · JUMP TO HOP OFF',
+      o.kind === 'chocoBar' ? 'CHOCOLATE BAR RIDE · JUMP TO HOP OFF'
+        : o.kind === 'candyTaxi' ? 'TAXI RIDE · STARS RAIN DOWN · JUMP TO HOP OFF'
+        : 'GUMBALL RIDE · JUMP TO HOP OFF',
       'good'
     );
     this.audio.play('jump', { rate: 1.45, gain: 0.7 });
@@ -3059,7 +3061,8 @@ export class Game {
     ride.t += dt;
     const ground = this.world.groundHeight(p.s, p.lanePos);
     // the ball rolls forward underfoot, so the run speeds up while riding
-    p.s += BASE_SPEED * 0.35 * dt;
+    const taxi = ball.kind === 'candyTaxi';
+    p.s += BASE_SPEED * (taxi ? 0.62 : 0.35) * dt;
     this.distance = p.s - RUN_START_S + this.rideCredit;
     p.y = ground + ball.height - 0.12;
     p.vy = 0;
@@ -3072,13 +3075,25 @@ export class Game {
     ball.mesh.position.x = p.x;
     ball.mesh.position.z = p.z;
     // Bars slide flat underfoot; only the round candy actually rolls.
-    if (ball.kind !== 'chocoBar') ball.mesh.rotation.x = ball.roll;
+    if (ball.kind !== 'chocoBar' && !taxi) ball.mesh.rotation.x = ball.roll;
+    // A taxi ride rains star coins down the avenue ahead of you.
+    if (taxi) {
+      ride.starT -= dt;
+      if (ride.starT <= 0) {
+        ride.starT = 0.9;
+        const lane = Math.max(-1, Math.min(1, Math.round(p.lanePos / LANE_W)));
+        for (let k = 0; k < 4; k++) {
+          this.world.addPickup('coin', p.s + 7 + k * 2.2, lane, 1.4 + Math.sin(k * 0.8) * 0.5);
+        }
+      }
+    }
     if (ride.t > 7 || Math.abs(ball.pushLat) > TRACK_HALF + 1.4) this.endRide(true);
   }
 
   endRide(launch) {
     if (!this.ride) return;
-    const ball = this.ride.ball;
+    const ride = this.ride;
+    const ball = ride.ball;
     this.ride = null;
     const p = this.player;
     if (launch) {
@@ -3087,7 +3102,17 @@ export class Game {
       p.jumps = 1;
       ball.cleared = true;
       ball.rolling = true;
-      ball.pushVel = (p.lanePos >= 0 ? -1 : 1) * (ball.kind === 'chocoBar' ? 14 : 10);
+      ball.pushVel = (p.lanePos >= 0 ? -1 : 1) * (ball.kind === 'chocoBar' || ball.kind === 'candyTaxi' ? 14 : 10);
+      // A taxi ride pays a fare: a base fare, a bonus for time, and every star
+      // collected on the way.
+      if (ball.kind === 'candyTaxi') {
+        const fare = 40 + Math.floor(ride.t * 15) + (ride.stars || 0) * 2;
+        this.coins += fare;
+        this.pickupPoints += fare * this.mult;
+        this.ui.toast(`TAXI FARE · +${fare} STARS`, 'good');
+        this.ui.refreshWallet?.(this.save.d);
+        this.audio.play('coin', { rate: 1.2, gain: 1 });
+      }
       this.squash = 1.1;
     }
     p.speed = BASE_SPEED;
@@ -4040,6 +4065,7 @@ export class Game {
     pk.taken = true;
     pk.mesh.visible = false;
     const at = pk.mesh.position;
+    if (this.ride && pk.kind === 'coin') this.ride.stars = (this.ride.stars || 0) + 1;
 
     const food = foodOf(pk.kind);
     if (food) {

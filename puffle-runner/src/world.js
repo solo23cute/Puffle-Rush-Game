@@ -1472,6 +1472,7 @@ export class World {
     this.nextEgg = 160;
     this.nextTreat = 210;
     this.nextFood = 150;
+    this.nextTaxiFeed = 120;
     this.nextKey = 280;
     this.nextBooster = 230;
     // One spare cap per level, first one a little way into the run.
@@ -7775,6 +7776,18 @@ export class World {
       }
     }
 
+    // Taxi feed: a stream of taxis down one lane in the city realms, each one
+    // with a star pack arched over its roof. The other two lanes stay open.
+    if (METRO_REALMS.has(this.biome.id) && this.nextTaxiFeed < p.s1) {
+      const at = Math.max(usableStart, this.nextTaxiFeed);
+      if (at < usableEnd - 8) {
+        this.spawnTaxiFeed(at, usableEnd, pick([-1, 0, 1]));
+        this.nextTaxiFeed = at + rand(170, 240);
+      } else {
+        this.nextTaxiFeed = p.s1 + 10;
+      }
+    }
+
     // One spare cap per level, somewhere along the trail.
     if (this.nextCap < p.s1) {
       const at = Math.max(usableStart, this.nextCap);
@@ -8040,6 +8053,10 @@ export class World {
         rift: ['spikes', 'boulder', 'block'],
         creator: ['boulder', 'hurdle', 'fire'],
         farland: ['alienGummy', 'bounceAlienGummy', 'boulder', 'spikes'],
+        sugarmetro: ['candyTaxi', 'candyTaxi', 'block', 'hurdle', 'bounceGumdrop', 'bridge'],
+        candyskyline: ['candyTaxi', 'block', 'hurdle', 'bounceGumdrop', 'bridge'],
+        neonlollipop: ['candyTaxi', 'block', 'fire', 'bounceGumdrop'],
+        donutdistrict: ['candyTaxi', 'candyTaxi', 'hurdle', 'bounceGumball', 'bridge'],
       };
       for (const [index, at] of rows.entries()) {
         const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
@@ -8052,6 +8069,7 @@ export class World {
         } else {
           // One blocked lane a row: the other two stay open.
           this.addObstacle(selectedHazard, at, lanes[1]);
+          if (selectedHazard === 'candyTaxi') this.addTaxiStarPack(at, lanes[1]);
         }
         for (let i = 0; i < 4; i++) {
           this.addPickup('coin', at + 1.8 + i * 1.85, safeLane, 0.8);
@@ -8159,6 +8177,25 @@ export class World {
     }
     // Tall blockers fill one lane only, so two lanes always stay open.
     this.addObstacle(kind, at, pick([-1, 0, 1]));
+  }
+
+  /** Stars arched over a taxi's roof: hop up and collect them as you pass. */
+  addTaxiStarPack(s, lane) {
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      this.addPickup('coin', s - 2.4 + t * 4.8, lane, 1.9 + Math.sin(t * Math.PI) * 1.3);
+    }
+  }
+
+  /** A stream of taxis in one lane, each with its star pack. */
+  spawnTaxiFeed(from, to, lane) {
+    const count = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < count; i++) {
+      const at = from + i * 16;
+      if (at > to - 4) break;
+      this.addObstacle('candyTaxi', at, lane);
+      this.addTaxiStarPack(at, lane);
+    }
   }
 
   addObstacle(kind, s, lane) {
@@ -8766,6 +8803,9 @@ export class World {
         wheel.position.set(wx, 0.26, wz);
         g.add(wheel);
       }
+      // Hop onto the roof and the taxi carries you along the avenue.
+      rideable = true;
+      pushable = true;
     } else if (kind === 'cloudBlocker') {
       // A puffy cloud with a kawaii face, low enough to jump over.
       height = 1.35;
