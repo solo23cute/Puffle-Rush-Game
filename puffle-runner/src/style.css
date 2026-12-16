@@ -5831,3 +5831,15 @@ html[data-font='mono'] body {
 .brand h1 .tl::after {
   -webkit-text-stroke: 0.02em rgba(255, 255, 255, 0.4);
 }
+
+/* ---- Title wordmark: pixel-art letters drawn as SVG (see index.html h1). ---- */
+.brand h1 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+.brand h1 .pixel-word { display: block; width: min(64vw, 330px); }
+.brand h1 .pixel-word-2 { width: min(46vw, 230px); }
+.brand h1 .pixel-line { display: block; width: 100%; height: auto; overflow: visible; }
