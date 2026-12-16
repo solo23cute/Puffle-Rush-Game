@@ -6224,3 +6224,16 @@ html[data-font='mono'] body {
 #title .tc-pink { right: 3%; top: 40%; transform: rotate(6deg); }
 #title .tc-crystal { left: 2%; bottom: 1%; transform: rotate(-4deg); }
 #title .tc-galaxy { right: 2%; bottom: 1%; transform: rotate(4deg); }
+
+/* ---- The 3D home room in the Habitat panel. ---- */
+.home-room {
+  width: 100%;
+  max-width: 520px;
+  margin: 12px auto 4px;
+  border-radius: 18px;
+  overflow: hidden;
+  min-height: 280px;
+  touch-action: none;
+  background: #fff7fb;
+}
+.home-room .home-canvas { display: block; width: 100%; height: 280px; }

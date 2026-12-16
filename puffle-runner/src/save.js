@@ -97,6 +97,7 @@ const fresh = () => ({
   pets: {},
   eggs: { common: 0, rare: 0, epic: 0, legendary: 0 },
   habitatLevel: 0,
+  couple: null,
   wild: {},
   species: ['special.sprinklepuff', 'nature.common', 'candy.common', ...ORB_STARTERS],
   selectedSpecies: ORB_STARTERS[1],
@@ -404,6 +405,19 @@ export class Save {
     for (const k of ['coins', 'blossoms', 'keys', 'shards', 'dust', 'crystals', 'boosters', 'fragments']) {
       if (reward[k]) this.data[k] = (this.data[k] || 0) + reward[k];
     }
+    this.persist();
+  }
+
+  /** Pair two Puffles you own. They live together in your home. */
+  setCouple(a, b) {
+    if (!a || !b || a === b || !this.data.species.includes(a) || !this.data.species.includes(b)) return false;
+    this.data.couple = { a, b, babies: [] };
+    this.persist();
+    return true;
+  }
+
+  clearCouple() {
+    this.data.couple = null;
     this.persist();
   }
 

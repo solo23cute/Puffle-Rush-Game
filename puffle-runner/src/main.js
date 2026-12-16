@@ -18,6 +18,7 @@ import { preloadModelSkins, skinPictureReady } from './model-skins.js';
 import { skinWearer, BODY_COLORS } from './skin-wearer.js';
 import { colorFromImage } from './color-from-image.js';
 import { createCustomPuffle, loadCustomPuffles } from './custom-puffles.js';
+import { mountHome } from './home3d.js';
 import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABILITIES, ABILITY_IDS, TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK } from './catalog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
@@ -12243,6 +12244,20 @@ ui.handlers.colorFromImage = async (file) => {
   } catch (error) {
     ui.toast(error.message || 'COULD NOT READ A COLOUR', 'bad');
   }
+};
+
+// The couple and their 3D home, shown in the Habitat panel.
+ui.handlers.setCouple = (a, b) => {
+  const paired = save.setCouple(a, b);
+  if (paired) ui.toast('COUPLE PAIRED · THEY MOVE IN', 'good');
+  return paired;
+};
+ui.handlers.clearCouple = () => {
+  save.clearCouple();
+  ui.toast('COUPLE PARTED');
+};
+ui.handlers.mountHome = (container, { puffles, level }) => {
+  mountHome(container, { puffles, level, modelFor: (species) => ui.handlers.modelFor?.(species) });
 };
 
 ui.handlers.uiFont = (id) => {

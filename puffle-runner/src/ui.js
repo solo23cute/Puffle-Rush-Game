@@ -403,6 +403,26 @@ export class UI {
         this.renderPanel();
         return;
       }
+      const couplePick = e.target.closest('[data-couple-pick]');
+      if (couplePick) {
+        const id = couplePick.dataset.couplePick;
+        const draft = this.coupleDraft || [];
+        this.coupleDraft = draft.includes(id) ? draft.filter((x) => x !== id) : [...draft, id].slice(-2);
+        this.renderPanel();
+        return;
+      }
+      if (e.target.closest('[data-couple-set]')) {
+        const [a, b] = this.coupleDraft || [];
+        if (this.handlers.setCouple?.(a, b)) this.coupleDraft = [];
+        this.renderPanel();
+        return;
+      }
+      if (e.target.closest('[data-couple-clear]')) {
+        this.handlers.clearCouple?.();
+        this.coupleDraft = [];
+        this.renderPanel();
+        return;
+      }
       const filter = e.target.closest('[data-filter]');
       if (filter) {
         this.filter.type = filter.dataset.filter;
@@ -2046,6 +2066,14 @@ export class UI {
     const canUpgrade = next &&
       this.save.canAfford(next.coins, 'coins') &&
       this.save.canAfford(next.blossoms, 'blossoms');
+    const nameOf = (id) => SPECIES.find((s) => s.id === id)?.name || id;
+    const couple = d.couple || null;
+    const draft = this.coupleDraft || [];
+    const coupleLabel = couple ? `${nameOf(couple.a)} &amp; ${nameOf(couple.b)}` : 'No couple yet';
+    const pickers = (d.species || [])
+      .filter((id) => !id.startsWith('special.'))
+      .map((id) => `<button class="chip-btn ${draft.includes(id) ? 'on' : ''}" data-couple-pick="${id}">${nameOf(id)}</button>`)
+      .join('');
     this.el.panelBody.innerHTML = `<div class="habitat-card" style="--habitat-level:${level}">
         <div class="habitat-art" aria-hidden="true">${decorations[level]}</div>
         <div class="habitat-label">YOUR PUFFLE HOME · LEVEL ${level}</div>
@@ -2060,7 +2088,21 @@ export class UI {
           ? `<button class="cta ${canUpgrade ? 'owned' : 'locked-btn'}" data-habitat-upgrade ${canUpgrade ? '' : 'disabled'}>BUILD ${next.name.toUpperCase()} · ${next.coins} COINS · ${next.blossoms} BLOSSOMS</button>`
           : '<div class="sheet-note">Every habitat has been restored. Your team earns the full home bonus.</div>'}
       </div>
+      <div class="home-room" data-home-room></div>
+      <div class="sheet-note">Drag the room to turn it. Your couple lives here.</div>
+      <div class="sheet-title" style="margin:14px 0 6px">Your couple · ${coupleLabel}</div>
+      <div class="sheet-note">Pick two Puffles from your collection, then pair them.</div>
+      <div class="filter-row">${pickers}</div>
+      <div class="filter-row">
+        <button class="cta ${draft.length === 2 ? 'owned' : 'locked-btn'}" data-couple-set ${draft.length === 2 ? '' : 'disabled'}>PAIR THESE TWO</button>
+        ${couple ? '<button class="chip-btn" data-couple-clear>Part ways</button>' : ''}
+      </div>
       <div class="sheet-note">Each home upgrade permanently boosts run coin rewards and improves the chance that found eggs hatch into a higher rarity.</div>`;
+    const room = this.el.panelBody.querySelector('[data-home-room]');
+    this.handlers.mountHome?.(room, {
+      puffles: couple ? [couple.a, couple.b].map((id) => SPECIES.find((s) => s.id === id)).filter(Boolean) : [],
+      level,
+    });
   }
 
   setMissions() {
