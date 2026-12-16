@@ -6123,3 +6123,49 @@ html[data-font='mono'] body {
 #title .brand h1 .drawn-line-1 { width: min(42vw, 210px); }
 #title .brand h1 .drawn-line-2 { width: min(28vw, 136px); margin-top: -10px; }
 #title .tp-panel { padding-bottom: 6px; }
+
+/* ---- Icon images from the mock-up replace the placeholder symbols on the title's counters and menu buttons. ---- */
+#title .wallet .chip > svg,
+#title .wallet .chip > .ico { display: none !important; }
+#title .wallet .chip { position: relative; padding-left: 34px; }
+#title .wallet .chip::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  transform: translateY(-50%);
+  background: center / contain no-repeat;
+}
+#title .wallet .chip:nth-child(1)::before { background-image: url("/assets/ui/icons/coin.png"); }
+#title .wallet .chip:nth-child(2)::before { background-image: url("/assets/ui/icons/gem.png"); }
+#title .wallet .chip:nth-child(3)::before { background-image: url("/assets/ui/icons/candy.png"); }
+#title .wallet .chip:nth-child(4)::before { background-image: url("/assets/ui/icons/cookie.png"); }
+#title .wallet .chip:nth-child(5)::before { background-image: url("/assets/ui/icons/key.png"); }
+
+#title .menu-row button { position: relative; padding-left: 30px; }
+#title .menu-row button::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  background: center / contain no-repeat;
+}
+#title .menu-row button[data-panel="characters"]::before { background-image: url("/assets/ui/icons/lab.png"); }
+#title .menu-row button[data-panel="realms"]::before { background-image: url("/assets/ui/icons/levels.png"); }
+#title .menu-row button[data-panel="shop"]::before { background-image: url("/assets/ui/icons/shop.png"); }
+#title .menu-row button[data-panel="missions"]::before { background-image: url("/assets/ui/icons/daily.png"); }
+#title .menu-row button[data-plinko-open]::before { background-image: url("/assets/ui/icons/plinko.png"); }
+#title .menu-row button[data-panel="hatchery"]::before { background-image: url("/assets/ui/icons/eggs.png"); }
+#title .wallet .chip::before,
+#title .menu-row button::before {
+  -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 52%, transparent 68%);
+}
+#title .wallet .chip:nth-child(6)::before { background-image: url("/assets/ui/icons/ticket.png"); }
+#title .menu-row button { font-size: 12px; padding: 6px 9px 6px 24px; }
+#title .menu-row button::before { left: 4px; width: 17px; height: 17px; }
