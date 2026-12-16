@@ -1649,6 +1649,8 @@ function buildImportedPuffle(species, source) {
   model.traverse((object) => {
     if (object.isMesh && object.material && !sourceMap) sourceMap = object.material.map || null;
   });
+  // The file's own texture is kept on every plain Puffle, not on a chosen skin.
+  const keepFileTexture = !!sourceMap && !paintedSkin;
   model.traverse((object) => {
     if (object.isMesh && object.geometry) object.geometry = coatUvGeometry(object.geometry);
   });
@@ -1699,10 +1701,12 @@ function buildImportedPuffle(species, source) {
       material.metalnessMap = null;
       // The picture of the skin, or the plain coat of the Puffle. A texture the
       // clone also took as its map belongs to the file, and goes.
-      material.map = skinPicture || (material.map === sourceMap ? null : material.map) || null;
-      material.color.set(skinPicture ? 0xffffff : 0xf7f6f3);
+      // A plain Puffle keeps the texture of the model file itself. A chosen skin
+      // still paints its own picture over the body.
+      material.map = keepFileTexture ? sourceMap : (skinPicture || (material.map === sourceMap ? null : material.map) || null);
+      material.color.set(skinPicture || keepFileTexture ? 0xffffff : 0xf7f6f3);
       // A dark coat keeps light of its own colour, so its fur still shows.
-      if (skinPicture) {
+      if (skinPicture && !keepFileTexture) {
         material.emissive.set(species.body?.[0] || '#ffffff');
         material.emissiveMap = skinPicture;
         material.emissiveIntensity = 0.35;

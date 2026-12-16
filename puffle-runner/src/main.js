@@ -11802,14 +11802,7 @@ setTimeout(preloadModelSkins, 2500);
 ui.handlers.modelFor = (key) => {
   // Every Puffle is the new 3D model file, dressed in the coat of its skin.
   if (key && typeof key === 'object') {
-    // A Candy Rush character shows its own GLB model when it has arrived.
-    if (key.model) {
-      const source = characterModels[key.model];
-      if (!source) return null;
-      const character = buildPuffle(key, source)?.pivot || null;
-      if (character) character.userData.keepLook = true;
-      return character;
-    }
+    // Every character, Candy Rush ones included, wears the same new 3D model.
     // Dress the new character model in the species' coat, so the title plate
     // and the shop cards show the same 3D model the runner uses.
     const dressed = buildPuffle(key, playerModel)?.pivot || null;

@@ -200,8 +200,8 @@ export class Game {
     this.state = 'title';
     /** The new 3D model file: every Puffle wears it, plain, with no skin.
      *  A Candy Rush character brings its own GLB model from this.characterModels. */
-    this.characterModel = (species) =>
-      (species?.model && this.characterModels?.[species.model]) ||
+    // Every character wears the same new 3D model file.
+    this.characterModel = () =>
       this.playerModel || this.puffleModels?.white || this.puffleModels?.confetti || null;
     // run | dash | roll | rollJump
     this.move = { state: 'run', t: 0, baseFov: 0 };
