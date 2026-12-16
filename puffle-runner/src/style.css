@@ -5989,3 +5989,11 @@ html[data-font='mono'] body {
 #title .brand h1 .drawn-line-2 { width: min(40vw, 200px); margin-top: -6px; }
 #title .brand h1 .drawn-line-1 { width: min(50vw, 250px); }
 #title .brand h1 .drawn-line-2 { width: min(34vw, 170px); margin-top: -8px; }
+
+/* ---- Title stage cards: smaller level pictures so the title menu reads better. ---- */
+#title .stage-strip { width: min(100%, 330px); gap: 6px; }
+#title .stage-card { border-width: 2px; border-radius: 12px; }
+#title .stage-swatch { height: 14px; margin-bottom: 2px; }
+#title .stage-card b { font-size: 7px; }
+#title .stage-card span { font-size: 9px; }
+#title .stage-card em { font-size: 7px; }
