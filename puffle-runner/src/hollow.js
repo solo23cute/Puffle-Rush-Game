@@ -1016,6 +1016,9 @@ export const BIOMES = [
   realm('donutdistrict', 'Donut District', 'Glaze Boulevard',
     { grass: '#ffd9b8', grassAlt: '#ffc9a0', dirt: '#9a5a30', rock: '#ffb27a', rockDark: '#d87a40', leaf: '#ff8fb8', leafDark: '#e05a88', blossom: '#fff6ee', crystal: '#ffe68a', sky: '#ffd8c0', fog: '#ffe8d4' },
     ['Sprinkle Squall', 'Bubble Bloom', 'Gumdrop Shower'], 'A boulevard of giant donuts, burger stands and fizzing soda towers.'),
+  realm('critterkingdom', 'Candy Critter Kingdom', 'Sugar Critter City',
+    { grass: '#80ed99', grassAlt: '#64dd85', dirt: '#8a5a3a', rock: '#c8f0b8', rockDark: '#7ac88a', leaf: '#72efdd', leafDark: '#48d6c0', blossom: '#fff0f6', crystal: '#bde0fe', sky: '#bde0fe', fog: '#f7c6e0' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A meadow of hopping gummy frogs, cotton-candy woods and bunny bakeries, with turtles and sheep on the road.'),
 ];
 
 export const WEATHERS = {

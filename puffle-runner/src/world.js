@@ -6,7 +6,7 @@ import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky } from './dream-world.js';
 import { FOODS, foodKind, foodOf, buildFoodMesh } from './foods.js';
-import { METRO_REALMS, updateMetro } from './metro-city.js';
+import { METRO_REALMS, CRITTER_REALMS, updateMetro } from './metro-city.js';
 
 /**
  * A lane-based endless causeway for the Puffle Rush worlds.
@@ -989,6 +989,7 @@ const BIOME_POWERUPS = {
 
 const BIOME_BOUNCES = {
   candy: ['bounceGumdrop', 'candyBurst'],
+  critterkingdom: ['bounceGumdrop', 'bounceGumball'],
   donut: ['bounceGumball', 'candyBurst'],
   chocolate: ['bounceGumdrop', 'shield'],
   lollipop: ['tree', 'pollenBurst'],
@@ -1821,7 +1822,7 @@ export class World {
     // One of the plan stages owns its own sky, track and rails.
     this.stage = isStageRealm(index) ? stageForRealm(index) : null;
     // The rolling road art: bright candy land, or the pastel cloud castle.
-    this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : this.stage && this.stage.art === 'cloud' ? 'cloud' : 'candy';
+    this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : this.stage && this.stage.art === 'cloud' ? 'cloud' : 'candy';
     // Four realms follow a written course of items, one row per distance.
     this.plan = PLAN_COURSES[b.id] || null;
     this.planCursor = 0;
@@ -5208,7 +5209,7 @@ export class World {
     if (piece.roller) return;
     // Rolling levels wear the candy dream art: frosting platforms piled with
     // sweets, cotton-candy trees and icing hills beside the road.
-    if (this.courseMode === 'rolling' || this.dreamArt === 'metro') {
+    if (this.courseMode === 'rolling' || this.dreamArt === 'metro' || this.dreamArt === 'critter') {
       piece.waterSurfaces = [];
       piece.waterRipples = [];
       piece.waterfalls = [];
@@ -8053,6 +8054,7 @@ export class World {
         rift: ['spikes', 'boulder', 'block'],
         creator: ['boulder', 'hurdle', 'fire'],
         farland: ['alienGummy', 'bounceAlienGummy', 'boulder', 'spikes'],
+        critterkingdom: ['chocoTurtle', 'chocoTurtle', 'gummyBearGuard', 'cottonSheep', 'hurdle', 'bounceGumdrop', 'bridge'],
         sugarmetro: ['candyTaxi', 'candyTaxi', 'block', 'hurdle', 'bounceGumdrop', 'bridge'],
         candyskyline: ['candyTaxi', 'block', 'hurdle', 'bounceGumdrop', 'bridge'],
         neonlollipop: ['candyTaxi', 'block', 'fire', 'bounceGumdrop'],
@@ -8768,6 +8770,74 @@ export class World {
       addCandyGlow(g, this.tex.sparkle, 0xff69c9, width + 2.2, 3.8, height * 0.55, 0.8);
       passUnder = gap;
       passOver = gap + height;
+    } else if (kind === 'chocoTurtle') {
+      // A chocolate turtle with a swirl-candy shell: hop over it.
+      height = 0.85;
+      const shell = new THREE.Mesh(
+        new THREE.SphereGeometry(0.85, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: 0x6b3a23, roughness: 0.25 })
+      );
+      shell.scale.set(1.25, 0.9, 1.15);
+      shell.position.y = 0.22;
+      shell.castShadow = true;
+      g.add(shell);
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 12, 12),
+        new THREE.MeshStandardMaterial({ color: 0x06d6a0, roughness: 0.3 })
+      );
+      head.position.set(0, 0.42, 0.98);
+      g.add(head);
+      for (const ex of [-0.12, 0.12]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshStandardMaterial({ color: 0x1f1118 }));
+        eye.position.set(ex, 0.5, 1.2);
+        g.add(eye);
+      }
+      for (const [fx, fz] of [[-0.75, 0.55], [0.75, 0.55], [-0.75, -0.55], [0.75, -0.55]]) {
+        const foot = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), new THREE.MeshStandardMaterial({ color: 0x06d6a0 }));
+        foot.position.set(fx, 0.18, fz);
+        g.add(foot);
+      }
+    } else if (kind === 'gummyBearGuard') {
+      // A grumpy gummy bear that fills the lane: switch lanes to get past.
+      height = 2.5;
+      const bearMat = new THREE.MeshStandardMaterial({ color: ['#8338ec', '#ff9f1c', '#00bbf9'][Math.floor(Math.random() * 3)], roughness: 0.22 });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(1.05, 16, 16), bearMat);
+      body.position.y = 1.05;
+      body.castShadow = true;
+      g.add(body);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.78, 16, 16), bearMat);
+      head.position.y = 2.25;
+      head.castShadow = true;
+      g.add(head);
+      for (const ez of [-0.6, 0.6]) {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 12), bearMat);
+        ear.position.set(0, 2.9, ez);
+        g.add(ear);
+      }
+    } else if (kind === 'cottonSheep') {
+      // A fluffy cotton-candy sheep: jump over it or switch lanes.
+      height = 1.3;
+      const wool = new THREE.MeshStandardMaterial({ color: 0xfff0f6, roughness: 0.45 });
+      const face = new THREE.MeshStandardMaterial({ color: 0x4a2312, roughness: 0.35 });
+      for (const [wx, wy, wz, wr] of [[0, 0.65, 0, 0.62], [-0.45, 0.62, 0.25, 0.45], [0.45, 0.62, 0.25, 0.45], [-0.45, 0.62, -0.35, 0.45], [0.45, 0.62, -0.35, 0.45], [0, 0.92, -0.1, 0.48]]) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(wr, 12, 12), wool);
+        puff.position.set(wx, wy, wz);
+        puff.castShadow = true;
+        g.add(puff);
+      }
+      const sheepHead = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), face);
+      sheepHead.position.set(0, 0.72, 0.75);
+      g.add(sheepHead);
+      for (const ex of [-0.36, 0.36]) {
+        const ear = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.14), face);
+        ear.position.set(ex, 0.78, 0.72);
+        g.add(ear);
+      }
+      for (const ex of [-0.13, 0.13]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        eye.position.set(ex, 0.8, 0.98);
+        g.add(eye);
+      }
     } else if (kind === 'candyTaxi') {
       // A jellybean taxi with a glowing cabin: jump over it or switch lanes.
       height = 1.3;
@@ -10039,6 +10109,10 @@ export class World {
     for (const piece of this.pieces) {
       for (const sign of piece.scenery?.userData.spinners || []) {
         sign.rotation.y += dt * 1.6;
+      }
+      // Sidewalk critters hop along the pavement.
+      for (const hopper of piece.scenery?.userData.hoppers || []) {
+        hopper.position.y = Math.abs(Math.sin(t * 3.2 + hopper.userData.phase)) * 0.22;
       }
       for (const wind of piece.scenery?.userData.windMeshes || []) {
         wind.mesh.rotation.z = wind.rotation + Math.sin(t * 1.3 + wind.phase) * wind.amount;

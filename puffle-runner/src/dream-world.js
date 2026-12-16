@@ -262,6 +262,10 @@ const CANDY_COLORS = {
   cotton: [0xffffff, 0xffe2f4, 0xffc4e8],
   cottonEm: 0x6a4a66,
 };
+/** The critter meadow: the city's road with mint edges and green hills. */
+function CRITTER_PALETTE() {
+  return { ...METRO_PALETTE(), roadEdge: 0xb8f2e6, hill: 0x9be7b0 };
+}
 function METRO_PALETTE() {
   // The city's own road and sidewalk pictures; the rail stays the candy rail.
   if (!METRO_COLORS.roadMap) {
@@ -288,8 +292,8 @@ const METRO_COLORS = {
 };
 let dreamStyle = 'candy';
 function applyDreamStyle(style) {
-  dreamStyle = style === 'cloud' ? 'cloud' : style === 'metro' ? 'metro' : 'candy';
-  const C = dreamStyle === 'cloud' ? CLOUD_COLORS : dreamStyle === 'metro' ? METRO_PALETTE() : CANDY_COLORS;
+  dreamStyle = style === 'cloud' ? 'cloud' : style === 'metro' ? 'metro' : style === 'critter' ? 'critter' : 'candy';
+  const C = dreamStyle === 'cloud' ? CLOUD_COLORS : dreamStyle === 'metro' ? METRO_PALETTE() : dreamStyle === 'critter' ? CRITTER_PALETTE() : CANDY_COLORS;
   D.road.map = C.roadMap;
   D.road.color.set(C.roadColor);
   D.road.needsUpdate = true;
@@ -934,7 +938,7 @@ const dreamTemplates = new Map();
 
 function buildTemplate(pieceIndex, style) {
   applyDreamStyle(style);
-  if (dreamStyle === 'metro') return buildMetroTemplate(TEMPLATE_LEN, DREAM_ROAD_HALF, pieceIndex);
+  if (dreamStyle === 'metro' || dreamStyle === 'critter') return buildMetroTemplate(TEMPLATE_LEN, DREAM_ROAD_HALF, pieceIndex, dreamStyle);
   const b = new Builder();
   const ROAD = DREAM_ROAD_HALF;
   let theme = (pieceIndex * 2) % (dreamStyle === 'cloud' ? CLOUD_THEMES.length : THEMES.length);
@@ -1028,11 +1032,13 @@ export function decorateDreamPiece(scenery, pieceLen, pieceIndex = 0, style = 'c
   copy.userData = {};
   scenery.userData.townGeos = [];
   scenery.userData.spinners = [];
+  scenery.userData.hoppers = [];
   scenery.add(copy);
-  // The city's spinning rooftop signs turn once per frame in the run loop.
-  if (style === 'metro') {
+  // The city's spinning signs and the critters' hops are animated in the run loop.
+  if (style === 'metro' || style === 'critter') {
     copy.traverse((o) => {
       if (o.userData.spin) scenery.userData.spinners.push(o);
+      if (o.userData.hop) scenery.userData.hoppers.push(o);
     });
   }
 }
@@ -1121,7 +1127,7 @@ const cloudMat = (color) =>
   new THREE.MeshBasicMaterial({ color, fog: false, toneMapped: false });
 
 export function buildDreamSky(style = 'candy') {
-  if (style === 'metro') return buildMetroSky();
+  if (style === 'metro' || style === 'critter') return buildMetroSky();
   applyDreamStyle(style);
   const group = new THREE.Group();
   const cloud = style === 'cloud';

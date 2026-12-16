@@ -10,6 +10,8 @@ import * as THREE from 'three';
 
 /** The realms that wear the city. */
 export const METRO_REALMS = new Set(['sugarmetro', 'candyskyline', 'neonlollipop', 'donutdistrict']);
+/** The realms that wear the animal critter theme of the same city. */
+export const CRITTER_REALMS = new Set(['critterkingdom']);
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 14);
@@ -169,7 +171,22 @@ function assets() {
     lampBulb: std({ color: '#fff3b0', emissive: '#ffb703', emissiveIntensity: 0.95, roughness: 0.1 }),
     lights: ['#ff2a6d', '#ffd166', '#06d6a0'].map((col) => std({ color: col, emissive: col, emissiveIntensity: 0.2 })),
     billboardMats: tex.billboards.map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45 })),
+    critterBillMats: [
+      billboardTex('BUNNY BAKERY', '#2b0938', '#ff70a6', '#ffd166'),
+      billboardTex('KITTY CREAMERY', '#03045e', '#4cc9f0', '#06d6a0'),
+      billboardTex('PANDA PASTRY', '#3d1c0e', '#ffd166', '#ff4d94'),
+      billboardTex('FOXY FUDGE', '#590d22', '#fff0f3', '#ff85a1'),
+    ].map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.45 })),
+    earPink: std({ color: '#ff70a6', roughness: 0.2 }),
+    bearGold: std({ color: '#ffbe0b', emissive: '#ff9f1c', emissiveIntensity: 0.25 }),
+    trunk: std({ map: tex.wafer, roughness: 0.45 }),
+    canopy: ['#ff85a1', '#72efdd', '#ffbe0b', '#c77dff'].map((color) => std({ color, roughness: 0.35 })),
+    frog: std({ color: '#06d6a0', roughness: 0.2 }),
+    bunny: std({ color: '#ff9ecd', roughness: 0.2 }),
+    ink: std({ color: '#1f1118', roughness: 0.1 }),
+    eyeWhite: std({ color: '#ffffff' }),
     wafer: std({ map: tex.winWafer, roughness: 0.4 }),
+    waferBars: std({ map: tex.wafer, roughness: 0.45 }),
     swirlMats: tex.swirls.map((map) => std({ map, emissiveMap: map, emissive: '#ffffff', emissiveIntensity: 0.25 })),
   };
   return cache;
@@ -201,16 +218,24 @@ const mesh = (geo, mat, parent, x, y, z, sx = 1, sy = 1, sz = 1) => {
 
 /* ── buildings ───────────────────────────────────────────────── */
 
-function skyscraper(a, width, depth, height, background, sideSign) {
+function skyscraper(a, width, depth, height, background, sideSign, critter = false) {
   const g = new THREE.Group();
   const style = Math.floor(Math.random() * 4);
   if (style === 0) {
     // Wafer-bar high-rise with lit windows, a frosting crown and a candy spire.
     mesh(BOX, a.wafer, g, 0, height / 2, 0, width, height, depth);
     mesh(BOX, a.cream, g, 0, height + 0.4, 0, width + 0.4, 0.8, depth + 0.4);
-    mesh(new THREE.CylinderGeometry(0.08, 0.3, 1, 8), a.cane, g, 0, height + 2.8, 0, 1, 4.5, 1);
+    if (critter) {
+      // Giant candy-striped cat or fox ears on the roof.
+      for (const ez of [-width * 0.28, width * 0.28]) {
+        mesh(new THREE.ConeGeometry(1.1, 3.2, 4), a.cane, g, 0, height + 2.2, ez, 1, 1, 1);
+      }
+    } else {
+      mesh(new THREE.CylinderGeometry(0.08, 0.3, 1, 8), a.cane, g, 0, height + 2.8, 0, 1, 4.5, 1);
+    }
     if (!background && Math.random() > 0.35) {
-      const bb = a.billboardMats[Math.floor(Math.random() * a.billboardMats.length)];
+      const mats = critter ? a.critterBillMats : a.billboardMats;
+      const bb = mats[Math.floor(Math.random() * mats.length)];
       mesh(BOX, bb, g, -sideSign * (width / 2 + 0.2), height * 0.58, 0, 0.35, 2.2, 4.4);
     }
   } else if (style === 1) {
@@ -229,6 +254,11 @@ function skyscraper(a, width, depth, height, background, sideSign) {
       ring.position.y = y + th;
       g.add(ring);
       y += th;
+    }
+    if (critter) {
+      // A giant golden gummy bear on the top tier, with round ears.
+      mesh(SPHERE, a.bearGold, g, 0, y + 1.3, 0, 1.4, 1.4, 1.4);
+      for (const ez of [-0.95, 0.95]) mesh(SPHERE, a.bearGold, g, 0, y + 2.45, ez, 0.55, 0.55, 0.55);
     }
   } else if (style === 2) {
     // Soda-pop glass: a glowing core inside a translucent jelly shell.
@@ -250,21 +280,29 @@ function skyscraper(a, width, depth, height, background, sideSign) {
   return g;
 }
 
-function streetLamp(a, sideSign) {
+function streetLamp(a, sideSign, critter = false) {
   const g = new THREE.Group();
   mesh(CYL, a.cane, g, 0, 2.6, 0, 0.13, 5.2, 0.13);
   mesh(CYL, a.white, g, -sideSign * 0.55, 5.1, 0, 0.08, 1.3, 0.08).rotation.z = Math.PI / 2;
   mesh(SPHERE, a.lampBulb, g, -sideSign * 1.1, 4.95, 0, 0.32, 0.32, 0.32);
+  if (critter) {
+    // Bunny ears on the lamp shade.
+    for (const ez of [-0.18, 0.18]) mesh(new THREE.ConeGeometry(0.1, 0.28, 8), a.earPink, g, -sideSign * 1.1, 5.32, ez);
+  }
   return g;
 }
 
-function trafficLight(a, sideSign) {
+function trafficLight(a, sideSign, critter = false) {
   const g = new THREE.Group();
   mesh(CYL, a.dark, g, 0, 2.4, 0, 0.13, 4.8, 0.13);
   mesh(BOX, a.housing, g, -sideSign * 0.35, 4.3, 0, 0.55, 1.55, 0.55);
   a.lights.forEach((mat, i) => {
     mesh(SPHERE, mat, g, -sideSign * 0.35, 4.75 - i * 0.45, 0.25, 0.18, 0.18, 0.18);
   });
+  if (critter) {
+    // Bear ears on the housing.
+    for (const ez of [-0.2, 0.2]) mesh(SPHERE, a.earPink, g, -sideSign * 0.35, 5.12, ez, 0.16, 0.16, 0.16);
+  }
   return g;
 }
 
@@ -283,33 +321,66 @@ function streetProp(a, sideSign) {
   return g;
 }
 
+/** A sidewalk critter: a cotton-candy tree, a hopping frog or bunny, or a cafe. */
+function critterStreetProp(a, sideSign) {
+  const g = new THREE.Group();
+  const pick = Math.random();
+  if (pick < 0.38) {
+    mesh(new THREE.CylinderGeometry(0.28, 0.38, 2.2, 10), a.trunk, g, 0, 1.1, 0);
+    const puffs = a.canopy[Math.floor(Math.random() * a.canopy.length)];
+    mesh(SPHERE, puffs, g, 0, 2.85, 0, 1.15, 1.15, 1.15);
+    mesh(SPHERE, puffs, g, 0.3, 3.65, 0.2, 0.75, 0.75, 0.75);
+  } else if (pick < 0.72) {
+    // A hopper: the body sits on its own group so the loop can bounce it.
+    const hopper = new THREE.Group();
+    const isFrog = Math.random() > 0.5;
+    mesh(SPHERE, isFrog ? a.frog : a.bunny, hopper, 0, 0.55, 0, 0.55, 0.55, 0.55);
+    if (isFrog) {
+      for (const ex of [-0.24, 0.24]) {
+        mesh(SPHERE, a.eyeWhite, hopper, ex, 1.05, 0.22, 0.18, 0.18, 0.18);
+        mesh(SPHERE, a.ink, hopper, ex, 1.08, 0.36, 0.09, 0.09, 0.09);
+      }
+    } else {
+      for (const ex of [-0.2, 0.2]) mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.75, 10), a.bunny, hopper, ex, 1.32, 0);
+    }
+    hopper.userData.hop = true;
+    hopper.userData.phase = Math.random() * Math.PI * 2;
+    hopper.rotation.y = -sideSign * (Math.PI / 2);
+    g.add(hopper);
+  } else {
+    return streetProp(a, sideSign);
+  }
+  return g;
+}
+
 /**
  * The city block for one track piece: lamps, lights and street props along
  * the sidewalks, front-row towers and a background skyline behind them.
  * `road` is the half width of the road, so the city sits outside it.
  */
-export function buildMetroTemplate(len, road, pieceIndex = 0) {
+export function buildMetroTemplate(len, road, pieceIndex = 0, theme = 'city') {
+  const critter = theme === 'critter';
   const a = assets();
   const root = new THREE.Group();
   const half = len / 2;
   for (const side of [-1, 1]) {
     let i = 0;
     for (let z = -half + 3 + (pieceIndex % 2) * 2; z < half - 2; z += 12, i++) {
-      const lamp = streetLamp(a, side);
+      const lamp = streetLamp(a, side, critter);
       lamp.position.set(side * (road + 0.9), 0.28, z);
       root.add(lamp);
 
       const at = i % 3 === 0
-        ? trafficLight(a, side)
-        : streetProp(a, side);
+        ? trafficLight(a, side, critter)
+        : critter ? critterStreetProp(a, side) : streetProp(a, side);
       at.position.set(side * (road + 2.2), 0.28, z - 3);
       root.add(at);
 
-      const front = skyscraper(a, 5.4 + Math.random() * 2.4, 5.4 + Math.random() * 2.4, 16 + Math.random() * 22, false, side);
+      const front = skyscraper(a, 5.4 + Math.random() * 2.4, 5.4 + Math.random() * 2.4, 16 + Math.random() * 22, false, side, critter);
       front.position.set(side * (road + 6.5), 0, z);
       root.add(front);
 
-      const back = skyscraper(a, 6.5 + Math.random() * 3.5, 6.5 + Math.random() * 3.5, 28 + Math.random() * 26, true, side);
+      const back = skyscraper(a, 6.5 + Math.random() * 3.5, 6.5 + Math.random() * 3.5, 28 + Math.random() * 26, true, side, critter);
       back.position.set(side * (road + 13 + Math.random() * 3), 0, z - 6);
       root.add(back);
     }
