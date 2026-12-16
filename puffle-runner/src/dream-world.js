@@ -819,6 +819,7 @@ const THEMES = [
   ['sprinkletree', 'lollipop', 'house', 'donut', 'gummy', 'gummy', 'marshmallow'],
   ['citrus', 'lollipop', 'gummy', 'donut', 'crystal', 'house'],
   ['burger', 'lollipop', 'fries', 'gummy', 'marshmallow', 'starcandy', 'cup'],
+  ['skyscraper', 'lollipop', 'donut', 'skyscraper', 'citrus', 'gummy'],
 ];
 const CLOUD_THEMES = [
   ['cloudcastle', 'lollipop', 'citrus', 'crystal', 'donut'],
@@ -860,7 +861,19 @@ function addPlatformProps(b, side, z0, len, themeIdx) {
   }
 }
 
+/** A candy skyscraper: a tall frosted tower with a glossy cap, like the city blocks in Candy City. */
+function propCandySkyscraper(b, x, y, z, s) {
+  const P = localProp(b, x, y, z, s);
+  const h = 3.4;
+  P(G.box, D.frosting, 0, h / 2, 0, 1.0, h, 1.0);
+  P(G.box, D.cloudWhite, 0, h + 0.12, 0, 1.25, 0.24, 1.25);
+  for (let i = 1; i < 4; i++) {
+    P(G.box, D.lolliBlue, 0, (h * i) / 4, 0, 1.02, 0.14, 1.02);
+  }
+}
+
 const props = {
+  skyscraper: (b, x, y, z, s) => propCandySkyscraper(b, x, y, z, s * 1.1),
   burger: (b, x, y, z, s) => propBurger(b, x, y, z, s * 1.45),
   fries: (b, x, y, z, s) => propFries(b, x, y, z, s * 1.45),
   hotdog: (b, x, y, z, s) => propHotdog(b, x, y, z, s * 1.35),

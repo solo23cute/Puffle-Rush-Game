@@ -206,10 +206,22 @@ const FLOOR_BOARDS = FLOOR_SKIN_NAMES.map((name) => ({
   floor: name,
 }));
 
-export const BOARDS = [...SHOP_BOARDS, ...SKIN_BOARDS, ...FLOOR_BOARDS];
+// Candy boards for the shop. Each one paints a sweet design on its deck.
+const CANDY_BOARDS = [
+  { id: 'candy-stripe', name: 'Candy Stripe Board', price: 600, currency: 'coins', deck: '#ffffff', rim: '#ff4d94', glow: '#ffd6e8', design: 'stripes', accents: ['#ff4d94', '#ffffff'] },
+  { id: 'sprinkle-rush', name: 'Sprinkle Rush Board', price: 700, currency: 'coins', deck: '#fff4fb', rim: '#8fd8ff', glow: '#ffffff', design: 'sprinkles', accents: ['#ff4d94', '#ffe066', '#8ff0a8'] },
+  { id: 'lollipop-swirl', name: 'Lollipop Swirl Board', price: 900, currency: 'coins', deck: '#ffffff', rim: '#b65cff', glow: '#e6d1ff', design: 'swirl', accents: ['#b65cff', '#ff9fd6'] },
+  { id: 'mint-wafer', name: 'Mint Wafer Board', price: 1000, currency: 'coins', deck: '#5b3a29', rim: '#7dffd0', glow: '#c9fff0', design: 'wafer', accents: ['#7dffd0', '#ffffff'] },
+  { id: 'donut-glaze', name: 'Donut Glaze Board', price: 1400, currency: 'coins', deck: '#ffc6e0', rim: '#ffffff', glow: '#ffe4f1', design: 'donut', accents: ['#ff7ab8', '#ffffff', '#ffe066'] },
+  { id: 'fizz-soda', name: 'Fizz Soda Board', price: 1600, currency: 'coins', deck: '#3fd0ff', rim: '#ff3b6b', glow: '#bff1ff', design: 'bubbles', accents: ['#ffffff'] },
+  { id: 'gummy-bear', name: 'Gummy Bear Board', price: 1800, currency: 'coins', deck: '#8ff0a8', rim: '#ffe066', glow: '#e6ffd1', design: 'gummy', accents: ['#ff7ab8', '#ffe066', '#8fd8ff'] },
+  { id: 'rainbow-candy', name: 'Rainbow Candy Board', price: 2200, currency: 'coins', deck: '#ffffff', rim: '#ff7ab8', glow: '#ffffff', design: 'rainbow', accents: ['#ff4d94', '#ffe066', '#8ff0a8', '#8fd8ff', '#b65cff'] },
+];
+
+export const BOARDS = [...SHOP_BOARDS, ...CANDY_BOARDS, ...SKIN_BOARDS, ...FLOOR_BOARDS];
 
 /** The boards sold in the shop; every other board is free. */
-export const SHOP_BOARD_IDS = SHOP_BOARDS.map((b) => b.id);
+export const SHOP_BOARD_IDS = [...SHOP_BOARDS, ...CANDY_BOARDS].map((b) => b.id);
 
 /** True when the board is free to use, so it needs no buying. */
 export const isFreeBoard = (id) => !SHOP_BOARD_IDS.includes(id);

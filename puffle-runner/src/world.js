@@ -5,6 +5,7 @@ import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky } from './dream-world.js';
+import { FOODS, foodKind, foodOf, buildFoodMesh } from './foods.js';
 
 /**
  * A lane-based endless causeway for the Puffle Rush worlds.
@@ -909,6 +910,11 @@ const POWER_KINDS = [
   'doubleJump',
   'goldRush',
   'bulldoze',
+  'lollipopLift',
+  'donutDash',
+  'cupcakeCrown',
+  'burgerBlast',
+  'chocoWave',
 ];
 
 const POWER_COLORS = {
@@ -944,6 +950,11 @@ const POWER_COLORS = {
   doubleJump: 0xc6ffd6,
   goldRush: 0xffe27a,
   bulldoze: 0xff9f4a,
+  lollipopLift: 0xff9fd6,
+  donutDash: 0xffb3d9,
+  cupcakeCrown: 0xffe0f0,
+  burgerBlast: 0xffb347,
+  chocoWave: 0x8b5a3c,
 };
 
 const BIOME_POWERUPS = {
@@ -1036,7 +1047,7 @@ const WATER_SKIN_BIOMES = new Set(['ocean', 'coral', 'saltflat', 'biolum', 'mang
 // Printed patterns that suit particular families of realms.
 const SWEET_PRINT_BIOMES = new Set(['candy', 'cake', 'donut', 'chocolate', 'lollipop', 'gummy', 'caneforest', 'chocolatelava', 'cottoncandy', 'bubblegum', 'marshmallow', 'icecream', 'cupcake', 'taffy', 'jelly', 'soda']);
 // Candy-cloud hazards from the pastel sky level: they can turn up on any level.
-const PASTEL_HAZARDS = ['citrusWheel', 'caneHurdle', 'caneBar', 'cloudBlocker', 'citrusWheel'];
+const PASTEL_HAZARDS = ['citrusWheel', 'caneHurdle', 'caneBar', 'cloudBlocker', 'citrusWheel', 'candyTaxi'];
 // The pastel look of the four plan stages. Every level can wear it, and the
 // player picks the look from the LEVELS panel.
 const PASTEL_LOOKS = [
@@ -1459,6 +1470,7 @@ export class World {
     this.nextMeatball = 105;
     this.nextEgg = 160;
     this.nextTreat = 210;
+    this.nextFood = 150;
     this.nextKey = 280;
     this.nextBooster = 230;
     // One spare cap per level, first one a little way into the run.
@@ -7746,6 +7758,22 @@ export class World {
       }
     }
 
+    // A sweet trail: a short line of one fast-food or candy pickup in a lane.
+    if (this.nextFood < p.s1) {
+      const at = Math.max(usableStart, this.nextFood);
+      if (at < usableEnd - 6) {
+        const item = FOODS[Math.floor(Math.random() * FOODS.length)];
+        const lane = pick([-1, 0, 1]);
+        const count = 4 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < count; i++) {
+          this.addPickup(foodKind(item.id), at + i * 2.2, lane, 0.95);
+        }
+        this.nextFood = at + rand(95, 150);
+      } else {
+        this.nextFood = p.s1 + 10;
+      }
+    }
+
     // One spare cap per level, somewhere along the trail.
     if (this.nextCap < p.s1) {
       const at = Math.max(usableStart, this.nextCap);
@@ -8702,6 +8730,30 @@ export class World {
       addCandyGlow(g, this.tex.sparkle, 0xff69c9, width + 2.2, 3.8, height * 0.55, 0.8);
       passUnder = gap;
       passOver = gap + height;
+    } else if (kind === 'candyTaxi') {
+      // A candy-yellow taxi with a frosting roof: hop over it on a jump.
+      height = 1.3;
+      const carW = Math.min(width * 0.8, 2.1);
+      const body = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ color: 0xffd34a, roughness: 0.35 }));
+      body.scale.set(carW, 0.72, 1.5);
+      body.position.y = 0.5;
+      body.castShadow = true;
+      g.add(body);
+      const roof = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ color: 0xfff0a8, roughness: 0.3 }));
+      roof.scale.set(carW * 0.68, 0.46, 0.85);
+      roof.position.y = 1.05;
+      g.add(roof);
+      const sign = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.4 }));
+      sign.scale.set(0.5, 0.14, 0.05);
+      sign.position.set(0, 1.32, 0.46);
+      g.add(sign);
+      for (const [wx, wz] of [[-0.5, 0.7], [0.5, 0.7], [-0.5, -0.7], [0.5, -0.7]]) {
+        const wheel = new THREE.Mesh(cylGeo, new THREE.MeshStandardMaterial({ color: 0x3a2233, roughness: 0.6 }));
+        wheel.scale.set(0.42, 0.22, 0.42);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(wx * carW, 0.22, wz);
+        g.add(wheel);
+      }
     } else if (kind === 'cloudBlocker') {
       // A puffy cloud with a kawaii face, low enough to jump over.
       height = 1.35;
@@ -9280,7 +9332,9 @@ export class World {
     }
     let mesh;
     let baseY = y;
-    if (kind === 'coin') {
+    if (foodOf(kind)) {
+      mesh = buildFoodMesh(foodOf(kind), this.tex.sparkle);
+    } else if (kind === 'coin') {
       mesh = new THREE.Sprite(this.coinMat);
       mesh.scale.set(1.15, 1.15, 1);
     } else if (kind === 'gem') {

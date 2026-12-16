@@ -1,3 +1,5 @@
+import { boardDesignTexture } from './board-art.js';
+import { foodOf } from './foods.js';
 import * as THREE from 'three';
 import {
   BIOMES,
@@ -117,7 +119,7 @@ const wrapPi = (a) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
 // are radians per second (1080° and 1440°).
 // A roll is a short dodge: about 10 m at base speed, so it never locks you in
 // long enough to miss the next hazard.
-const MOVE_ROLL = { duration: 0.7, speed: 1.45, spin: Math.PI * 6 };
+const MOVE_ROLL = { duration: 0.7, speed: 1.6, spin: Math.PI * 6 };
 // Sonic Rush roll: a swipe down bursts the pace, then it eases back.
 const RUSH_ROLL = { duration: 1.15, burst: 1.62, floor: 1.18, decay: 0.45, spin: 26 };
 // A dash is one quick burst. It lifts the run to a set speed, a little above
@@ -435,11 +437,13 @@ export class Game {
     const group = new THREE.Group();
     // A floor board wears the floor's own picture on its deck.
     const floorTex = colors.floor ? this.floorTexture?.(colors.floor) : null;
+    const designTex = colors.design ? boardDesignTexture(colors.design, colors.accents, colors.deck) : null;
+    const deckTex = floorTex || designTex;
     const deck = new THREE.Mesh(
       new THREE.BoxGeometry(1.25, 0.09, 0.62),
       new THREE.MeshStandardMaterial({
-        color: floorTex ? 0xffffff : colors.deck,
-        map: floorTex || null,
+        color: deckTex ? 0xffffff : colors.deck,
+        map: deckTex || null,
         roughness: 0.35,
         metalness: 0.15,
       })
@@ -2175,7 +2179,7 @@ export class Game {
     if (this.power.rainbowDash > 0) speed *= 1.22;
     if (this.power.dash > 0) speed *= 1.1;
     if (this.power.rocket > 0) speed *= 1.5;
-    if (this.power.roll > 0) speed *= 1.14;
+    if (this.power.roll > 0) speed *= 1.25;
     if (this.fever.active) speed *= FEVER.speed;
     // A Sonic Rush roll bursts the pace, then eases back to the run speed.
     if (this.rushRoll && this.rushRoll > 1.001) speed *= this.rushRoll;
@@ -2205,7 +2209,7 @@ export class Game {
     else if (this.mode === 'cart') speed *= 1.18;
     else if (this.mode === 'water') speed *= this.cap === 'tide' ? 1.22 : 1.06;
     // Rolling builds pace: the faster you roll, the faster you leave the level.
-    if (this.power.roll > 0 || ROLL_LEVELS.has(this.world.biome.id)) speed *= 1.09;
+    if (this.power.roll > 0 || ROLL_LEVELS.has(this.world.biome.id)) speed *= 1.2;
     // The dash adds pace after every run boost, so it still bites far into a
     // level. Its own speed is the ceiling, which keeps the track readable.
     if (this.move.state === 'dash') speed = Math.max(speed, MOVE_DASH.speed);
@@ -4008,10 +4012,40 @@ export class Game {
     }
   }
 
+  /** A fast-food or sweets pickup: coins, points, and a short power when it has one. */
+  collectFood(food, at) {
+    this.coins += food.coins;
+    this.pickupPoints += food.points * this.mult;
+    this.addCombo();
+    let tag = '';
+    if (food.power) {
+      const { kind, duration } = food.power;
+      this.power[kind] = Math.max(this.power[kind] || 0, duration);
+      tag = ` · ${(POWERUPS[kind]?.name || kind).toUpperCase()}`;
+      this.ui.setPowers(this.power);
+    }
+    this.ui.toast(`${food.name.toUpperCase()} · +${food.coins}${tag}`, 'good');
+    this.audio.play('coin', { rate: 1.1, gain: 0.9 });
+    this.particles.burst(at.x, at.y, at.z, 18, {
+      colors: [food.color, 0xffffff],
+      speed: 3.4,
+      size: 0.8,
+      life: 0.75,
+      gravity: -1.4,
+    });
+    this.squash = 1.08;
+  }
+
   collect(pk) {
     pk.taken = true;
     pk.mesh.visible = false;
     const at = pk.mesh.position;
+
+    const food = foodOf(pk.kind);
+    if (food) {
+      this.collectFood(food, at);
+      return;
+    }
 
     if (pk.kind === 'cap') {
       // Spare caps swap you into a different ability for the rest of the level.
