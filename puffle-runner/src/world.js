@@ -1837,6 +1837,7 @@ export class World {
     this.stage = isStageRealm(index) ? stageForRealm(index) : null;
     // Painted stages show their painted art as the level: the 3D deck, the
     // melt floor and the roadside scenery stay hidden so the painting shows.
+    const wasPainted = this.paintedLevel;
     this.paintedLevel = !!(this.stage && this.stage.painted);
     if (this.melt) this.melt.visible = !this.paintedLevel;
     // The rolling road art: bright candy land, or the pastel cloud castle.
@@ -1998,6 +1999,10 @@ export class World {
     // One spare cap floats somewhere in each level.
     this.nextCap = this.total + rand(120, 230);
     this.nextSonic = this.total + rand(45, 120);
+    // Entering or leaving a painted stage changes the look of the road on the
+    // pieces already built ahead. Update their 3D deck now, so the change is
+    // clean at the portal line.
+    if (wasPainted !== this.paintedLevel && this.pieces?.length) this.applyPaintedRoad();
     return b;
   }
 
@@ -3125,6 +3130,12 @@ export class World {
       else if (step === 'cliff') this.addStraight(50, false, 'cliff');
       return;
     }
+    // A painted level keeps the straight road of its painting all the way:
+    // no corners, cliffs, caves, rollers or set pieces over the art.
+    if (this.paintedLevel) {
+      this.addStraight(rand(28, 44));
+      return;
+    }
     if (this.courseMode === 'rolling') {
       // The pastel course is a long, open cloud road: straight pieces and the
       // calm rollers only. Cliffs, caves and corners stay in Biome Run.
@@ -3133,12 +3144,6 @@ export class World {
         return;
       }
       this.addStraight(rand(30, 40));
-      return;
-    }
-    // A painted level keeps the straight road of its painting all the way:
-    // no corners, cliffs, caves or set pieces over the art.
-    if (this.paintedLevel) {
-      this.addStraight(rand(28, 44));
       return;
     }
 
@@ -4206,6 +4211,156 @@ export class World {
     return skin;
   }
 
+  /** Show or hide the 3D road and set pieces on pieces already on the track. */
+  applyPaintedRoad() {
+    const painted = this.paintedLevel;
+    for (const p of this.pieces) {
+      if (p.type !== 'straight') {
+        if (p.group) p.group.visible = !painted;
+        continue;
+      }
+      if (!p.deck) continue;
+      p.deck.visible = !painted;
+      if (!painted && this.courseMode !== 'rolling' && p.deck.children.length === 0) {
+        const floorMat = this.skinMaterial(this.biomeSkin, 'floor');
+        const pathMat = this.skinMaterial(this.biomeSkin, 'path');
+        this.buildBiomeDeck(p.deck, p.len, floorMat, pathMat);
+      }
+      if (painted) {
+        // Let the usual scenery pass do its cleanup (geometries, water lists).
+        if (p.biomeIndex !== this.biomeIndex) this.populateScenery(p);
+        else {
+          if (p.scenery) p.scenery.clear();
+          p.biomeIndex = this.biomeIndex;
+        }
+      }
+    }
+    for (const t of this.treeSlides || []) {
+      if (!t.group) continue;
+      if (painted) {
+        t.used = true;
+        t.group.visible = false;
+      } else if (!t.used) t.group.visible = true;
+    }
+  }
+
+  /**
+   * The 3D deck of a Biome Run straight: the floor picture, base, collars,
+   * trim, lane guides and rails. Kept in one group so a painted stage can
+   * hide it and a later stage can show or rebuild it.
+   */
+  buildBiomeDeck(deck, len, floorMat, pathMat) {
+    const floorGeo = new THREE.PlaneGeometry(TRACK_HALF * 2, len);
+    const uv = floorGeo.getAttribute('uv');
+    const tilesZ = len / 3.8;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, uv.getX(i) * ((TRACK_HALF * 2) / 2.4), uv.getY(i) * tilesZ);
+    }
+    uv.needsUpdate = true;
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(0, 0, 0);
+    floor.receiveShadow = true;
+    deck.add(floor);
+
+    const base = new THREE.Mesh(boxGeo, M.base);
+    base.scale.set(TRACK_HALF * 2 + 0.9, 5.2, len + 1.2);
+    base.position.y = -2.62;
+    deck.add(base);
+
+    // Seam collars: a lip under each end that slides over the next piece, so
+    // the deck never shows a slit or a step where two sections meet.
+    for (const end of [-1, 1]) {
+      const collar = new THREE.Mesh(boxGeo, pathMat);
+      // Wider than before, so it reaches past the joint and covers the lip of
+      // a bend, cave mouth or cable platform that starts on the next piece.
+      collar.scale.set(TRACK_HALF * 2 + 0.9, 0.5, 3.6);
+      collar.position.set(0, -0.32, end * (len / 2 - 0.2));
+      collar.receiveShadow = true;
+      deck.add(collar);
+    }
+
+    // glowing edge trim
+    for (const side of [-1, 1]) {
+      const trim = new THREE.Mesh(boxGeo, M.rim);
+      trim.scale.set(0.34, 0.16, len);
+      trim.position.set(side * (TRACK_HALF - 0.1), 0.02, 0);
+      deck.add(trim);
+      const rail = new THREE.Mesh(boxGeo, M.rail);
+      rail.scale.set(0.36, 0.2, len);
+      rail.position.set(side * (TRACK_HALF + 0.18), 1.02, 0);
+      deck.add(rail);
+    }
+
+    // Raised color rails and bright lane guides make the three routes readable at speed.
+    for (const edge of [-1, 1]) {
+      const curb = new THREE.Mesh(boxGeo, M.pathEdge);
+      curb.scale.set(0.16, 0.06, len - 0.4);
+      curb.position.set(edge * TRACK_HALF * 0.9, 0.065, 0);
+      deck.add(curb);
+    }
+
+    for (const laneEdge of [-LANE_W / 2, LANE_W / 2]) {
+      // A soft dark strip under each line, so it reads on any floor picture.
+      const under = new THREE.Mesh(boxGeo, laneUnderMat);
+      under.scale.set(1, 0.03, len - 0.6);
+      // Sits well above the rolling-rush tiles, so the dark band is never
+      // buried in them. The line then rides above the band.
+      under.position.set(laneEdge, 0.2, 0);
+      deck.add(under);
+      const line = new THREE.Mesh(boxGeo, M.lane);
+      line.scale.set(0.32, 0.04, len - 0.6);
+      line.position.set(laneEdge, 0.24, 0);
+      deck.add(line);
+    }
+
+    // balustrade posts
+    const step = 8.5;
+    for (let z = -len / 2 + 2; z < len / 2 - 1; z += step) {
+      for (const side of [-1, 1]) {
+        const post = new THREE.Mesh(boxGeo, M.rail);
+        post.scale.set(0.5, 1.05, 0.5);
+        post.position.set(side * (TRACK_HALF + 0.18), 0.5, z);
+        post.castShadow = true;
+        deck.add(post);
+        const cap = new THREE.Mesh(boxGeo, M.rim);
+        cap.scale.set(0.62, 0.1, 0.62);
+        cap.position.set(side * (TRACK_HALF + 0.18), 1.08, z);
+        deck.add(cap);
+      }
+    }
+
+    // stone seams
+    for (let z = -len / 2 + 3; z < len / 2 - 2; z += 5.2) {
+      const seam = new THREE.Mesh(boxGeo, M.seam);
+      seam.scale.set(TRACK_HALF * 1.42, 0.025, 0.08);
+      seam.position.set(0, 0.04, z);
+      deck.add(seam);
+    }
+
+    // braziers
+    for (let z = -len / 2 + 6; z < len / 2 - 4; z += 18) {
+      for (const side of [-1, 1]) {
+        if (Math.random() < 0.35) continue;
+        const post = new THREE.Mesh(cylGeo, M.statueDark);
+        post.scale.set(0.22, 1.35, 0.22);
+        post.position.set(side * (TRACK_HALF - 0.42), 0.67, z);
+        deck.add(post);
+        const bowl = new THREE.Mesh(cylGeo, M.rail);
+        bowl.scale.set(0.34, 0.16, 0.34);
+        bowl.position.set(side * (TRACK_HALF - 0.42), 1.4, z);
+        deck.add(bowl);
+        const flame = new THREE.Mesh(coneGeo, M.flame);
+        flame.scale.set(0.3, 0.5, 0.3);
+        flame.position.set(side * (TRACK_HALF - 0.42), 1.68, z);
+        deck.add(flame);
+        const lamp = new THREE.Mesh(lampGeo, M.fire);
+        lamp.position.set(side * (TRACK_HALF - 0.42), 1.52, z);
+        deck.add(lamp);
+      }
+    }
+  }
+
   addStraight(len, safe = false, mode = 'run') {
 
     // A cart or cable run keeps its rails/cable through the pieces after it,
@@ -4227,136 +4382,19 @@ export class World {
     this.root.add(group);
 
     const rolling = this.courseMode === 'rolling';
-    // Painted stages: the painting is the road, so build no 3D deck at all.
+    // Painted stages: the painting is the road. The 3D deck is still built,
+    // but hidden, so it can show at once when a later stage needs it back.
     const painted = this.paintedLevel;
-    // The candy dream deck: smooth dark road, glowing lane lines, candy rails.
-    if (rolling && !painted) buildDreamDeck(group, len, this.dreamArt || 'candy');
-    // Biome runs keep the wide floor picture across the whole deck.
-    const lanes = rolling || painted
-      ? []
-      : [{ lateral: 0, half: TRACK_HALF, mat: floorMat, tilesX: (TRACK_HALF * 2) / 2.4 }];
-    const tilesZ = len / 3.8;
-    for (const lane of lanes) {
-      const floorGeo = new THREE.PlaneGeometry(lane.half * 2, len);
-      const uv = floorGeo.getAttribute('uv');
-      for (let i = 0; i < uv.count; i++) {
-        uv.setXY(i, uv.getX(i) * lane.tilesX, uv.getY(i) * tilesZ);
-      }
-      uv.needsUpdate = true;
-      const floor = new THREE.Mesh(floorGeo, lane.mat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.position.set(lane.lateral, 0, 0);
-      floor.receiveShadow = true;
-      group.add(floor);
-    }
-
-
-
-    if (!rolling && !painted) {
-      const base = new THREE.Mesh(boxGeo, M.base);
-      base.scale.set(TRACK_HALF * 2 + 0.9, 5.2, len + 1.2);
-      base.position.y = -2.62;
-      group.add(base);
-
-      // Seam collars: a lip under each end that slides over the next piece, so
-      // the deck never shows a slit or a step where two sections meet.
-      for (const end of [-1, 1]) {
-        const collar = new THREE.Mesh(boxGeo, pathMat);
-        // Wider than before, so it reaches past the joint and covers the lip of
-        // a bend, cave mouth or cable platform that starts on the next piece.
-        collar.scale.set(TRACK_HALF * 2 + 0.9, 0.5, 3.6);
-        collar.position.set(0, -0.32, end * (len / 2 - 0.2));
-        collar.receiveShadow = true;
-        group.add(collar);
-      }
-
-      // glowing edge trim
-      for (const side of [-1, 1]) {
-        const trim = new THREE.Mesh(boxGeo, M.rim);
-        trim.scale.set(0.34, 0.16, len);
-        trim.position.set(side * (TRACK_HALF - 0.1), 0.02, 0);
-        group.add(trim);
-        const rail = new THREE.Mesh(boxGeo, M.rail);
-        rail.scale.set(0.36, 0.2, len);
-        rail.position.set(side * (TRACK_HALF + 0.18), 1.02, 0);
-        group.add(rail);
-      }
-    }
+    const deck = new THREE.Group();
+    deck.visible = !painted;
+    group.add(deck);
+    if (rolling) buildDreamDeck(deck, len, this.dreamArt || 'candy');
+    else if (!painted) this.buildBiomeDeck(deck, len, floorMat, pathMat);
 
     // The glowing rim that makes every platform read like a neon slope.
     // A run's deck is plain: the side glow and its halo sprites read as
     // clutter over the track, so only the cliff course keeps its rim light.
     if (mode === 'cliff') this.addPlatformGlow(group, len);
-
-    if (!rolling && !painted) {
-      // Raised color rails and bright lane guides make the three routes readable at speed.
-      for (const edge of [-1, 1]) {
-        const curb = new THREE.Mesh(boxGeo, M.pathEdge);
-        curb.scale.set(0.16, 0.06, len - 0.4);
-        curb.position.set(edge * TRACK_HALF * 0.9, 0.065, 0);
-        group.add(curb);
-      }
-
-      for (const laneEdge of [-LANE_W / 2, LANE_W / 2]) {
-        // A soft dark strip under each line, so it reads on any floor picture.
-        const under = new THREE.Mesh(boxGeo, laneUnderMat);
-        under.scale.set(1, 0.03, len - 0.6);
-        // Sits well above the rolling-rush tiles, so the dark band is never
-        // buried in them. The line then rides above the band.
-        under.position.set(laneEdge, 0.2, 0);
-        group.add(under);
-        const line = new THREE.Mesh(boxGeo, M.lane);
-        line.scale.set(0.32, 0.04, len - 0.6);
-        line.position.set(laneEdge, 0.24, 0);
-        group.add(line);
-      }
-
-      // balustrade posts
-      const step = 8.5;
-      for (let z = -len / 2 + 2; z < len / 2 - 1; z += step) {
-        for (const side of [-1, 1]) {
-          const post = new THREE.Mesh(boxGeo, M.rail);
-          post.scale.set(0.5, 1.05, 0.5);
-          post.position.set(side * (TRACK_HALF + 0.18), 0.5, z);
-          post.castShadow = true;
-          group.add(post);
-          const cap = new THREE.Mesh(boxGeo, M.rim);
-          cap.scale.set(0.62, 0.1, 0.62);
-          cap.position.set(side * (TRACK_HALF + 0.18), 1.08, z);
-          group.add(cap);
-        }
-      }
-
-      // stone seams
-      for (let z = -len / 2 + 3; z < len / 2 - 2; z += 5.2) {
-        const seam = new THREE.Mesh(boxGeo, M.seam);
-        seam.scale.set(TRACK_HALF * 1.42, 0.025, 0.08);
-        seam.position.set(0, 0.04, z);
-        group.add(seam);
-      }
-
-      // braziers
-      for (let z = -len / 2 + 6; z < len / 2 - 4; z += 18) {
-        for (const side of [-1, 1]) {
-          if (Math.random() < 0.35) continue;
-          const post = new THREE.Mesh(cylGeo, M.statueDark);
-          post.scale.set(0.22, 1.35, 0.22);
-          post.position.set(side * (TRACK_HALF - 0.42), 0.67, z);
-          group.add(post);
-          const bowl = new THREE.Mesh(cylGeo, M.rail);
-          bowl.scale.set(0.34, 0.16, 0.34);
-          bowl.position.set(side * (TRACK_HALF - 0.42), 1.4, z);
-          group.add(bowl);
-          const flame = new THREE.Mesh(coneGeo, M.flame);
-          flame.scale.set(0.3, 0.5, 0.3);
-          flame.position.set(side * (TRACK_HALF - 0.42), 1.68, z);
-          group.add(flame);
-          const lamp = new THREE.Mesh(lampGeo, M.fire);
-          lamp.position.set(side * (TRACK_HALF - 0.42), 1.52, z);
-          group.add(lamp);
-        }
-      }
-    }
 
     if (mode === 'zip' || ride === 'zip') {
       const cableY = 3.72;
@@ -4540,6 +4578,7 @@ export class World {
       yaw0: yaw,
       turn: 0,
       group,
+      deck,
       scenery: new THREE.Group(),
       biomeIndex: this.biomeIndex,
       floorMat,
@@ -5239,6 +5278,7 @@ export class World {
       piece.waterRipples = [];
       piece.waterfalls = [];
       scenery.userData.windMeshes = [];
+      piece.biomeIndex = this.biomeIndex;
       return;
     }
     // Rolling levels wear the candy dream art: frosting platforms piled with
@@ -8035,12 +8075,16 @@ export class World {
     }
 
     // Candy Cane Forest: a treehouse you can run into, loop through and slide
-    // out of into a portal further up the trail.
+    // out of into a portal further up the trail. Painted stages leave it out.
     if (this.nextTreeSlide < usableEnd) {
-      const at = Math.max(usableStart, this.nextTreeSlide);
-      if (at < usableEnd - 8) {
-        this.addTreehouseSlide(at);
-        this.nextTreeSlide = at + rand(240, 300);
+      if (this.paintedLevel) {
+        this.nextTreeSlide = usableEnd + rand(240, 300);
+      } else {
+        const at = Math.max(usableStart, this.nextTreeSlide);
+        if (at < usableEnd - 8) {
+          this.addTreehouseSlide(at);
+          this.nextTreeSlide = at + rand(240, 300);
+        }
       }
     }
 
@@ -8129,12 +8173,16 @@ export class World {
     }
 
     // Candy Cane Forest: a treehouse you can run into, loop through and slide
-    // out of into a portal further up the trail.
+    // out of into a portal further up the trail. Painted stages leave it out.
     if (this.nextTreeSlide < usableEnd) {
-      const at = Math.max(usableStart, this.nextTreeSlide);
-      if (at < usableEnd - 8) {
-        this.addTreehouseSlide(at);
-        this.nextTreeSlide = at + rand(240, 300);
+      if (this.paintedLevel) {
+        this.nextTreeSlide = usableEnd + rand(240, 300);
+      } else {
+        const at = Math.max(usableStart, this.nextTreeSlide);
+        if (at < usableEnd - 8) {
+          this.addTreehouseSlide(at);
+          this.nextTreeSlide = at + rand(240, 300);
+        }
       }
     }
 
