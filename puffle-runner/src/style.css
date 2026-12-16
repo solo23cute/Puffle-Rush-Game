@@ -5997,3 +5997,6 @@ html[data-font='mono'] body {
 #title .stage-card b { font-size: 7px; }
 #title .stage-card span { font-size: 9px; }
 #title .stage-card em { font-size: 7px; }
+
+/* ---- Raise the title wordmark and the stage cards so they read better. ---- */
+#title .brand { margin-top: -40px; }
