@@ -2382,6 +2382,27 @@ BIOMES.push(
     ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A carnival boardwalk pier with popcorn stands, a ferris wheel and roller coasters.'),
 
 );
+// Six more painted levels, after the ten above.
+BIOMES.push(
+  realm('rainbowskycastle', 'Rainbow Sky Castle', 'Pastel Cloud Kingdom',
+    { grass: '#ffd0ec', grassAlt: '#ffe6f5', dirt: '#ffb3d9', rock: '#c9a8f0', rockDark: '#9fd8ff', leaf: '#fff5fb', leafDark: '#ffe0f5', blossom: '#fff5fb', crystal: '#fff5fb', sky: '#e6d6ff', fog: '#ffe0f5' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A pastel sky road under a rainbow, with cloud castles, crescent moon and sun.'),
+  realm('midnightcakeroad', 'Midnight Cake Road', 'Starry Cake Lanes',
+    { grass: '#ff9ccf', grassAlt: '#ffb8dd', dirt: '#c98a4b', rock: '#7a4a22', rockDark: '#6b3e1c', leaf: '#8fe9ff', leafDark: '#ffb3e0', blossom: '#fff5fb', crystal: '#8fe9ff', sky: '#2a1b4a', fog: '#ffb3e0' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A night candy road past cake towers, candy canes and wafer lanes under the stars.'),
+  realm('gummybearwaffleroad', 'Gummy Bear Waffle Road', 'Gummy Bear Plains',
+    { grass: '#ffd6ea', grassAlt: '#ffc1e0', dirt: '#f7b79a', rock: '#ff9ecf', rockDark: '#d96eaa', leaf: '#8fd8ff', leafDark: '#ffe0f0', blossom: '#fff5fb', crystal: '#8fd8ff', sky: '#ffd6ea', fog: '#ffe0f0' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A waffle road with rainbow gummy bears, lollipops and a peppermint hoop by day.'),
+  realm('starrygummynight', 'Starry Gummy Night', 'Midnight Gummy Lanes',
+    { grass: '#ff9ccf', grassAlt: '#ffb8dd', dirt: '#c98a4b', rock: '#7a4a22', rockDark: '#6b3e1c', leaf: '#8fe9ff', leafDark: '#ffe0f0', blossom: '#fff5fb', crystal: '#8fe9ff', sky: '#2a1b4a', fog: '#ffe0f0' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'The gummy bear waffle road at night, with glowing gummies and a starry sky.'),
+  realm('starrycloudcastle', 'Starry Cloud Castle', 'Moonlit Cloud Kingdom',
+    { grass: '#c9b8ff', grassAlt: '#e6d6ff', dirt: '#ffb6e8', rock: '#9fd8ff', rockDark: '#c9b8ff', leaf: '#fff3ff', leafDark: '#ffe8fb', blossom: '#fff5fb', crystal: '#fff3ff', sky: '#2a1b4a', fog: '#ffe8fb' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'The rainbow cloud castle road at night, under a moon and starlit sky.'),
+  realm('mushroomsodanight', 'Mushroom Soda Night', 'Gummy Mushroom Shore',
+    { grass: '#ffb3e0', grassAlt: '#ffd1f0', dirt: '#5a2a1a', rock: '#7a4a22', rockDark: '#6b3e1c', leaf: '#ffb347', leafDark: '#ffe0f0', blossom: '#fff5fb', crystal: '#ffb347', sky: '#2a1b4a', fog: '#ffe0f0' },
+    ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A night road of gummy mushrooms, ice cream floats and soda in a chocolate lake.'),
+);
 
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [

@@ -49,6 +49,12 @@ export const NEW_LEVEL_IDS = [
   'neonstarlane',
   'icecreamcherrysky',
   'boardwalkpopcorn',
+  'rainbowskycastle',
+  'midnightcakeroad',
+  'gummybearwaffleroad',
+  'starrygummynight',
+  'starrycloudcastle',
+  'mushroomsodanight',
 ];
 
 /** A check that the level list shows every level once, with a name and a course. */
