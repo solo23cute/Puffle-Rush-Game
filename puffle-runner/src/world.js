@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { BIOMES } from './catalog.js';
 import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
-import { stageForRealm, isStageRealm } from './stages.js';
+import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
 import { FOODS, foodKind, foodOf, buildFoodMesh } from './foods.js';
 import { METRO_REALMS, CRITTER_REALMS, SKY_REALMS, updateMetro, critterBillboardTexture, skySwirlTexture } from './metro-city.js';
@@ -1838,8 +1838,10 @@ export class World {
     // Painted stages show their painted art as the level: the 3D deck, the
     // melt floor and the roadside scenery stay hidden so the painting shows.
     const wasPainted = this.paintedLevel;
-    this.paintedLevel = !!(this.stage && this.stage.painted);
+    this.paintedLevel = !!(this.stage && this.stage.painted) || PAINTED_LEVEL_IDS.has(b.id);
     if (this.melt) this.melt.visible = !this.paintedLevel;
+    // A painted level shows no pastel dream sky over the picture.
+    if (this.paintedLevel && this.pastelSkyGroup) this.pastelSkyGroup.visible = false;
     // The rolling road art: bright candy land, or the pastel cloud castle.
     this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : SKY_REALMS.has(b.id) ? 'sky' : this.stage && ['cloud', 'crystal', 'volcano', 'boba', 'waffle', 'neon', 'winter'].includes(this.stage.art) ? this.stage.art : 'candy';
     // Four realms follow a written course of items, one row per distance.
@@ -2034,7 +2036,7 @@ export class World {
   setCourseMode(mode = 'biomes') {
     this.courseMode = mode === 'rolling' ? 'rolling' : 'biomes';
     // The pastel page sky belongs to the rolling road only.
-    if (this.courseMode !== 'rolling' && this.pastelSkyGroup) this.pastelSkyGroup.visible = false;
+    if ((this.courseMode !== 'rolling' || this.paintedLevel) && this.pastelSkyGroup) this.pastelSkyGroup.visible = false;
     else if (this.pastelSkyGroup) this.pastelSkyGroup.visible = true;
     this.paintRushRails();
     this.updateCourseMaterials();

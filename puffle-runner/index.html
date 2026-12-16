@@ -189,10 +189,15 @@
             <div class="tp-stages-head">
               <b class="stage-page-title is-finish" id="stagePageTitle">The Finishing Touches</b>
               <div class="stage-pager" id="stagePager" aria-label="Stage pages">
-                <button type="button" data-page-step="-1" aria-label="Previous stage page">«</button>
-                <button type="button" class="pg-num" data-page-jump="1" aria-label="Stage page 1">1</button>
-                <button type="button" class="pg-num active" data-page-jump="2" aria-label="Stage page 2">2</button>
-                <button type="button" data-page-step="1" aria-label="Next stage page">»</button>
+                <button type="button" class="pg-step" data-page-step="-1" aria-label="Previous stage page">‹</button>
+                <button type="button" class="pg-num active" data-page-jump="1" aria-label="Stage page 1-2">PAGE 1-2</button>
+                <button type="button" class="pg-num" data-page-jump="2" aria-label="Stage page 3">PAGE 3</button>
+                <button type="button" class="pg-num" data-page-jump="3" aria-label="Stage page 4">PAGE 4</button>
+                <button type="button" class="pg-num" data-page-jump="4" aria-label="Stage page 5">PAGE 5</button>
+                <button type="button" class="pg-num" data-page-jump="5" aria-label="Stage page 6">PAGE 6</button>
+                <button type="button" class="pg-num" data-page-jump="6" aria-label="Stage page 7">PAGE 7</button>
+                <button type="button" class="pg-num" data-page-jump="7" aria-label="Stage page 8">PAGE 8</button>
+                <button type="button" class="pg-step" data-page-step="1" aria-label="Next stage page">›</button>
               </div>
             </div>
             <div class="stage-strip" id="stageStrip" aria-label="Pick a stage"></div>
@@ -227,6 +232,7 @@
 
           <div class="collect-line" id="collectLine">COLLECTION 0%</div>
         </div>
+        <button class="title-quit" id="btnTitleQuit" aria-label="Quit game">✕</button>
         </div>
       </div>
 
@@ -311,7 +317,6 @@
       </div>
 
       <!-- ═══ TITLE QUIT ═══ -->
-      <button class="title-quit" id="btnTitleQuit" aria-label="Quit game">✕</button>
       <div id="titleQuit" class="layer hidden">
         <div class="panel-card small">
           <h2>Quit game?</h2>

@@ -6,6 +6,13 @@
  * feel. A run starts at the chosen stage, then the portals carry on through
  * the stages in order.
  */
+/**
+ * Picture levels (not plan stages) whose painted art is the road: Shell
+ * Harbour, Donut Gardens, Macaron Meadows, Gumdrop Lagoon, Churro Canyon and
+ * Pancake Prairie. Their 3D deck, melt floor and scenery stay hidden.
+ */
+export const PAINTED_LEVEL_IDS = new Set(['pearlpier', 'donut', 'macaron', 'gummy', 'churro', 'pancake']);
+
 export const STAGES = [
   {
     n: 1,
@@ -227,6 +234,7 @@ export const STAGES = [
     key: 'neonarcadetaffy',
     name: 'Neon Arcade Taffy',
     art: 'neon',
+    painted: true,
     skyTop: 0x0d0828,
     skyMid: 0x3a1a6e,
     skyBot: 0x1a4a7a,
@@ -248,6 +256,7 @@ export const STAGES = [
     key: 'winterfestivalfrosting',
     name: 'Winter Festival Frosting',
     art: 'winter',
+    painted: true,
     skyTop: 0x1c2458,
     skyMid: 0x6a7ac8,
     skyBot: 0xffd4e4,

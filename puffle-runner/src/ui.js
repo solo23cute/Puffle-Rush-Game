@@ -37,6 +37,7 @@ import { STAGES as PLAN_STAGES } from './stages.js';
  */
 export const NEW_LEVEL_IDS = [
   'mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud',
+  'pearlpier', 'donut', 'macaron', 'gummy', 'churro', 'pancake',
   'crystalcavernglaze', 'bubblegumsodavolcano', 'midnightbobabazaar',
   'waffleconeskyway', 'neonarcadetaffy', 'winterfestivalfrosting',
   'chocolatefactory',
@@ -1020,7 +1021,8 @@ export class UI {
     const pager = document.getElementById('stagePager');
     if (pager) {
       pager.querySelectorAll('[data-page-jump]').forEach((b) => {
-        b.classList.toggle('active', Number(b.dataset.pageJump) === page);
+        const jump = Number(b.dataset.pageJump);
+        b.classList.toggle('active', page === 1 ? jump === 1 : jump === 2);
       });
       const prev = pager.querySelector('[data-page-step="-1"]');
       const next = pager.querySelector('[data-page-step="1"]');
@@ -1029,7 +1031,7 @@ export class UI {
       pager.onclick = (e) => {
         const jump = e.target.closest('[data-page-jump]');
         const step = e.target.closest('[data-page-step]');
-        if (jump) this.renderStageStrip(current, this.stagePick, Number(jump.dataset.pageJump));
+        if (jump) this.renderStageStrip(current, this.stagePick, Number(jump.dataset.pageJump) === 1 ? 1 : 2);
         else if (step) this.renderStageStrip(current, this.stagePick, Math.min(2, Math.max(1, page + Number(step.dataset.pageStep))));
       };
     }
