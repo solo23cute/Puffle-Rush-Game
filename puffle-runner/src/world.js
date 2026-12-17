@@ -7805,7 +7805,15 @@ export class World {
       }
       const lane = item.lane - 1;
       if (item.type === 'g') this.addPickup('gem', item.s, lane, 1.0);
-      else {
+      else if (item.type === 'a') {
+        // A little rainbow-shaped reward line: the middle gem sits highest,
+        // giving the runner a clear jump target without blocking the road.
+        const offsets = [-8, -4, 0, 4, 8];
+        const heights = [1.08, 1.42, 1.72, 1.42, 1.08];
+        for (let gem = 0; gem < offsets.length; gem += 1) {
+          this.addPickup('gem', item.s + offsets[gem], lane, heights[gem]);
+        }
+      } else {
         const o = this.addObstacle(kind, item.s, lane);
         // The plan models read small on a phone. Make them wider and taller to
         // the eye, but keep the jump height the same so the hurdle stays fair.
