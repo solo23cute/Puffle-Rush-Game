@@ -22,6 +22,7 @@ import { laneCameraScale } from './lane-layout.js';
 import { FEVER, Fever } from './fever.js';
 import { stageForRealm, isStageRealm, nextStage } from './stages.js';
 import { choosePortalAdventure } from './portal-adventure.js';
+import { entryLaunchStyle } from './entry-launch.js';
 
 /* What each thing smacks you with when you bump into it. Pure cosmetics: the
  * splats never hurt, they just cover the screen for a moment. */
@@ -195,31 +196,6 @@ const LAUNCH_NAMES = {
   horseshoe: 'LUCKY HORSESHOE',
 };
 
-
-/** Select a readable, biome-themed launch ride when entering a level. */
-const THEMED_ENTRY_LAUNCHES = {
-  candy: ['marshmallow', 'donut', 'board'],
-  donut: ['marshmallow', 'donut'],
-  chocolate: ['marshmallow', 'cannon'],
-  lollipop: ['marshmallow', 'slingshot'],
-  gummy: ['marshmallow', 'board'],
-  caneforest: ['mushroom', 'slingshot', 'geyser'],
-  berry: ['mushroom', 'geyser'],
-  tropical: ['mushroom', 'geyser'],
-  sky: ['geyser', 'mushroom', 'slingshot'],
-  crystal: ['horseshoe', 'mushroom'],
-  frost: ['mushroom', 'geyser'],
-  dream: ['mushroom', 'horseshoe'],
-  spirit: ['mushroom', 'horseshoe'],
-  spaghetti: ['marshmallow', 'cannon', 'geyser'],
-  prismhollow: ['horseshoe', 'mushroom'],
-};
-
-export function entryLaunchStyle(biomeId, stageNo = 1) {
-  const styles = THEMED_ENTRY_LAUNCHES[biomeId] || ['marshmallow', 'mushroom', 'cannon'];
-  const index = Math.max(0, Math.floor(Number(stageNo) || 1) - 1) % styles.length;
-  return styles[index];
-}
 
 const GHOST_STEP = 0.25;
 
@@ -1045,16 +1021,16 @@ export class Game {
         : marshmallowLaunch
           ? 2.15
           : mushroomLaunch
-            ? 2.0
-        : cannonLaunch
-          ? 1.5
-          : cannonballLaunch
-            ? 1.4
-            : rocketLaunch
-              ? 1.25
-              : boomerangLaunch
-                ? 1.7
-                : 1.05;
+          ? 2.0
+          : cannonLaunch
+            ? 1.5
+            : cannonballLaunch
+              ? 1.4
+              : rocketLaunch
+                ? 1.25
+                : boomerangLaunch
+                  ? 1.7
+                  : 1.05;
     const baseFov = this.camBaseFov || this.lensFov || this.camera.fov;
     if (this.launchT === 0) this.launchBlast = false;
     this.launchT = Math.min(1, this.launchT + dt / duration);
@@ -4592,6 +4568,9 @@ export class Game {
       this.zipCable.frustumCulled = false;
       this.scene.add(this.zipCable);
     }
+    const cableTone = this.world.biome?.crystal || 0x8ff0ff;
+    this.zipCable.material.color.set(cableTone).multiplyScalar(0.62);
+    this.zipCable.material.emissive.set(cableTone);
     const p = this.player;
     const points = [];
     for (let d = -12; d <= 110; d += 4) {
