@@ -3006,7 +3006,8 @@ export class Game {
       this.coinStormTick -= dt;
       if (this.coinStormTick <= 0) {
         this.coinStormTick = 0.1;
-        const lane = [-1, 0, 1][Math.floor(Math.random() * 3)];
+        const laneLimit = (this.world.laneCount - 1) / 2;
+    const lane = Math.floor(Math.random() * this.world.laneCount) - laneLimit;
         this.world.addPickup('coin', p.s + 16 + Math.random() * 10, lane, 0.9);
       }
     }
@@ -3709,7 +3710,7 @@ export class Game {
 
   /** The clearest lane in the next stretch of trail, or null if all are bad. */
   safeLaneAhead(s, dist) {
-    for (const lane of [0, -1, 1]) {
+    for (const lane of Array.from({ length: this.world.laneCount }, (_, index) => index - (this.world.laneCount - 1) / 2)) {
       if (this.laneClear(lane, s, dist)) return lane;
     }
     return null;
@@ -3723,7 +3724,7 @@ export class Game {
     const safe = this.safeLaneAhead(p.s, 36);
     const ballLane = o.lane ?? 0;
     // Slide clear of the ball, aiming at a lane with a clean run ahead.
-    const options = [-1, 0, 1].filter((lane) => lane !== ballLane);
+    const options = Array.from({ length: this.world.laneCount }, (_, index) => index - (this.world.laneCount - 1) / 2).filter((lane) => lane !== ballLane);
     const clear = options.find((lane) => this.laneClear(lane, p.s, 36));
     const target = safe !== null && safe !== ballLane
       ? safe
