@@ -4078,8 +4078,34 @@ export class Game {
 
   collect(pk) {
     pk.taken = true;
-    pk.mesh.visible = false;
     const at = pk.mesh.position;
+    if (pk.kind === 'chest') {
+      // Keep the chest in view briefly so its hinged lid visibly flips open.
+      pk.opening = true;
+      pk.openT = 0;
+      pk.mesh.visible = true;
+      const coins = 40 + Math.floor(Math.random() * 31);
+      const blossoms = 2 + Math.floor(Math.random() * 3);
+      this.coins += coins;
+      this.blossoms += blossoms;
+      this.pickupPoints += 120 * this.mult;
+      this.addCombo();
+      const rareEgg = Math.random() < 0.08;
+      if (rareEgg) this.save.addEgg('rare');
+      this.audio.play('coin', { rate: 0.72, gain: 1.15 });
+      this.particles.burst(at.x, at.y + 0.35, at.z, 34, {
+        colors: [0xffd45e, 0xfff2b2, 0xff9fd6, 0x9ff5ff, 0xffffff],
+        speed: 4.8,
+        size: 0.95,
+        life: 1.0,
+        gravity: -1.4,
+      });
+      this.ui.refreshWallet?.(this.save.d);
+      this.ui.toast(`SECRET CHEST · +${coins} STARS · +${blossoms} GEMS${rareEgg ? ' · RARE EGG!' : ''}`, 'good');
+      this.save.missionProgress('pickups', 1);
+      return;
+    }
+    pk.mesh.visible = false;
     if (this.ride && pk.kind === 'coin') this.ride.stars = (this.ride.stars || 0) + 1;
 
     const food = foodOf(pk.kind);
