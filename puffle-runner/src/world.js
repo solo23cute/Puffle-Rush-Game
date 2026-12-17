@@ -10,6 +10,7 @@ import { aerialSequenceForBiome } from './aerial-sequence.js';
 import { aerialChallengeForBiome } from './aerial-challenge.js';
 import { gatewayStyleForBiome } from './gateway-style.js';
 import { seasonalAccentForBiome } from './seasonal-accent.js';
+import { biomeInteractionForBiome } from './biome-interaction.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -7934,6 +7935,13 @@ export class World {
       this.addObstacle('worldChime', at, null);
     }
 
+    // Each biome gets a signature beacon that reacts as the runner approaches.
+    const firstBeacon = 610 + Math.ceil((p.s0 - 610) / 920) * 920;
+    for (let at = firstBeacon; at < p.s1; at += 920) {
+      if (at < p.s0 - 0.01) continue;
+      this.addObstacle('biomeBeacon', at, null);
+    }
+
     // A realm treat now and then: a bottle of the level's own drink.
     if (this.nextTreat < p.s1) {
       const at = Math.max(usableStart, this.nextTreat);
@@ -8470,6 +8478,73 @@ export class World {
       chime.add(star);
       g.add(chime);
       g.userData.chimeGroup = chime;
+    } else if (kind === 'biomeBeacon') {
+      // A floating world-heart changes shape and colour with its biome.
+      height = 0.1;
+      passUnder = 5.35;
+      passOver = 5.45;
+      const profile = biomeInteractionForBiome(this.biome.id);
+      const beacon = new THREE.Group();
+      beacon.position.y = 3.75;
+      const orbit = new THREE.Group();
+      const ring = new THREE.Mesh(ringGeo,
+        profile.style === 'ocean' ? M.water
+          : profile.style === 'forest' ? M.leaf
+            : profile.style === 'crystal' ? M.crystal
+              : profile.style === 'galaxy' ? M.neon
+                : profile.style === 'cloud' ? M.cloud : M.candy);
+      ring.scale.set(1.55, 1.55, 0.42);
+      ring.rotation.x = Math.PI / 2;
+      orbit.add(ring);
+      const coreMaterial = profile.style === 'ocean' ? M.water
+        : profile.style === 'forest' ? M.leaf
+          : profile.style === 'crystal' ? M.crystal
+            : profile.style === 'galaxy' ? M.cosmic
+              : profile.style === 'cloud' ? M.cloud : M.gumball;
+      const core = new THREE.Mesh(icoGeo, coreMaterial);
+      core.scale.set(0.66, 0.82, 0.56);
+      beacon.add(core);
+      if (profile.style === 'ocean') {
+        for (let i = 0; i < 5; i += 1) {
+          const bubble = new THREE.Mesh(lampGeo, M.foam);
+          bubble.scale.setScalar(0.16 + (i % 2) * 0.08);
+          const angle = (i / 5) * Math.PI * 2;
+          bubble.position.set(Math.cos(angle) * 1.05, Math.sin(angle) * 0.72, 0.12);
+          orbit.add(bubble);
+        }
+      } else if (profile.style === 'forest') {
+        for (let i = 0; i < 4; i += 1) {
+          const leaf = new THREE.Mesh(foliageGeo, i % 2 ? M.leafDark : M.leaf);
+          leaf.scale.set(0.3, 0.16, 0.12);
+          const angle = (i / 4) * Math.PI * 2;
+          leaf.position.set(Math.cos(angle) * 0.95, Math.sin(angle) * 0.95, 0);
+          leaf.rotation.z = angle;
+          orbit.add(leaf);
+        }
+      } else if (profile.style === 'crystal') {
+        for (let i = 0; i < 4; i += 1) {
+          const shard = new THREE.Mesh(gemGeo, i % 2 ? M.neon : M.crystal);
+          shard.scale.set(0.28, 0.55, 0.24);
+          const angle = (i / 4) * Math.PI * 2;
+          shard.position.set(Math.cos(angle) * 1.0, Math.sin(angle) * 0.82, 0);
+          shard.rotation.z = angle;
+          orbit.add(shard);
+        }
+      } else {
+        for (let i = 0; i < 4; i += 1) {
+          const charm = new THREE.Mesh(i % 2 ? gemGeo : icoGeo, i % 2 ? M.gold : M.neon);
+          charm.scale.setScalar(0.2);
+          const angle = (i / 4) * Math.PI * 2;
+          charm.position.set(Math.cos(angle) * 1.02, Math.sin(angle) * 0.9, 0);
+          orbit.add(charm);
+        }
+      }
+      beacon.add(orbit);
+      g.add(beacon);
+      g.userData.biomeBeacon = beacon;
+      g.userData.biomeBeaconOrbit = orbit;
+      g.userData.biomeBeaconCore = core;
+      g.userData.biomeBeaconProfile = profile;
     } else if (kind === 'scenicGateway') {
       // Oversized world landmark: the runner passes freely underneath.
       height = 4.25;
@@ -10735,6 +10810,24 @@ export class World {
         if (o.seasonalOrbit) {
           o.seasonalOrbit.rotation.y = t * 0.72 + o.s * 0.012;
           o.seasonalOrbit.rotation.z = Math.sin(t * 1.15 + o.s * 0.02) * 0.12;
+        }
+        o.mesh.position.y = this.groundHeight(o.s);
+      } else if (o.kind === 'biomeBeacon') {
+        const distance = o.s - near;
+        const profile = o.mesh.userData.biomeBeaconProfile;
+        const response = 1 - THREE.MathUtils.clamp(Math.abs(distance) / 34, 0, 1);
+        if (o.mesh.userData.biomeBeaconOrbit) {
+          o.mesh.userData.biomeBeaconOrbit.rotation.z = t * profile.pulseRate + o.s * 0.006;
+          o.mesh.userData.biomeBeaconOrbit.rotation.y = Math.sin(t * 0.8 + o.s * 0.02) * 0.16;
+        }
+        if (o.mesh.userData.biomeBeacon) {
+          const pulse = 1 + response * 0.2 + Math.sin(t * profile.pulseRate + o.s * 0.025) * 0.045;
+          o.mesh.userData.biomeBeacon.scale.setScalar(pulse);
+          o.mesh.userData.biomeBeacon.rotation.z = Math.sin(t * 1.25 + o.s * 0.01) * (0.035 + response * 0.1);
+        }
+        if (o.mesh.userData.biomeBeaconCore) {
+          o.mesh.userData.biomeBeaconCore.rotation.y = t * 0.65;
+          o.mesh.userData.biomeBeaconCore.scale.set(0.66 * (1 + response * 0.12), 0.82 * (1 + response * 0.12), 0.56 * (1 + response * 0.12));
         }
         o.mesh.position.y = this.groundHeight(o.s);
       } else if (o.kind === 'worldChime') {
