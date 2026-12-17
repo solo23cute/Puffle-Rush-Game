@@ -437,6 +437,35 @@ button {
   text-shadow: 0 2px 8px rgba(40, 10, 50, 0.3);
 }
 
+
+/* Reward feedback: score, combo and wallet counters each get a distinct beat. */
+.score.score-pop { animation: hudScorePop 420ms cubic-bezier(.2,1.5,.45,1) both; }
+.mult.mult-pop { animation: hudMultiplierPop 360ms cubic-bezier(.2,1.6,.45,1) both; }
+#hudCombo.combo-pop { animation: hudComboPop 520ms cubic-bezier(.2,1.45,.45,1) both; }
+.wallet-pop { animation: hudWalletPop 360ms cubic-bezier(.2,1.5,.45,1) both; transform-origin: center; }
+@keyframes hudScorePop {
+  0% { transform: scale(1); filter: brightness(1); }
+  38% { transform: scale(1.22) rotate(-2deg); filter: brightness(1.5) drop-shadow(0 0 10px rgba(255,239,145,.9)); }
+  72% { transform: scale(.96) rotate(1deg); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes hudMultiplierPop {
+  0% { transform: scale(1) rotate(0); }
+  35% { transform: scale(1.35) rotate(-7deg); }
+  68% { transform: scale(.92) rotate(3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes hudComboPop {
+  0% { transform: translateY(0) scale(1); opacity: .85; }
+  35% { transform: translateY(-4px) scale(1.18); color: #fff4a8; text-shadow: 0 0 12px rgba(255,225,111,.9); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes hudWalletPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.24); filter: brightness(1.35); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
 .hud-sub {
   margin-top: 4px;
   display: flex;
