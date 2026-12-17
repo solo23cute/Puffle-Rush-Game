@@ -1842,7 +1842,8 @@ export class Game {
       this.cartLean = dir;
       return;
     }
-    const next = THREE.MathUtils.clamp(p.lane + dir, -1, 1);
+    const laneLimit = (this.world.laneCount - 1) / 2;
+    const next = THREE.MathUtils.clamp(p.lane + dir, -laneLimit, laneLimit);
     if (next === p.lane) return;
     p.lane = next;
     this.laneLean = dir;
@@ -1880,7 +1881,7 @@ export class Game {
     if (this.state !== 'playing') return;
     const clamped = THREE.MathUtils.clamp(Number(nx) || 0, -1, 1);
     this.follow.active = true;
-    this.follow.target = clamped * LANE_W;
+    this.follow.target = clamped * laneLimit * LANE_W;
   }
 
   /** Let go: the Puffle eases into whichever lane it is closest to. */
@@ -1888,7 +1889,7 @@ export class Game {
     if (!this.follow.active) return;
     this.follow.active = false;
     const p = this.player;
-    p.lane = THREE.MathUtils.clamp(Math.round(p.lanePos / LANE_W), -1, 1);
+    p.lane = THREE.MathUtils.clamp(Math.round(p.lanePos / LANE_W), -laneLimit, laneLimit);
   }
 
   /** Adjustable follow speed: how quickly the Puffle catches the pointer. */
@@ -2259,10 +2260,11 @@ export class Game {
     if (following) {
       p.lanePos = THREE.MathUtils.clamp(
         THREE.MathUtils.damp(p.lanePos, this.follow.target, this.follow.speed, dt),
-        -LANE_W,
-        LANE_W
+        -((this.world.laneCount - 1) / 2) * LANE_W,
+        ((this.world.laneCount - 1) / 2) * LANE_W
       );
-      p.lane = THREE.MathUtils.clamp(Math.round(p.lanePos / LANE_W), -1, 1);
+      const laneLimit = (this.world.laneCount - 1) / 2;
+      p.lane = THREE.MathUtils.clamp(Math.round(p.lanePos / LANE_W), -laneLimit, laneLimit);
       const drift = THREE.MathUtils.clamp((this.follow.target - p.lanePos) * 1.4, -1.3, 1.3);
       this.steer = THREE.MathUtils.damp(this.steer, drift, 10, dt);
     } else {
@@ -3091,7 +3093,8 @@ export class Game {
       ride.starT -= dt;
       if (ride.starT <= 0) {
         ride.starT = 0.9;
-        const lane = Math.max(-1, Math.min(1, Math.round(p.lanePos / LANE_W)));
+        const laneLimit = (this.world.laneCount - 1) / 2;
+        const lane = Math.max(-laneLimit, Math.min(laneLimit, Math.round(p.lanePos / LANE_W)));
         for (let k = 0; k < 4; k++) {
           this.world.addPickup('coin', p.s + 7 + k * 2.2, lane, 1.4 + Math.sin(k * 0.8) * 0.5);
         }
@@ -3177,7 +3180,7 @@ export class Game {
       const direction = o.lane === 0
         ? (Math.random() < 0.5 ? -1 : 1)
         : -Math.sign(o.lane);
-      p.lane = THREE.MathUtils.clamp((o.lane ?? 0) + direction, -1, 1);
+      p.lane = THREE.MathUtils.clamp((o.lane ?? 0) + direction, -(this.world.laneCount - 1) / 2, (this.world.laneCount - 1) / 2);
     } else if (o.kind === 'gummyBear') {
       // Bounce off the bear and get thrown into a different lane, so the hit
       // redirects the run instead of just stopping it.
@@ -3186,7 +3189,7 @@ export class Game {
         ? (p.lanePos >= 0 ? -1 : 1)
         : -Math.sign(bearLane);
       this.follow.active = false;
-      p.lane = THREE.MathUtils.clamp(bearLane + away, -1, 1);
+      p.lane = THREE.MathUtils.clamp(bearLane + away, -(this.world.laneCount - 1) / 2, (this.world.laneCount - 1) / 2);
       p.lanePos = p.lane * LANE_W;
       this.shake = 0.28;
     }
@@ -3361,7 +3364,7 @@ export class Game {
     p.jumps = 0;
     const angle = u * Math.PI * 2 * TURNS;
     p.lanePos = Math.cos(angle) * 2.2;
-    p.lane = Math.max(-1, Math.min(1, Math.round(p.lanePos / LANE_W)));
+    p.lane = Math.max(-(this.world.laneCount - 1) / 2, Math.min((this.world.laneCount - 1) / 2, Math.round(p.lanePos / LANE_W)));
     p.y = this.world.groundHeight(p.s) + 3.2 + Math.sin(angle) * 2.4;
     this.lean = Math.sin(angle) * 0.4;
     this.squash = 1 + Math.sin(angle) * 0.06;
@@ -3727,7 +3730,7 @@ export class Game {
         : ballLane === 0
           ? (p.lanePos >= 0 ? 1 : -1)
           : 0;
-    p.lane = THREE.MathUtils.clamp(target, -1, 1);
+    p.lane = THREE.MathUtils.clamp(target, -(this.world.laneCount - 1) / 2, (this.world.laneCount - 1) / 2);
     this.follow.active = false;
     this.chocoSlideT = 1.1;
     p.invuln = Math.max(p.invuln || 0, 0.45);
@@ -4436,7 +4439,7 @@ export class Game {
     p.slide = 0;
     p.jumps = 0;
     // Sweep the lanes so the ride carries you all over the trail.
-    p.lane = Math.max(-1, Math.min(1, Math.round(Math.sin(ride.t * 0.62) * 1.35)));
+    p.lane = Math.max(-(this.world.laneCount - 1) / 2, Math.min((this.world.laneCount - 1) / 2, Math.round(Math.sin(ride.t * 0.62) * 1.35)));
     this.zipCableT -= dt;
     if (this.zipCableT <= 0) {
       this.zipCableT = 0.22;
