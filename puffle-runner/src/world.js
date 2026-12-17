@@ -7800,9 +7800,9 @@ export class World {
       if (item.s < piece.s0 + 0.6) continue;
       const kind = PLAN_OBSTACLES[item.type];
       if (!kind) continue;
+      const lane = laneIndexToOffset(item.lane, this.laneCount, LANE_W) / LANE_W;
       if (kind !== 'gem') {
         const near = item.s - this.cleanLast.s < 12;
-        const lane = laneIndexToOffset(item.lane, this.laneCount, LANE_W) / LANE_W;
         if (near && this.cleanLast.lanes.has(lane)) continue;
         if (!near) this.cleanLast.lanes = new Set();
         this.cleanLast.s = Math.max(this.cleanLast.s, item.s);
@@ -7810,7 +7810,7 @@ export class World {
       }
       if (item.type === 'g') this.addPickup('gem', item.s, lane, 1.0);
       else if (item.type === 'v') {
-        // A friendly three-lane gem fan gives runners a choice of reward path.
+        // A full-width gem fan gives runners a choice across every course lane.
         for (const fanIndex of laneIndices(this.laneCount)) {
           const fanLane = laneIndexToOffset(fanIndex, this.laneCount, LANE_W) / LANE_W;
           this.addPickup('gem', item.s, fanLane, 1.12);
