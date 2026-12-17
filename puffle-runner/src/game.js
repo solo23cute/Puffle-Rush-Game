@@ -196,6 +196,31 @@ const LAUNCH_NAMES = {
 };
 
 
+/** Select a readable, biome-themed launch ride when entering a level. */
+const THEMED_ENTRY_LAUNCHES = {
+  candy: ['marshmallow', 'donut', 'board'],
+  donut: ['marshmallow', 'donut'],
+  chocolate: ['marshmallow', 'cannon'],
+  lollipop: ['marshmallow', 'slingshot'],
+  gummy: ['marshmallow', 'board'],
+  caneforest: ['mushroom', 'slingshot', 'geyser'],
+  berry: ['mushroom', 'geyser'],
+  tropical: ['mushroom', 'geyser'],
+  sky: ['geyser', 'mushroom', 'slingshot'],
+  crystal: ['horseshoe', 'mushroom'],
+  frost: ['mushroom', 'geyser'],
+  dream: ['mushroom', 'horseshoe'],
+  spirit: ['mushroom', 'horseshoe'],
+  spaghetti: ['marshmallow', 'cannon', 'geyser'],
+  prismhollow: ['horseshoe', 'mushroom'],
+};
+
+export function entryLaunchStyle(biomeId, stageNo = 1) {
+  const styles = THEMED_ENTRY_LAUNCHES[biomeId] || ['marshmallow', 'mushroom', 'cannon'];
+  const index = Math.max(0, Math.floor(Number(stageNo) || 1) - 1) % styles.length;
+  return styles[index];
+}
+
 const GHOST_STEP = 0.25;
 
 export class Game {
@@ -815,18 +840,22 @@ export class Game {
     this.audio.resume();
     this.resetRun();
     this.audio.playBiomeMusic(BIOMES[this.biome], 0);
-    // Straight into the run: no launch intro or loading wait on entry.
-    this.launchStyle = '';
-    this.launchT = 1;
+    // Each world gets a short signature launch, so entering a level feels
+    // like travelling into that biome rather than simply starting to run.
+    this.launchStyle = entryLaunchStyle(BIOMES[this.biome]?.id, this.stageNo);
+    this.launchT = 0;
     this.launchBlast = false;
     this.launchBurst = false;
     this.launchBounce = 0;
     this.clearLaunchProp();
     this.world.clearLaunchRig();
+    this.player.s = RUN_START_S;
     this.player.y = this.world.groundHeight(this.player.s);
-    this.player.grounded = true;
+    this.player.grounded = false;
+    this.player.vy = 0;
     this.syncPlayer();
-    this.state = 'playing';
+    this.buildLaunchProp(this.launchStyle);
+    this.state = 'launching';
     this.ui.hideTitle();
     this.ui.hideOver();
     this.ui.hidePause();
@@ -845,7 +874,7 @@ export class Game {
   /** The contraption the Puffle rides in during the entry launch. */
   buildLaunchProp(style) {
     this.clearLaunchProp();
-    if (!['cannonball', 'rocket', 'boomerang', 'horseshoe'].includes(style)) return;
+    if (!['cannonball', 'rocket', 'boomerang', 'horseshoe', 'marshmallow', 'mushroom'].includes(style)) return;
     const group = new THREE.Group();
     const glow = new THREE.Color(this.world.biome.crystal);
     if (style === 'cannonball') {
@@ -882,6 +911,43 @@ export class Game {
       flame.position.y = -0.4;
       group.add(flame);
       this.launchFlame = flame;
+    } else if (style === 'marshmallow') {
+      const cushion = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 24, 16),
+        new THREE.MeshStandardMaterial({ color: 0xffd9ec, roughness: 0.34, emissive: 0xff8fc2, emissiveIntensity: 0.22 })
+      );
+      cushion.scale.set(1.38, 0.34, 0.92);
+      cushion.position.y = -0.58;
+      cushion.castShadow = true;
+      group.add(cushion);
+      const swirl = new THREE.Mesh(
+        new THREE.TorusGeometry(0.64, 0.075, 8, 32),
+        new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+      );
+      swirl.rotation.x = Math.PI / 2;
+      swirl.position.set(0, -0.27, 0);
+      group.add(swirl);
+    } else if (style === 'mushroom') {
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.34, 0.46, 0.72, 18),
+        new THREE.MeshStandardMaterial({ color: 0xfff0d5, roughness: 0.62 })
+      );
+      stem.position.y = -0.55;
+      stem.castShadow = true;
+      group.add(stem);
+      const cap = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 24, 16),
+        new THREE.MeshStandardMaterial({ color: 0xff789e, roughness: 0.42, emissive: 0x9d294f, emissiveIntensity: 0.18 })
+      );
+      cap.scale.set(1.24, 0.42, 0.94);
+      cap.position.y = -0.18;
+      cap.castShadow = true;
+      group.add(cap);
+      for (const [x, z, scale] of [[-0.55, 0.08, 0.14], [0.35, 0.42, 0.18], [0.58, -0.28, 0.12], [-0.12, -0.52, 0.1]]) {
+        const spot = new THREE.Mesh(new THREE.SphereGeometry(scale, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        spot.position.set(x, 0.04, z);
+        group.add(spot);
+      }
     } else if (style === 'horseshoe') {
       // A little golden horseshoe the Puffle rides in, like the charm.
       const shoe = new THREE.Mesh(
@@ -937,7 +1003,13 @@ export class Game {
     const p = this.player;
     prop.visible = true;
     prop.position.set(p.x, p.y, p.z);
-    if (this.launchPropStyle === 'boomerang') {
+    if (this.launchPropStyle === 'marshmallow') {
+      prop.rotation.z = Math.sin(t * Math.PI * 6) * 0.08;
+      prop.scale.y = 0.88 + Math.abs(Math.sin(t * Math.PI * 3)) * 0.2;
+    } else if (this.launchPropStyle === 'mushroom') {
+      prop.rotation.z = Math.sin(t * Math.PI * 2.5) * 0.12;
+      prop.scale.y = 0.92 + Math.abs(Math.sin(t * Math.PI * 2.5)) * 0.18;
+    } else if (this.launchPropStyle === 'boomerang') {
       prop.rotation.y = t * 17;
       prop.rotation.z = Math.sin(t * Math.PI) * 0.5;
     } else if (this.launchPropStyle === 'cannonball') {
@@ -960,6 +1032,8 @@ export class Game {
     const style = this.launchStyle;
     const donutLaunch = style === 'donut';
     const boardLaunch = style === 'board';
+    const marshmallowLaunch = style === 'marshmallow';
+    const mushroomLaunch = style === 'mushroom';
     const cannonLaunch = style === 'cannon';
     const cannonballLaunch = style === 'cannonball';
     const rocketLaunch = style === 'rocket';
@@ -968,6 +1042,10 @@ export class Game {
       ? 2.4
       : boardLaunch
         ? 1.9
+        : marshmallowLaunch
+          ? 2.15
+          : mushroomLaunch
+            ? 2.0
         : cannonLaunch
           ? 1.5
           : cannonballLaunch
@@ -982,7 +1060,7 @@ export class Game {
     this.launchT = Math.min(1, this.launchT + dt / duration);
     const t = this.launchT;
     const startGround = this.world.groundHeight(RUN_START_S, 0);
-    const reach = donutLaunch ? 18 : boardLaunch ? 14 : cannonLaunch ? 17 : cannonballLaunch ? 15 : rocketLaunch ? 11 : boomerangLaunch ? 16 : 9;
+    const reach = donutLaunch ? 18 : boardLaunch ? 14 : cannonLaunch ? 17 : cannonballLaunch ? 15 : rocketLaunch ? 11 : boomerangLaunch ? 16 : marshmallowLaunch ? 20 : mushroomLaunch ? 17 : 9;
     let fovTarget = baseFov;
     if (cannonLaunch) {
       // Wind up low, then fire: a hard kick, a fast arc, and a wide lens.
@@ -1064,9 +1142,9 @@ export class Game {
     } else {
       p.s = donutLaunch ? RUN_START_S + t * 18 : RUN_START_S + t * t * (3 - 2 * t) * reach;
       const ground = this.world.groundHeight(p.s, p.lanePos);
-      if (donutLaunch || boardLaunch) {
-        const bounce = Math.sin(t * Math.PI * 3);
-        const bounceHeight = boardLaunch ? 3.5 : 2.8;
+      if (donutLaunch || boardLaunch || marshmallowLaunch || mushroomLaunch) {
+        const bounce = Math.sin(t * Math.PI * (mushroomLaunch ? 2.5 : 3));
+        const bounceHeight = marshmallowLaunch ? 4.25 : mushroomLaunch ? 3.8 : boardLaunch ? 3.5 : 2.8;
         p.y = ground + bounce * bounce * bounceHeight * (1 - 0.45 * t);
         if (this.launchBounce < 3 && t >= (this.launchBounce + 0.5) / 3) {
           this.launchBounce++;
@@ -4503,9 +4581,10 @@ export class Game {
   /** A glowing cable drawn over the next stretch of trail. */
   buildZipCable() {
     if (!this.zipCable) {
+      const cableTone = this.world.biome?.crystal || 0x8ff0ff;
       const material = new THREE.MeshStandardMaterial({
-        color: 0x2a3550,
-        emissive: 0x8ff0ff,
+        color: new THREE.Color(cableTone).multiplyScalar(0.62),
+        emissive: cableTone,
         emissiveIntensity: 0.9,
         roughness: 0.4,
       });
