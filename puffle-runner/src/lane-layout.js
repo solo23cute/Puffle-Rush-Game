@@ -69,3 +69,13 @@ export function laneTrackHalfWidth(laneCount, laneWidth, shoulder = 1.25) {
   }
   return ((laneCount - 1) / 2) * laneWidth + laneWidth / 2 + shoulder;
 }
+
+
+/**
+ * Camera distance multiplier for keeping wider courses readable on phones.
+ * The square-root curve adds room without making the runner feel tiny.
+ */
+export function laneCameraScale(laneCount) {
+  assertLaneCount(laneCount);
+  return Math.sqrt(laneCount / 3);
+}
