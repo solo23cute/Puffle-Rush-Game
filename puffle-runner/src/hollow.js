@@ -1022,6 +1022,10 @@ export const BIOMES = [
   realm('skycity', 'Sky City', 'Sugar Boulevard',
     { grass: '#ffe5f1', grassAlt: '#ffd6ea', dirt: '#5c2c16', rock: '#ff70a6', rockDark: '#d94a80', leaf: '#ffd166', leafDark: '#ff9f1c', blossom: '#ffffff', crystal: '#4cc9f0', sky: '#ffd6ea', fog: '#ffd6ea' },
     ['Gumball Rain', 'Sprinkle Squall', 'Candy Snow'], 'A candy city in the clouds above Sugar Boulevard, with a chocolate wafer road, lollipop trees, whipped-cream roofs and drifting cotton-candy clouds.'),
+  // A portal-only realm: a quiet violet pocket dimension with prism bridges and star pools.
+  realm('prismhollow', 'Prism Hollow', 'The Hidden Prism Dimension',
+    { grass: '#39245f', grassAlt: '#51317e', dirt: '#211638', rock: '#8b6bce', rockDark: '#49316f', leaf: '#62e8d0', leafDark: '#328f9b', blossom: '#f4dcff', crystal: '#7ff5ff', sky: '#17112f', fog: '#514078' },
+    ['Cosmic Eclipses', 'Aurora Winds', 'Starfall'], 'A secret pocket dimension of floating prism bridges, glowing star pools and drifting violet mist.'),
 ];
 
 export const WEATHERS = {
