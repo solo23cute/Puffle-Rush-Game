@@ -4,8 +4,9 @@ This backlog turns the redevelopment goals into small, reviewable releases. Work
 
 ## Priority 0 — protect the game and player progress
 
-- [ ] Establish a reproducible install/build baseline and record Node, npm, Vite, Three.js and Capacitor versions.
-- [ ] Add automated checks for save loading, malformed-save recovery, currency spending, unlock ordering and catalog integrity.
+- [x] Establish a reproducible Node 24 install/build baseline in GitHub Actions.
+- [x] Add initial Node test-runner checks for catalog IDs, stage tuning, and written-course lane/event integrity.
+- [ ] Expand automated checks to save loading, malformed-save recovery, currency spending and unlock ordering.
 - [ ] Preserve the existing `sprite-hollow-run.v2` save key and migrate data additively; never reset a player's collection, currencies, levels or settings.
 - [ ] Audit pause/resume, restart, revive, game-over, app-background and WebGL context-loss paths.
 - [ ] Check touch, keyboard, reduced-motion, safe-area and narrow-screen behaviour.
