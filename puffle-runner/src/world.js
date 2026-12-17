@@ -7805,7 +7805,12 @@ export class World {
       }
       const lane = item.lane - 1;
       if (item.type === 'g') this.addPickup('gem', item.s, lane, 1.0);
-      else {
+      else if (item.type === 'v') {
+        // A friendly three-lane gem fan gives runners a choice of reward path.
+        for (let fanLane = -1; fanLane <= 1; fanLane += 1) {
+          this.addPickup('gem', item.s, fanLane, 1.12);
+        }
+      } else {
         const o = this.addObstacle(kind, item.s, lane);
         // The plan models read small on a phone. Make them wider and taller to
         // the eye, but keep the jump height the same so the hurdle stays fair.
