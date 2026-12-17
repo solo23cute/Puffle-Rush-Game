@@ -7927,6 +7927,13 @@ export class World {
       this.addObstacle('seasonalBreeze', at, null);
     }
 
+    // Chime arches answer the runner's approach with a visible sway.
+    const firstChime = 470 + Math.ceil((p.s0 - 470) / 760) * 760;
+    for (let at = firstChime; at < p.s1; at += 760) {
+      if (at < p.s0 - 0.01) continue;
+      this.addObstacle('worldChime', at, null);
+    }
+
     // A realm treat now and then: a bottle of the level's own drink.
     if (this.nextTreat < p.s1) {
       const at = Math.max(usableStart, this.nextTreat);
@@ -8430,6 +8437,39 @@ export class World {
       }
       g.add(orbit);
       g.userData.seasonalOrbit = orbit;
+    } else if (kind === 'worldChime') {
+      // A pair of suspended bells and a centre star sit high above the course.
+      height = 0.15;
+      passUnder = 5.4;
+      passOver = 5.5;
+      const chime = new THREE.Group();
+      chime.position.y = 4.55;
+      const accent = /prism|crystal|galaxy|star/i.test(this.biome.id) ? M.crystal
+        : /ocean|reef|lagoon/i.test(this.biome.id) ? M.water
+          : /forest|wood|fern/i.test(this.biome.id) ? M.leaf
+            : M.candy;
+      for (const side of [-1, 1]) {
+        const bell = new THREE.Group();
+        bell.position.x = side * 2.8;
+        const cup = new THREE.Mesh(cylGeo, accent);
+        cup.scale.set(0.28, 0.3, 0.28);
+        cup.rotation.x = Math.PI;
+        bell.add(cup);
+        const clapper = new THREE.Mesh(icoGeo, M.gold);
+        clapper.scale.setScalar(0.13);
+        clapper.position.y = -0.28;
+        bell.add(clapper);
+        const cord = new THREE.Mesh(boxGeo, M.gold);
+        cord.scale.set(0.035, 0.5, 0.035);
+        cord.position.y = 0.34;
+        bell.add(cord);
+        chime.add(bell);
+      }
+      const star = new THREE.Mesh(icoGeo, M.neon);
+      star.scale.set(0.42, 0.52, 0.28);
+      chime.add(star);
+      g.add(chime);
+      g.userData.chimeGroup = chime;
     } else if (kind === 'scenicGateway') {
       // Oversized world landmark: the runner passes freely underneath.
       height = 4.25;
@@ -10695,6 +10735,15 @@ export class World {
         if (o.seasonalOrbit) {
           o.seasonalOrbit.rotation.y = t * 0.72 + o.s * 0.012;
           o.seasonalOrbit.rotation.z = Math.sin(t * 1.15 + o.s * 0.02) * 0.12;
+        }
+        o.mesh.position.y = this.groundHeight(o.s);
+      } else if (o.kind === 'worldChime') {
+        const distance = o.s - near;
+        const response = 1 - THREE.MathUtils.clamp(Math.abs(distance) / 26, 0, 1);
+        if (o.chimeGroup) {
+          o.chimeGroup.rotation.y = Math.sin(t * 3.2 + o.s * 0.04) * (0.06 + response * 0.2);
+          o.chimeGroup.rotation.z = Math.sin(t * 5.1 + o.s * 0.03) * (0.025 + response * 0.09);
+          o.chimeGroup.scale.setScalar(1 + response * 0.12);
         }
         o.mesh.position.y = this.groundHeight(o.s);
       } else if (o.kind === 'candySpinner') {
