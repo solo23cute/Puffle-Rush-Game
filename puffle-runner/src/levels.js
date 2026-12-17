@@ -1,6 +1,6 @@
 /**
  * The written course for the four plan realms.
- * Each row is [metres from the start, lane 0..2, item code].
+ * Each row is [metres from the start, zero-based lane index, item code].
  * h = hurdle, f = fruit slice, b = bounce pad, g = gem,
  * d = donut arch, p = peppermint disc.
  */
@@ -45,6 +45,9 @@ export const PLAN_COURSES = {
     [270, 3, 'v'], [290, 2, 'b'], [320, 1, 'f'], [320, 3, 'h'], [350, 2, 'g'],
     [380, 3, 'b'], [410, 1, 'd'], [440, 2, 'p'],
     [300, 0, 'g'], [330, 4, 'f'], [365, 0, 'h'], [395, 4, 'b'],
+    // Outer-lane rewards and hazards make the seven-lane width meaningful.
+    [54, 5, 'g'], [104, 6, 'h'], [154, 0, 'g'], [224, 5, 'f'],
+    [284, 6, 'g'], [344, 5, 'h'], [424, 6, 'b'],
   ]),
   neonnectar: course([
     [22, 0, 'h'], [22, 2, 'g'], [36, 1, 'b'], [50, 2, 'f'], [64, 0, 'h'],
