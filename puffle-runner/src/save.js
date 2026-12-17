@@ -133,6 +133,10 @@ const fresh = () => ({
   followSpeed: 12,
   showButtons: true,
   musicStyle: 'rock',
+  musicVolume: 0.65,
+  sfxVolume: 0.75,
+  musicMuted: false,
+  sfxMuted: false,
   weatherEnabled: true,
   timePlayed: 0,
   totalCoins: 0,
@@ -980,6 +984,14 @@ export class Save {
     this.d.musicStyle = style === 'calm' ? 'calm' : 'rock';
     this.persist();
     return this.d.musicStyle;
+  }
+
+  setAudioSetting(key, value) {
+    if (key === 'musicVolume' || key === 'sfxVolume') this.d[key] = Math.max(0, Math.min(1, Number(value) || 0));
+    else if (key === 'musicMuted' || key === 'sfxMuted') this.d[key] = !!value;
+    else return undefined;
+    this.persist();
+    return this.d[key];
   }
 
   /** Collect the little badge a level hands over the first time you clear it. */

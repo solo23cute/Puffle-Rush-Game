@@ -12062,6 +12062,10 @@ refreshCandyCharacter = (name) => {
 applyControlMode(save.d.controlMode || 'drag');
 game.setFollowSpeed(save.d.followSpeed);
 audio.setMusicStyle(save.d.musicStyle || 'rock');
+audio.setMusicVolume(save.d.musicVolume ?? 0.65);
+audio.setSfxVolume(save.d.sfxVolume ?? 0.75);
+audio.setMusicMuted(save.d.musicMuted === true);
+audio.setSfxMuted(save.d.sfxMuted === true);
 /* ── wiring ───────────────────────────────────────────────────── */
 // Start the procedural, biome-specific soundtrack only after a user gesture
 // has unlocked WebAudio. AudioEngine queues the selected biome while it boots.
@@ -12158,6 +12162,19 @@ ui.handlers.musicToggle = () => {
   audio.init();
   audio.setMusicStyle(next);
   ui.toast(next === 'rock' ? 'ROCK MUSIC ON' : 'CALM MUSIC ON', 'good');
+};
+ui.handlers.audioVolume = (kind, value) => {
+  const key = kind === 'music' ? 'musicVolume' : 'sfxVolume';
+  save.setAudioSetting(key, value);
+  if (kind === 'music') audio.setMusicVolume(value);
+  else audio.setSfxVolume(value);
+};
+ui.handlers.audioMute = (kind) => {
+  const key = kind === 'music' ? 'musicMuted' : 'sfxMuted';
+  const muted = save.setAudioSetting(key, !save.d[key]);
+  if (kind === 'music') audio.setMusicMuted(muted);
+  else audio.setSfxMuted(muted);
+  ui.toast(`${kind === 'music' ? 'MUSIC' : 'SOUND EFFECTS'} ${muted ? 'MUTED' : 'ON'}`, 'good');
 };
 
 ui.handlers.graphicsToggle = () => {
