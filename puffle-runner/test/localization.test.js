@@ -13,3 +13,11 @@ test('returns localized settings copy with safe English fallback', () => {
   assert.equal(translate('en', 'language'), 'Language');
   assert.equal(translate('pl', 'notAKey'), 'notAKey');
 });
+
+
+test('localizes egg collection labels in Polish and English', () => {
+  assert.equal(translate('pl', 'commonEgg'), 'Zwykłe jajko');
+  assert.equal(translate('pl', 'hatchEgg'), 'WYKLuj JAJKO');
+  assert.equal(translate('en', 'commonEgg'), 'Common Egg');
+  assert.equal(translate('pl', 'allEggs'), 'Wszystkie 100 jajek · po jednym na krainę');
+});
