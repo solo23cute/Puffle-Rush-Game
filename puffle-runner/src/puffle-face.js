@@ -35,6 +35,15 @@ export function faceModel(species, parent, surface, eyes) {
     g.userData.eyeRig = true;
     g.position.set(x, y, z);
     parent.add(g);
+    // A dark, slightly larger rim keeps the iris readable on every coat:
+    // pale fur, near-black dyes, metallic skins and high-contrast patterns.
+    const eyeRim = new THREE.Mesh(
+      new THREE.SphereGeometry(eyeR * 1.12, 20, 16),
+      new THREE.MeshBasicMaterial({ color: 0x35213d })
+    );
+    eyeRim.scale.set(1, 1.06, 0.8);
+    eyeRim.position.z = -eyeR * 0.12;
+    g.add(eyeRim);
     const eyeBall = new THREE.Mesh(
       new THREE.SphereGeometry(eyeR, 20, 16),
       new THREE.MeshStandardMaterial({ color: eyeColour, roughness: 0.18, metalness: 0.05 })
