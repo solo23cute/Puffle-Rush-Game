@@ -11,6 +11,13 @@ const COPY = {
     commonPool: 'Common and uncommon Puffles · Candy Crew', rarePool: 'Rare and epic Puffles · Candy Crew', epicPool: 'Epic and legendary Puffles · Candy Crew', legendaryPool: 'Legendary and higher Puffles · Candy Crew',
     runEggHint: 'Run the floating paths to find eggs. Hatch them here for a new Puffle, or earn a coin bonus when one you own appears again.', eggsReady: 'ready', hatchEgg: 'HATCH EGG', allEggs: 'All 100 Eggs · one per realm',
     midnightHint: 'Midnight also darkens the panels and lights the letters, so nothing is pink on black unless you choose it.',
+    dailyMissions: 'Daily Missions', weeklyChallenges: 'Weekly Challenges',
+    rewardStars: 'stars', rewardCrystals: 'crystals', rewardTokens: 'tokens', rewardShards: 'shards', rewardDust: 'dust', rewardBoosters: 'boosters',
+    missionDailyCrystals: 'Collect {n} crystals', missionDailyStars: 'Grab {n} candy stars', missionDailyDistance: 'Roll {n} m in one run', missionDailyGates: 'Clear {n} realm portals', missionDailyBoard: 'Ride a board {n} times', missionDailyWild: 'Befriend {n} wild Puffles', missionDailyPickups: 'Gather {n} stars & crystals',
+    missionWeeklyDistance: 'Reach {n} m in a run', missionWeeklyStars: 'Collect {n} stars', missionWeeklyWild: 'Meet {n} wild Puffles', missionWeeklyGates: 'Clear {n} biome portals', missionWeeklyBoard: 'Ride a board {n} times', missionWeeklyPickups: 'Gather {n} stars and crystals',
+    missionClaimed: 'CLAIMED', missionWon: 'WON {name}',
+    weeklyRefresh: 'Weekly challenges refresh every Monday. Rewards land as soon as you finish.',
+    dailyRefresh: 'Daily missions refresh every day. Login streak: {n}. Rewards land as soon as you finish. The first daily mission you finish each day also wins a Candy Crew character.', pauseProgress: 'Mission progress',
   },
   pl: {
     language: 'Język', languageHint: 'Wybierz język używany w ustawieniach gry.',
@@ -24,6 +31,13 @@ const COPY = {
     commonPool: 'Zwykłe i niepospolite Puffle · Candy Crew', rarePool: 'Rzadkie i epickie Puffle · Candy Crew', epicPool: 'Epickie i legendarne Puffle · Candy Crew', legendaryPool: 'Legendarne i wyższe Puffle · Candy Crew',
     runEggHint: 'Biegaj po unoszących się ścieżkach, aby znaleźć jajka. Wykluj z nich nowe Puffle lub otrzymaj bonus monet za duplikat.', eggsReady: 'gotowe', hatchEgg: 'WYKLuj JAJKO', allEggs: 'Wszystkie 100 jajek · po jednym na krainę',
     midnightHint: 'Motyw Północny przyciemnia panele i rozjaśnia napisy. Różowy tekst na czarnym tle pojawi się tylko wtedy, gdy go wybierzesz.',
+    dailyMissions: 'Codzienne misje', weeklyChallenges: 'Wyzwania tygodniowe',
+    rewardStars: 'gwiazdki', rewardCrystals: 'kryształy', rewardTokens: 'żetony', rewardShards: 'odłamki', rewardDust: 'pył', rewardBoosters: 'wspomagacze',
+    missionDailyCrystals: 'Zbierz {n} kryształów', missionDailyStars: 'Zdobądź {n} cukierkowych gwiazdek', missionDailyDistance: 'Przebiegnij {n} m podczas jednego biegu', missionDailyGates: 'Pokonaj {n} portali krain', missionDailyBoard: 'Użyj deski {n} razy', missionDailyWild: 'Zaprzyjaźnij się z {n} dzikimi Puffle', missionDailyPickups: 'Zbierz {n} gwiazdek i kryształów',
+    missionWeeklyDistance: 'Pokonaj {n} m podczas jednego biegu', missionWeeklyStars: 'Zbierz {n} gwiazdek', missionWeeklyWild: 'Spotkaj {n} dzikich Puffle', missionWeeklyGates: 'Pokonaj {n} portali biomów', missionWeeklyBoard: 'Użyj deski {n} razy', missionWeeklyPickups: 'Zbierz {n} gwiazdek i kryształów',
+    missionClaimed: 'ODEBRANO', missionWon: 'ZDOBYTO: {name}',
+    weeklyRefresh: 'Wyzwania tygodniowe odnawiają się w każdy poniedziałek. Nagrody otrzymujesz od razu po ukończeniu.',
+    dailyRefresh: 'Codzienne misje odnawiają się każdego dnia. Seria logowań: {n}. Nagrody otrzymujesz od razu po ukończeniu. Za pierwszą ukończoną dziś misję otrzymasz także postać Candy Crew.', pauseProgress: 'Postęp misji',
   },
 };
 export function normalizeLanguage(value) {
@@ -32,4 +46,10 @@ export function normalizeLanguage(value) {
 export function translate(language, key) {
   const lang = normalizeLanguage(language);
   return COPY[lang][key] ?? COPY.en[key] ?? key;
+}
+
+export function missionCopy(language, type, target, weekly = false) {
+  const suffix = ({ blossoms: 'Crystals', coins: 'Stars', distance: 'Distance', gates: 'Gates', board: 'Board', wild: 'Wild', pickups: 'Pickups' })[type] || 'Distance';
+  const key = 'mission' + (weekly ? 'Weekly' : 'Daily') + suffix;
+  return translate(language, key).replace('{n}', String(target));
 }

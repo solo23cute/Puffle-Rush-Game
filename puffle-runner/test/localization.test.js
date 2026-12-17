@@ -21,3 +21,18 @@ test('localizes egg collection labels in Polish and English', () => {
   assert.equal(translate('en', 'commonEgg'), 'Common Egg');
   assert.equal(translate('pl', 'allEggs'), 'Wszystkie 100 jajek · po jednym na krainę');
 });
+
+import { missionCopy } from '../src/localization.js';
+
+test('localizes daily and weekly mission objectives', () => {
+  assert.equal(missionCopy('pl', 'distance', 450), 'Przebiegnij 450 m podczas jednego biegu');
+  assert.equal(missionCopy('en', 'wild', 3), 'Befriend 3 wild Puffles');
+  assert.equal(missionCopy('pl', 'gates', 8, true), 'Pokonaj 8 portali biomów');
+  assert.equal(missionCopy('en', 'pickups', 250, true), 'Gather 250 stars and crystals');
+});
+
+test('localizes mission reward and completion copy', () => {
+  assert.equal(translate('pl', 'rewardCrystals'), 'kryształy');
+  assert.equal(translate('pl', 'missionClaimed'), 'ODEBRANO');
+  assert.equal(translate('en', 'missionWon').replace('{name}', 'Star Puffle'), 'WON Star Puffle');
+});
