@@ -1395,7 +1395,7 @@ export class Game {
       m.state = 'roll';
       m.t = MOVE_ROLL.duration;
       this.shake = Math.max(this.shake, 0.1);
-      this.audio.play('jump', { rate: 0.7, gain: 0.5 });
+      this.audio.play('roll', { rate: 1, gain: 0.9 });
       return true;
     }
     if (kind === 'dash') {
@@ -1407,7 +1407,7 @@ export class Game {
       // instead of zooming in.
       m.dashFov = Math.min(104, this.camera.fov * 1.25);
       this.shake = Math.max(this.shake, 0.14);
-      this.audio.play('jump', { rate: 1.9, gain: 0.5 });
+      this.audio.play('dash', { rate: 1, gain: 0.9 });
       this.ui.toast('DASH!', 'good');
       return true;
     }
@@ -1426,7 +1426,7 @@ export class Game {
       if (p.grounded) return false;
       m.state = 'spin';
       m.t = MOVE_SPIN.duration;
-      this.audio.play('jump', { rate: 1.6, gain: 0.45 });
+      this.audio.play('spin', { rate: 1, gain: 0.85 });
       return true;
     }
     return false;
