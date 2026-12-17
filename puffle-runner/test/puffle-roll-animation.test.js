@@ -37,3 +37,11 @@ test('spin pose adds a restrained wobble and bounce stays bounded', () => {
   assert.notEqual(a.spinWobble, b.spinWobble);
   assert.equal(movementAnimationPose(0, { bounce: 4 }).bounceStretch, 1.055);
 });
+
+test('high-speed spin curls the Puffle and drives a fast full rotation', () => {
+  const pose = movementAnimationPose(0.25, { spinning: true });
+  assert.ok(pose.spinRotation > 0);
+  assert.ok(pose.spinCurl > 0.92 && pose.spinCurl < 0.97);
+  assert.ok(pose.spinPulse > 0.95 && pose.spinPulse < 1.05);
+  assert.equal(movementAnimationPose(0.25).spinRotation, 0);
+});
