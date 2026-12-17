@@ -10163,16 +10163,53 @@ export class World {
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    const veil = new THREE.Mesh(new THREE.PlaneGeometry(span - 1.8, 4.0), veilMat);
-    veil.position.y = 2.05;
+    // A portal needs a readable aperture, not a flat glowing curtain.
+    // Keep the opening centred over the three-lane road and build a layered,
+    // dimensional rim that remains legible against every realm palette.
+    const portal = new THREE.Group();
+    portal.position.set(0, 2.05, 0.18);
+    g.add(portal);
+    const veil = new THREE.Mesh(new THREE.PlaneGeometry(4.35, 3.85), veilMat);
     veil.visible = false;
-    g.add(veil);
+    portal.add(veil);
+
+    const outerRimMat = new THREE.MeshBasicMaterial({
+      color: lightColor, transparent: true, opacity: 0.96,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const innerRimMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.82,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+    const outerRim = new THREE.Mesh(new THREE.TorusGeometry(2.08, 0.16, 14, 72), outerRimMat);
+    outerRim.scale.set(1.12, 0.98, 1);
+    portal.add(outerRim);
+    const innerRim = new THREE.Mesh(new THREE.TorusGeometry(1.82, 0.055, 10, 72), innerRimMat);
+    innerRim.scale.set(1.12, 0.98, 1);
+    innerRim.position.z = 0.035;
+    portal.add(innerRim);
+
+    // A pair of offset orbit rings gives the gateway a sense of depth and
+    // motion even before its destination veil fully ignites.
+    const orbitA = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.035, 8, 64), outerRimMat);
+    orbitA.scale.set(1.12, 0.98, 1);
+    orbitA.rotation.z = 0.42;
+    orbitA.position.z = 0.07;
+    portal.add(orbitA);
+    const orbitB = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.025, 8, 64), innerRimMat);
+    orbitB.scale.set(1.12, 0.98, 1);
+    orbitB.rotation.z = -0.58;
+    orbitB.position.z = 0.09;
+    portal.add(orbitB);
 
     const pos = this.pointAt(s, 0, 0);
     g.position.set(pos.x, this.groundHeight(s), pos.z);
     g.rotation.y = -this.frameAt(s).yaw;
     this.root.add(g);
-    this.gates.push({ s, mesh: g, passed: false, doors, veil, veilMat, crest, open: 0 });
+    this.gates.push({
+      s, mesh: g, passed: false, doors, veil, veilMat, crest, open: 0,
+      portal, outerRim, innerRim, orbitA, orbitB,
+    });
   }
 
   /* ── animation ─────────────────────────────────────────────── */
@@ -10206,9 +10243,20 @@ export class World {
       const lit = openLevel ? gate.open : 0;
       gate.veil.visible = lit > 0.03;
       if (gate.veil.visible) {
-        gate.veilMat.opacity = lit * (0.3 + 0.1 * Math.sin(t * 3.4 + gate.s));
-        const scale = 0.75 + 0.25 * lit;
+        gate.veilMat.opacity = lit * (0.42 + 0.12 * Math.sin(t * 3.4 + gate.s));
+        const scale = 0.88 + 0.12 * lit + Math.sin(t * 2.2 + gate.s) * 0.018;
         gate.veil.scale.set(scale, scale, 1);
+      }
+      // The portal's energy rotates independently in layers, making the
+      // opening read as a destination rather than a static coloured panel.
+      if (gate.portal) {
+        gate.portal.visible = openLevel || gate.open > 0.02;
+        gate.outerRim.material.opacity = 0.72 + 0.2 * Math.sin(t * 3.1 + gate.s);
+        gate.innerRim.material.opacity = 0.58 + 0.3 * Math.sin(t * 4.4 + gate.s);
+        gate.outerRim.rotation.z = t * 0.18;
+        gate.innerRim.rotation.z = -t * 0.28;
+        gate.orbitA.rotation.z = t * 0.72 + 0.42;
+        gate.orbitB.rotation.z = -t * 0.95 - 0.58;
       }
       gate.crest.material = openLevel ? M.crystal : M.statueDark;
       gate.crest.rotation.y = t * (openLevel ? 1.8 : 0.35);
