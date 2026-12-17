@@ -79,6 +79,13 @@ test('Prism Hollow has a longer secret challenge with repeated high-value jump a
   assert.ok(events.length >= 30, 'Prism Hollow should feel like a full bonus realm');
   assert.equal(PLAN_META.prismhollow.laneCount || 3, 3, 'the secret realm keeps its readable three-lane layout');
   assert.equal(PLAN_META.prismhollow.length, 760, 'the challenge route should fit its authored finish distance');
+  const signatureTypes = new Set(events.map(({ type }) => type));
+  assert.ok(signatureTypes.has('q'), 'the secret route should include a crystal gate');
+  assert.ok(signatureTypes.has('r'), 'the secret route should include jagged crystal hazards');
+  assert.ok(signatureTypes.has('t'), 'the secret route should include a shifting crystal platform');
+  assert.equal(PLAN_OBSTACLES.q, 'prismGate');
+  assert.equal(PLAN_OBSTACLES.r, 'shardCluster');
+  assert.equal(PLAN_OBSTACLES.t, 'shiftingPlatform');
   const arcs = events.filter(({ type }) => type === 'a');
   assert.ok(arcs.length >= 3, 'the prism route should offer several elevated gem-arc challenges');
   assert.ok(arcs.every(({ lane }) => lane >= 0 && lane < 3), 'every prism arc must stay on a playable lane');
