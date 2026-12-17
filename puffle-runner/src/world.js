@@ -6,6 +6,7 @@ import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { laneIndexToOffset, laneIndices } from './lane-layout.js';
 import { nextRollingRouteEvent } from './rolling-route.js';
 import { splitBonusSide } from './split-rewards.js';
+import { aerialSequenceForBiome } from './aerial-sequence.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -7861,6 +7862,20 @@ export class World {
           else if (item.type === 'f') o.mesh.scale.setScalar(1.3);
           else o.mesh.scale.set(1.26, 1.2, 1.26);
         }
+      }
+    }
+  
+    // Biome-shaped aerial ribbons add optional high-value rewards above the
+    // road without introducing another obstacle or closing a running lane.
+    const sequenceCount = Math.ceil((PLAN_META[this.biome.id]?.length || 0) / 190);
+    for (let sequenceIndex = 0; sequenceIndex < sequenceCount; sequenceIndex += 1) {
+      const sequence = aerialSequenceForBiome(this.biome.id, sequenceIndex, this.laneCount);
+      const baseS = 92 + sequenceIndex * 190;
+      for (const gem of sequence) {
+        const at = baseS + gem.distance;
+        if (at < piece.s0 + 0.6 || at > piece.s1 - 0.5) continue;
+        const lane = laneIndexToOffset(gem.lane, this.laneCount, LANE_W) / LANE_W;
+        this.addPickup('gem', at, lane, gem.height);
       }
     }
   }
