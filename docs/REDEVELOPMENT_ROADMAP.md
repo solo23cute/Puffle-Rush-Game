@@ -9,7 +9,7 @@ This document tracks the staged modernization of Puffle Rush. The initial visual
 - Main gameplay modules include `src/main.js`, `src/game.js`, `src/world.js`, `src/puffle.js`, `src/ui.js`, `src/save.js`, and `src/audio.js`.
 - Existing systems include multiple realms/biomes, procedural running courses, Puffle species and variants, companion squads, eggs/hatching, missions, achievements, shops, trails, boards, power-ups, and persistent progression.
 - The save system uses localStorage key `sprite-hollow-run.v2` and a backup key.
-- The package exposes `dev`, `build`, `preview`, and `test` scripts. The Node test suite checks realm/species ID uniqueness, stage tuning, written-course lane/event validity, save persistence, and backup recovery.
+- The package exposes `dev`, `build`, `preview`, and `test` scripts. The nine-test Node suite checks realm/species ID uniqueness, stage tuning, written-course lane/event validity, save persistence and backup recovery, invalid currency spending, and sequential paid/free realm unlocks. Currency spending now rejects negative, non-finite, and unsupported currency inputs.
 - GitHub Actions includes a Node 24 web check workflow (locked install, npm audit report, integrity tests, production build) and an Android workflow (Capacitor sync, Android unit tests, debug APK assembly, artifact upload).
 - The npm audit currently reports one high-severity transitive `tar` vulnerability in the development toolchain; remediation and a clean audit remain open.
 - The repository contains generated production assets and several APK copies. Source and release artifacts must be kept clearly separated.
