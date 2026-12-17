@@ -51,6 +51,20 @@ test('three-lane gem fans appear in multiple realms as a registered pickup patte
   }
 });
 
+test('gem-arc routes are spaced clear of same-lane hazards', () => {
+  const arcs = Object.entries(PLAN_COURSES).flatMap(([realm, events]) =>
+    events.filter(({ type }) => type === 'a').map((event) => ({ realm, events, event })),
+  );
+  assert.ok(arcs.length >= 4, 'several realms should feature the new jump-reward route');
+  assert.equal(PLAN_OBSTACLES.a, 'gem', 'gem arcs must resolve to the gem pickup model');
+
+  for (const { realm, events, event } of arcs) {
+    const nearbyHazard = events.find((other) => other.type !== 'g' && other.type !== 'a'
+      && other.lane === event.lane && Math.abs(other.s - event.s) <= 10);
+    assert.equal(nearbyHazard, undefined, `${realm} gem arc overlaps a same-lane hazard`);
+  }
+});
+
 test('written realm courses do not all reuse the same event sequence', () => {
   const signatures = Object.values(PLAN_COURSES).map((events) =>
     events.map(({ s, lane, type }) => `${s}:${lane}:${type}`).join('|'),
