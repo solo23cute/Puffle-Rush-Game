@@ -5,6 +5,7 @@ import { usesPastelWash } from './biome-style.js';
 import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { laneIndexToOffset, laneIndices } from './lane-layout.js';
 import { nextRollingRouteEvent } from './rolling-route.js';
+import { splitBonusSide } from './split-rewards.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -5055,12 +5056,20 @@ export class World {
     const f = fwdOf(yaw);
     this.cursor = { x: start.x + f[0] * len, z: start.z + f[1] * len };
     this.yaw = yaw;
-    // Loot on both decks, nothing in the gap.
+    // Both decks carry a safe coin trail, but one side hides a brighter
+    // blossom route. The reward side changes every split, so players have a
+    // reason to scout both branches instead of always steering the same way.
+    const bonusSide = splitBonusSide(Math.random());
+    piece.split.bonusSide = bonusSide;
     for (const side of [-1, 1]) {
       for (let i = 0; i < 8; i++) {
         const s = s0 + 6 + i * (len - 12) / 8;
         this.addPickup('coin', s, side, 0.9);
       }
+    }
+    for (let i = 0; i < 3; i++) {
+      const s = s0 + len * (0.3 + i * 0.18);
+      this.addPickup('gem', s, bonusSide, 1.12 + (i === 1 ? 0.22 : 0));
     }
     return piece;
   }
