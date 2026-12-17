@@ -51,7 +51,7 @@ jobs:
         working-directory: puffle-runner/android
         run: bash ./gradlew testDebugUnitTest assembleDebug --no-daemon
       - name: Upload debug APK
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: puffle-rush-android-debug
           path: puffle-runner/android/app/build/outputs/apk/debug/*.apk
