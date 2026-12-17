@@ -1250,6 +1250,7 @@ export class Game {
     if (this.state !== 'playing') return;
     this.state = 'dead';
     this.audio.pauseMusic();
+    if (reason === 'hit' || reason === 'hotchocolate') this.audio.play('crash', { rate: reason === 'hotchocolate' ? 0.72 : 1, gain: 0.95 });
     this.deathReason = reason;
     this.deadT = 0;
     this.overShown = false;
@@ -2988,7 +2989,7 @@ export class Game {
       life: 0.6,
       gravity: -4,
     });
-    this.audio.play('jump', { rate: 0.55, gain: 0.6 });
+    this.audio.play('crash', { rate: 0.92, gain: 0.58 });
     this.squash = 0.93;
     this.shake = Math.max(this.shake, 0.25);
     p.invuln = Math.max(p.invuln, 0.4);
@@ -3165,6 +3166,7 @@ export class Game {
       boulder: 11.8,
       tree: 12,
     }[o.kind] || 12;
+    this.audio.play('bounce', { rate: isPad ? 1.08 : 0.92, gain: isPad ? 0.9 : 0.72 });
     p.vy = Math.max(p.vy, bounceVelocity);
     if (this.power.spring > 0) p.vy *= 1.15;
     // A held jump on a pad adds a little extra lift.
@@ -3977,7 +3979,7 @@ export class Game {
       gravity: -3,
     });
     this.ui.toast('CHOCOLATE PETAL · BOUNCED BACK', 'good');
-    this.audio.play('jump', { rate: 1.3, gain: 0.85 });
+    this.audio.play('bounce', { rate: 1.18, gain: 0.88 });
   }
 
   /* Double tap / F: rainbow shockwave that vacuums nearby loot. */
@@ -4653,7 +4655,7 @@ export class Game {
     this.mult = 1;
     this.ui.flashDamage();
     this.ui.toast('HIT · RUN OVER', 'bad');
-    this.audio.play('jump', { rate: 0.5, gain: 0.85 });
+    this.audio.play('crash', { rate: 1, gain: 0.95 });
     this.particles.burst(at.x, at.y, at.z, 20, {
       colors: [0xff5f8f, 0xffffff, 0xffb0c4],
       speed: 4,
