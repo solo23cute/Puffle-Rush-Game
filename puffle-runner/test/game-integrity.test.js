@@ -8,7 +8,8 @@ import { STAGES } from '../src/stages.js';
 const uniqueIds = (items, label) => {
   const ids = items.map((item) => item.id);
   assert.ok(ids.every(Boolean), `${label} entries must all have an id`);
-  assert.equal(new Set(ids).size, ids.length, `${label} ids must be unique`);
+  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+  assert.equal(new Set(ids).size, ids.length, `${label} ids must be unique; duplicates: ${[...new Set(duplicates)].join(', ')}`);
 };
 
 test('realm catalog has unique, named entries', () => {
