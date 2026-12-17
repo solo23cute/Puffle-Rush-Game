@@ -9,6 +9,7 @@ import { splitBonusSide } from './split-rewards.js';
 import { aerialSequenceForBiome } from './aerial-sequence.js';
 import { aerialChallengeForBiome } from './aerial-challenge.js';
 import { gatewayStyleForBiome } from './gateway-style.js';
+import { seasonalAccentForBiome } from './seasonal-accent.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -7919,6 +7920,13 @@ export class World {
       this.addObstacle('scenicGateway', at, null);
     }
 
+    // Seasonal ornaments add a little motion and colour between gateways.
+    const firstAccent = 330 + Math.ceil((p.s0 - 330) / 620) * 620;
+    for (let at = firstAccent; at < p.s1; at += 620) {
+      if (at < p.s0 - 0.01) continue;
+      this.addObstacle('seasonalBreeze', at, null);
+    }
+
     // A realm treat now and then: a bottle of the level's own drink.
     if (this.nextTreat < p.s1) {
       const at = Math.max(usableStart, this.nextTreat);
@@ -8401,7 +8409,28 @@ export class World {
     let squishFlag = false;
     let pushRadius = 0.9;
 
-    if (kind === 'scenicGateway') {
+    if (kind === 'seasonalBreeze') {
+      // A floating, non-colliding cluster of petals/leaves/stars above the lane.
+      height = 4.05;
+      passUnder = 4.55;
+      passOver = 4.2;
+      const season = seasonalAccentForBiome(this.biome.id);
+      const accent = season === 'autumn' ? M.gold
+        : season === 'winter' ? M.iceWater
+          : season === 'summer' ? M.candy : M.gem;
+      const orbit = new THREE.Group();
+      orbit.position.y = 3.05;
+      for (let i = 0; i < 5; i += 1) {
+        const charm = new THREE.Mesh(i % 2 ? icoGeo : BLOSSOM_GEO, i % 2 ? accent : M.neon);
+        charm.scale.setScalar(i % 2 ? 0.22 : 0.32);
+        const angle = (i / 5) * Math.PI * 2;
+        charm.position.set(Math.cos(angle) * (1.1 + (i % 2) * 0.25), Math.sin(angle) * 0.34, Math.sin(angle) * 0.55);
+        charm.rotation.z = angle;
+        orbit.add(charm);
+      }
+      g.add(orbit);
+      g.userData.seasonalOrbit = orbit;
+    } else if (kind === 'scenicGateway') {
       // Oversized world landmark: the runner passes freely underneath.
       height = 4.25;
       passUnder = 4.6;
@@ -10662,7 +10691,13 @@ export class World {
       const visible = o.s > near - 16 && o.s < near + 150;
       o.mesh.visible = visible;
       if (!visible) continue;
-      if (o.kind === 'candySpinner') {
+      if (o.kind === 'seasonalBreeze') {
+        if (o.seasonalOrbit) {
+          o.seasonalOrbit.rotation.y = t * 0.72 + o.s * 0.012;
+          o.seasonalOrbit.rotation.z = Math.sin(t * 1.15 + o.s * 0.02) * 0.12;
+        }
+        o.mesh.position.y = this.groundHeight(o.s);
+      } else if (o.kind === 'candySpinner') {
         if (o.rotor) o.rotor.rotation.y = t * 2.45 + o.s * 0.035;
         o.mesh.position.y = this.groundHeight(o.s, (o.lane ?? 0) * LANE_W);
       } else if (o.kind === 'shiftingPlatform') {
