@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { BIOMES, SPECIES } from '../src/catalog.js';
 import { PLAN_COURSES, PLAN_META, PLAN_OBSTACLES } from '../src/levels.js';
 import { STAGES } from '../src/stages.js';
+import { PASTEL_WASH_REALM_IDS, usesPastelWash } from '../src/biome-style.js';
 import { Save, realmUnlockPrice } from '../src/save.js';
 
 const uniqueIds = (items, label) => {
@@ -194,4 +195,20 @@ test('memory-game realm unlocks open exactly one next realm for free', () => {
   } finally {
     restore();
   }
+});
+
+
+test('pastel colour wash is limited to explicitly soft starter realms', () => {
+  const biomeIds = new Set(BIOMES.map((biome) => biome.id));
+  assert.ok(PASTEL_WASH_REALM_IDS.length > 0);
+  for (const id of PASTEL_WASH_REALM_IDS) {
+    assert.ok(biomeIds.has(id), `pastel wash realm ${id} must exist in the biome catalog`);
+    assert.equal(usesPastelWash(id), true);
+  }
+  for (const biome of BIOMES) {
+    if (!PASTEL_WASH_REALM_IDS.includes(biome.id)) {
+      assert.equal(usesPastelWash(biome.id), false, `${biome.id} should retain its authored palette`);
+    }
+  }
+  assert.equal(usesPastelWash('unknown-realm'), false);
 });
