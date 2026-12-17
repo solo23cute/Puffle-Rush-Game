@@ -2228,7 +2228,7 @@ export class UI {
       <div class="egg-grid">${tiers.map((egg) => {
         const count = d.eggs?.[egg.id] || 0;
         return `<div class="egg-card" style="--egg:${egg.color}">
-          <div class="egg-art" aria-hidden="true">🥚</div>
+          <div class="egg-art egg-tier-art tier-${egg.id}" aria-hidden="true"><span>${egg.id === 'common' ? '✿' : egg.id === 'rare' ? '✦' : egg.id === 'epic' ? '◆' : '♛'}</span></div>
           <span class="rarity">${egg.label}</span>
           <div class="name">${count} ready</div>
           <div class="blurb">${egg.pool}</div>
