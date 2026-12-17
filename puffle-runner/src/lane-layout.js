@@ -2,7 +2,7 @@
  * Shared lane-layout math for straight and branching Puffle Rush courses.
  *
  * Course data uses zero-based lane indices (0..laneCount-1). World-space
- * movement uses centered offsets (-2..2 for five lanes, -1..1 for three).
+ * movement uses centered offsets for any supported odd lane count.
  * Keeping that conversion in one place prevents controls, spawns and
  * collision code from quietly disagreeing about what a lane number means.
  */
