@@ -2231,10 +2231,10 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   if (handle.spinAura) {
     handle.spinAura.visible = rolling || dashing || spinning;
     if (handle.spinAura.visible) {
-      const speed = dashing ? 30 : spinning ? 25 : 18;
+      const speed = dashing ? 30 : spinning ? 44 : 18;
       handle.spinAura.rotation.z += dt * speed;
       handle.spinAura.rotation.y += dt * speed * 0.66;
-      const pulse = dashing ? 1 + Math.sin(t * 34) * 0.055 : 1;
+      const pulse = dashing ? 1 + Math.sin(t * 34) * 0.055 : spinning ? 1 + Math.sin(t * 36) * 0.075 : 1;
       handle.spinAura.scale.setScalar(pulse);
     } else {
       handle.spinAura.scale.setScalar(1);
@@ -2274,9 +2274,10 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   // wobble. Reset the extra yaw as soon as the roll ends.
   const rollPose = rolling ? rollingAnimationPose(t) : null;
   const movePose = movementAnimationPose(t, { dashing, spinning, bounce: bouncePhase });
-  handle.inner.rotation.y = rollPose ? rollPose.bodyYaw : 0;
-  handle.inner.rotation.x = 0;
+  handle.inner.rotation.y = rollPose ? rollPose.bodyYaw : movePose.spinRotation;
+  handle.inner.rotation.x = spinning ? Math.sin(t * 18) * 0.08 : 0;
   if (rollPose) handle.inner.scale.setScalar(rollPose.bodyScale);
+  else if (spinning) handle.inner.scale.setScalar(movePose.spinCurl);
   else {
     handle.inner.scale.x *= movePose.dashStretch * movePose.bounceSquash;
     handle.inner.scale.y *= movePose.dashStretch * movePose.bounceStretch;
@@ -2309,12 +2310,13 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   handle.rig.feet.forEach((foot, i) => {
     const f = Math.sin(phase + i * Math.PI) * stride;
     foot.position.copy(foot.userData.rest);
-    if (rolling) {
-      // A rolling Puffle tucks into a ball: the feet pull in tight instead of
+    if (rolling || spinning) {
+      // A rolling or high-speed spinning Puffle tucks into a ball: the feet pull in tight instead of
       // stepping, so the whole body reads as one rolling ball.
       foot.position.set(foot.position.x * 0.55, BODY_Y * 0.42, 0.1);
-      foot.rotation.x = -0.6 + rollingAnimationPose(t, i).limbFlutter * 0.35;
-      foot.scale.setScalar(0.7);
+      const flutter = spinning ? Math.sin(t * 38 + i * Math.PI) * 0.08 : rollingAnimationPose(t, i).limbFlutter * 0.35;
+      foot.rotation.x = -0.6 + flutter;
+      foot.scale.setScalar(spinning ? 0.62 : 0.7);
     } else {
       foot.scale.setScalar(1);
       foot.position.z += f * 0.06;
@@ -2324,8 +2326,8 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   });
   handle.rig.paws.forEach((paw, i) => {
     paw.position.copy(paw.userData.rest);
-    if (rolling) {
-      const flutter = rollingAnimationPose(t, i).limbFlutter;
+    if (rolling || spinning) {
+      const flutter = spinning ? Math.sin(t * 38 + i * Math.PI) * 0.08 : rollingAnimationPose(t, i).limbFlutter;
       paw.rotation.x = 1.2 + flutter;
       paw.position.set(paw.position.x * 0.6, paw.position.y - 0.1 + flutter * 0.035, 0.12);
     } else if (dashing) {
