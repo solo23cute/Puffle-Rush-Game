@@ -23,6 +23,7 @@ import { FEVER, Fever } from './fever.js';
 import { stageForRealm, isStageRealm, nextStage } from './stages.js';
 import { choosePortalAdventure } from './portal-adventure.js';
 import { entryLaunchStyle } from './entry-launch.js';
+import { ziplineCableLift } from './zipline-route.js';
 
 /* What each thing smacks you with when you bump into it. Pure cosmetics: the
  * splats never hurt, they just cover the screen for a moment. */
@@ -4575,7 +4576,9 @@ export class Game {
     const points = [];
     for (let d = -12; d <= 110; d += 4) {
       const s = p.s + d;
-      points.push(this.world.pointAt(s, 0, this.world.groundHeight(s) + ZIP_HEIGHT + 0.42));
+      const progress = (d + 12) / 122;
+      const lift = ziplineCableLift(this.world.biome?.id, progress);
+      points.push(this.world.pointAt(s, 0, this.world.groundHeight(s) + ZIP_HEIGHT + 0.42 + lift));
     }
     this.zipCable.geometry.dispose();
     this.zipCable.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 48, 0.055, 5, false);
