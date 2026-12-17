@@ -8,6 +8,7 @@ import { nextRollingRouteEvent } from './rolling-route.js';
 import { splitBonusSide } from './split-rewards.js';
 import { aerialSequenceForBiome } from './aerial-sequence.js';
 import { aerialChallengeForBiome } from './aerial-challenge.js';
+import { gatewayStyleForBiome } from './gateway-style.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -7911,6 +7912,13 @@ export class World {
     // A written level places its own hurdles, candy slices, pads and gems.
     if (this.plan) this.spawnPlanItems(p);
 
+    // A tall, pass-through landmark gives each world a memorable visual beat.
+    const firstGateway = 210 + Math.ceil((p.s0 - 210) / 420) * 420;
+    for (let at = firstGateway; at < p.s1; at += 420) {
+      if (at < p.s0 + 1) continue;
+      this.addObstacle('scenicGateway', at, null);
+    }
+
     // A realm treat now and then: a bottle of the level's own drink.
     if (this.nextTreat < p.s1) {
       const at = Math.max(usableStart, this.nextTreat);
@@ -8393,7 +8401,38 @@ export class World {
     let squishFlag = false;
     let pushRadius = 0.9;
 
-    if (kind === 'candySpinner') {
+    if (kind === 'scenicGateway') {
+      // Oversized world landmark: the runner passes freely underneath.
+      height = 4.25;
+      passUnder = 4.6;
+      passOver = 4.3;
+      const style = gatewayStyleForBiome(this.biome.id);
+      const accent = style === 'crystal' || style === 'galaxy' ? M.crystal
+        : style === 'ocean' ? M.water
+          : style === 'forest' ? M.leaf
+            : style === 'candy' ? M.candy : M.neon;
+      const pillarX = width * 0.43;
+      for (const side of [-1, 1]) {
+        const pillar = new THREE.Mesh(cylGeo, accent);
+        pillar.scale.set(0.32, 2.05, 0.32);
+        pillar.position.set(side * pillarX, 2.05, 0);
+        pillar.castShadow = true;
+        g.add(pillar);
+        const cap = new THREE.Mesh(icoGeo, M.gold);
+        cap.scale.setScalar(0.42);
+        cap.position.set(side * pillarX, 4.12, 0);
+        g.add(cap);
+      }
+      const crown = new THREE.Mesh(boxGeo, accent);
+      crown.scale.set(width * 0.47, 0.34, 0.42);
+      crown.position.y = 4.12;
+      crown.castShadow = true;
+      g.add(crown);
+      const crest = new THREE.Mesh(icoGeo, M.gold);
+      crest.scale.set(0.58, 0.72, 0.32);
+      crest.position.y = 4.62;
+      g.add(crest);
+    } else if (kind === 'candySpinner') {
       // A bright peppermint rotor sweeps through the lane. Its low arm is
       // deliberately jumpable, while the glowing hub makes the motion readable.
       height = 1.05;
