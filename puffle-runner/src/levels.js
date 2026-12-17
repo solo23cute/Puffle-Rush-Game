@@ -1,6 +1,6 @@
 /**
  * The written course for the four plan realms.
- * Each row is [metres from the start, lane 0..2, item code].
+ * Each row is [metres from the start, zero-based lane index, item code].
  * h = hurdle, f = fruit slice, b = bounce pad, g = gem,
  * d = donut arch, p = peppermint disc.
  */
@@ -45,6 +45,9 @@ export const PLAN_COURSES = {
     [270, 3, 'v'], [290, 2, 'b'], [320, 1, 'f'], [320, 3, 'h'], [350, 2, 'g'],
     [380, 3, 'b'], [410, 1, 'd'], [440, 2, 'p'],
     [300, 0, 'g'], [330, 4, 'f'], [365, 0, 'h'], [395, 4, 'b'],
+    // Outer-lane rewards and hazards make the seven-lane width meaningful.
+    [54, 5, 'g'], [104, 6, 'h'], [154, 0, 'g'], [224, 5, 'f'],
+    [284, 6, 'g'], [344, 5, 'h'], [424, 6, 'b'],
   ]),
   neonnectar: course([
     [22, 0, 'h'], [22, 2, 'g'], [36, 1, 'b'], [50, 2, 'f'], [64, 0, 'h'],
@@ -247,7 +250,7 @@ export const PLAN_META = {
   berryswirl: { speed: 22, length: 544, props: ['castle', 'cloud', 'lollipop', 'cottage', 'cottonTree', 'iceCone'] },
   starlightcrochet: { speed: 25, length: 646, props: ['moon', 'sun', 'cloud'] },
   sugarrush: { speed: 29, length: 748, props: ['castle', 'cloud', 'lollipop', 'sun', 'cottage', 'cottonTree', 'iceCone'] },
-  bubblegumbayou: { speed: 20, length: 480, laneCount: 5, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
+  bubblegumbayou: { speed: 20, length: 480, laneCount: 7, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
   neonnectar: { speed: 23, length: 560, props: ['moon', 'sun', 'cloud'] },
   opaltundra: { speed: 26, length: 650, props: ['moon', 'cloud', 'sun'] },
   cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud', 'cottage', 'cottonTree', 'iceCone'] },
