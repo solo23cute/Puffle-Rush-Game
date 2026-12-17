@@ -215,6 +215,14 @@ function eyesOnlyModel(parent, headSpan, world, back, eyeLine, species) {
     // In front of the file's own eyes: clear of the fur, on the face.
     g.position.set(side * radius * across, y, front * (radius * 0.92 + eyeR * 0.35));
     parent.add(g);
+    // Keep the eye edge distinct from every fur colour and skin texture.
+    const eyeRim = new THREE.Mesh(
+      new THREE.SphereGeometry(eyeR * 1.12, 20, 16),
+      new THREE.MeshBasicMaterial({ color: 0x35213d })
+    );
+    eyeRim.scale.set(1, 1.1, 0.75);
+    eyeRim.position.z = -eyeR * 0.12;
+    g.add(eyeRim);
     const ball = new THREE.Mesh(
       new THREE.SphereGeometry(eyeR, 20, 16),
       new THREE.MeshStandardMaterial({ color: colour, roughness: 0.18, metalness: 0.05 })
