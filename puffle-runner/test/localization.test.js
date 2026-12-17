@@ -36,3 +36,11 @@ test('localizes mission reward and completion copy', () => {
   assert.equal(translate('pl', 'missionClaimed'), 'ODEBRANO');
   assert.equal(translate('en', 'missionWon').replace('{name}', 'Star Puffle'), 'WON Star Puffle');
 });
+
+test('localizes main navigation, profile and leaderboard copy', () => {
+  assert.equal(translate('pl', 'tabProfile'), 'Profil gracza');
+  assert.equal(translate('pl', 'tabLeaderboard'), 'Ranking');
+  assert.equal(translate('pl', 'profileHighest'), 'Najwyższy wynik');
+  assert.equal(translate('pl', 'lbEmpty'), 'Brak zapisanych biegów. Zagraj, aby zdobyć miejsce w rankingu!');
+  assert.equal(translate('en', 'achLocked'), 'Locked');
+});
