@@ -7,6 +7,7 @@ import { laneIndexToOffset, laneIndices } from './lane-layout.js';
 import { nextRollingRouteEvent } from './rolling-route.js';
 import { splitBonusSide } from './split-rewards.js';
 import { aerialSequenceForBiome } from './aerial-sequence.js';
+import { aerialChallengeForBiome } from './aerial-challenge.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -7876,6 +7877,25 @@ export class World {
         if (at < piece.s0 + 0.6 || at > piece.s1 - 0.5) continue;
         const lane = laneIndexToOffset(gem.lane, this.laneCount, LANE_W) / LANE_W;
         this.addPickup('gem', at, lane, gem.height);
+      }
+    }
+
+    // Short biome-shaped gauntlets create a readable challenge between aerial
+    // ribbons. Each wave blocks only two lanes and marks a collectible safe line.
+    const challengeCount = Math.ceil((this.planMeta?.length || 0) / 220);
+    for (let challengeIndex = 0; challengeIndex < challengeCount; challengeIndex += 1) {
+      const waves = aerialChallengeForBiome(this.biome.id, challengeIndex, this.laneCount);
+      const challengeStart = 148 + challengeIndex * 220;
+      for (const wave of waves) {
+        const at = challengeStart + wave.distance;
+        if (at < piece.s0 + 0.6 || at > piece.s1 - 0.5) continue;
+        for (const blockedLane of wave.blockedLanes) {
+          const lane = laneIndexToOffset(blockedLane, this.laneCount, LANE_W) / LANE_W;
+          this.addObstacle('caneHurdle', at, lane);
+        }
+        const safeLane = laneIndexToOffset(wave.safeLane, this.laneCount, LANE_W) / LANE_W;
+        this.addPickup('gem', at + 2.2, safeLane, 1.05);
+        this.addPickup('gem', at + 4.4, safeLane, 1.28);
       }
     }
   }
