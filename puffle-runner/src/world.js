@@ -7958,10 +7958,17 @@ export class World {
     }
 
     if (this.biome.id === 'spaghetti' && p.mode === 'run' && !this.plan && this.nextMeatball < p.s1) {
-      let at = Math.max(this.nextMeatball, p.s0 + 11);
-      while (at < p.s1 - 4) {
-        this.addObstacle('meatball', at, pick(laneOffsets(this.laneCount)));
-        at += rand(40, 55);
+      // Meatball rain arrives in readable two-lane waves. The open lane gets
+      // a short parmesan trail, turning each falling-hazard set into a route
+      // choice instead of an unavoidable surprise.
+      let at = Math.max(this.nextMeatball, p.s0 + 14);
+      const lanes = laneOffsets(this.laneCount);
+      while (at < p.s1 - 12) {
+        const blocked = lanes.slice().sort(() => Math.random() - 0.5).slice(0, 2);
+        const safe = lanes.find((lane) => !blocked.includes(lane));
+        for (const lane of blocked) this.addObstacle('meatball', at, lane);
+        for (let i = 0; i < 4; i++) this.addPickup('coin', at + 3 + i * 2.1, safe, 0.9);
+        at += rand(72, 88);
       }
       this.nextMeatball = at;
     }
