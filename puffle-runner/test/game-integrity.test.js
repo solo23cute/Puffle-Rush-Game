@@ -48,12 +48,13 @@ test('written courses contain valid, ordered, playable lane events', () => {
 
   for (const [courseId, events] of Object.entries(PLAN_COURSES)) {
     assert.ok(events.length > 0, `${courseId} must not be empty`);
+    const laneCount = PLAN_META[courseId]?.laneCount || 3;
     let previousDistance = -Infinity;
     const byDistance = new Map();
 
     for (const event of events) {
       assert.ok(Number.isFinite(event.s) && event.s >= 0, `${courseId} has an invalid distance`);
-      assert.ok(Number.isInteger(event.lane) && event.lane >= 0 && event.lane <= 2, `${courseId} has an invalid lane`);
+      assert.ok(Number.isInteger(event.lane) && event.lane >= 0 && event.lane < laneCount, `${courseId} has an invalid lane`);
       assert.ok(validTypes.has(event.type), `${courseId} has unknown event type ${event.type}`);
       assert.ok(event.s >= previousDistance, `${courseId} events must be sorted by distance`);
       previousDistance = event.s;
