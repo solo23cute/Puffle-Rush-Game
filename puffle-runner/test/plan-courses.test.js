@@ -73,3 +73,13 @@ test('written realm courses do not all reuse the same event sequence', () => {
   );
   assert.equal(new Set(signatures).size, signatures.length, 'each realm should have its own written course');
 });
+
+test('Prism Hollow has a longer secret challenge with repeated high-value jump arcs', () => {
+  const events = PLAN_COURSES.prismhollow;
+  assert.ok(events.length >= 30, 'Prism Hollow should feel like a full bonus realm');
+  assert.equal(PLAN_META.prismhollow.laneCount || 3, 3, 'the secret realm keeps its readable three-lane layout');
+  assert.equal(PLAN_META.prismhollow.length, 760, 'the challenge route should fit its authored finish distance');
+  const arcs = events.filter(({ type }) => type === 'a');
+  assert.ok(arcs.length >= 3, 'the prism route should offer several elevated gem-arc challenges');
+  assert.ok(arcs.every(({ lane }) => lane >= 0 && lane < 3), 'every prism arc must stay on a playable lane');
+});
