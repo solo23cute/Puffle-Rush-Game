@@ -910,6 +910,18 @@ export class UI {
 
   showPause() {
     this.clearRealmShift();
+    const lang = normalizeLanguage(this.save?.d?.language);
+    const pauseTitle = this.el.pause.querySelector('.pause-ribbon h2');
+    if (pauseTitle) pauseTitle.textContent = tr(lang, 'hudPaused');
+    this.el.btnResume.textContent = tr(lang, 'hudResume');
+    this.el.btnRestart.textContent = tr(lang, 'hudRestart');
+    this.el.btnQuit.textContent = tr(lang, 'hudQuitRun');
+    this.el.btnPausePlinko.textContent = tr(lang, 'hudPlinko');
+    const title = this.el.quitConfirm?.querySelector('h2');
+    const copy = this.el.quitConfirm?.querySelector('.quit-copy');
+    if (title) title.textContent = tr(lang, 'hudQuitTitle');
+    if (copy) copy.textContent = tr(lang, 'hudQuitCopy');
+    if (this.el.btnQuitYes) this.el.btnQuitYes.textContent = tr(lang, 'hudQuitConfirm');
     this.renderPauseMissions();
     this.showLayer(this.el.pause);
   }
@@ -2590,7 +2602,7 @@ export class UI {
     this.el.overSub.textContent = finished
       ? newBest ? tr(lang, 'resultNewBest') : tr(lang, 'resultWin')
       : deathReason === 'fall' || deathReason === 'hotchocolate'
-        ? newBest ? `${fell} · New best!` : `${fell}.`
+        ? newBest ? `${fell} · ${tr(lang, 'resultNewBest').split('· ').pop()}` : `${fell}`
         : newBest ? `${tr(lang, 'resultHit')} · ${tr(lang, 'resultNewBest').split('· ').pop()}` : tr(lang, 'resultHit');
     this.el.rDist.textContent = `${distance} m`;
     this.el.rBlossoms.textContent = String(blossoms);
