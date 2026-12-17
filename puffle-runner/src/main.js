@@ -12169,6 +12169,10 @@ ui.handlers.audioVolume = (kind, value) => {
   if (kind === 'music') audio.setMusicVolume(value);
   else audio.setSfxVolume(value);
 };
+ui.handlers.language = (language) => {
+  const selected = save.setLanguage(language);
+  ui.toast(selected === 'pl' ? 'JĘZYK: POLSKI' : 'LANGUAGE: ENGLISH', 'good');
+};
 ui.handlers.audioMute = (kind) => {
   const key = kind === 'music' ? 'musicMuted' : 'sfxMuted';
   const muted = save.setAudioSetting(key, !save.d[key]);
