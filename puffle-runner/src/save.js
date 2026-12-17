@@ -137,6 +137,7 @@ const fresh = () => ({
   sfxVolume: 0.75,
   musicMuted: false,
   sfxMuted: false,
+  language: 'en',
   weatherEnabled: true,
   timePlayed: 0,
   totalCoins: 0,
@@ -984,6 +985,12 @@ export class Save {
     this.d.musicStyle = style === 'calm' ? 'calm' : 'rock';
     this.persist();
     return this.d.musicStyle;
+  }
+
+  setLanguage(language) {
+    this.d.language = language === 'pl' ? 'pl' : 'en';
+    this.persist();
+    return this.d.language;
   }
 
   setAudioSetting(key, value) {
