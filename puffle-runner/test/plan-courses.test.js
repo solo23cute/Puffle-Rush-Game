@@ -90,3 +90,18 @@ test('Prism Hollow has a longer secret challenge with repeated high-value jump a
   assert.ok(arcs.length >= 3, 'the prism route should offer several elevated gem-arc challenges');
   assert.ok(arcs.every(({ lane }) => lane >= 0 && lane < 3), 'every prism arc must stay on a playable lane');
 });
+
+test('Prism Hollow crystal gauntlets leave a clear lane and reward a route change', () => {
+  const events = PLAN_COURSES.prismhollow;
+  const hazards = new Set(['q', 'r', 't']);
+  for (const distance of [302, 410]) {
+    const row = events.filter(({ s }) => s === distance);
+    assert.equal(row.length, 2, `the ${distance}m gauntlet should use two lanes`);
+    assert.ok(row.every(({ type }) => hazards.has(type)), 'both blocked lanes should use crystal hazards');
+    const blocked = new Set(row.map(({ lane }) => lane));
+    const safeLane = [0, 1, 2].find((lane) => !blocked.has(lane));
+    assert.notEqual(safeLane, undefined, 'each gauntlet must preserve one open lane');
+    const reward = events.find(({ s, lane, type }) => s === distance + 10 && lane === safeLane && type === 'g');
+    assert.ok(reward, 'the open lane should lead into a gem reward');
+  }
+});
