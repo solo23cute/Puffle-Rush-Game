@@ -21,6 +21,7 @@ import { LANE_W, TRACK_HALF, slideStripeTexture } from './world.js';
 import { laneCameraScale } from './lane-layout.js';
 import { FEVER, Fever } from './fever.js';
 import { stageForRealm, isStageRealm, nextStage } from './stages.js';
+import { choosePortalAdventure } from './portal-adventure.js';
 
 /* What each thing smacks you with when you bump into it. Pure cosmetics: the
  * splats never hurt, they just cover the screen for a moment. */
@@ -660,6 +661,8 @@ export class Game {
     this.teamed = (this.save.d.team || []).slice(0, 5);
     this.board = { active: false, t: 0, used: false };
     this.gateCount = 0;
+    this.portalTrick = null;
+    this.portalBonusGems = 0;
     // Keep the Holo Fever charge when a run is restarted after a hit.
     this.fever = this.fever || new Fever();
     this.fever.reset();
@@ -760,26 +763,21 @@ export class Game {
    * ran, some fling you several realms ahead: the trail is never predictable.
    */
   rollPortalTarget() {
-    // The four plan stages run in order, all the way round, like the plan's
-    // campaign. A portal never skips or goes back.
-    if (isStageRealm(this.biome)) {
-      this.portalTrick = null;
-      return nextStage(stageForRealm(this.biome)).realm;
-    }
-    const roll = Math.random();
-    if (roll < 0.2) {
-      const back = 1 + Math.floor(Math.random() * 2);
-      const target = (this.biome - back + BIOMES.length) % BIOMES.length;
-      this.portalTrick = `LOOP PORTAL · BACK TO LEVEL ${target + 1}`;
-      return target;
-    }
-    if (roll < 0.32) {
-      const far = 2 + Math.floor(Math.random() * 4);
-      this.portalTrick = 'WILD PORTAL · A DIFFERENT ROAD';
-      return (this.biome + far) % BIOMES.length;
-    }
-    this.portalTrick = null;
-    return this.nextLevelIndex();
+    // Campaign realms stay in their authored order. Other realms can open a
+    // loop, a wild jump, or a rare secret detour with a small gem bonus.
+    const stageNextRealm = isStageRealm(this.biome)
+      ? nextStage(stageForRealm(this.biome)).realm
+      : null;
+    const adventure = choosePortalAdventure(
+      this.biome,
+      BIOMES.length,
+      Math.random(),
+      Math.random(),
+      stageNextRealm,
+    );
+    this.portalTrick = adventure.message;
+    this.portalBonusGems = adventure.bonusGems;
+    return adventure.target;
   }
 
   /** How hard this level pulls down. A stage sets its own pull and jump. */
@@ -4669,6 +4667,12 @@ export class Game {
       }
       // Every portal carries the run on, though not always to the next realm.
       const nextIndex = this.rollPortalTarget();
+      if (this.portalBonusGems > 0) {
+        this.gems += this.portalBonusGems;
+        this.diamonds += this.portalBonusGems;
+        this.blossoms += 2;
+        this.ui.toast(`SECRET DETOUR · +${this.portalBonusGems} GEMS`, 'good');
+      }
       this.enterLevel(nextIndex, newBadge ? cleared : null);
       if (this.portalTrick) {
         this.ui.toast(this.portalTrick, 'good');
