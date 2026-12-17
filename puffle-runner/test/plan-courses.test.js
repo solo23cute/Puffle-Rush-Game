@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { PLAN_COURSES, PLAN_META, PLAN_OBSTACLES } from '../src/levels.js';
+
+test('every written realm course has a matching route profile', () => {
+  const courseIds = Object.keys(PLAN_COURSES);
+  assert.ok(courseIds.length >= 10, 'the written course catalog should cover many realms');
+
+  for (const id of courseIds) {
+    const events = PLAN_COURSES[id];
+    const meta = PLAN_META[id];
+    assert.ok(Array.isArray(events) && events.length >= 18, `${id} needs a substantial course`);
+    assert.ok(meta, `${id} needs speed and length metadata`);
+    assert.ok(Number.isFinite(meta.speed) && meta.speed > 0, `${id} needs a positive speed`);
+    assert.ok(Number.isFinite(meta.length) && meta.length > 0, `${id} needs a positive length`);
+
+    const lanes = new Set();
+    const types = new Set();
+    let previousDistance = -Infinity;
+    const eventsAtDistance = new Map();
+
+    for (const event of events) {
+      assert.ok(Number.isFinite(event.s) && event.s >= 0, `${id} has an invalid event distance`);
+      assert.ok(event.s >= previousDistance, `${id} events must be sorted by distance`);
+      assert.ok(event.s <= meta.length, `${id} has an event beyond its finish distance`);
+      assert.ok(Number.isInteger(event.lane) && event.lane >= 0 && event.lane <= 2, `${id} has an invalid lane`);
+      assert.ok(Object.hasOwn(PLAN_OBSTACLES, event.type), `${id} uses an unknown event type: ${event.type}`);
+      lanes.add(event.lane);
+      types.add(event.type);
+      eventsAtDistance.set(event.s, (eventsAtDistance.get(event.s) || 0) + 1);
+      previousDistance = event.s;
+    }
+
+    assert.equal(lanes.size, 3, `${id} should use all three running lanes`);
+    assert.ok(types.size >= 3, `${id} should mix at least three obstacle/pickup types`);
+    for (const [distance, count] of eventsAtDistance) {
+      assert.ok(count <= 2, `${id} blocks all three lanes at ${distance}m`);
+    }
+  }
+});
+
+test('written realm courses do not all reuse the same event sequence', () => {
+  const signatures = Object.values(PLAN_COURSES).map((events) =>
+    events.map(({ s, lane, type }) => `${s}:${lane}:${type}`).join('|'),
+  );
+  assert.equal(new Set(signatures).size, signatures.length, 'each realm should have its own written course');
+});
