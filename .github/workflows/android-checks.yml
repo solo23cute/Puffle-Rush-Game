@@ -1,0 +1,59 @@
+name: Puffle Rush Android checks
+
+on:
+  pull_request:
+    paths:
+      - "puffle-runner/**"
+      - ".github/workflows/android-checks.yml"
+  push:
+    branches:
+      - puffle-rush-2.0
+    paths:
+      - "puffle-runner/**"
+      - ".github/workflows/android-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: puffle-rush-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug:
+    name: Test and assemble Android debug app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: puffle-runner/package-lock.json
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install locked web dependencies
+        working-directory: puffle-runner
+        run: npm ci
+      - name: Build web game
+        working-directory: puffle-runner
+        run: npm run build
+      - name: Sync Capacitor Android project
+        working-directory: puffle-runner
+        run: npx cap sync android
+      - name: Run Android unit tests and assemble debug APK
+        working-directory: puffle-runner/android
+        run: bash ./gradlew testDebugUnitTest assembleDebug --no-daemon
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: puffle-rush-android-debug
+          path: puffle-runner/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7

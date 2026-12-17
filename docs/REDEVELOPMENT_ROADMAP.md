@@ -1,6 +1,6 @@
 # Puffle Rush 2.0 — redevelopment roadmap
 
-This document tracks the staged modernization of Puffle Rush. Work is being developed on the `puffle-rush-2.0` branch; the existing `main` branch is the stable reference and is not being overwritten.
+This document tracks the staged modernization of Puffle Rush. The initial visual-foundation PR #1 has been merged into `main`; subsequent reliability, test, and Android-CI work continues on `puffle-rush-2.0` for separate review. No further merge has been initiated.
 
 ## Verified project baseline
 
@@ -9,7 +9,9 @@ This document tracks the staged modernization of Puffle Rush. Work is being deve
 - Main gameplay modules include `src/main.js`, `src/game.js`, `src/world.js`, `src/puffle.js`, `src/ui.js`, `src/save.js`, and `src/audio.js`.
 - Existing systems include multiple realms/biomes, procedural running courses, Puffle species and variants, companion squads, eggs/hatching, missions, achievements, shops, trails, boards, power-ups, and persistent progression.
 - The save system uses localStorage key `sprite-hollow-run.v2` and a backup key.
-- The package currently exposes `dev`, `build`, and `preview` scripts; no automated test script is declared in `package.json`.
+- The package exposes `dev`, `build`, `preview`, and `test` scripts. The nine-test Node suite checks realm/species ID uniqueness, stage tuning, written-course lane/event validity, save persistence and backup recovery, invalid currency spending, and sequential paid/free realm unlocks. Currency spending now rejects negative, non-finite, and unsupported currency inputs.
+- GitHub Actions includes a Node 24 web check workflow (locked install, npm audit report, integrity tests, production build) and an Android workflow (Capacitor sync, Android unit tests, debug APK assembly, artifact upload).
+- The npm audit currently reports one high-severity transitive `tar` vulnerability in the development toolchain; remediation and a clean audit remain open.
 - The repository contains generated production assets and several APK copies. Source and release artifacts must be kept clearly separated.
 - Several imported character models are large (some exceed 10 MB), so loading strategy and mobile memory/performance deserve focused review.
 
@@ -28,13 +30,13 @@ This document tracks the staged modernization of Puffle Rush. Work is being deve
 ### Phase 1 — Audit and safety
 - Map the app boot flow, game state transitions, UI screens, save schema, asset loading, and Android configuration.
 - Identify runtime risks and existing regressions before changing gameplay.
-- Establish a repeatable production build check and lightweight automated checks.
+- Establish repeatable Node 24 web-build and Android debug-build checks, plus lightweight catalog/course/save tests.
 - Keep all work isolated on this branch.
 
 ### Phase 2 — Reliability
 - Fix verified defects with small, reviewable changes.
-- Add tests around pure progression/save helpers and critical gameplay rules where practical.
-- Verify old saves still load and recover from malformed or partial data.
+- Expand tests around currency spending, unlock ordering, malformed/partial save recovery, and critical gameplay rules.
+- Verify old saves still load and recover without losing player progress.
 
 ### Phase 3 — Presentation and usability
 - Refine layout hierarchy, touch targets, responsive behavior, typography, menus, HUD, feedback, and accessibility.

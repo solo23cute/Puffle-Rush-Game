@@ -1677,14 +1677,14 @@ export const SPECIALS = [
     rainbowDetails: true,
     furSkin: true,
   }),
-  special('candycane', 'Candy Cane Puffle', 'candy', { a: '#ffffff', b: '#ff2f4f', fluff: '#fff0f2', belly: '#ffffff', cheek: '#ff8fa0', iris: '#d02040', crystal: '#ffffff', aura: '#ff8fa0' }, 'mythic', 'Red and white stripes, spiralled from nose to tail.', {
+  special('candycane-classic', 'Classic Candy Cane Puffle', 'candy', { a: '#ffffff', b: '#ff2f4f', fluff: '#fff0f2', belly: '#ffffff', cheek: '#ff8fa0', iris: '#d02040', crystal: '#ffffff', aura: '#ff8fa0' }, 'mythic', 'Red and white stripes, spiralled from nose to tail.', {
     price: 0,
     currency: 'coins',
     body: ['#ffffff', '#ff2f4f'],
     puffleModel: '',
     accessory: 'crown',
     skill: 'Sweet Attraction',
-    style: { id: 'candycane', name: 'Candy Cane Coat', pattern: 'sunsetfur', scale: 1.4, strength: 0.95 },
+    style: { id: 'candycane-classic', name: 'Classic Candy Cane Coat', pattern: 'sunsetfur', scale: 1.4, strength: 0.95 },
     patternColors: ['#ffffff', '#ff2f4f'],
     furSkin: true,
   }),

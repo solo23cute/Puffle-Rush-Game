@@ -334,10 +334,13 @@ export class Save {
   }
 
   canAfford(price, currency) {
-    return this.data[currency] >= price;
+    const currencies = ['coins', 'blossoms', 'keys', 'shards', 'dust', 'crystals', 'boosters', 'fragments'];
+    if (!currencies.includes(currency) || !Number.isFinite(price) || price < 0) return false;
+    return Number.isFinite(this.data[currency]) && this.data[currency] >= price;
   }
 
   spend(price, currency) {
+    // Never let a negative, non-finite, or unknown price become a currency grant.
     if (!this.canAfford(price, currency)) return false;
     this.data[currency] -= price;
     this.persist();
