@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { BIOMES, SPECIES } from '../src/catalog.js';
 import { PLAN_COURSES, PLAN_META, PLAN_OBSTACLES } from '../src/levels.js';
 import { STAGES } from '../src/stages.js';
-import { Save } from '../src/save.js';
+import { Save, realmUnlockPrice } from '../src/save.js';
 
 const uniqueIds = (items, label) => {
   const ids = items.map((item) => item.id);
@@ -127,6 +127,70 @@ test('malformed save data restores the last readable backup', () => {
     const restored = JSON.parse(localStorage.getItem('sprite-hollow-run.v2'));
     assert.equal(restored.coins, 77);
     assert.equal(restored.blossoms, 9);
+  } finally {
+    restore();
+  }
+});
+
+
+test('currency spending rejects invalid prices and currencies without changing balances', () => {
+  const restore = installMemoryStorage();
+  try {
+    const save = new Save();
+    save.d.coins = 100;
+    for (const price of [-1, NaN, Infinity, -Infinity]) {
+      assert.equal(save.canAfford(price, 'coins'), false);
+      assert.equal(save.spend(price, 'coins'), false);
+    }
+    assert.equal(save.spend(1, 'not-a-currency'), false);
+    assert.equal(save.spend(101, 'coins'), false);
+    assert.equal(save.d.coins, 100);
+    assert.equal(save.spend(40, 'coins'), true);
+    assert.equal(save.d.coins, 60);
+  } finally {
+    restore();
+  }
+});
+
+test('paid realm unlocks are sequential and charge only after validation', () => {
+  const restore = installMemoryStorage();
+  try {
+    const save = new Save();
+    save.d.unlockedRealms = [0, 1, 2];
+    save.d.realm = 2;
+    const price = realmUnlockPrice(3).amount;
+    save.d.blossoms = price - 1;
+
+    assert.equal(save.unlockRealm(4), false, 'cannot skip the next realm');
+    assert.equal(save.unlockRealm(3), false, 'cannot unlock without enough blossoms');
+    assert.equal(save.d.blossoms, price - 1, 'failed unlocks must not charge currency');
+    assert.deepEqual(save.d.unlockedRealms, [0, 1, 2]);
+
+    save.d.blossoms = price;
+    assert.equal(save.unlockRealm(3), true);
+    assert.equal(save.d.blossoms, 0);
+    assert.deepEqual(save.d.unlockedRealms, [0, 1, 2, 3]);
+    assert.equal(save.unlockRealm(3), false, 'an already-open realm cannot be charged twice');
+    assert.equal(save.d.blossoms, 0);
+  } finally {
+    restore();
+  }
+});
+
+test('memory-game realm unlocks open exactly one next realm for free', () => {
+  const restore = installMemoryStorage();
+  try {
+    const save = new Save();
+    save.d.unlockedRealms = [0, 1, 2];
+    save.d.blossoms = 19;
+    const first = save.unlockNextFree();
+    const second = save.unlockNextFree();
+
+    assert.equal(first, 3);
+    assert.equal(second, 4);
+    assert.equal(save.d.memorySolved, 2);
+    assert.equal(save.d.blossoms, 19, 'free unlocks must not spend currency');
+    assert.deepEqual(save.d.unlockedRealms, [0, 1, 2, 3, 4]);
   } finally {
     restore();
   }
