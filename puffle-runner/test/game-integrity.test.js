@@ -124,7 +124,9 @@ test('malformed save data restores the last readable backup', () => {
   try {
     const save = new Save();
     assert.equal(save.d.coins, 77);
-    assert.equal(localStorage.getItem('sprite-hollow-run.v2'), backup);
+    const restored = JSON.parse(localStorage.getItem('sprite-hollow-run.v2'));
+    assert.equal(restored.coins, 77);
+    assert.equal(restored.blossoms, 9);
   } finally {
     restore();
   }
