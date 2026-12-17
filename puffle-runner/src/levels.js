@@ -247,7 +247,7 @@ export const PLAN_META = {
   berryswirl: { speed: 22, length: 544, props: ['castle', 'cloud', 'lollipop', 'cottage', 'cottonTree', 'iceCone'] },
   starlightcrochet: { speed: 25, length: 646, props: ['moon', 'sun', 'cloud'] },
   sugarrush: { speed: 29, length: 748, props: ['castle', 'cloud', 'lollipop', 'sun', 'cottage', 'cottonTree', 'iceCone'] },
-  bubblegumbayou: { speed: 20, length: 480, laneCount: 5, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
+  bubblegumbayou: { speed: 20, length: 480, laneCount: 7, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
   neonnectar: { speed: 23, length: 560, props: ['moon', 'sun', 'cloud'] },
   opaltundra: { speed: 26, length: 650, props: ['moon', 'cloud', 'sun'] },
   cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud', 'cottage', 'cottonTree', 'iceCone'] },
