@@ -5071,6 +5071,8 @@ export class World {
       const s = s0 + len * (0.3 + i * 0.18);
       this.addPickup('gem', s, bonusSide, 1.12 + (i === 1 ? 0.22 : 0));
     }
+    // Follow the bonus blossoms to the hidden branch's final reward.
+    this.addPickup('chest', s0 + len * 0.78, bonusSide, 1.02);
     return piece;
   }
 
@@ -9930,6 +9932,41 @@ export class World {
         glow.scale.setScalar(1.9);
         mesh.add(glow);
       }
+    } else if (kind === 'chest') {
+      // A hidden split-route treasure chest: candy-wood base, hinged gold lid,
+      // and a bright lock that catches the light as it bobs above the deck.
+      mesh = new THREE.Group();
+      const wood = new THREE.MeshStandardMaterial({ color: 0x9b5a3d, roughness: 0.48 });
+      const gold = new THREE.MeshStandardMaterial({ color: 0xffd45e, emissive: 0xb87518, emissiveIntensity: 0.48, metalness: 0.62, roughness: 0.24 });
+      const base = new THREE.Mesh(boxGeo, wood);
+      base.scale.set(1.05, 0.66, 0.78);
+      base.position.y = -0.12;
+      mesh.add(base);
+      const band = new THREE.Mesh(boxGeo, gold);
+      band.scale.set(0.16, 0.72, 0.84);
+      band.position.y = -0.1;
+      mesh.add(band);
+      const hinge = new THREE.Group();
+      hinge.position.set(0, 0.22, -0.37);
+      const lid = new THREE.Mesh(boxGeo, wood);
+      lid.scale.set(1.12, 0.22, 0.84);
+      lid.position.set(0, 0.12, 0.37);
+      hinge.add(lid);
+      const trim = new THREE.Mesh(boxGeo, gold);
+      trim.scale.set(0.2, 0.25, 0.88);
+      trim.position.set(0, 0.12, 0.37);
+      hinge.add(trim);
+      mesh.add(hinge);
+      mesh.userData.chestLid = hinge;
+      const lock = new THREE.Mesh(icoGeo, gold);
+      lock.scale.set(0.2, 0.24, 0.12);
+      lock.position.set(0, 0.02, 0.42);
+      mesh.add(lock);
+      const glow = new THREE.Mesh(ringGeo, gold);
+      glow.rotation.x = Math.PI / 2;
+      glow.scale.setScalar(0.95);
+      glow.position.y = -0.42;
+      mesh.add(glow);
     } else if (kind === 'mystery') {
       // A mystery box: a gift box with a ribbon, slowly turning on the spot.
       mesh = new THREE.Group();
@@ -10470,7 +10507,17 @@ export class World {
 
     for (const pk of this.pickups) {
       if (pk.taken) {
-        pk.mesh.visible = false;
+        if (pk.kind === 'chest' && pk.opening) {
+          pk.openT = (pk.openT || 0) + dt;
+          const lid = pk.mesh.userData.chestLid;
+          if (lid) lid.rotation.x = -1.18 * Math.min(1, pk.openT / 0.34);
+          if (pk.openT > 0.58) {
+            pk.opening = false;
+            pk.mesh.visible = false;
+          }
+        } else {
+          pk.mesh.visible = false;
+        }
         continue;
       }
       const visible = pk.s > near - 12 && pk.s < near + 150;
@@ -10485,6 +10532,9 @@ export class World {
         pk.mesh.rotation.y += dt * 1.9;
         pk.mesh.rotation.z = Math.sin(t * 2 + pk.phase) * 0.2;
         base.y = pk.baseY + Math.sin(t * 2.2 + pk.phase) * 0.12;
+      } else if (pk.kind === 'chest') {
+        pk.mesh.rotation.y = Math.sin(t * 1.2 + pk.phase) * 0.08;
+        pk.mesh.position.y = pk.baseY + Math.sin(t * 2.1 + pk.phase) * 0.1;
       } else {
         pk.mesh.rotation.y += dt * 1.6;
         pk.mesh.position.y = pk.baseY + Math.sin(t * 2.6 + pk.phase) * 0.14;
