@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rollingAnimationPose } from '../src/puffle.js';
+import { rollingAnimationPose } from '../src/roll-animation.js';
 
 test('rolling pose adds a gentle body wobble and plush pulse', () => {
   const a = rollingAnimationPose(0);
