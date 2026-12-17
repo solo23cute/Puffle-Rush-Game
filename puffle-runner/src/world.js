@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BIOMES } from './catalog.js';
+import { usesPastelWash } from './biome-style.js';
 import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
@@ -1828,9 +1829,9 @@ export class World {
 
   setBiome(index) {
     const raw = BIOMES[index % BIOMES.length];
-    // The realm's own colours, softened into the pastel palette. The plain
-    // colours stay for the coins, so pickups keep their pop.
-    const b = pastelBiome(raw);
+    // Only the deliberately soft starter realms receive the pastel wash.
+    // Dark, neon, icy, volcanic and other themed worlds keep their own colours.
+    const b = usesPastelWash(raw.id) ? pastelBiome(raw) : raw;
     this.biomeRaw = raw;
     this.biome = b;
     // One of the plan stages owns its own sky, track and rails.

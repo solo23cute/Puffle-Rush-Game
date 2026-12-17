@@ -11,7 +11,7 @@ This document tracks the staged modernization of Puffle Rush. The initial visual
 - The save system uses localStorage key `sprite-hollow-run.v2` and a backup key.
 - The package exposes `dev`, `build`, `preview`, and `test` scripts. The nine-test Node suite checks realm/species ID uniqueness, stage tuning, written-course lane/event validity, save persistence and backup recovery, invalid currency spending, and sequential paid/free realm unlocks. Currency spending now rejects negative, non-finite, and unsupported currency inputs.
 - GitHub Actions includes a Node 24 web check workflow (locked install, npm audit report, integrity tests, production build) and an Android workflow (Capacitor sync, Android unit tests, debug APK assembly, artifact upload).
-- The npm audit currently reports one high-severity transitive `tar` vulnerability in the development toolchain; remediation and a clean audit remain open.
+- The npm audit on `main` reports one high-severity transitive `tar` vulnerability in the development toolchain. Dependabot PR #6 upgrades Capacitor CLI to 9.2.0 and reports zero vulnerabilities; its Android validation is still pending.
 - The repository contains generated production assets and several APK copies. Source and release artifacts must be kept clearly separated.
 - Several imported character models are large (some exceed 10 MB), so loading strategy and mobile memory/performance deserve focused review.
 
@@ -20,6 +20,7 @@ This document tracks the staged modernization of Puffle Rush. The initial visual
 1. Preserve existing player progress and backwards compatibility.
 2. Make the first-launch, title, collection, level-selection, pause, and results flows feel coherent and production-ready.
 3. Improve game feel: readable hazards, fair jump/slide timing, responsive controls, camera comfort, and clear feedback.
+4. Preserve authored per-world palettes; only explicitly soft starter realms should receive the pastel colour wash.
 4. Improve 3D presentation without making low-end Android devices struggle.
 5. Add complete English and Polish localization, including UI labels, prompts, accessibility text, and onboarding.
 6. Strengthen save recovery, settings persistence, and graceful handling of WebGL/audio/device limitations.

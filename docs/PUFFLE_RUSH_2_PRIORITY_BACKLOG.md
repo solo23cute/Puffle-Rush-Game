@@ -33,6 +33,8 @@ This backlog turns the redevelopment goals into small, reviewable releases. Work
 
 Build a consistent family of art styles, with each world having its own palette, materials, silhouettes, ambience and music:
 
+- [x] Restrict the global pastel wash to the six intentionally soft starter realms; preserve authored colours in neon, volcanic, ocean, crystal, woodland, ice and night realms.
+
 - [ ] **Kawaii candyland:** rounded candy architecture, frosting cliffs, gumdrop plants, pastel skies.
 - [ ] **Storybook meadow:** painted grass, oversized flowers, soft paper-like textures, warm sunbeams.
 - [ ] **Plush woodland:** felt, knitted and soft-toy materials, mushrooms, cozy cabins.
@@ -51,6 +53,8 @@ For every world:
 - [ ] Test contrast and visibility in bright, dark, foggy and weather variants.
 
 **Done when:** each world has a distinctive visual identity and a fair, learnable obstacle rhythm on both touch and keyboard controls.
+
+**Current checkpoint:** the global pastel tint is now opt-in for six soft starter realms; a regression test confirms every other catalog biome keeps its authored palette. Web CI passes (10 tests and production build); Android validation is still running for this change.
 
 ## Priority 3 — interface redesign and usability
 
