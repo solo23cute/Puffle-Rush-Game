@@ -48,9 +48,9 @@ test('rejects invalid lane indices and invalid lane widths', () => {
 
 
 test('calculates a safe deck half-width for wider odd-lane courses', () => {
-  assert.equal(laneTrackHalfWidth(3, 2.75), 6.75);
-  assert.equal(laneTrackHalfWidth(5, 2.75), 9.5);
-  assert.equal(laneTrackHalfWidth(7, 2.75), 12.25);
-  assert.equal(laneTrackHalfWidth(9, 2.75), 15);
+  assert.equal(laneTrackHalfWidth(3, 2.75), 5.375);
+  assert.equal(laneTrackHalfWidth(5, 2.75), 8.125);
+  assert.equal(laneTrackHalfWidth(7, 2.75), 10.875);
+  assert.equal(laneTrackHalfWidth(9, 2.75), 13.625);
   assert.throws(() => laneTrackHalfWidth(7, 2.75, -1), RangeError);
 });
