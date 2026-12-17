@@ -157,7 +157,43 @@ export const UI_THEMES = [
     accent: '#3c3c48', hi: '#6b6b7a', lo: '#24242c', soft: '#eeeeF2',
     ink: '#1b1b22', ink2: '#55555f', ink3: '#8c8c98',
     paper: '#ffffff', paper2: '#f7f7f9', paper3: '#ededf1', line: '#e3e3e8', line2: '#cfcfd6',
+  },,
+  {
+    id: 'candy', name: 'Candy Pop', note: 'Strawberry pink, peach and creamy vanilla.',
+    accent: '#f05f9d', hi: '#ff9fc4', lo: '#c63e7b', soft: '#ffe8f1',
+    ink: '#49253c', ink2: '#80566f', ink3: '#ad8da0',
+    paper: '#fffdfb', paper2: '#fff6f4', paper3: '#ffede9', line: '#f5dedf', line2: '#eac7ce',
   },
+  {
+    id: 'storybook', name: 'Storybook', note: 'Warm paper, rosewood and gentle gold.',
+    accent: '#b86b73', hi: '#e7a49b', lo: '#874853', soft: '#f8e8df',
+    ink: '#49313a', ink2: '#79606a', ink3: '#a68e94',
+    paper: '#fffaf2', paper2: '#fbf1e4', paper3: '#f3e5d4', line: '#eadaca', line2: '#d9c3b1',
+  },
+  {
+    id: 'meadow', name: 'Meadow Picnic', note: 'Fresh leaf green with sunny cream.',
+    accent: '#5d9f70', hi: '#a4d58c', lo: '#39734e', soft: '#e7f5df',
+    ink: '#243d2d', ink2: '#56745d', ink3: '#8da392',
+    paper: '#fffef7', paper2: '#f7f8e9', paper3: '#edf2d9', line: '#e1e8cf', line2: '#cbd9b8',
+  },
+  {
+    id: 'lavender', name: 'Lavender Dream', note: 'Dreamy violet, periwinkle and soft lilac.',
+    accent: '#9275dc', hi: '#c1afff', lo: '#6950b2', soft: '#eee9ff',
+    ink: '#332c50', ink2: '#696184', ink3: '#9b93b5',
+    paper: '#fffefe', paper2: '#f8f6ff', paper3: '#efedff', line: '#e7e1fa', line2: '#d3c9ed',
+  },
+  {
+    id: 'peach', name: 'Peach Fizz', note: 'Apricot, coral and warm lemonade.',
+    accent: '#e98768', hi: '#ffc09b', lo: '#bd5d4b', soft: '#fff0e5',
+    ink: '#4b302b', ink2: '#80615a', ink3: '#aa8c83',
+    paper: '#fffdf9', paper2: '#fff6ed', paper3: '#ffecdf', line: '#f3dfd2', line2: '#e7c9b8',
+  },
+  {
+    id: 'arcade', name: 'Star Arcade', note: 'Electric cyan and violet on deep space ink.',
+    accent: '#36c8d8', hi: '#8aeaff', lo: '#2584b7', soft: '#dffaff',
+    ink: '#182b48', ink2: '#49627f', ink3: '#829bb6',
+    paper: '#f8fdff', paper2: '#edf8ff', paper3: '#e1f2ff', line: '#d4e9f5', line2: '#b8d8e9',
+  }
 ];
 
 export const UI_FONTS = [
