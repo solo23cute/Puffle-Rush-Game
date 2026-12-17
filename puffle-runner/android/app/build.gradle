@@ -8,10 +8,8 @@ def keystoreProperties = new Properties()
 if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
 }
-def releaseTaskRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
-if (releaseTaskRequested && !keystorePropertiesFile.exists()) {
-    throw new GradleException("Release signing needs ${keystorePropertiesFile}. Add storeFile, storePassword, keyAlias and keyPassword.")
-}
+// CI may assemble an unsigned release APK for device testing. Production
+// signing is applied automatically when the ignored keystore.properties exists.
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
