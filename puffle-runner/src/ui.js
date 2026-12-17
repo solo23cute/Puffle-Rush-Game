@@ -30,7 +30,7 @@ import { BODY_COLORS } from './skin-wearer.js';
 import { PLAN_COURSES } from './levels.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
-import { translate as tr, normalizeLanguage, missionCopy } from './localization.js';
+import { translate as tr, normalizeLanguage, missionCopy, runtimeCopy } from './localization.js';
 
 function replayHudAnimation(element, className) {
   if (!element) return;
@@ -2401,21 +2401,22 @@ export class UI {
   }
 
   setHud(v) {
-    if (v.stage !== undefined) this.el.stageLabel.textContent = `LEVEL ${v.stage}`;
+    const lang = normalizeLanguage(this.save?.d?.language);
+    if (v.stage !== undefined) this.el.stageLabel.textContent = `${tr(lang, 'hudLevel')} ${v.stage}`;
     if (v.stageName !== undefined) this.el.stageName.textContent = v.stageName;
     // The stage's own name, left of the realm name in the head row.
     if (this.el.stageTag) {
       const stage = PLAN_STAGES.find((s) => s.n === v.planStage);
       this.el.stageTag.textContent = stage
-        ? `STAGE ${stage.n} · ${stage.name.toUpperCase()}`
+        ? `${tr(lang, 'hudStage')} ${stage.n} · ${stage.name.toUpperCase()}`
         : '';
       this.el.stageTag.hidden = !stage;
     }
     if (v.floorName !== undefined && this.el.stageFloor) {
       const pretty = String(v.floorName).replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
-      this.el.stageFloor.textContent = pretty ? `FLOOR · ${pretty.toUpperCase()}` : '';
+      this.el.stageFloor.textContent = pretty ? `${tr(lang, 'hudFloor')} · ${pretty.toUpperCase()}` : '';
     }
-    if (v.portalDist !== undefined) this.el.stageDistance.textContent = `PORTAL · ${v.portalDist} M`;
+    if (v.portalDist !== undefined) this.el.stageDistance.textContent = `${tr(lang, 'hudPortal')} · ${v.portalDist} M`;
     if (v.stageProgress !== undefined) {
       const progress = Math.round(Math.max(0, Math.min(1, v.stageProgress)) * 100);
       this.el.stageFill.style.transform = `scaleX(${progress / 100})`;
@@ -2462,12 +2463,12 @@ export class UI {
       if (v.feverOn !== this.last.feverOn) {
         this.last.feverOn = v.feverOn;
         this.el.feverFill.parentElement.classList.toggle('on', !!v.feverOn);
-        this.el.feverLabel.textContent = v.feverOn ? '✨ HOLO FEVER! ✨' : 'HOLO FEVER';
+        this.el.feverLabel.textContent = v.feverOn ? `✨ ${tr(lang, 'hudFever')}! ✨` : tr(lang, 'hudFever');
       }
     }
     if (this.el.hudCombo && v.mult !== undefined && v.mult !== this.last.combo) {
       this.last.combo = v.mult;
-      this.el.hudCombo.textContent = `${v.mult}x COMBO`;
+      this.el.hudCombo.textContent = `${v.mult}x ${tr(lang, 'hudCombo')}`;
       replayHudAnimation(this.el.hudCombo, 'combo-pop');
     }
     if (v.blossoms !== this.last.blossoms) {
@@ -2509,7 +2510,8 @@ export class UI {
         node = document.createElement('div');
         node.className = 'power';
         node.style.setProperty('--c', def.color);
-        node.innerHTML = `<span class="pip">${def.icon}</span><span>${def.name.split(' ')[1] || def.name}</span><span class="bar"><i></i></span>`;
+        const powerLabel = tr(normalizeLanguage(this.save?.d?.language), `power${kind.charAt(0).toUpperCase()}${kind.slice(1)}`);
+        node.innerHTML = `<span class="pip">${def.icon}</span><span>${powerLabel === `power${kind.charAt(0).toUpperCase()}${kind.slice(1)}` ? (def.name.split(' ')[1] || def.name) : powerLabel}</span><span class="bar"><i></i></span>`;
         this.el.powers.appendChild(node);
         this.powerEls.set(kind, node);
       }
@@ -2555,7 +2557,7 @@ export class UI {
 
   toast(text, tone = '') {
     const t = this.el.toast;
-    t.textContent = text;
+    t.textContent = runtimeCopy(this.save?.d?.language, text);
     t.className = `toast ${tone}`;
     void t.offsetWidth;
     t.classList.add('show');
@@ -2582,13 +2584,14 @@ export class UI {
   showOver({ distance, blossoms, coins, score, gates, newBest, best, bestScore, bankCoins, revive, keys, deathReason, level, levelName }) {
     this.clearRealmShift();
     const finished = deathReason === 'finish';
-    this.el.overTitle.textContent = finished ? 'FINISH' : 'GAME OVER';
-    const fell = deathReason === 'hotchocolate' ? 'You sank into the hot melt' : 'You fell off the course';
+    const lang = normalizeLanguage(this.save?.d?.language);
+    this.el.overTitle.textContent = tr(lang, finished ? 'resultFinish' : 'resultOver');
+    const fell = tr(lang, deathReason === 'hotchocolate' ? 'resultMelt' : 'resultFall');
     this.el.overSub.textContent = finished
-      ? newBest ? 'You crossed the finish line · New best!' : 'You crossed the finish line.'
+      ? newBest ? tr(lang, 'resultNewBest') : tr(lang, 'resultWin')
       : deathReason === 'fall' || deathReason === 'hotchocolate'
         ? newBest ? `${fell} · New best!` : `${fell}.`
-        : newBest ? 'You hit an obstacle · New best!' : 'You hit an obstacle.';
+        : newBest ? `${tr(lang, 'resultHit')} · ${tr(lang, 'resultNewBest').split('· ').pop()}` : tr(lang, 'resultHit');
     this.el.rDist.textContent = `${distance} m`;
     this.el.rBlossoms.textContent = String(blossoms);
     this.el.rCoins.textContent = String(coins);
@@ -2601,7 +2604,7 @@ export class UI {
     if (this.el.rBest) this.el.rBest.textContent = `${Math.max(best || 0, distance || 0)} m`;
     if (this.el.rBank) this.el.rBank.textContent = String(bankCoins ?? coins ?? 0);
     // The results name the one level the run ended on, never a list.
-    const gateCount = `${gates} Hollow Gate${gates === 1 ? '' : 's'} passed`;
+    const gateCount = `${gates} ${tr(lang, 'resultPassed')}`;
     this.el.gateLine.textContent = level
       ? `LEVEL ${level} · ${String(levelName || '').toUpperCase()} · ${gateCount}`
       : gateCount;
