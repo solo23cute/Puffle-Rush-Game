@@ -26,6 +26,7 @@ export function ziplineRouteStyle(biomeId) {
 /** A gentle, endpoint-zero lift so the cable has a readable ride silhouette. */
 export function ziplineCableLift(biomeId, progress) {
   const t = Math.max(0, Math.min(1, Number(progress) || 0));
+  if (t === 0 || t === 1) return 0;
   const envelope = Math.sin(Math.PI * t);
   const style = ziplineRouteStyle(biomeId);
   if (style === 'sky-swoop') return 1.15 * Math.sin(Math.PI * 2 * t) * envelope;
