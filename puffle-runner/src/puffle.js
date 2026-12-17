@@ -8,6 +8,7 @@ import furGlitterSwirl from './assets/fur-glitterswirl.jpg';
 import { coatIris, coatPicture, coatTexture, furPictureUrl, FUR_SKIN_URLS, GLOW_COATS, skinHasPicture } from './model-skins.js';
 import { faceModel } from './puffle-face.js';
 import { faceMask, patternMask, patternTint } from './puffle-patterns.js';
+import { rollingAnimationPose } from './roll-animation.js';
 
 /** Painted fur coats: the body wears the picture instead of a flat colour. */
 const FUR_IMAGES = {
@@ -2212,15 +2213,6 @@ export function buildPuffle(species, importedModel = null) {
 
 const BLINK_TIME = 0.17;
 
-/** A tiny, repeatable wobble that makes a rolling Puffle feel plush and alive. */
-export function rollingAnimationPose(t, index = 0) {
-  const phase = t * 17.5 + index * Math.PI;
-  return {
-    bodyScale: 1.045 + Math.sin(t * 21) * 0.018,
-    bodyYaw: Math.sin(t * 9) * 0.12,
-    limbFlutter: Math.sin(phase) * 0.16,
-  };
-}
 
 /**
  * Per-frame life for a Rollo: blinking, idle breathing, a running step,
