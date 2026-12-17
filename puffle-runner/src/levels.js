@@ -253,8 +253,10 @@ export const PLAN_COURSES = {
     [20, 1, 'g'], [34, 0, 'h'], [48, 2, 'g'], [64, 1, 'b'], [82, 0, 'f'],
     [100, 2, 'h'], [120, 1, 'g'], [142, 0, 'b'], [164, 2, 'f'], [188, 1, 'h'],
     [214, 0, 'g'], [240, 2, 'b'], [268, 1, 'a'], [296, 0, 'h'], [326, 2, 'g'],
-    [358, 1, 'b'], [392, 0, 'f'], [428, 2, 'h'], [466, 1, 'g'], [506, 0, 'b'],
-    [548, 2, 'f'], [592, 1, 'h'], [638, 0, 'g'], [686, 2, 'b'],
+    [358, 1, 'b'], [392, 0, 'f'], [428, 2, 'h'], [466, 1, 'g'], [474, 0, 'a'],
+    [506, 0, 'b'], [510, 1, 'h'], [548, 2, 'f'], [578, 0, 'b'], [592, 1, 'h'],
+    [612, 1, 'a'], [638, 0, 'g'], [646, 2, 'f'], [680, 0, 'g'], [686, 2, 'b'],
+    [714, 1, 'h'], [744, 2, 'b'],
   ]),
 };
 export const PLAN_META = {
@@ -287,7 +289,7 @@ export const PLAN_META = {
   creamrainbow: { speed: 25, length: 600, props: ['sun', 'cloud', 'castle', 'lollipop'] },
   woolrainbow: { speed: 28, length: 700, props: ['moon', 'sun', 'cloud', 'castle'] },
   cuddlecloud: { speed: 31, length: 800, props: ['cloud', 'sun', 'lollipop', 'castle'] },
-  prismhollow: { speed: 27, length: 720, props: ['moon', 'sun', 'cloud', 'castle'] },
+  prismhollow: { speed: 27, length: 760, props: ['moon', 'sun', 'cloud', 'castle'] },
 };
 
 /** The obstacles a plan level can place, and the pickup it drops. */
