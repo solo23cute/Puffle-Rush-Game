@@ -1856,8 +1856,8 @@ export class World {
     this.planMeta = this.stage
       ? { speed: this.stage.speed, length: this.stage.length, props: PLAN_META[b.id]?.props }
       : PLAN_META[b.id] || null;
-    // Only authored showcase realms opt into five lanes; all existing realms
-    // retain their established three-lane movement and course coordinates.
+    // Authored showcase realms may opt into wider supported layouts; all existing
+    // realms retain their established three-lane movement and course coordinates.
     this.laneCount = this.planMeta?.laneCount || 3;
     // Full plan speed: the fastest levels run at the pace written for them.
     // One floor picture now stretches over four road tiles, so the art runs
