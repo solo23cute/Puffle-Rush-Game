@@ -335,16 +335,29 @@ export class AudioEngine {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
     const g = this.ctx.createGain();
-    osc.connect(g).connect(this.master);
-    const base = name === 'coin' ? 880 : 320;
-    osc.type = name === 'coin' ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(base * rate, now);
-    osc.frequency.exponentialRampToValueAtTime(base * rate * (name === 'coin' ? 2.2 : 0.45), now + 0.16);
+    const presets = {
+      coin: { wave: 'triangle', from: 880, to: 1936, duration: 0.2, volume: 0.2, cutoff: 4200 },
+      jump: { wave: 'sine', from: 320, to: 144, duration: 0.24, volume: 0.18, cutoff: 1800 },
+      roll: { wave: 'sawtooth', from: 180, to: 620, duration: 0.32, volume: 0.13, cutoff: 1100 },
+      dash: { wave: 'sawtooth', from: 720, to: 150, duration: 0.2, volume: 0.16, cutoff: 2400 },
+      spin: { wave: 'triangle', from: 260, to: 1040, duration: 0.28, volume: 0.14, cutoff: 3000 },
+      bounce: { wave: 'sine', from: 130, to: 780, duration: 0.34, volume: 0.19, cutoff: 2200 },
+      crash: { wave: 'triangle', from: 190, to: 48, duration: 0.42, volume: 0.22, cutoff: 900 },
+    };
+    const sound = presets[name] || presets.jump;
+    osc.type = sound.wave;
+    osc.frequency.setValueAtTime(sound.from * rate, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(30, sound.to * rate), now + sound.duration);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(sound.cutoff, now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(180, sound.cutoff * 0.35), now + sound.duration);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.25, now + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    g.gain.exponentialRampToValueAtTime(sound.volume, now + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + sound.duration);
+    osc.connect(filter).connect(g).connect(this.master);
     osc.start(now);
-    osc.stop(now + 0.26);
+    osc.stop(now + sound.duration + 0.02);
   }
 }
