@@ -13,7 +13,7 @@ const COPY = {
     midnightHint: 'Midnight also darkens the panels and lights the letters, so nothing is pink on black unless you choose it.',
     dailyMissions: 'Daily Missions', weeklyChallenges: 'Weekly Challenges',
     rewardStars: 'stars', rewardCrystals: 'crystals', rewardTokens: 'tokens', rewardShards: 'shards', rewardDust: 'dust', rewardBoosters: 'boosters',
-    missionDailyCrystals: 'Collect {n} crystals', missionDailyStars: 'Grab {n} candy stars', missionDailyDistance: 'Roll {n} m in one run', missionDailyGates: 'Clear {n} realm portals', missionDailyBoard: 'Ride a board {n} times', missionDailyWild: 'Befriend {n} wild puffles', missionDailyPickups: 'Gather {n} stars & crystals',
+    missionDailyCrystals: 'Collect {n} crystals', missionDailyStars: 'Grab {n} candy stars', missionDailyDistance: 'Roll {n} m in one run', missionDailyGates: 'Clear {n} realm portals', missionDailyBoard: 'Ride a board {n} times', missionDailyWild: 'Befriend {n} wild Puffles', missionDailyPickups: 'Gather {n} stars & crystals',
     missionWeeklyDistance: 'Reach {n} m in a run', missionWeeklyStars: 'Collect {n} stars', missionWeeklyWild: 'Meet {n} wild Puffles', missionWeeklyGates: 'Clear {n} biome portals', missionWeeklyBoard: 'Ride a board {n} times', missionWeeklyPickups: 'Gather {n} stars and crystals',
     missionClaimed: 'CLAIMED', missionWon: 'WON {name}',
     weeklyRefresh: 'Weekly challenges refresh every Monday. Rewards land as soon as you finish.',
