@@ -250,7 +250,7 @@ export const PLAN_META = {
   neonnectar: { speed: 23, length: 560, props: ['moon', 'sun', 'cloud'] },
   opaltundra: { speed: 26, length: 650, props: ['moon', 'cloud', 'sun'] },
   cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud', 'cottage', 'cottonTree', 'iceCone'] },
-  lagoonlace: { speed: 21, length: 500, props: ['cloud', 'moon', 'lollipop', 'castle'] },
+  lagoonlace: { speed: 21, length: 540, props: ['cloud', 'moon', 'lollipop', 'castle'] },
   peachparfait: { speed: 24, length: 590, props: ['sun', 'cloud', 'castle'] },
   mintmeridian: { speed: 27, length: 680, props: ['sun', 'moon', 'cloud', 'lollipop'] },
   violetvortex: { speed: 32, length: 780, props: ['moon', 'sun', 'castle', 'cloud'] },
