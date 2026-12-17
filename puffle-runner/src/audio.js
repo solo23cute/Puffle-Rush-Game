@@ -4,6 +4,11 @@ export class AudioEngine {
     this.ctx = null;
     this.buffers = {};
     this.master = null;
+    this.musicMaster = null;
+    this.musicVolume = 0.65;
+    this.sfxVolume = 0.75;
+    this.musicMuted = false;
+    this.sfxMuted = false;
     this.ready = false;
     this.musicTimer = null;
     this.musicNode = null;
@@ -27,8 +32,11 @@ export class AudioEngine {
     if (!AC) return;
     this.ctx = new AC();
     this.master = this.ctx.createGain();
-    this.master.gain.value = 0.5;
+    this.master.gain.value = this.sfxMuted ? 0 : this.sfxVolume;
     this.master.connect(this.ctx.destination);
+    this.musicMaster = this.ctx.createGain();
+    this.musicMaster.gain.value = this.musicMuted ? 0 : this.musicVolume;
+    this.musicMaster.connect(this.ctx.destination);
 
     const load = async (name, url) => {
       try {
@@ -51,6 +59,31 @@ export class AudioEngine {
 
   resume() {
     this.ctx?.resume?.();
+  }
+
+  /** Independent persistent mix controls for soundtrack and effects. */
+  setMusicVolume(value) {
+    this.musicVolume = Math.max(0, Math.min(1, Number(value) || 0));
+    if (this.musicMaster && this.ctx) this.musicMaster.gain.setTargetAtTime(this.musicMuted ? 0 : this.musicVolume, this.ctx.currentTime, 0.04);
+    return this.musicVolume;
+  }
+
+  setSfxVolume(value) {
+    this.sfxVolume = Math.max(0, Math.min(1, Number(value) || 0));
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.sfxMuted ? 0 : this.sfxVolume, this.ctx.currentTime, 0.04);
+    return this.sfxVolume;
+  }
+
+  setMusicMuted(muted) {
+    this.musicMuted = !!muted;
+    if (this.musicMaster && this.ctx) this.musicMaster.gain.setTargetAtTime(this.musicMuted ? 0 : this.musicVolume, this.ctx.currentTime, 0.04);
+    return this.musicMuted;
+  }
+
+  setSfxMuted(muted) {
+    this.sfxMuted = !!muted;
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.sfxMuted ? 0 : this.sfxVolume, this.ctx.currentTime, 0.04);
+    return this.sfxMuted;
   }
 
   /** Switch every level's soundtrack between the rock and calm arrangements. */
@@ -86,7 +119,7 @@ export class AudioEngine {
     const song = this.ctx.createGain();
     song.gain.setValueAtTime(0.0001, this.ctx.currentTime);
     song.gain.linearRampToValueAtTime(0.28, this.ctx.currentTime + 1.4);
-    song.connect(this.master);
+    song.connect(this.musicMaster);
     this.musicNode = song;
     if (previous) {
       previous.gain.cancelScheduledValues(this.ctx.currentTime);
