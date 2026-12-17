@@ -606,6 +606,12 @@ export class UI {
         this.renderPanel();
         return;
       }
+      const audioMute = e.target.closest('[data-audio-mute]');
+      if (audioMute) {
+        this.handlers.audioMute?.(audioMute.dataset.audioMute);
+        this.renderPanel();
+        return;
+      }
       if (e.target.closest('[data-graphics-toggle]')) {
         this.handlers.graphicsToggle?.();
         this.renderPanel();
@@ -685,6 +691,14 @@ export class UI {
       if (e.target.matches('[data-color-image]')) this.handlers.colorFromImage?.(e.target.files?.[0]);
     });
     this.el.panelBody.addEventListener('input', (e) => {
+      const audioSlider = e.target.closest('[data-audio-volume]');
+      if (audioSlider) {
+        const value = Number(audioSlider.value) / 100;
+        this.handlers.audioVolume?.(audioSlider.dataset.audioVolume, value);
+        const readout = this.el.panelBody.querySelector(`[data-audio-volume-value="${audioSlider.dataset.audioVolume}"]`);
+        if (readout) readout.textContent = `${audioSlider.value}%`;
+        return;
+      }
       const slider = e.target.closest('[data-follow-speed]');
       if (!slider) return;
       const value = Number(slider.value);
@@ -1691,6 +1705,10 @@ export class UI {
     const weatherEnabled = d.weatherEnabled !== false;
     const buttonsOn = d.showButtons !== false;
     const musicStyle = d.musicStyle === 'calm' ? 'calm' : 'rock';
+    const musicVolume = Math.round((d.musicVolume ?? 0.65) * 100);
+    const sfxVolume = Math.round((d.sfxVolume ?? 0.75) * 100);
+    const musicMuted = d.musicMuted === true;
+    const sfxMuted = d.sfxMuted === true;
     const dense = d.graphicsMode !== 'fast';
     const badges = d.levelBadges || {};
     const badgeHtml = BIOMES.map((b, i) => {
@@ -1716,6 +1734,14 @@ export class UI {
       <div class="gallery-title">Level Music</div>
       <div class="sheet-note">Every level plays a soundtrack, in either a rock arrangement or a calming one. Switch any time — the choice carries into every level you play.</div>
       <button class="cta ${musicStyle === 'rock' ? 'owned' : 'locked-btn'}" data-music-toggle>${musicStyle === 'rock' ? 'ROCK MUSIC · SWITCH TO CALM' : 'CALM MUSIC · SWITCH TO ROCK'}</button>
+      <div class="audio-mix">
+        <div class="follow-speed-head"><span>Soundtrack volume</span><b data-audio-volume-value="music">${musicVolume}%</b></div>
+        <input type="range" min="0" max="100" step="1" value="${musicVolume}" data-audio-volume="music" aria-label="Soundtrack volume" />
+        <button class="cta ${musicMuted ? 'locked-btn' : 'owned'}" data-audio-mute="music">${musicMuted ? 'MUSIC MUTED · UNMUTE' : 'MUSIC ON · MUTE'}</button>
+        <div class="follow-speed-head"><span>Sound effects volume</span><b data-audio-volume-value="sfx">${sfxVolume}%</b></div>
+        <input type="range" min="0" max="100" step="1" value="${sfxVolume}" data-audio-volume="sfx" aria-label="Sound effects volume" />
+        <button class="cta ${sfxMuted ? 'locked-btn' : 'owned'}" data-audio-mute="sfx">${sfxMuted ? 'SOUND EFFECTS MUTED · UNMUTE' : 'SOUND EFFECTS ON · MUTE'}</button>
+      </div>
       <div class="gallery-title">Graphics</div>
       <div class="sheet-note">Normal keeps the full look. Fast uses less fur, fewer lights and a shorter view distance, for a slower phone. Normal is the default.</div>
       <button class="cta ${dense ? 'owned' : 'locked-btn'}" data-graphics-toggle>${dense ? 'NORMAL · SWITCH TO FAST' : 'FAST · SWITCH TO NORMAL'}</button>
