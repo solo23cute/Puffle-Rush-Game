@@ -1880,6 +1880,7 @@ export class Game {
   followTo(nx) {
     if (this.state !== 'playing') return;
     const clamped = THREE.MathUtils.clamp(Number(nx) || 0, -1, 1);
+    const laneLimit = (this.world.laneCount - 1) / 2;
     this.follow.active = true;
     this.follow.target = clamped * laneLimit * LANE_W;
   }
@@ -1889,6 +1890,7 @@ export class Game {
     if (!this.follow.active) return;
     this.follow.active = false;
     const p = this.player;
+    const laneLimit = (this.world.laneCount - 1) / 2;
     p.lane = THREE.MathUtils.clamp(Math.round(p.lanePos / LANE_W), -laneLimit, laneLimit);
   }
 
