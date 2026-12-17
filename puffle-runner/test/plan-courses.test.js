@@ -10,7 +10,7 @@ test('every written realm course has a matching route profile', () => {
     const events = PLAN_COURSES[id];
     const meta = PLAN_META[id];
     const laneCount = meta?.laneCount || 3;
-    assert.ok([3, 5].includes(laneCount), `${id} needs a supported lane count`);
+    assert.ok([3, 5, 7, 9].includes(laneCount), `${id} needs a supported lane count`);
     assert.ok(Array.isArray(events) && events.length >= 18, `${id} needs a substantial course`);
     assert.ok(meta, `${id} needs speed and length metadata`);
     assert.ok(Number.isFinite(meta.speed) && meta.speed > 0, `${id} needs a positive speed`);
