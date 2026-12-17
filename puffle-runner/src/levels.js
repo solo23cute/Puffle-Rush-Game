@@ -4,7 +4,7 @@
  * h = hurdle, f = fruit slice, b = bounce pad, g = gem,
  * d = donut arch, p = peppermint disc.
  */
-const course = (rows) => rows.map(([s, lane, type]) => ({ s, lane, type })).sort((a, b) => a.s - b.s);
+const course = (rows, laneShift = 0) => rows.map(([s, lane, type]) => ({ s, lane: lane + laneShift, type })).sort((a, b) => a.s - b.s);
 
 export const PLAN_COURSES = {
   // From pastel_sky_level.json: hurdles, fruit slices and rainbow pads, one
@@ -36,7 +36,8 @@ export const PLAN_COURSES = {
     [210, 1, 'h'], [235, 2, 'b'], [260, 0, 'p'], [260, 1, 'd'], [290, 2, 'g'],
     [320, 1, 'b'], [350, 0, 'h'], [350, 2, 'f'], [385, 1, 'g'], [410, 1, 'b'],
   ]),
-  // The four newest realms follow written courses too.
+  // The nine-lane Bayou keeps its previous seven running lines centered,
+  // then adds two outer routes for risk/reward choices.
   bubblegumbayou: course([
     [24, 2, 'b'], [30, 1, 'g'], [34, 1, 'g'], [44, 3, 'h'], [58, 2, 'b'],
     [72, 1, 'f'], [78, 3, 'g'], [82, 3, 'g'], [96, 2, 'b'], [112, 3, 'f'],
@@ -48,7 +49,11 @@ export const PLAN_COURSES = {
     // Outer-lane rewards and hazards make the seven-lane width meaningful.
     [54, 5, 'g'], [104, 6, 'h'], [154, 0, 'g'], [224, 5, 'f'],
     [284, 6, 'g'], [344, 5, 'h'], [424, 6, 'b'],
-  ]),
+    // New outermost lanes: a safer gem ribbon on the left and a riskier
+    // bounce-and-hurdle sequence on the right.
+    [88, -1, 'g'], [188, 7, 'b'], [258, -1, 'f'], [388, 7, 'h'],
+    [452, -1, 'g'],
+  ], 1),
   neonnectar: course([
     [22, 0, 'h'], [22, 2, 'g'], [36, 1, 'b'], [50, 2, 'f'], [64, 0, 'h'],
     [64, 1, 'g'], [80, 1, 'b'], [96, 2, 'h'], [112, 0, 'f'], [112, 2, 'g'],
@@ -250,7 +255,7 @@ export const PLAN_META = {
   berryswirl: { speed: 22, length: 544, props: ['castle', 'cloud', 'lollipop', 'cottage', 'cottonTree', 'iceCone'] },
   starlightcrochet: { speed: 25, length: 646, props: ['moon', 'sun', 'cloud'] },
   sugarrush: { speed: 29, length: 748, props: ['castle', 'cloud', 'lollipop', 'sun', 'cottage', 'cottonTree', 'iceCone'] },
-  bubblegumbayou: { speed: 20, length: 480, laneCount: 7, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
+  bubblegumbayou: { speed: 20, length: 480, laneCount: 9, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
   neonnectar: { speed: 23, length: 560, props: ['moon', 'sun', 'cloud'] },
   opaltundra: { speed: 26, length: 650, props: ['moon', 'cloud', 'sun'] },
   cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud', 'cottage', 'cottonTree', 'iceCone'] },
