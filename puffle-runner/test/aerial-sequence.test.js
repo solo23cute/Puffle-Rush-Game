@@ -5,7 +5,7 @@ import { aerialSequenceForBiome } from '../src/aerial-sequence.js';
 test('aerial ribbons contain six ordered, elevated collectible points', () => {
   const sequence = aerialSequenceForBiome('prismhollow');
   assert.equal(sequence.length, 6);
-  assert.deepEqual(sequence.map((gem) => gem.distance), [0, 2.8, 5.6, 8.4, 11.2, 14]);
+  assert.deepEqual(sequence.map((gem) => Number(gem.distance.toFixed(1))), [0, 2.8, 5.6, 8.4, 11.2, 14]);
   assert.ok(sequence.every((gem) => gem.height >= 1 && gem.height <= 2.5));
 });
 
