@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { BIOMES } from './catalog.js';
 import { usesPastelWash } from './biome-style.js';
 import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
+import { laneIndexToOffset, laneIndices } from './lane-layout.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -1853,6 +1854,9 @@ export class World {
     this.planMeta = this.stage
       ? { speed: this.stage.speed, length: this.stage.length, props: PLAN_META[b.id]?.props }
       : PLAN_META[b.id] || null;
+    // Only authored showcase realms opt into five lanes; all existing realms
+    // retain their established three-lane movement and course coordinates.
+    this.laneCount = this.planMeta?.laneCount || 3;
     // Full plan speed: the fastest levels run at the pace written for them.
     // One floor picture now stretches over four road tiles, so the art runs
     // for about 18 m before it starts again.
@@ -7798,16 +7802,17 @@ export class World {
       if (!kind) continue;
       if (kind !== 'gem') {
         const near = item.s - this.cleanLast.s < 12;
-        if (near && this.cleanLast.lanes.has(item.lane - 1)) continue;
+        const lane = laneIndexToOffset(item.lane, this.laneCount, LANE_W) / LANE_W;
+        if (near && this.cleanLast.lanes.has(lane)) continue;
         if (!near) this.cleanLast.lanes = new Set();
         this.cleanLast.s = Math.max(this.cleanLast.s, item.s);
-        this.cleanLast.lanes.add(item.lane - 1);
+        this.cleanLast.lanes.add(lane);
       }
-      const lane = item.lane - 1;
       if (item.type === 'g') this.addPickup('gem', item.s, lane, 1.0);
       else if (item.type === 'v') {
         // A friendly three-lane gem fan gives runners a choice of reward path.
-        for (let fanLane = -1; fanLane <= 1; fanLane += 1) {
+        for (const fanIndex of laneIndices(this.laneCount)) {
+          const fanLane = laneIndexToOffset(fanIndex, this.laneCount, LANE_W) / LANE_W;
           this.addPickup('gem', item.s, fanLane, 1.12);
         }
       } else if (item.type === 'a') {
