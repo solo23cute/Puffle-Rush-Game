@@ -9,6 +9,8 @@ test('every written realm course has a matching route profile', () => {
   for (const id of courseIds) {
     const events = PLAN_COURSES[id];
     const meta = PLAN_META[id];
+    const laneCount = meta?.laneCount || 3;
+    assert.ok([3, 5].includes(laneCount), `${id} needs a supported lane count`);
     assert.ok(Array.isArray(events) && events.length >= 18, `${id} needs a substantial course`);
     assert.ok(meta, `${id} needs speed and length metadata`);
     assert.ok(Number.isFinite(meta.speed) && meta.speed > 0, `${id} needs a positive speed`);
@@ -23,7 +25,7 @@ test('every written realm course has a matching route profile', () => {
       assert.ok(Number.isFinite(event.s) && event.s >= 0, `${id} has an invalid event distance`);
       assert.ok(event.s >= previousDistance, `${id} events must be sorted by distance`);
       assert.ok(event.s <= meta.length, `${id} has an event beyond its finish distance`);
-      assert.ok(Number.isInteger(event.lane) && event.lane >= 0 && event.lane <= 2, `${id} has an invalid lane`);
+      assert.ok(Number.isInteger(event.lane) && event.lane >= 0 && event.lane < laneCount, `${id} has an invalid lane`);
       assert.ok(Object.hasOwn(PLAN_OBSTACLES, event.type), `${id} uses an unknown event type: ${event.type}`);
       lanes.add(event.lane);
       types.add(event.type);
@@ -31,7 +33,7 @@ test('every written realm course has a matching route profile', () => {
       previousDistance = event.s;
     }
 
-    assert.equal(lanes.size, 3, `${id} should use all three running lanes`);
+    assert.equal(lanes.size, laneCount, `${id} should use every authored running lane`);
     assert.ok(types.size >= 3, `${id} should mix at least three obstacle/pickup types`);
     for (const [distance, count] of eventsAtDistance) {
       assert.ok(count <= 2, `${id} blocks all three lanes at ${distance}m`);
