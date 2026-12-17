@@ -157,7 +157,7 @@ export const UI_THEMES = [
     accent: '#3c3c48', hi: '#6b6b7a', lo: '#24242c', soft: '#eeeeF2',
     ink: '#1b1b22', ink2: '#55555f', ink3: '#8c8c98',
     paper: '#ffffff', paper2: '#f7f7f9', paper3: '#ededf1', line: '#e3e3e8', line2: '#cfcfd6',
-  },,
+  },
   {
     id: 'candy', name: 'Candy Pop', note: 'Strawberry pink, peach and creamy vanilla.',
     accent: '#f05f9d', hi: '#ff9fc4', lo: '#c63e7b', soft: '#ffe8f1',
