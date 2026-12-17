@@ -181,6 +181,8 @@ export class Save {
       if (!raw) return fresh();
       const saved = JSON.parse(raw);
       const d = { ...fresh(), ...saved };
+      // Legacy saves follow the device language until the player chooses one.
+      if (!saved.language) d.language = /^pl(?:-|$)/i.test(globalThis.navigator?.language || '') ? 'pl' : 'en';
       // Where the player was: remembers what they looked at last.
       d.seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : {};
       d.boxesOpened = Math.max(0, Math.floor(Number(saved.boxesOpened) || 0));

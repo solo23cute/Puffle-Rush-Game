@@ -2267,13 +2267,13 @@ export class UI {
 
   renderHatchery(d) {
     const tiers = [
-      { id: 'common', label: 'Common Egg', color: '#80c997', pool: 'Common and uncommon Puffles · Candy Crew' },
-      { id: 'rare', label: 'Rare Egg', color: '#66b8ed', pool: 'Rare and epic Puffles · Candy Crew' },
-      { id: 'epic', label: 'Epic Egg', color: '#a47ae8', pool: 'Epic and legendary Puffles · Candy Crew' },
-      { id: 'legendary', label: 'Legendary Egg', color: '#edaf36', pool: 'Legendary and higher Puffles · Candy Crew' },
+      { id: 'common', label: tr(d.language, 'commonEgg'), color: '#80c997', pool: tr(d.language, 'commonPool') },
+      { id: 'rare', label: tr(d.language, 'rareEgg'), color: '#66b8ed', pool: tr(d.language, 'rarePool') },
+      { id: 'epic', label: tr(d.language, 'epicEgg'), color: '#a47ae8', pool: tr(d.language, 'epicPool') },
+      { id: 'legendary', label: tr(d.language, 'legendaryEgg'), color: '#edaf36', pool: tr(d.language, 'legendaryPool') },
     ];
     const total = Object.values(d.eggs || {}).reduce((sum, count) => sum + count, 0);
-    this.el.panelBody.innerHTML = `<div class="sheet-note">Run the floating paths to find eggs. Hatch them here for a new Puffle, or earn a coin bonus when one you own appears again. Candy Crew characters can hatch from an egg of their own rarity. ${total} egg${total === 1 ? '' : 's'} ready.</div>
+    this.el.panelBody.innerHTML = `<div class="sheet-note">${tr(d.language, 'runEggHint')} ${total} egg${total === 1 ? '' : 's'} ready.</div>
       <div class="egg-grid">${tiers.map((egg) => {
         const count = d.eggs?.[egg.id] || 0;
         return `<div class="egg-card" style="--egg:${egg.color}">
@@ -2281,10 +2281,10 @@ export class UI {
           <span class="rarity">${egg.label}</span>
           <div class="name">${count} ready</div>
           <div class="blurb">${egg.pool}</div>
-          <button class="cta ${count ? 'owned' : 'locked-btn'}" data-hatch="${egg.id}" ${count ? '' : 'disabled'}>HATCH EGG</button>
+          <button class="cta ${count ? 'owned' : 'locked-btn'}" data-hatch="${egg.id}" ${count ? '' : 'disabled'}>${tr(d.language, 'hatchEgg')}</button>
         </div>`;
       }).join('')}</div>
-      <h4 class="codex-h">All 100 Eggs · one per realm</h4>
+      <h4 class="codex-h">${tr(d.language, 'allEggs')}</h4>
       <div class="egg-grid">${EGGS.map((egg) => `<div class="egg-card" style="--egg:${egg.colour};--shell:${egg.shell};--spot:${egg.spot}">
           <div class="egg-art egg-shell" data-pat="${egg.pattern}" aria-hidden="true"></div>
           <span class="rarity">${egg.rarity} · ${egg.realm}</span>
