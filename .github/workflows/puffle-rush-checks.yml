@@ -38,6 +38,10 @@ jobs:
           cache-dependency-path: puffle-runner/package-lock.json
       - name: Install locked dependencies
         run: npm ci
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > npm-audit.json || true
+          node --input-type=commonjs -e "const report = require('./npm-audit.json'); const entries = Object.entries(report.vulnerabilities || {}).map(([name, item]) => ({ name, severity: item.severity, range: item.range, fixAvailable: item.fixAvailable, via: item.via.map((entry) => typeof entry === 'string' ? entry : entry.title) })); console.log(JSON.stringify({ summary: report.metadata?.vulnerabilities, findings: entries }, null, 2));"
       - name: Run catalog and course integrity tests
         run: npm test
       - name: Build production bundle
