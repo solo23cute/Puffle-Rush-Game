@@ -44,3 +44,10 @@ test('localizes main navigation, profile and leaderboard copy', () => {
   assert.equal(translate('pl', 'lbEmpty'), 'Brak zapisanych biegów. Zagraj, aby zdobyć miejsce w rankingu!');
   assert.equal(translate('en', 'achLocked'), 'Locked');
 });
+
+
+test('localizes gameplay HUD, pause, results and power-up labels', () => {
+  assert.equal(translate('pl', 'hudPaused'), 'Pauza');
+  assert.equal(translate('pl', 'resultOver'), 'KONIEC GRY');
+  assert.equal(translate('pl', 'powerSonic'), 'Sonic');
+});
