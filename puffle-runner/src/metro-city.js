@@ -484,6 +484,48 @@ function cottonCloud(a, scale = 1) {
  * the sidewalks, front-row towers and a background skyline behind them.
  * `road` is the half width of the road, so the city sits outside it.
  */
+/**
+ * A large, readable roadside realm landmark. These sculptural candy signs
+ * break up the repeating street furniture and give each stretch a memorable
+ * silhouette without intruding on the playable road.
+ */
+function realmLandmark(theme, variant = 0) {
+  const group = new THREE.Group();
+  const palettes = theme === 'sky'
+    ? [0xff8fc8, 0x8fe6ff, 0xffe37a, 0xc4a8ff]
+    : theme === 'critter'
+      ? [0x72d66b, 0xffa34d, 0x73d8c5, 0xffd166]
+      : [0xff4d94, 0x43e8ff, 0xffd166, 0xb78cff];
+  const color = palettes[variant % palettes.length];
+  const trim = new THREE.MeshStandardMaterial({
+    color, roughness: 0.24, metalness: 0.08,
+    emissive: color, emissiveIntensity: 0.28,
+  });
+  const cream = new THREE.MeshStandardMaterial({ color: 0xfff3df, roughness: 0.42, clearcoat: 0.65 });
+  const postGeo = new THREE.CylinderGeometry(0.32, 0.48, 6.4, 12);
+  for (const x of [-2.8, 2.8]) {
+    const post = new THREE.Mesh(postGeo, cream);
+    post.position.set(x, 3.2, 0);
+    group.add(post);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.62, 12, 10), trim);
+    cap.position.set(x, 6.5, 0);
+    group.add(cap);
+  }
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.34, 12, 48, Math.PI), trim);
+  arch.position.y = 5.8;
+  group.add(arch);
+  const plaque = new THREE.Mesh(new THREE.BoxGeometry(3.1, 1.2, 0.42), cream);
+  plaque.position.set(0, 4.9, 0.12);
+  group.add(plaque);
+  const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 1), trim);
+  jewel.position.set(0, 7.25, 0);
+  group.add(jewel);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.45, 0.52, 16), cream);
+  base.position.y = 0.26;
+  group.add(base);
+  return group;
+}
+
 export function buildMetroTemplate(len, road, pieceIndex = 0, theme = 'city') {
   const critter = theme === 'critter';
   const a = assets();
@@ -519,6 +561,14 @@ export function buildMetroTemplate(len, road, pieceIndex = 0, theme = 'city') {
     return root;
   }
   for (const side of [-1, 1]) {
+    // Alternate a large signature sculpture along the outer skyline. The
+    // offset changes by piece so successive sections feel deliberately staged.
+    if (pieceIndex % 2 === 0) {
+      const landmark = realmLandmark(theme, Math.floor(pieceIndex / 2) + (side > 0 ? 1 : 0));
+      landmark.position.set(side * (road + 17.5), 0, -half + 10 + (pieceIndex % 3) * 4);
+      landmark.scale.setScalar(theme === 'critter' ? 1.12 : 1);
+      root.add(landmark);
+    }
     let i = 0;
     for (let z = -half + 3 + (pieceIndex % 2) * 2; z < half - 2; z += 12, i++) {
       const lamp = streetLamp(a, side, critter);
