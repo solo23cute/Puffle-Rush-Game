@@ -714,15 +714,40 @@ export class UI {
       if (readout) readout.textContent = String(value);
     });
 
-    this.el.btnJump.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
+    // Pointer capture keeps held controls active when a finger drifts beyond
+    // the button, and guarantees release on cancel or when the app loses focus.
+    const bindHold = (el, onPress, onRelease) => {
+      let pointerId = null;
+      const release = (event) => {
+        if (pointerId === null) return;
+        if (event?.pointerId !== undefined && event.pointerId !== pointerId) return;
+        pointerId = null;
+        el.classList.remove('on');
+        onRelease?.();
+      };
+      el.addEventListener('pointerdown', (e) => {
+        if (pointerId !== null) return;
+        e.preventDefault();
+        pointerId = e.pointerId;
+        try {
+          el.setPointerCapture?.(e.pointerId);
+        } catch {
+          // Pointer capture is optional; pointerup/cancel still release the hold.
+        }
+        el.classList.add('on');
+        onPress?.(e);
+      });
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+      el.addEventListener('lostpointercapture', release);
+      window.addEventListener('blur', release);
+    };
+
+    bindHold(this.el.btnJump, () => {
       this.handlers.jump?.();
       this.handlers.jumpHold?.(true);
-    });
-    const releaseJump = () => this.handlers.jumpHold?.(false);
-    this.el.btnJump.addEventListener('pointerup', releaseJump);
-    this.el.btnJump.addEventListener('pointercancel', releaseJump);
-    this.el.btnJump.addEventListener('pointerleave', releaseJump);
+    }, () => this.handlers.jumpHold?.(false));
+
     this.el.btnSlide.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       this.handlers.slide?.();
@@ -736,21 +761,11 @@ export class UI {
       this.handlers.board?.();
     });
 
-    const hold = (el, dir) => {
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        el.classList.add('on');
-        this.handlers[dir]?.(true);
-      });
-      const release = () => {
-        el.classList.remove('on');
-        this.handlers[dir]?.(false);
-      };
-      el.addEventListener('pointerup', release);
-      el.addEventListener('pointercancel', release);
-      el.addEventListener('pointerleave', release);
-      el.addEventListener('blur', release);
-    };
+    const hold = (el, dir) => bindHold(
+      el,
+      () => this.handlers[dir]?.(true),
+      () => this.handlers[dir]?.(false)
+    );
     hold(this.el.btnLeft, 'left');
     hold(this.el.btnRight, 'right');
 
