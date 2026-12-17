@@ -1,0 +1,56 @@
+name: Puffle Rush Android release build
+
+on:
+  pull_request:
+    paths:
+      - "puffle-runner/**"
+      - ".github/workflows/android-release-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: puffle-rush-android-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-release:
+    name: Test and assemble Android release APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: puffle-runner/package-lock.json
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install locked web dependencies
+        working-directory: puffle-runner
+        run: npm ci
+      - name: Run game tests
+        working-directory: puffle-runner
+        run: npm test
+      - name: Build production web game
+        working-directory: puffle-runner
+        run: npm run build
+      - name: Sync Capacitor Android project
+        working-directory: puffle-runner
+        run: npx cap sync android
+      - name: Test and assemble Android release APK
+        working-directory: puffle-runner/android
+        run: bash ./gradlew testReleaseUnitTest assembleRelease --no-daemon
+      - name: Upload release APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: puffle-rush-android-release-unsigned
+          path: puffle-runner/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
