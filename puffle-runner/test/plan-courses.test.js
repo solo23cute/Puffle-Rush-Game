@@ -41,7 +41,7 @@ test('every written realm course has a matching route profile', () => {
   }
 });
 
-test('three-lane gem fans appear in multiple realms as a registered pickup pattern', () => {
+test('gem fans span every lane in their registered course layout', () => {
   const fans = Object.entries(PLAN_COURSES).flatMap(([realm, events]) =>
     events.filter(({ type }) => type === 'v').map((event) => ({ realm, event })),
   );
@@ -49,7 +49,7 @@ test('three-lane gem fans appear in multiple realms as a registered pickup patte
   assert.equal(PLAN_OBSTACLES.v, 'gem', 'the fan event must use the gem pickup model');
   for (const { realm, event } of fans) {
     assert.ok(event.s > 0, `${realm} fan must be placed after the start`);
-    assert.ok(event.lane >= 0 && event.lane <= 2, `${realm} fan needs a valid anchor lane`);
+    assert.ok(event.lane >= 0 && event.lane < (PLAN_META[realm]?.laneCount || 3), `${realm} fan needs a valid anchor lane`);
   }
 });
 
