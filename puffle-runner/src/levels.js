@@ -38,12 +38,13 @@ export const PLAN_COURSES = {
   ]),
   // The four newest realms follow written courses too.
   bubblegumbayou: course([
-    [24, 1, 'b'], [30, 0, 'g'], [34, 0, 'g'], [44, 2, 'h'], [58, 1, 'b'],
-    [72, 0, 'f'], [78, 2, 'g'], [82, 2, 'g'], [96, 1, 'b'], [112, 2, 'f'],
-    [126, 0, 'h'], [140, 1, 'g'], [144, 1, 'g'], [160, 1, 'b'], [176, 0, 'p'],
-    [176, 2, 'd'], [196, 1, 'a'], [212, 2, 'f'], [232, 0, 'b'], [250, 1, 'h'],
-    [270, 2, 'v'], [290, 1, 'b'], [320, 0, 'f'], [320, 2, 'h'], [350, 1, 'g'],
-    [380, 2, 'b'], [410, 0, 'd'], [440, 1, 'p'],
+    [24, 2, 'b'], [30, 1, 'g'], [34, 1, 'g'], [44, 3, 'h'], [58, 2, 'b'],
+    [72, 1, 'f'], [78, 3, 'g'], [82, 3, 'g'], [96, 2, 'b'], [112, 3, 'f'],
+    [126, 1, 'h'], [140, 2, 'g'], [144, 2, 'g'], [160, 2, 'b'], [176, 1, 'p'],
+    [176, 3, 'd'], [196, 2, 'a'], [212, 3, 'f'], [232, 1, 'b'], [250, 2, 'h'],
+    [270, 3, 'v'], [290, 2, 'b'], [320, 1, 'f'], [320, 3, 'h'], [350, 2, 'g'],
+    [380, 3, 'b'], [410, 1, 'd'], [440, 2, 'p'],
+    [300, 0, 'g'], [330, 4, 'f'], [365, 0, 'h'], [395, 4, 'b'],
   ]),
   neonnectar: course([
     [22, 0, 'h'], [22, 2, 'g'], [36, 1, 'b'], [50, 2, 'f'], [64, 0, 'h'],
@@ -246,7 +247,7 @@ export const PLAN_META = {
   berryswirl: { speed: 22, length: 544, props: ['castle', 'cloud', 'lollipop', 'cottage', 'cottonTree', 'iceCone'] },
   starlightcrochet: { speed: 25, length: 646, props: ['moon', 'sun', 'cloud'] },
   sugarrush: { speed: 29, length: 748, props: ['castle', 'cloud', 'lollipop', 'sun', 'cottage', 'cottonTree', 'iceCone'] },
-  bubblegumbayou: { speed: 20, length: 480, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
+  bubblegumbayou: { speed: 20, length: 480, laneCount: 5, props: ['cloud', 'lollipop', 'castle', 'cottage', 'cottonTree', 'iceCone'] },
   neonnectar: { speed: 23, length: 560, props: ['moon', 'sun', 'cloud'] },
   opaltundra: { speed: 26, length: 650, props: ['moon', 'cloud', 'sun'] },
   cinnamonspire: { speed: 30, length: 740, props: ['sun', 'castle', 'lollipop', 'cloud', 'cottage', 'cottonTree', 'iceCone'] },
