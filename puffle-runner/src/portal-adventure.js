@@ -33,13 +33,12 @@ export function choosePortalAdventure(currentRealm, realmCount, roll, variant = 
       message: 'WILD PORTAL · A DIFFERENT ROAD',
     };
   }
-  if (roll < 0.4) {
-    const target = (currentRealm + 1) % realmCount;
+  if (roll < 0.4 && currentRealm !== realmCount - 1) {
     return {
       kind: 'secret',
-      target,
+      target: realmCount - 1,
       bonusGems: 6,
-      message: 'SECRET DETOUR · BONUS GEMS AHEAD',
+      message: 'SECRET PORTAL · PRISM HOLLOW AHEAD',
     };
   }
   return { kind: 'next', target: (currentRealm + 1) % realmCount, bonusGems: 0, message: null };
