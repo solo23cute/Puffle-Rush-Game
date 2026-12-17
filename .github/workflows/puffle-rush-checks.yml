@@ -38,5 +38,7 @@ jobs:
           cache-dependency-path: puffle-runner/package-lock.json
       - name: Install locked dependencies
         run: npm ci
+      - name: Run catalog and course integrity tests
+        run: npm test
       - name: Build production bundle
         run: npm run build
