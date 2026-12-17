@@ -1715,12 +1715,12 @@ function buildTemplate(pieceIndex, style) {
 
 /**
  * Dress one straight piece with pink frosting platforms, sweets, cotton-candy
- * trees and icing hills. Three layouts per art style are built once and cloned,
- * so every new piece is ready in an instant.
+ * trees and icing hills. Six layouts per art style are built once and cloned,
+ * giving long runs more visual variation without rebuilding expensive geometry.
  */
 export function decorateDreamPiece(scenery, pieceLen, pieceIndex = 0, style = 'candy') {
   applyDreamStyle(style);
-  const key = `${style}:${pieceIndex % 3}:${paintedScenery ? 'p' : 'd'}`;
+  const key = `${style}:${pieceIndex % 6}:${paintedScenery ? 'p' : 'd'}`;
   let template = dreamTemplates.get(key);
   if (!template) {
     template = buildTemplate(pieceIndex, style);
