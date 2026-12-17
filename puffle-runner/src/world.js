@@ -7915,7 +7915,7 @@ export class World {
     // A tall, pass-through landmark gives each world a memorable visual beat.
     const firstGateway = 210 + Math.ceil((p.s0 - 210) / 420) * 420;
     for (let at = firstGateway; at < p.s1; at += 420) {
-      if (at < p.s0 + 1) continue;
+      if (at < p.s0 - 0.01) continue;
       this.addObstacle('scenicGateway', at, null);
     }
 
