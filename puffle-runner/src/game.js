@@ -18,6 +18,7 @@ import {
 import { buildPuffle, disposePuffle, animatePuffle } from './puffle.js';
 import { softCircleTexture } from './shapes.js';
 import { LANE_W, TRACK_HALF, slideStripeTexture } from './world.js';
+import { laneCameraScale } from './lane-layout.js';
 import { FEVER, Fever } from './fever.js';
 import { stageForRealm, isStageRealm, nextStage } from './stages.js';
 
@@ -5432,13 +5433,15 @@ export class Game {
   cameraTargets() {
     const p = this.player;
     const f = this.world.frameAt(p.s);
+    const laneScale = laneCameraScale(this.world.laneCount || 3);
+    const cameraHeightScale = 1 + (laneScale - 1) * 0.7;
     if (this.state === 'title') {
       const swing = Math.sin(this.time * 0.22) * 0.35;
       return {
         pos: new THREE.Vector3(
-          p.x - f.fwd[0] * 6.2 + f.right[0] * (0.65 + swing),
-          3.1,
-          p.z - f.fwd[1] * 6.2 + f.right[1] * (0.65 + swing)
+          p.x - f.fwd[0] * 6.2 * laneScale + f.right[0] * (0.65 + swing),
+          3.1 + (cameraHeightScale - 1) * 1.1,
+          p.z - f.fwd[1] * 6.2 * laneScale + f.right[1] * (0.65 + swing)
         ),
         look: new THREE.Vector3(p.x, 1.15, p.z),
       };
@@ -5450,8 +5453,8 @@ export class Game {
     // In a tall view the eye stays on the middle of the causeway, so the team
     // can run in view beside the runner in any lane.
     this.cameraShift = portrait ? 0 : p.lanePos;
-    const back = (zip ? 7.6 : 6.6) * (portrait ? 1.12 : 1);
-    const up = (zip ? 3.0 : 2.9) * (portrait ? 1.55 : 1);
+    const back = (zip ? 7.6 : 6.6) * laneScale * (portrait ? 1.12 : 1);
+    const up = (zip ? 3.0 : 2.9) * cameraHeightScale * (portrait ? 1.55 : 1);
     const ahead = portrait ? 13 : 14;
     // Keep the eye under a tunnel or cave-corner roof.
     const ceiling = this.world.ceilingHeight(p.s);
