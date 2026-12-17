@@ -8,6 +8,7 @@ import furGlitterSwirl from './assets/fur-glitterswirl.jpg';
 import { coatIris, coatPicture, coatTexture, furPictureUrl, FUR_SKIN_URLS, GLOW_COATS, skinHasPicture } from './model-skins.js';
 import { faceModel } from './puffle-face.js';
 import { faceMask, patternMask, patternTint } from './puffle-patterns.js';
+import { rollingAnimationPose } from './roll-animation.js';
 
 /** Painted fur coats: the body wears the picture instead of a flat colour. */
 const FUR_IMAGES = {
@@ -2212,6 +2213,7 @@ export function buildPuffle(species, importedModel = null) {
 
 const BLINK_TIME = 0.17;
 
+
 /**
  * Per-frame life for a Rollo: blinking, idle breathing, a running step,
  * a tucked-up pose in the air, a happy hop after a pickup and a shake
@@ -2263,8 +2265,11 @@ export function animatePuffle(handle, dt, t, opts = {}) {
     (1 + breath * 0.018) * (1 + air * 0.07),
     (1 - breath * 0.009) * (1 - air * 0.03)
   );
-  // While rolling the body is a round ball, not a body with hidden legs.
-  if (rolling) handle.inner.scale.setScalar(1.05);
+  // While rolling the body is a round ball, with a soft squash and side-to-side
+  // wobble. Reset the extra yaw as soon as the roll ends.
+  const rollPose = rolling ? rollingAnimationPose(t) : null;
+  handle.inner.rotation.y = rollPose ? rollPose.bodyYaw : 0;
+  if (rollPose) handle.inner.scale.setScalar(rollPose.bodyScale);
 
   // running: a bounce per stride, feet alternating, arms swinging
   const stride = !airborne && (moving > 0 || rolling) ? 1 : 0;
@@ -2295,7 +2300,7 @@ export function animatePuffle(handle, dt, t, opts = {}) {
       // A rolling Puffle tucks into a ball: the feet pull in tight instead of
       // stepping, so the whole body reads as one rolling ball.
       foot.position.set(foot.position.x * 0.55, BODY_Y * 0.42, 0.1);
-      foot.rotation.x = -0.6;
+      foot.rotation.x = -0.6 + rollingAnimationPose(t, i).limbFlutter * 0.35;
       foot.scale.setScalar(0.7);
     } else {
       foot.scale.setScalar(1);
@@ -2307,8 +2312,9 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   handle.rig.paws.forEach((paw, i) => {
     paw.position.copy(paw.userData.rest);
     if (rolling) {
-      paw.rotation.x = 1.2;
-      paw.position.set(paw.position.x * 0.6, paw.position.y - 0.1, 0.12);
+      const flutter = rollingAnimationPose(t, i).limbFlutter;
+      paw.rotation.x = 1.2 + flutter;
+      paw.position.set(paw.position.x * 0.6, paw.position.y - 0.1 + flutter * 0.035, 0.12);
     } else if (airborne) {
       paw.rotation.x = -0.9;
       paw.position.y += 0.04;
