@@ -12063,18 +12063,40 @@ applyControlMode(save.d.controlMode || 'drag');
 game.setFollowSpeed(save.d.followSpeed);
 audio.setMusicStyle(save.d.musicStyle || 'rock');
 /* ── wiring ───────────────────────────────────────────────────── */
-ui.handlers.play = () => game.start();
-ui.handlers.again = () => game.start();
-ui.handlers.home = () => game.home();
-ui.handlers.revive = () => game.revive();
-ui.handlers.resume = () => game.togglePause();
+// Start the procedural, biome-specific soundtrack only after a user gesture
+// has unlocked WebAudio. AudioEngine queues the selected biome while it boots.
+const startRunWithMusic = () => {
+  audio.init().then(() => {
+    if (game.state === 'playing') {
+      audio.playBiomeMusic(activeBiome, activeStage?.index || 0);
+    }
+  });
+  game.start();
+};
+const togglePauseWithMusic = () => {
+  game.togglePause();
+  if (game.state === 'paused') audio.pauseMusic();
+  else if (game.state === 'playing') audio.resumeMusic();
+};
+ui.handlers.play = startRunWithMusic;
+ui.handlers.again = startRunWithMusic;
+ui.handlers.home = () => {
+  audio.stopMusic();
+  game.home();
+};
+ui.handlers.revive = () => {
+  audio.init().then(() => audio.resumeMusic());
+  game.revive();
+};
+ui.handlers.resume = togglePauseWithMusic;
 ui.handlers.restart = () => {
   // Drop the current run and start a fresh one on the same stage.
   ui.hidePause();
+  audio.stopMusic();
   game.home();
-  game.start();
+  startRunWithMusic();
 };
-ui.handlers.pause = () => game.togglePause();
+ui.handlers.pause = togglePauseWithMusic;
 ui.handlers.quit = () => {
   if (game.state === 'playing') game.togglePause();
   ui.showQuitConfirm();
