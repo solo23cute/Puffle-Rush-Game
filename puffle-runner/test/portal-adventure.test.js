@@ -18,9 +18,15 @@ test('wild portals skip ahead by two to five realms', () => {
   assert.equal(choosePortalAdventure(1, 12, 0.25, 0.99).target, 6);
 });
 
-test('rare secret detours award six bonus gems', () => {
+test('rare secret portals lead to the dedicated Prism Hollow realm', () => {
   assert.deepEqual(choosePortalAdventure(4, 12, 0.35, 0.5), {
-    kind: 'secret', target: 5, bonusGems: 6, message: 'SECRET DETOUR · BONUS GEMS AHEAD',
+    kind: 'secret', target: 11, bonusGems: 6, message: 'SECRET PORTAL · PRISM HOLLOW AHEAD',
+  });
+});
+
+test('leaving the secret realm cannot send the player straight back into it', () => {
+  assert.deepEqual(choosePortalAdventure(11, 12, 0.35, 0.5), {
+    kind: 'next', target: 0, bonusGems: 0, message: null,
   });
 });
 
