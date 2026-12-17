@@ -1,0 +1,42 @@
+name: Puffle Rush checks
+
+on:
+  pull_request:
+    paths:
+      - "puffle-runner/**"
+      - ".github/workflows/puffle-rush-checks.yml"
+  push:
+    branches:
+      - puffle-rush-2.0
+    paths:
+      - "puffle-runner/**"
+      - ".github/workflows/puffle-rush-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: puffle-rush-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-build:
+    name: Install and build web game
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: puffle-runner
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: puffle-runner/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build production bundle
+        run: npm run build
