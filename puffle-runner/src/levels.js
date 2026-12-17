@@ -51,8 +51,8 @@ export const PLAN_COURSES = {
     [284, 6, 'g'], [344, 5, 'h'], [424, 6, 'b'],
     // New outermost lanes: a safer gem ribbon on the left and a riskier
     // bounce-and-hurdle sequence on the right.
-    [88, 0, 'g'], [188, 8, 'b'], [258, 0, 'f'], [388, 8, 'h'],
-    [452, 0, 'g'],
+    [88, -1, 'g'], [188, 7, 'b'], [258, -1, 'f'], [388, 7, 'h'],
+    [452, -1, 'g'],
   ], 1),
   neonnectar: course([
     [22, 0, 'h'], [22, 2, 'g'], [36, 1, 'b'], [50, 2, 'f'], [64, 0, 'h'],
