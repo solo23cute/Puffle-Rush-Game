@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { BIOMES, SPECIES } from '../src/catalog.js';
 import { PLAN_COURSES, PLAN_META, PLAN_OBSTACLES } from '../src/levels.js';
 import { STAGES } from '../src/stages.js';
+import { Save } from '../src/save.js';
 
 const uniqueIds = (items, label) => {
   const ids = items.map((item) => item.id);
@@ -71,5 +72,60 @@ test('written courses contain valid, ordered, playable lane events', () => {
     for (const [distance, blocked] of blockedByDistance) {
       assert.ok(blocked.size < 3, `${courseId} blocks all three lanes at ${distance}m`);
     }
+  }
+});
+
+
+function installMemoryStorage(initial = {}) {
+  const values = new Map(Object.entries(initial));
+  const storage = {
+    getItem(key) { return values.has(key) ? values.get(key) : null; },
+    setItem(key, value) { values.set(key, String(value)); },
+    removeItem(key) { values.delete(key); },
+  };
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
+  return () => {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  };
+}
+
+test('save loading preserves player progress and writes a backup', () => {
+  const raw = JSON.stringify({
+    coins: 1234,
+    blossoms: 27,
+    realm: 2,
+    unlockedRealms: [0, 1, 2],
+    species: ['candy.common'],
+    selectedSpecies: 'candy.common',
+  });
+  const restore = installMemoryStorage({ 'sprite-hollow-run.v2': raw });
+  try {
+    const save = new Save();
+    assert.equal(save.d.coins, 1234);
+    assert.equal(save.d.blossoms, 27);
+    assert.equal(save.d.realm, 2);
+    assert.ok(save.d.species.includes('candy.common'));
+    assert.equal(localStorage.getItem('sprite-hollow-run.v2.backup'), raw);
+    save.persist();
+    assert.equal(JSON.parse(localStorage.getItem('sprite-hollow-run.v2')).coins, 1234);
+  } finally {
+    restore();
+  }
+});
+
+test('malformed save data restores the last readable backup', () => {
+  const backup = JSON.stringify({ coins: 77, blossoms: 9, realm: 1 });
+  const restore = installMemoryStorage({
+    'sprite-hollow-run.v2': '{not valid json',
+    'sprite-hollow-run.v2.backup': backup,
+  });
+  try {
+    const save = new Save();
+    assert.equal(save.d.coins, 77);
+    assert.equal(localStorage.getItem('sprite-hollow-run.v2'), backup);
+  } finally {
+    restore();
   }
 });
