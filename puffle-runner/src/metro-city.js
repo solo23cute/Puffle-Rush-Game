@@ -558,6 +558,15 @@ export function buildMetroTemplate(len, road, pieceIndex = 0, theme = 'city') {
         }
       }
     }
+    // Sky City gets its own floating confection landmark on alternating pieces.
+    if (pieceIndex % 2 === 0) {
+      for (const side of [-1, 1]) {
+        const landmark = realmLandmark(theme, Math.floor(pieceIndex / 2) + (side > 0 ? 1 : 0));
+        landmark.position.set(side * (road + 17.5), 0, -half + 10 + (pieceIndex % 3) * 4);
+        landmark.scale.setScalar(0.92);
+        root.add(landmark);
+      }
+    }
     return root;
   }
   for (const side of [-1, 1]) {
