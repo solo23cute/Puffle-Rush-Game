@@ -2,11 +2,11 @@
  * Shared lane-layout math for straight and branching Puffle Rush courses.
  *
  * Course data uses zero-based lane indices (0..laneCount-1). World-space
- * movement uses centered offsets (-2..2 for five lanes, -1..1 for three).
+ * movement uses centered offsets for any supported odd lane count.
  * Keeping that conversion in one place prevents controls, spawns and
  * collision code from quietly disagreeing about what a lane number means.
  */
-export const SUPPORTED_LANE_COUNTS = Object.freeze([3, 5]);
+export const SUPPORTED_LANE_COUNTS = Object.freeze([3, 5, 7, 9]);
 
 export function isSupportedLaneCount(laneCount) {
   return SUPPORTED_LANE_COUNTS.includes(laneCount);
@@ -51,4 +51,21 @@ export function laneOffsetToIndex(offset, laneCount, laneWidth) {
 export function laneIndices(laneCount) {
   assertLaneCount(laneCount);
   return Array.from({ length: laneCount }, (_, index) => index);
+}
+
+
+/**
+ * Minimum half-width for a straight running deck at this lane count.
+ * The shoulder keeps the outer lane from sitting directly against the rail.
+ * Callers can add any realm-specific scenery or safety margin on top.
+ */
+export function laneTrackHalfWidth(laneCount, laneWidth, shoulder = 1.25) {
+  assertLaneCount(laneCount);
+  if (!Number.isFinite(laneWidth) || laneWidth <= 0) {
+    throw new RangeError('Lane width must be a positive finite number');
+  }
+  if (!Number.isFinite(shoulder) || shoulder < 0) {
+    throw new RangeError('Lane shoulder must be a non-negative finite number');
+  }
+  return ((laneCount - 1) / 2) * laneWidth + laneWidth / 2 + shoulder;
 }
