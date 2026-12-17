@@ -8358,7 +8358,38 @@ export class World {
     let squishFlag = false;
     let pushRadius = 0.9;
 
-    if (kind === 'prismGate') {
+    if (kind === 'candySpinner') {
+      // A bright peppermint rotor sweeps through the lane. Its low arm is
+      // deliberately jumpable, while the glowing hub makes the motion readable.
+      height = 1.05;
+      passOver = 1.12;
+      const axle = new THREE.Mesh(cylGeo, M.gold);
+      axle.scale.set(0.16, 1.08, 0.16);
+      axle.position.y = 0.54;
+      axle.castShadow = true;
+      g.add(axle);
+      const rotor = new THREE.Group();
+      rotor.position.y = 0.92;
+      for (let arm = 0; arm < 2; arm += 1) {
+        const beam = new THREE.Mesh(boxGeo, arm ? M.candy : M.neon);
+        beam.scale.set(2.18, 0.2, 0.24);
+        beam.position.x = 0;
+        beam.rotation.y = arm * Math.PI / 2;
+        beam.castShadow = true;
+        rotor.add(beam);
+        for (const end of [-1, 1]) {
+          const sweet = new THREE.Mesh(icoGeo, arm ? M.gem : M.gold);
+          sweet.scale.setScalar(0.26);
+          sweet.position.set(end * 1.02, 0, 0);
+          rotor.add(sweet);
+        }
+      }
+      const hub = new THREE.Mesh(icoGeo, M.candyCream);
+      hub.scale.setScalar(0.34);
+      rotor.add(hub);
+      g.add(rotor);
+      g.userData.spinnerRotor = rotor;
+    } else if (kind === 'prismGate') {
       // A fractured crystal arch marks the route with a bright, open centre.
       height = 2.35;
       for (const side of [-1, 1]) {
@@ -9487,6 +9518,7 @@ export class World {
       pushable, bounce, rideable, pushRadius, pushLat: 0, pushVel: 0, pushCd: 0, roll: 0,
       baseX: pos.x, baseZ: pos.z,
       mesh: g, cleared: false, spin: 0, dropY: 8,
+      rotor: g.userData.spinnerRotor || null,
     };
     this.obstacles.push(obstacle);
     return obstacle;
@@ -10556,7 +10588,10 @@ export class World {
       const visible = o.s > near - 16 && o.s < near + 150;
       o.mesh.visible = visible;
       if (!visible) continue;
-      if (o.kind === 'shiftingPlatform') {
+      if (o.kind === 'candySpinner') {
+        if (o.rotor) o.rotor.rotation.y = t * 2.45 + o.s * 0.035;
+        o.mesh.position.y = this.groundHeight(o.s, (o.lane ?? 0) * LANE_W);
+      } else if (o.kind === 'shiftingPlatform') {
         const bob = Math.sin(t * 2.4 + o.s * 0.13) * 0.16;
         o.mesh.position.y = this.groundHeight(o.s, (o.lane ?? 0) * LANE_W) + bob;
       } else if (o.kind === 'meatball') {
