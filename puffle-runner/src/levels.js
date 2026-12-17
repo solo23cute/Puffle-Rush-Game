@@ -250,7 +250,7 @@ export const PLAN_COURSES = {
     [690, 0, 'g'], [724, 1, 'b'], [758, 2, 'h'],
   ]),
   prismhollow: course([
-    [20, 1, 'g'], [34, 0, 'h'], [48, 2, 'g'], [64, 1, 'b'], [82, 0, 'f'],
+    [20, 1, 'g'], [52, 0, 'q'], [76, 2, 'r'], [112, 1, 't'], [34, 0, 'h'], [48, 2, 'g'], [64, 1, 'b'], [82, 0, 'f'],
     [100, 2, 'h'], [120, 1, 'g'], [142, 0, 'b'], [164, 2, 'f'], [188, 1, 'h'],
     [214, 0, 'g'], [240, 2, 'b'], [268, 1, 'a'], [296, 0, 'h'], [326, 2, 'g'],
     [358, 1, 'b'], [392, 0, 'f'], [428, 2, 'h'], [466, 1, 'g'], [474, 0, 'a'],
@@ -309,4 +309,8 @@ export const PLAN_OBSTACLES = {
   v: 'gem',
   // A five-gem rainbow arc rewards a well-timed jump.
   a: 'gem',
+  // Prism Hollow's signature crystal hazards and shifting stepping tile.
+  q: 'prismGate',
+  r: 'shardCluster',
+  t: 'shiftingPlatform',
 };
