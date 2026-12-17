@@ -23,8 +23,8 @@ export const LANE_W = 2.75;
 // loose enough to sweep through instead of clipping the scenery.
 // A wide deck: the three running lanes stay in the middle, and the team runs
 // on the open sides instead of crowding the runner.
-export const TRACK_HALF = 11.0;
-const CORNER_R = 8.6;
+export const TRACK_HALF = 14.25;
+const CORNER_R = 11.5;
 const QUARTER = Math.PI / 2;
 const GEN_AHEAD = 245;
 const KEEP_BEHIND = 36;
