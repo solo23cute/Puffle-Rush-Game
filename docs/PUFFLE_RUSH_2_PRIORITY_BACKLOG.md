@@ -7,13 +7,14 @@ This backlog turns the redevelopment goals into small, reviewable releases. Work
 - [x] Establish a reproducible Node 24 install/build baseline in GitHub Actions.
 - [x] Add Node test-runner checks for unique realm/species IDs, stage tuning, and written-course lane/event integrity.
 - [x] Add save-load, progress-preservation, backup-write, and malformed-save recovery tests.
-- [ ] Expand automated checks to currency spending and unlock ordering.
+- [x] Expand automated checks to currency spending and paid/free realm unlock ordering.
+- [x] Reject negative, non-finite, and unsupported currency-spend inputs without changing balances.
 - [ ] Preserve the existing `sprite-hollow-run.v2` save key and migrate data additively; never reset a player's collection, currencies, levels or settings.
 - [ ] Audit pause/resume, restart, revive, game-over, app-background and WebGL context-loss paths.
 - [ ] Check touch, keyboard, reduced-motion, safe-area and narrow-screen behaviour.
 - [ ] Add a lightweight bug-report/debug mode that can be disabled in production.
 
-**Current checkpoint:** six automated tests pass and the web production build passes on Node 24. Android debug assembly is being validated separately. Currency/unlock tests and broader lifecycle/device checks remain open.
+**Current checkpoint:** nine automated tests pass (including currency-spend and unlock-order coverage), and the web production build passes on Node 24. Android debug assembly, Android unit tests, and APK artifact upload passed on the preceding commit and are rerunning against the latest changes. Broader lifecycle/device checks remain open.
 
 ## Priority 1 — character quality and readability
 
