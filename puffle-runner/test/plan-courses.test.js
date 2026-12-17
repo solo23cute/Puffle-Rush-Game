@@ -39,6 +39,18 @@ test('every written realm course has a matching route profile', () => {
   }
 });
 
+test('three-lane gem fans appear in multiple realms as a registered pickup pattern', () => {
+  const fans = Object.entries(PLAN_COURSES).flatMap(([realm, events]) =>
+    events.filter(({ type }) => type === 'v').map((event) => ({ realm, event })),
+  );
+  assert.ok(fans.length >= 4, 'several realms should offer the three-lane reward choice');
+  assert.equal(PLAN_OBSTACLES.v, 'gem', 'the fan event must use the gem pickup model');
+  for (const { realm, event } of fans) {
+    assert.ok(event.s > 0, `${realm} fan must be placed after the start`);
+    assert.ok(event.lane >= 0 && event.lane <= 2, `${realm} fan needs a valid anchor lane`);
+  }
+});
+
 test('written realm courses do not all reuse the same event sequence', () => {
   const signatures = Object.values(PLAN_COURSES).map((events) =>
     events.map(({ s, lane, type }) => `${s}:${lane}:${type}`).join('|'),
