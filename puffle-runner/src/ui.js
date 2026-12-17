@@ -31,6 +31,14 @@ import { PLAN_COURSES } from './levels.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
 
+function replayHudAnimation(element, className) {
+  if (!element) return;
+  element.classList.remove(className);
+  // Reading layout restarts the CSS keyframe when the same score changes again.
+  void element.offsetWidth;
+  element.classList.add(className);
+}
+
 /**
  * The newest picture levels. They sit deep in the trail, so they stay open to
  * play from the level list on any save. The last six are The Finishing Touches.
@@ -2383,6 +2391,7 @@ export class UI {
     if (v.score !== this.last.score) {
       this.last.score = v.score;
       this.el.score.textContent = String(v.score);
+      replayHudAnimation(this.el.score, 'score-pop');
     }
     if (v.dist !== this.last.dist) {
       this.last.dist = v.dist;
@@ -2400,10 +2409,14 @@ export class UI {
     if (v.coins !== this.last.coins) {
       this.last.coins = v.coins;
       this.el.hudCoins.textContent = String(v.coins);
+      replayHudAnimation(this.el.hudCoins, 'wallet-pop');
     }
     if (v.gems !== undefined && v.gems !== this.last.gems) {
       this.last.gems = v.gems;
-      if (this.el.hudGems) this.el.hudGems.textContent = String(v.gems);
+      if (this.el.hudGems) {
+        this.el.hudGems.textContent = String(v.gems);
+        replayHudAnimation(this.el.hudGems, 'wallet-pop');
+      }
     }
     // Holo Fever: one bar under the level bar, with the live combo beside it.
     if (v.fever !== undefined && this.el.feverFill) {
@@ -2419,16 +2432,20 @@ export class UI {
         this.el.feverLabel.textContent = v.feverOn ? '✨ HOLO FEVER! ✨' : 'HOLO FEVER';
       }
     }
-    if (this.el.hudCombo && v.mult !== undefined) {
+    if (this.el.hudCombo && v.mult !== undefined && v.mult !== this.last.combo) {
+      this.last.combo = v.mult;
       this.el.hudCombo.textContent = `${v.mult}x COMBO`;
+      replayHudAnimation(this.el.hudCombo, 'combo-pop');
     }
     if (v.blossoms !== this.last.blossoms) {
       this.last.blossoms = v.blossoms;
       this.el.hudBlossoms.textContent = String(v.blossoms);
+      replayHudAnimation(this.el.hudBlossoms, 'wallet-pop');
     }
     if (v.mult !== this.last.mult) {
       this.last.mult = v.mult;
       this.el.mult.textContent = `x${v.mult}`;
+      replayHudAnimation(this.el.mult, 'mult-pop');
       if (v.mult > 1) {
         this.el.mult.classList.add('up');
         setTimeout(() => this.el.mult.classList.remove('up'), 180);
