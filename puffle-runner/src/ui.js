@@ -1248,27 +1248,15 @@ export class UI {
     }
     const lang = normalizeLanguage(this.save?.d?.language);
     const titles = {
-      characters: 'Puffle Collection',
-      hatchery: 'Puffle Hatchery',
-      habitats: 'Sprite Hollow',
-      variants: 'Variant Gallery',
-      realms: 'Level Select',
-      memory: 'Memory Match',
-      style: 'Menu Style',
-      skies: 'Sky Gallery',
-      codex: 'Collection Codex',
-      pets: 'Companion Team',
-      trails: 'Trail Gallery',
-      boards: 'Puffle Shop',
-      floors: 'Level Floors',
-      shop: 'Hollow Shop',
-      missions: tr(lang, 'dailyMissions'),
-      weekly: tr(lang, 'weeklyChallenges'),
-      leaderboard: 'Leaderboard',
-      achievements: 'Achievement Gallery',
-      profile: 'Player Profile',
+      characters: tr(lang, 'tabCharacters'), hatchery: tr(lang, 'tabHatchery'), habitats: tr(lang, 'tabHabitats'),
+      variants: tr(lang, 'tabVariants'), realms: tr(lang, 'tabRealms'), memory: tr(lang, 'tabMemory'),
+      style: tr(lang, 'tabStyle'), skies: tr(lang, 'tabSkies'), codex: tr(lang, 'tabCodex'),
+      pets: tr(lang, 'tabPets'), trails: tr(lang, 'tabTrails'), boards: tr(lang, 'tabBoards'),
+      floors: tr(lang, 'tabFloors'), shop: tr(lang, 'tabShop'),
+      missions: tr(lang, 'dailyMissions'), weekly: tr(lang, 'weeklyChallenges'),
+      leaderboard: tr(lang, 'tabLeaderboard'), achievements: tr(lang, 'tabAchievements'), profile: tr(lang, 'tabProfile'),
     };
-    this.el.sheetTitle.textContent = titles[tab] || 'The Hollow';
+    this.el.sheetTitle.textContent = titles[tab] || tr(lang, 'tabFallback');
     // Show how many new Puffles are in the collection, until the tab is opened.
     const seen = this.save?.d?.seen || {};
     // Every owned Puffle not opened yet counts as new (capped for the badge).
@@ -1608,21 +1596,21 @@ export class UI {
       const raw = this.save.data.leaderboards || [];
       const boards = typeof this.save.leaderboard === 'function' ? this.save.leaderboard(board) : raw;
       var note = board === 'distance'
-        ? 'Top 10 runs by distance. New runs are recorded automatically.'
+        ? tr(lang, 'lbDistanceNote')
         : board === 'coins'
-          ? 'Top 10 runs by stars collected in one run.'
+          ? tr(lang, 'lbStarsNote')
           : board === 'speed'
-            ? 'Top 10 runs by the fastest speed reached. Dash to set a new one.'
-            : 'Top 10 runs of the last 7 days. The week rolls on as newer runs land.';
+            ? tr(lang, 'lbSpeedNote')
+            : tr(lang, 'lbWeeklyNote');
       var html = '<div class="lb-tabs">';
-      var tabs = [['distance', 'DISTANCE'], ['coins', 'STARS'], ['speed', 'SPEED'], ['weekly', 'WEEKLY']];
+      var tabs = [['distance', tr(lang, 'lbDistance')], ['coins', tr(lang, 'lbStars')], ['speed', tr(lang, 'lbSpeed')], ['weekly', tr(lang, 'lbWeekly')]];
       for (var t = 0; t < tabs.length; t++) {
         html += '<button class="lb-tab' + (tabs[t][0] === board ? ' active' : '') + '" data-lbboard="' + tabs[t][0] + '">' + tabs[t][1] + '</button>';
       }
       html += '</div>';
       html += '<div class="leaderboard">';
       if (boards.length === 0) {
-        html += '<div class="sheet-note">No runs recorded yet. Play a run to claim a spot!</div>';
+        html += '<div class="sheet-note">' + tr(lang, 'lbEmpty') + '</div>';
       }
       for (var i = 0; i < boards.length; i++) {
         var r = boards[i];
@@ -1661,7 +1649,7 @@ export class UI {
           '<span class="ach-icon">' + ach.icon + '</span>' +
           '<div class="ach-info">' +
             '<div class="ach-name">' + ach.name + '</div>' +
-            '<div class="ach-tier">' + (tier >= 0 ? ach.tiers[tier].label : 'Locked') + '</div>' +
+            '<div class="ach-tier">' + (tier >= 0 ? ach.tiers[tier].label : tr(lang, 'achLocked')) + '</div>' +
             '<div class="ach-bar"><i style="width:' + pct + '%"></i></div>' +
             '<div class="ach-progress">' + progress + ' / ' + nextTarget + '</div>' +
           '</div>' +
@@ -1679,32 +1667,32 @@ export class UI {
   renderProfile(d) {
     const c = this.save.completion();
     const rows = [
-      ['Highest Score', Math.max(d.bestScore || 0, d.best || 0).toLocaleString()],
-      ['Total Stars Collected', (d.totalCoins || d.coins || 0).toLocaleString()],
-      ['Total Runs', (d.runs || 0).toLocaleString()],
-      ['Total Time Played', formatPlayTime(d.timePlayed)],
-      ['Total Distance', `${Math.floor(d.totalDistance || 0).toLocaleString()} m`],
-      ['Puffles Collected', `${c.counts.rollos} / ${c.counts.rollosTotal}`],
-      ['Variants Collected', String(c.counts.variants)],
-      ['Special Variants', `${c.counts.specials} / ${c.counts.specialsTotal}`],
-      ['Trails Unlocked', `${c.counts.trails} / ${c.counts.trailsTotal}`],
-      ['Biomes Discovered', `${c.counts.realms} / ${c.counts.realmsTotal}`],
-      ['Achievements Earned', `${c.counts.tiers} / ${c.counts.tiersTotal}`],
-      ['Level Badges', `${this.save.badgeCount()} / ${BIOMES.length}`],
+      [tr(d.language, 'profileHighest'), Math.max(d.bestScore || 0, d.best || 0).toLocaleString()],
+      [tr(d.language, 'profileStars'), (d.totalCoins || d.coins || 0).toLocaleString()],
+      [tr(d.language, 'profileRuns'), (d.runs || 0).toLocaleString()],
+      [tr(d.language, 'profileTime'), formatPlayTime(d.timePlayed)],
+      [tr(d.language, 'profileDistance'), `${Math.floor(d.totalDistance || 0).toLocaleString()} m`],
+      [tr(d.language, 'profilePuffles'), `${c.counts.rollos} / ${c.counts.rollosTotal}`],
+      [tr(d.language, 'profileVariants'), String(c.counts.variants)],
+      [tr(d.language, 'profileSpecials'), `${c.counts.specials} / ${c.counts.specialsTotal}`],
+      [tr(d.language, 'profileTrails'), `${c.counts.trails} / ${c.counts.trailsTotal}`],
+      [tr(d.language, 'profileBiomes'), `${c.counts.realms} / ${c.counts.realmsTotal}`],
+      [tr(d.language, 'profileAchievements'), `${c.counts.tiers} / ${c.counts.tiersTotal}`],
+      [tr(d.language, 'profileBadges'), `${this.save.badgeCount()} / ${BIOMES.length}`],
     ];
     const statHtml = rows.map(([k, v]) => `<div class="profile-row"><span>${k}</span><b>${v}</b></div>`).join('');
     const groupRows = [
-      ['Puffles', c.groups.rollos],
+      [tr(d.language, 'profilePufflesGroup'), c.groups.rollos],
       ['Variants', c.groups.variants],
-      ['Specials', c.groups.specials],
-      ['Trails', c.groups.trails],
-      ['Biomes', c.groups.realms],
-      ['Achievements', c.groups.achievements],
+      [tr(d.language, 'profileSpecialsGroup'), c.groups.specials],
+      [tr(d.language, 'profileTrailsGroup'), c.groups.trails],
+      [tr(d.language, 'profileBiomesGroup'), c.groups.realms],
+      [tr(d.language, 'profileAchievementsGroup'), c.groups.achievements],
     ].map(([k, v]) => `<div class="profile-group"><span>${k}</span><i><em style="width:${Math.round(v * 100)}%"></em></i><b>${Math.round(v * 100)}%</b></div>`).join('');
     const modes = [
-      ['drag', 'Follow', 'Your Puffle glides to your finger'],
-      ['arrows', 'Arrows', 'On-screen left / right buttons'],
-      ['tilt', 'Tilt', 'Tilt your phone to steer'],
+      ['drag', tr(d.language, 'profileFollow'), tr(d.language, 'profileFollowHint')],
+      ['arrows', tr(d.language, 'profileArrows'), tr(d.language, 'profileArrowsHint')],
+      ['tilt', tr(d.language, 'profileTilt'), tr(d.language, 'profileTiltHint')],
     ];
     const controlHtml = modes
       .map(
