@@ -4,6 +4,7 @@ import { BIOMES } from './catalog.js';
 import { usesPastelWash } from './biome-style.js';
 import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { laneIndexToOffset, laneIndices } from './lane-layout.js';
+import { nextRollingRouteEvent } from './rolling-route.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -3146,8 +3147,22 @@ export class World {
       return;
     }
     if (this.courseMode === 'rolling') {
-      // The pastel course is a long, open cloud road: straight pieces and the
-      // calm rollers only. Cliffs, caves and corners stay in Biome Run.
+      // Rolling Rush now gets its own authored-feeling route rhythm: a split
+      // deck gives a left/right reward choice, then a broad corner bends the
+      // whole road before the next stretch of playful roller profiles.
+      const routeEvent = nextRollingRouteEvent(this.total, this.nextSplit, this.nextSpecial);
+      if (routeEvent === 'branch') {
+        this.addSplitPaths();
+        this.nextSplit = this.total + rand(420, 520);
+        this.nextSpecial = this.total + rand(110, 150);
+        return;
+      }
+      if (routeEvent === 'turn') {
+        this.addCorner(this.nextTurnDir);
+        this.nextTurnDir = Math.random() < 0.5 ? -1 : 1;
+        this.nextSpecial = this.total + rand(180, 240);
+        return;
+      }
       if (this.total > 90 && Math.random() < 0.34) {
         this.addRoller(rand(34, 42));
         return;
