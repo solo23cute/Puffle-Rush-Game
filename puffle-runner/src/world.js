@@ -8349,7 +8349,60 @@ export class World {
     let squishFlag = false;
     let pushRadius = 0.9;
 
-    if (kind === 'meatball') {
+    if (kind === 'prismGate') {
+      // A fractured crystal arch marks the route with a bright, open centre.
+      height = 2.35;
+      for (const side of [-1, 1]) {
+        const pillar = new THREE.Mesh(icoGeo, M.crystal);
+        pillar.scale.set(0.34, 1.05, 0.32);
+        pillar.position.set(side * width * 0.38, 1.05, 0);
+        pillar.castShadow = true;
+        g.add(pillar);
+        const shard = new THREE.Mesh(coneGeo, M.neon);
+        shard.scale.set(0.28, 0.62, 0.28);
+        shard.position.set(side * width * 0.38, 2.02, 0);
+        shard.rotation.z = side * -0.18;
+        g.add(shard);
+      }
+      const lintel = new THREE.Mesh(icoGeo, M.neon);
+      lintel.scale.set(width * 0.42, 0.22, 0.24);
+      lintel.position.y = 2.02;
+      g.add(lintel);
+    } else if (kind === 'shardCluster') {
+      // Jagged amethyst splinters form a compact, readable ground hazard.
+      height = 1.45;
+      for (let i = 0; i < 5; i += 1) {
+        const shard = new THREE.Mesh(coneGeo, i % 2 ? M.crystal : M.neon);
+        shard.scale.set(0.22 + (i % 2) * 0.08, 0.72 + (i % 3) * 0.22, 0.22);
+        shard.position.set((i - 2) * width * 0.16, shard.scale.y * 0.68, (i % 2) * 0.18 - 0.08);
+        shard.rotation.z = (i - 2) * 0.12;
+        shard.castShadow = true;
+        g.add(shard);
+      }
+      const glow = new THREE.Mesh(cylGeo, M.neon);
+      glow.scale.set(0.72, 0.035, 0.72);
+      glow.position.y = 0.06;
+      g.add(glow);
+    } else if (kind === 'shiftingPlatform') {
+      // A levitating crystal stepping tile gently rises and falls.
+      height = 0.42;
+      const slab = new THREE.Mesh(boxGeo, M.crystal);
+      slab.scale.set(width * 0.94, 0.34, 2.35);
+      slab.position.y = 0.38;
+      slab.castShadow = true;
+      slab.receiveShadow = true;
+      g.add(slab);
+      const inset = new THREE.Mesh(boxGeo, M.neon);
+      inset.scale.set(width * 0.72, 0.045, 1.82);
+      inset.position.y = 0.57;
+      g.add(inset);
+      for (const side of [-1, 1]) {
+        const rune = new THREE.Mesh(gemGeo, M.gold);
+        rune.scale.setScalar(0.16);
+        rune.position.set(side * width * 0.32, 0.65, 0);
+        g.add(rune);
+      }
+    } else if (kind === 'meatball') {
       height = 1.4;
       const ball = new THREE.Mesh(eggGeo, M.meatball);
       ball.scale.set(1.05, 0.94, 1.05);
@@ -10446,7 +10499,10 @@ export class World {
       const visible = o.s > near - 16 && o.s < near + 150;
       o.mesh.visible = visible;
       if (!visible) continue;
-      if (o.kind === 'meatball') {
+      if (o.kind === 'shiftingPlatform') {
+        const bob = Math.sin(t * 2.4 + o.s * 0.13) * 0.16;
+        o.mesh.position.y = this.groundHeight(o.s, (o.lane ?? 0) * LANE_W) + bob;
+      } else if (o.kind === 'meatball') {
         const distance = o.s - near;
         o.dropY = Math.max(0.08, 8 * (1 - THREE.MathUtils.clamp((22 - distance) / 22, 0, 1)));
         o.mesh.position.y = this.groundHeight(o.s) + o.dropY;
