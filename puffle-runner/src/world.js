@@ -3114,7 +3114,7 @@ export class World {
   addSpikeField(s0, length) {
     let added = 0;
     for (let s = s0; s <= s0 + length; s += 6) {
-      for (const lane of [-1, 0, 1]) {
+      for (const lane of laneOffsets(this.laneCount)) {
         if (Math.random() < 0.6) continue;
         this.addObstacle('spikes', s, lane);
         added += 1;
@@ -8004,7 +8004,7 @@ export class World {
     }
 
     if (p.mode === 'water') {
-      const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5).slice(0, 1);
+      const lanes = laneOffsets(this.laneCount).sort(() => Math.random() - 0.5).slice(0, 1);
       for (const lane of lanes) this.addObstacle('boulder', p.s0 + p.len * 0.55, lane);
       const lane = pick(laneOffsets(this.laneCount));
       for (let i = 0; i < 7; i++) this.addPickup('coin', p.s0 + 8 + i * 2.2, lane, 0.8);
@@ -8164,7 +8164,7 @@ export class World {
         donutdistrict: ['candyTaxi', 'candyTaxi', 'hurdle', 'bounceGumball', 'bridge'],
       };
       for (const [index, at] of rows.entries()) {
-        const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
+        const lanes = laneOffsets(this.laneCount).sort(() => Math.random() - 0.5);
         const safeLane = lanes[0];
         const hazards = hazardsByBiome[this.biome.id] || ['boulder', 'hurdle', 'block'];
         // The realm's own hazards stay the norm; the candy set is a garnish.
@@ -8233,7 +8233,7 @@ export class World {
       ? ['jawbreaker', 'jawbreaker', 'caneBar', 'caneBar', 'caneHurdle', 'block']
       : PASTEL_HAZARDS;
     for (let at = first + rand(0, 6); at < usableEnd - 4; at += gap) {
-      const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5);
+      const lanes = laneOffsets(this.laneCount).sort(() => Math.random() - 0.5);
       this.addObstacle(pick(hazards), at, lanes[1]);
       const safe = lanes[0];
       // A rainbow pad now and then in the open lane, else a line of coins.
