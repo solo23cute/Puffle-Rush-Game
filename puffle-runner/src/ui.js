@@ -30,7 +30,7 @@ import { BODY_COLORS } from './skin-wearer.js';
 import { PLAN_COURSES } from './levels.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
-import { translate as tr, normalizeLanguage } from './localization.js';
+import { translate as tr, normalizeLanguage, missionCopy } from './localization.js';
 
 function replayHudAnimation(element, className) {
   if (!element) return;
@@ -1246,6 +1246,7 @@ export class UI {
     for (const btn of this.el.panelTabs.querySelectorAll('[data-tab]')) {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     }
+    const lang = normalizeLanguage(this.save?.d?.language);
     const titles = {
       characters: 'Puffle Collection',
       hatchery: 'Puffle Hatchery',
@@ -1261,8 +1262,8 @@ export class UI {
       boards: 'Puffle Shop',
       floors: 'Level Floors',
       shop: 'Hollow Shop',
-      missions: 'Daily Missions',
-      weekly: 'Weekly Challenges',
+      missions: tr(lang, 'dailyMissions'),
+      weekly: tr(lang, 'weeklyChallenges'),
       leaderboard: 'Leaderboard',
       achievements: 'Achievement Gallery',
       profile: 'Player Profile',
@@ -1567,35 +1568,37 @@ export class UI {
 
     if (this.activeTab === 'missions' || this.activeTab === 'weekly') {
       const weekly = this.activeTab === 'weekly';
+      const lang = normalizeLanguage(d.language);
       const missions = weekly ? d.weeklyMissions || [] : d.missions || [];
       body.innerHTML =
         missions
         .map((m) => {
           const pct = Math.min(100, (m.progress / m.target) * 100);
           const rewardNames = {
-            coins: 'stars',
-            blossoms: 'crystals',
-            keys: 'tokens',
-            shards: 'shards',
-            dust: 'dust',
-            boosters: 'boosters',
+            coins: tr(lang, 'rewardStars'),
+            blossoms: tr(lang, 'rewardCrystals'),
+            keys: tr(lang, 'rewardTokens'),
+            shards: tr(lang, 'rewardShards'),
+            dust: tr(lang, 'rewardDust'),
+            boosters: tr(lang, 'rewardBoosters'),
           };
           const rewardParts = Object.entries(m.reward)
             .filter(([, amount]) => amount > 0)
             .map(([currency, amount]) => `${amount} ${rewardNames[currency] || currency}`);
           if (m.award?.name) rewardParts.push(m.award.name);
           const reward = rewardParts.join(' + ');
+          const missionLabel = missionCopy(lang, m.type, m.target, weekly);
           return `<div class="mission ${m.done ? 'done' : ''}">
             <div class="m-icon">${m.done ? '✓' : '✦'}</div>
             <div class="m-body">
-              <div class="m-label">${m.label}</div>
+              <div class="m-label">${missionLabel}</div>
               <div class="m-bar"><i style="width:${pct}%"></i></div>
             </div>
-            <div class="m-reward">${m.done ? (m.award?.name ? `WON ${m.award.name}` : 'CLAIMED') : reward}</div>
+            <div class="m-reward">${m.done ? (m.award?.name ? tr(lang, 'missionWon').replace('{name}', m.award.name) : tr(lang, 'missionClaimed')) : reward}</div>
           </div>`;
         })
         .join('') +
-      `<div class="sheet-note">${weekly ? 'Weekly challenges refresh every Monday. Rewards land as soon as you finish.' : `Daily missions refresh every day. Login streak: ${d.giftStreak || 0} day${d.giftStreak === 1 ? '' : 's'}. Rewards land as soon as you finish. The first daily mission you finish each day also wins a Candy Crew character.`}</div>`;
+      `<div class="sheet-note">${weekly ? tr(lang, 'weeklyRefresh') : tr(lang, 'dailyRefresh').replace('{n}', String(d.giftStreak || 0))}</div>`;
       return;
     }
 
@@ -2391,11 +2394,12 @@ export class UI {
 
   renderPauseMissions() {
     if (!this.save) return;
+    const lang = normalizeLanguage(this.save.d.language);
     const list = this.save.d.missions || [];
-    this.el.pauseMissions.innerHTML = list
+    this.el.pauseMissions.innerHTML = `<div class="pause-mission-title">${tr(lang, 'pauseProgress')}</div>` + list
       .map(
         (m) =>
-          `<div class="row"><span>${m.done ? '✓ ' : ''}${m.label}</span><b>${Math.min(m.progress, m.target)}/${m.target}</b></div>`
+          `<div class="row"><span>${m.done ? '✓ ' : ''}${missionCopy(lang, m.type, m.target)}</span><b>${Math.min(m.progress, m.target)}/${m.target}</b></div>`
       )
       .join('');
   }
