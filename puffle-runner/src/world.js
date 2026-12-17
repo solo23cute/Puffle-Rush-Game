@@ -34,6 +34,8 @@ const fwdOf = (yaw) => [Math.sin(yaw), -Math.cos(yaw)];
 const rightOf = (yaw) => [Math.cos(yaw), Math.sin(yaw)];
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[(Math.random() * list.length) | 0];
+const laneOffsets = (laneCount) => laneIndices(laneCount)
+  .map((index) => laneIndexToOffset(index, laneCount, LANE_W) / LANE_W);
 const WHITE = new THREE.Color(0xffffff);
 
 /* One pastel palette for the whole level. Rails, roadside props and obstacles
@@ -7774,7 +7776,7 @@ export class World {
     }
     // Blossoms round the bend, always on a random lane.
     if (Math.random() < 0.6) {
-      const lane = pick([-1, 0, 1]);
+      const lane = pick(laneOffsets(this.laneCount));
       for (let i = 0; i < 3; i++) {
         this.addPickup('gem', s0 + (len * (i + 0.5)) / 3, lane, 0.95);
       }
@@ -7852,7 +7854,7 @@ export class World {
     if (this.nextTreat < p.s1) {
       const at = Math.max(usableStart, this.nextTreat);
       if (at < usableEnd) {
-        this.addPickup('treat', at, pick([-1, 0, 1]), 0.95);
+        this.addPickup('treat', at, pick(laneOffsets(this.laneCount)), 0.95);
         this.nextTreat = at + rand(130, 190);
       }
     }
@@ -7862,7 +7864,7 @@ export class World {
       const at = Math.max(usableStart, this.nextFood);
       if (at < usableEnd - 6) {
         const item = FOODS[Math.floor(Math.random() * FOODS.length)];
-        const lane = pick([-1, 0, 1]);
+        const lane = pick(laneOffsets(this.laneCount));
         const count = 4 + Math.floor(Math.random() * 3);
         for (let i = 0; i < count; i++) {
           this.addPickup(foodKind(item.id), at + i * 2.2, lane, 0.95);
@@ -7878,7 +7880,7 @@ export class World {
     if (METRO_REALMS.has(this.biome.id) && this.nextTaxiFeed < p.s1) {
       const at = Math.max(usableStart, this.nextTaxiFeed);
       if (at < usableEnd - 8) {
-        this.spawnTaxiFeed(at, usableEnd, pick([-1, 0, 1]));
+        this.spawnTaxiFeed(at, usableEnd, pick(laneOffsets(this.laneCount)));
         this.nextTaxiFeed = at + rand(170, 240);
       } else {
         this.nextTaxiFeed = p.s1 + 10;
@@ -7889,7 +7891,7 @@ export class World {
     if (this.nextCap < p.s1) {
       const at = Math.max(usableStart, this.nextCap);
       if (at < usableEnd - 1) {
-        this.addPickup('cap', at, pick([-1, 0, 1]), 1.15);
+        this.addPickup('cap', at, pick(laneOffsets(this.laneCount)), 1.15);
         this.nextCap = Infinity;
       } else {
         // No room on this piece (a short cliff or gap run): try the next one.
@@ -7901,7 +7903,7 @@ export class World {
     if (this.nextBooster < p.s1) {
       const at = Math.max(usableStart, this.nextBooster);
       if (at < usableEnd) {
-        this.addPickup('booster', at, pick([-1, 0, 1]), 1.2);
+        this.addPickup('booster', at, pick(laneOffsets(this.laneCount)), 1.2);
         this.nextBooster = at + rand(170, 250);
       }
     }
@@ -7910,7 +7912,7 @@ export class World {
     if (this.nextKey < p.s1) {
       const at = Math.max(usableStart, this.nextKey);
       if (at < usableEnd) {
-        this.addPickup('key', at, pick([-1, 0, 1]), 1.05);
+        this.addPickup('key', at, pick(laneOffsets(this.laneCount)), 1.05);
         this.nextKey = at + rand(260, 380);
       }
     }
@@ -7918,7 +7920,7 @@ export class World {
     // Cherry-blossom crystals: a scattered line on most straights, sometimes
     // arched through the air, in a random lane at a random point of the piece.
     if (p.mode === 'run' && Math.random() < 0.78) {
-      const lane = pick([-1, 0, 1]);
+      const lane = pick(laneOffsets(this.laneCount));
       const count = 3 + Math.floor(Math.random() * 4);
       const gap = rand(1.7, 2.35);
       const startS = rand(usableStart, Math.max(usableStart, usableEnd - count * gap));
@@ -7932,7 +7934,7 @@ export class World {
     if (this.biome.id === 'spaghetti' && p.mode === 'run' && !this.plan && this.nextMeatball < p.s1) {
       let at = Math.max(this.nextMeatball, p.s0 + 11);
       while (at < p.s1 - 4) {
-        this.addObstacle('meatball', at, pick([-1, 0, 1]));
+        this.addObstacle('meatball', at, pick(laneOffsets(this.laneCount)));
         at += rand(40, 55);
       }
       this.nextMeatball = at;
@@ -7941,7 +7943,7 @@ export class World {
     if (p.mode === 'run' && !this.plan && this.nextBounce < p.s1) {
       const at = Math.max(this.nextBounce, p.s0 + 12);
       if (at < p.s1 - 8) {
-        const lane = pick([-1, 0, 1]);
+        const lane = pick(laneOffsets(this.laneCount));
         const [kind, powerKind] = BIOME_BOUNCES[this.biome.id] || ['tree', 'pollenBurst'];
         this.addObstacle(kind, at, lane);
         this.addPickup('power', at - 7, lane, 1.15, powerKind);
@@ -7952,24 +7954,24 @@ export class World {
     if (p.mode === 'run' && !this.plan && this.nextPetal < p.s1) {
       const at = Math.max(this.nextPetal, p.s0 + 16);
       if (at < p.s1 - 10) {
-        this.addObstacle('petal', at, pick([-1, 0, 1]));
+        this.addObstacle('petal', at, pick(laneOffsets(this.laneCount)));
         this.nextPetal = at + rand(95, 130);
       }
     }
 
     if (p.mode === 'cliff') {
       const surface = p.cliffSurface;
-      const lane = pick([-1, 0, 1]);
+      const lane = pick(laneOffsets(this.laneCount));
       for (let i = 0; i < 7; i++) {
         this.addPickup('coin', surface.plateauStart + 1.2 + i * 2.1, lane, 0.9);
       }
       this.addPickup('gem', (surface.plateauStart + surface.plateauEnd) * 0.5, 0, 1.05);
-      this.addPickup('power', surface.plateauEnd - 1.2, pick([-1, 0, 1]), 1.0, this.pickPowerKind());
+      this.addPickup('power', surface.plateauEnd - 1.2, pick(laneOffsets(this.laneCount)), 1.0, this.pickPowerKind());
       return;
     }
 
     if (p.mode === 'cave') {
-      const lane = pick([-1, 0, 1]);
+      const lane = pick(laneOffsets(this.laneCount));
       for (let i = 0; i < 9; i++) {
         this.addPickup('coin', p.s0 + 5 + i * 3.2, lane, 0.9);
       }
@@ -7994,7 +7996,7 @@ export class World {
 
     if (p.roller?.name === 'liquid-slide') {
       // Coins down the slide, and one realm coin glowing in this level's colour.
-      const lane = pick([-1, 0, 1]);
+      const lane = pick(laneOffsets(this.laneCount));
       for (let i = 0; i < 8; i++) this.addPickup('coin', p.s0 + 6 + i * 2.6, lane, 0.9);
       // Placed on the coin line so it is always within reach.
       this.addPickup('realmcoin', p.s0 + p.len * 0.5, lane, 1.05, this.biome.crystal);
@@ -8004,7 +8006,7 @@ export class World {
     if (p.mode === 'water') {
       const lanes = [-1, 0, 1].sort(() => Math.random() - 0.5).slice(0, 1);
       for (const lane of lanes) this.addObstacle('boulder', p.s0 + p.len * 0.55, lane);
-      const lane = pick([-1, 0, 1]);
+      const lane = pick(laneOffsets(this.laneCount));
       for (let i = 0; i < 7; i++) this.addPickup('coin', p.s0 + 8 + i * 2.2, lane, 0.8);
       this.addPickup('realmcoin', p.s0 + p.len * 0.7, lane, 0.95, this.biome.crystal);
       return;
@@ -8050,7 +8052,7 @@ export class World {
       }
 
       if (Math.random() < 0.8) {
-        const lane = pick([-1, 0, 1]);
+        const lane = pick(laneOffsets(this.laneCount));
         const count = 5 + ((Math.random() * 4) | 0);
         const gap = 1.85;
         const startS = rand(usableStart, Math.max(usableStart, usableEnd - count * gap));
@@ -8064,12 +8066,12 @@ export class World {
       // Gems are the big prize. Many pieces carry a line of three, and some
       // pieces carry a floating arc of five more above the road.
       if (Math.random() < 0.55) {
-        const gemLane = pick([-1, 0, 1]);
+        const gemLane = pick(laneOffsets(this.laneCount));
         const gemStart = rand(usableStart, Math.max(usableStart, usableEnd - 7));
         for (let i = 0; i < 3; i++) this.addPickup('gem', gemStart + i * 2.1, gemLane, 0.95);
       }
       if (usableEnd - usableStart > 26 && Math.random() < 0.25) {
-        const arcLane = pick([-1, 0, 1]);
+        const arcLane = pick(laneOffsets(this.laneCount));
         const arcStart = rand(usableStart, usableEnd - 12);
         for (let i = 0; i < 5; i++) {
           const y = 0.95 + Math.sin((i / 4) * Math.PI) * 1.5;
@@ -8082,7 +8084,7 @@ export class World {
     // you into the air for a free flight.
     if (!this.plan && p.s0 > 400 && Math.random() < 0.12) {
       const at = rand(usableStart + 6, Math.max(usableStart + 6, usableEnd - 8));
-      this.addLauncher(pick(['cannon', 'catapult', 'bungee']), at, pick([-1, 0, 1]));
+      this.addLauncher(pick(['cannon', 'catapult', 'bungee']), at, pick(laneOffsets(this.laneCount)));
     }
 
     this.populatePowerups(p.s0, p.s1);
@@ -8114,7 +8116,7 @@ export class World {
       if (at < usableEnd) {
         const roll = Math.random();
         const tier = roll < 0.62 ? 'common' : roll < 0.88 ? 'rare' : roll < 0.97 ? 'epic' : 'legendary';
-        this.addPickup('egg', at, pick([-1, 0, 1]), 1.05, 'magnet', tier);
+        this.addPickup('egg', at, pick(laneOffsets(this.laneCount)), 1.05, 'magnet', tier);
         this.nextEgg = at + rand(150, 240);
       }
     }
@@ -8212,7 +8214,7 @@ export class World {
       if (at < usableEnd) {
         const roll = Math.random();
         const tier = roll < 0.62 ? 'common' : roll < 0.88 ? 'rare' : roll < 0.97 ? 'epic' : 'legendary';
-        this.addPickup('egg', at, pick([-1, 0, 1]), 1.05, 'magnet', tier);
+        this.addPickup('egg', at, pick(laneOffsets(this.laneCount)), 1.05, 'magnet', tier);
         this.nextEgg = at + rand(150, 240);
       }
     }
@@ -8257,7 +8259,7 @@ export class World {
         kind = 'sonic';
         this.nextSonic = at + rand(190, 360);
       }
-      this.addPickup('power', at, pick([-1, 0, 1]), 1.15, kind);
+      this.addPickup('power', at, pick(laneOffsets(this.laneCount)), 1.15, kind);
       at += rand(sweetBiome ? 95 : 220, sweetBiome ? 145 : 330);
     }
     this.nextPower = at;
@@ -8275,18 +8277,18 @@ export class World {
     // A candy cane bar is a duck gate: one lane only, so a runner in the air
     // never meets it, and never over all three lanes.
     if (kind === 'caneBar' || kind === 'critterSign') {
-      this.addObstacle(kind, at, pick([-1, 0, 1]));
+      this.addObstacle(kind, at, pick(laneOffsets(this.laneCount)));
       return;
     }
     if (kind === 'hurdle' || kind === 'caneHurdle' || kind === 'fire' || kind === 'spikes') {
       // A low hurdle across the deck or one lane of it; never a wall of fire
       // or spikes over all three lanes, which reads as a dead end.
       if ((kind === 'hurdle' || kind === 'caneHurdle') && Math.random() < 0.4) this.addObstacle(kind, at, null);
-      else this.addObstacle(kind, at, pick([-1, 0, 1]));
+      else this.addObstacle(kind, at, pick(laneOffsets(this.laneCount)));
       return;
     }
     // Tall blockers fill one lane only, so two lanes always stay open.
-    this.addObstacle(kind, at, pick([-1, 0, 1]));
+    this.addObstacle(kind, at, pick(laneOffsets(this.laneCount)));
   }
 
   /** Stars arched over a taxi's roof: hop up and collect them as you pass. */
