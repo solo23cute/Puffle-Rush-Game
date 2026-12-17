@@ -30,6 +30,7 @@ import { BODY_COLORS } from './skin-wearer.js';
 import { PLAN_COURSES } from './levels.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
+import { translate as tr, normalizeLanguage } from './localization.js';
 
 function replayHudAnimation(element, className) {
   if (!element) return;
@@ -633,6 +634,12 @@ export class UI {
       const unlockRealm = e.target.closest('[data-unlockrealm]');
       if (unlockRealm) {
         this.handlers.unlockRealm?.(Number(unlockRealm.dataset.unlockrealm));
+        this.renderPanel();
+        return;
+      }
+      const languagePick = e.target.closest('[data-language]');
+      if (languagePick) {
+        this.handlers.language?.(languagePick.dataset.language);
         this.renderPanel();
         return;
       }
@@ -2070,6 +2077,8 @@ export class UI {
   /* ── look settings: theme colours and font ─────────────────── */
 
   renderStyle(d) {
+    const language = normalizeLanguage(d.language);
+    const copy = (key) => tr(language, key);
     const theme = d.uiTheme || 'auto';
     const font = d.uiFont || 'fredoka';
     const themes = UI_THEMES.map((t) => `<button class="theme-card ${t.id === theme ? 'on' : ''}" data-ui-theme="${t.id}" style="--sw-a:${t.accent};--sw-b:${t.hi};--sw-p:${t.paper};--sw-k:${t.ink}">
@@ -2084,30 +2093,36 @@ export class UI {
     const keptSwatches = (d.colorSkins || []).map((c) => swatch({ id: c.color, name: c.name })).join('');
     const pickerValue = /^#[0-9a-f]{6}$/i.test(bodyColor) ? bodyColor : '#8a5cf5';
     this.el.panelBody.innerHTML = `
-      <div class="sheet-note">Change the colours of every panel, button and letter in the game, and pick the font you read best. Applies straight away and is saved.</div>
-      <h4 class="codex-h">Puffle colour</h4>
-      <div class="body-swatches">${bodySwatches}<button class="chip-btn ${bodyColor ? '' : 'on'}" data-body-color="">Own colours</button></div>
+      <div class="gallery-title">${copy('language')}</div>
+      <div class="sheet-note">${copy('languageHint')}</div>
+      <div class="filter-row language-options">
+        <button class="chip-btn ${language === 'en' ? 'on' : ''}" data-language="en">🇬🇧 ${copy('english')}</button>
+        <button class="chip-btn ${language === 'pl' ? 'on' : ''}" data-language="pl">🇵🇱 ${copy('polish')}</button>
+      </div>
+      <div class="sheet-note">${copy('appearanceHint')}</div>
+      <h4 class="codex-h">${copy('puffleColor')}</h4>
+      <div class="body-swatches">${bodySwatches}<button class="chip-btn ${bodyColor ? '' : 'on'}" data-body-color="">${copy('ownColors')}</button></div>
       ${keptSwatches ? `<div class="sheet-note">Your colour skins</div><div class="body-swatches">${keptSwatches}</div>` : ''}
       <div class="body-swatches">
-        <label class="chip-btn" for="body-color-picker">Pick any colour</label>
-        <input class="body-picker" id="body-color-picker" data-body-picker type="color" value="${pickerValue}" aria-label="Pick any body colour">
-        <label class="chip-btn" for="color-from-image">Colour from a picture</label>
-        <input class="body-file" id="color-from-image" data-color-image type="file" accept="image/*" aria-label="Take a body colour from a picture">
+        <label class="chip-btn" for="body-color-picker">${copy('pickColor')}</label>
+        <input class="body-picker" id="body-color-picker" data-body-picker type="color" value="${pickerValue}" aria-label="${copy('pickColor')}">
+        <label class="chip-btn" for="color-from-image">${copy('colorPicture')}</label>
+        <input class="body-file" id="color-from-image" data-color-image type="file" accept="image/*" aria-label="${copy('colorPicture')}">
       </div>
-      <div class="sheet-note">Dyes the whole Puffle, including the swirl, flame or crown on its head. Colours you pick or take from a picture are kept here as colour skins. A Puffle wearing a picture skin keeps its picture.</div>
-      <h4 class="codex-h">Skin from a picture</h4>
+      <div class="sheet-note">${copy('dyePuffle')}</div>
+      <h4 class="codex-h">${copy('skinPicture')}</h4>
       <div class="custom-puffle-maker">
-        <label class="blurb" for="custom-puffle-name">Skin name</label>
-        <input data-custom-name id="custom-puffle-name" maxlength="24" placeholder="My Puffle" aria-label="Skin name">
-        <label class="chip-btn" for="custom-puffle-image">Choose a picture</label>
-        <input class="body-file" data-custom-image id="custom-puffle-image" type="file" accept="image/*" aria-label="Choose a picture for a new skin">
-        <div class="blurb" data-custom-status>The picture is wrapped around a 3D Puffle. Once chosen, every character can wear it. Saved on this device, as many as it has room for.</div>
+        <label class="blurb" for="custom-puffle-name">${copy('skinName')}</label>
+        <input data-custom-name id="custom-puffle-name" maxlength="24" placeholder="${copy('myPuffle')}" aria-label="${copy('skinName')}">
+        <label class="chip-btn" for="custom-puffle-image">${copy('choosePicture')}</label>
+        <input class="body-file" data-custom-image id="custom-puffle-image" type="file" accept="image/*" aria-label="${copy('choosePicture')}">
+        <div class="blurb" data-custom-status>${copy('pictureSkinHint')}</div>
       </div>
-      <h4 class="codex-h">Panel colours</h4>
+      <h4 class="codex-h">${copy('panelColors')}</h4>
       <div class="theme-grid">${themes}</div>
-      <h4 class="codex-h">Font</h4>
+      <h4 class="codex-h">${copy('font')}</h4>
       <div class="filter-row">${fonts}</div>
-      <div class="sheet-note">Midnight also darkens the panels and lights the letters, so nothing is pink on black unless you choose it.</div>`;
+      <div class="sheet-note">${copy('midnightHint')}</div>`;
   }
 
   /* ── sky gallery: every painted sky in the game ──────────── */
