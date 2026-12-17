@@ -1,4 +1,15 @@
 /** Pure, deterministic pose values shared by the Puffle roll animation. */
+export function movementAnimationPose(t, { dashing = false, spinning = false, bounce = 0 } = {}) {
+  const dashPulse = dashing ? 0.5 + 0.5 * Math.sin(t * 34) : 0;
+  return {
+    dashStretch: dashing ? 1.035 + dashPulse * 0.025 : 1,
+    dashLean: dashing ? -0.12 - dashPulse * 0.035 : 0,
+    spinWobble: spinning ? Math.sin(t * 24) * 0.13 : 0,
+    bounceStretch: 1 + Math.max(0, Math.min(1, bounce)) * 0.055,
+    bounceSquash: 1 - Math.max(0, Math.min(1, bounce)) * 0.035,
+  };
+}
+
 export function rollingAnimationPose(t, index = 0) {
   const phase = t * 17.5 + index * Math.PI;
   return {

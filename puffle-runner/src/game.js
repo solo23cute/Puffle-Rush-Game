@@ -5223,6 +5223,9 @@ export class Game {
       moving: running ? (p.speed || 0) * 0.75 : 0,
       airborne: activeRun && !p.grounded,
       rolling,
+      dashing: this.move.state === 'dash' || this.dashModeT > 0 || this.power.dash > 0 || this.power.rainbowDash > 0,
+      spinning: this.move.state === 'spin',
+      bouncePhase: hopPhase,
       hop,
       squash: hopSquash,
       // The crest nods on the ground, but not while the fever spins the ball.

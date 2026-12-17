@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rollingAnimationPose } from '../src/roll-animation.js';
+import { movementAnimationPose, rollingAnimationPose } from '../src/roll-animation.js';
 
 test('rolling pose adds a gentle body wobble and plush pulse', () => {
   const a = rollingAnimationPose(0);
@@ -18,4 +18,22 @@ test('rolling limbs alternate and remain in a restrained range', () => {
   assert.ok(Math.abs(left.limbFlutter) <= 0.16);
   assert.ok(Math.abs(right.limbFlutter) <= 0.16);
   assert.ok(Math.abs(left.limbFlutter + right.limbFlutter) < 1e-9);
+});
+
+
+test('dash pose stretches forward and pulses without non-finite values', () => {
+  const pose = movementAnimationPose(0.2, { dashing: true });
+  assert.ok(pose.dashStretch > 1);
+  assert.ok(pose.dashLean < 0);
+  assert.ok(Number.isFinite(pose.dashStretch));
+});
+
+test('spin pose adds a restrained wobble and bounce stays bounded', () => {
+  const a = movementAnimationPose(0.1, { spinning: true, bounce: 0.5 });
+  const b = movementAnimationPose(0.2, { spinning: true, bounce: 1 });
+  assert.ok(Math.abs(a.spinWobble) <= 0.13);
+  assert.ok(a.bounceStretch > 1 && a.bounceStretch < 1.06);
+  assert.ok(a.bounceSquash < 1 && a.bounceSquash > 0.96);
+  assert.notEqual(a.spinWobble, b.spinWobble);
+  assert.equal(movementAnimationPose(0, { bounce: 4 }).bounceStretch, 1.055);
 });

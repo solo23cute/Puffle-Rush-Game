@@ -8,7 +8,7 @@ import furGlitterSwirl from './assets/fur-glitterswirl.jpg';
 import { coatIris, coatPicture, coatTexture, furPictureUrl, FUR_SKIN_URLS, GLOW_COATS, skinHasPicture } from './model-skins.js';
 import { faceModel } from './puffle-face.js';
 import { faceMask, patternMask, patternTint } from './puffle-patterns.js';
-import { rollingAnimationPose } from './roll-animation.js';
+import { movementAnimationPose, rollingAnimationPose } from './roll-animation.js';
 
 /** Painted fur coats: the body wears the picture instead of a flat colour. */
 const FUR_IMAGES = {
@@ -2225,14 +2225,19 @@ const BLINK_TIME = 0.17;
  *   rolling  feet pedal around the body during the rolling power
  */
 export function animatePuffle(handle, dt, t, opts = {}) {
-  const { moving = 0, airborne = false, cheer = -1, hurt = 0, rolling = false, hop = 0, squash = 0, crest = 0 } = opts;
+  const { moving = 0, airborne = false, cheer = -1, hurt = 0, rolling = false, dashing = false, spinning = false, bouncePhase = 0, hop = 0, squash = 0, crest = 0 } = opts;
   const anim = handle.anim;
   // The spin ball glow shows only while the Puffle rolls, and turns with it.
   if (handle.spinAura) {
-    handle.spinAura.visible = rolling;
-    if (rolling) {
-      handle.spinAura.rotation.z += dt * 18;
-      handle.spinAura.rotation.y += dt * 12;
+    handle.spinAura.visible = rolling || dashing || spinning;
+    if (handle.spinAura.visible) {
+      const speed = dashing ? 30 : spinning ? 25 : 18;
+      handle.spinAura.rotation.z += dt * speed;
+      handle.spinAura.rotation.y += dt * speed * 0.66;
+      const pulse = dashing ? 1 + Math.sin(t * 34) * 0.055 : 1;
+      handle.spinAura.scale.setScalar(pulse);
+    } else {
+      handle.spinAura.scale.setScalar(1);
     }
   }
   // The crest tuft nods as the Puffle hops. It lies flat when the Puffle is
@@ -2268,8 +2273,15 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   // While rolling the body is a round ball, with a soft squash and side-to-side
   // wobble. Reset the extra yaw as soon as the roll ends.
   const rollPose = rolling ? rollingAnimationPose(t) : null;
+  const movePose = movementAnimationPose(t, { dashing, spinning, bounce: bouncePhase });
   handle.inner.rotation.y = rollPose ? rollPose.bodyYaw : 0;
+  handle.inner.rotation.x = 0;
   if (rollPose) handle.inner.scale.setScalar(rollPose.bodyScale);
+  else {
+    handle.inner.scale.x *= movePose.dashStretch * movePose.bounceSquash;
+    handle.inner.scale.y *= movePose.dashStretch * movePose.bounceStretch;
+    handle.inner.scale.z *= movePose.dashStretch * movePose.bounceSquash;
+  }
 
   // running: a bounce per stride, feet alternating, arms swinging
   const stride = !airborne && (moving > 0 || rolling) ? 1 : 0;
@@ -2281,7 +2293,8 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   if (cheer >= 0 && cheer < 0.4) bounce += Math.sin((cheer / 0.4) * Math.PI) * 0.14;
 
   handle.inner.position.y = 0.02 + bounce + hop;
-  handle.inner.rotation.z = hurt > 0 ? Math.sin(hurt * 42) * hurt * 0.45 : 0;
+  handle.inner.rotation.z = (hurt > 0 ? Math.sin(hurt * 42) * hurt * 0.45 : 0)
+    + (rolling ? 0 : movePose.dashLean + movePose.spinWobble);
   // The Club Penguin hop: the body stretches tall at the top of the bounce
   // and squashes wide on landing.
   if (squash && !rolling && !airborne) {
@@ -2315,9 +2328,13 @@ export function animatePuffle(handle, dt, t, opts = {}) {
       const flutter = rollingAnimationPose(t, i).limbFlutter;
       paw.rotation.x = 1.2 + flutter;
       paw.position.set(paw.position.x * 0.6, paw.position.y - 0.1 + flutter * 0.035, 0.12);
+    } else if (dashing) {
+      paw.rotation.x = 0.85;
+      paw.position.z -= 0.09;
+      paw.position.y += Math.sin(t * 34 + i * Math.PI) * 0.025;
     } else if (airborne) {
-      paw.rotation.x = -0.9;
-      paw.position.y += 0.04;
+      paw.rotation.x = spinning ? -1.25 : -0.9;
+      paw.position.y += spinning ? 0.08 : 0.04;
     } else {
       paw.rotation.x = Math.sin(phase + i * Math.PI) * 0.45 * stride;
     }
