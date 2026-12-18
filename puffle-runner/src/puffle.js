@@ -2250,8 +2250,8 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   }
   // The crest tuft nods as the Puffle hops. It lies flat when the Puffle is
   // still, in the air, or spinning in a fever ball.
+  const personality = pufflePersonalityPose(t, { moving, airborne, cheer, hurt, rolling, dashing, spinning });
   if (handle.rig.crest) {
-    const personality = pufflePersonalityPose(t, { moving, airborne, cheer, hurt, rolling, dashing, spinning });
     handle.rig.crest.rotation.z = (crest > 0 && hop > 0 && !airborne && !rolling ? Math.sin(t * 12) * crest : 0)
       + personality.crestWiggle;
   }
