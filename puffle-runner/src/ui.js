@@ -31,6 +31,7 @@ import { PLAN_COURSES } from './levels.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
 import { translate as tr, normalizeLanguage, missionCopy, runtimeCopy } from './localization.js';
+import { localizeStyleCopy } from './style-localization.js';
 
 function replayHudAnimation(element, className) {
   if (!element) return;
@@ -2101,10 +2102,10 @@ export class UI {
     const font = d.uiFont || 'fredoka';
     const themes = UI_THEMES.map((t) => `<button class="theme-card ${t.id === theme ? 'on' : ''}" data-ui-theme="${t.id}" style="--sw-a:${t.accent};--sw-b:${t.hi};--sw-p:${t.paper};--sw-k:${t.ink}">
       <span class="theme-swatch"><i></i><b>Aa</b></span>
-      <b>${t.name}</b>
-      <small>${t.note}</small>
+      <b>${localizeStyleCopy(language, 'theme', t.id, t.name)}</b>
+      <small>${localizeStyleCopy(language, 'themeNote', t.id, t.note)}</small>
     </button>`).join('');
-    const fonts = UI_FONTS.map((f) => `<button class="chip-btn ${f.id === font ? 'on' : ''}" data-ui-font="${f.id}" style="font-family:${f.id === 'serif' ? 'Georgia, serif' : f.id === 'mono' ? 'ui-monospace, monospace' : 'inherit'}">${f.name}</button>`).join('');
+    const fonts = UI_FONTS.map((f) => `<button class="chip-btn ${f.id === font ? 'on' : ''}" data-ui-font="${f.id}" style="font-family:${f.id === 'serif' ? 'Georgia, serif' : f.id === 'mono' ? 'ui-monospace, monospace' : 'inherit'}">${localizeStyleCopy(language, 'font', f.id, f.name)}</button>`).join('');
     const bodyColor = d.bodyColor || '';
     const swatch = (c) => `<button class="body-swatch ${c.id === bodyColor ? 'on' : ''}" data-body-color="${c.id}" style="--swatch:${c.id}" title="${c.name}" aria-label="${c.name}"></button>`;
     const bodySwatches = BODY_COLORS.map(swatch).join('');
