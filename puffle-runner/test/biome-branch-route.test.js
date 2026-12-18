@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { biomeBranchRouteForBiome } from '../src/biome-branch-route.js';
+import { biomeBranchRouteForBiome, biomeBranchChallengeSequence } from '../src/biome-branch-route.js';
 
 test('known biome families receive distinct branch identities and signature hazards', () => {
   const cases = {
@@ -27,4 +27,23 @@ test('unknown biomes safely use the cloud route and return independent objects',
   assert.deepEqual(biomeBranchRouteForBiome('unknown'), {
     theme: 'cloud-drift', hazard: 'bounceCloud', accent: 0x83c9ff,
   });
+});
+
+
+test('challenge branches use a learnable three-beat sequence led by their route signature', () => {
+  assert.deepEqual(
+    biomeBranchChallengeSequence({ style: 'crystal' }, 'spikes'),
+    ['spikes', 'boulder', 'block'],
+  );
+  assert.deepEqual(
+    biomeBranchChallengeSequence({ style: 'ocean' }, 'hurdle'),
+    ['hurdle', 'hurdle', 'bridge'],
+  );
+});
+
+test('challenge sequence falls back safely for unknown encounter profiles', () => {
+  assert.deepEqual(
+    biomeBranchChallengeSequence({ style: 'unknown' }),
+    ['bounceCloud', 'boulder', 'hurdle'],
+  );
 });
