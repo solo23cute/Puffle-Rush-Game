@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeLanguage, translate } from '../src/localization.js';
+import { normalizeLanguage, translate, formatCopy } from '../src/localization.js';
 
 test('supports English and Polish language preferences', () => {
   assert.equal(normalizeLanguage('pl'), 'pl');
@@ -68,4 +68,20 @@ test('localizes common in-run events and power feedback in Polish', () => {
   assert.equal(runtimeCopy('pl', 'POLLEN BURST · LOOT BLOOMS TO YOU'), 'PYŁKOWY WYBUCH · ŁUPY LECĄ DO CIEBIE');
   assert.equal(runtimeCopy('pl', 'MISSION · DAILY'), 'MISJA · DAILY');
   assert.equal(runtimeCopy('en', 'FINISH LINE · RUN COMPLETE'), 'FINISH LINE · RUN COMPLETE');
+});
+
+test('localizes egg readiness and inherited genome trait labels', () => {
+  assert.equal(translate('en', 'eggReadyCount'), 'Eggs ready: {n}');
+  assert.equal(translate('pl', 'eggReadyCount'), 'Gotowe jajka: {n}');
+  assert.equal(translate('pl', 'eggTraitShell'), 'Skorupka');
+  assert.equal(translate('pl', 'eggTraitCore'), 'Rdzeń');
+  assert.equal(translate('pl', 'eggTraitRoll'), 'Turlanie');
+  assert.equal(translate('pl', 'eggTraitPigment'), 'Pigment');
+  assert.equal(translate('pl', 'eggTraitMutation'), 'Mutacja');
+  assert.equal(translate('pl', 'eggTraitUnknown'), 'Nieznane');
+});
+
+test('formats the localized egg-ready count in both languages', () => {
+  assert.equal(formatCopy('en', 'eggReadyCount', { n: 2 }), 'Eggs ready: 2');
+  assert.equal(formatCopy('pl', 'eggReadyCount', { n: 2 }), 'Gotowe jajka: 2');
 });

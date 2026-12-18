@@ -30,7 +30,7 @@ import { BODY_COLORS } from './skin-wearer.js';
 import { PLAN_COURSES } from './levels.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
-import { translate as tr, normalizeLanguage, missionCopy, runtimeCopy } from './localization.js';
+import { translate as tr, normalizeLanguage, missionCopy, runtimeCopy, formatCopy } from './localization.js';
 import { localizeStyleCopy } from './style-localization.js';
 
 function replayHudAnimation(element, className) {
@@ -2292,7 +2292,7 @@ export class UI {
       { id: 'legendary', label: tr(d.language, 'legendaryEgg'), color: '#edaf36', pool: tr(d.language, 'legendaryPool') },
     ];
     const total = Object.values(d.eggs || {}).reduce((sum, count) => sum + count, 0);
-    this.el.panelBody.innerHTML = `<div class="sheet-note">${tr(d.language, 'runEggHint')} ${total} egg${total === 1 ? '' : 's'} ready.</div>
+    this.el.panelBody.innerHTML = `<div class="sheet-note">${tr(d.language, 'runEggHint')} ${formatCopy(d.language, 'eggReadyCount', { n: total })}.</div>
       <div class="egg-grid">${tiers.map((egg) => {
         const count = d.eggs?.[egg.id] || 0;
         return `<div class="egg-card" style="--egg:${egg.color}">
@@ -2310,11 +2310,11 @@ export class UI {
           <div class="name">${egg.name}</div>
           <div class="blurb">${(TYPE_BY_ID[egg.type] || {}).name || egg.type} · ${egg.pattern} fur</div>
           <div class="egg-genome" aria-label="Inherited scientific traits">
-            <span><b>Shell</b> ${egg.genome?.genes?.shell || 'unknown'}</span>
-            <span><b>Core</b> ${egg.genome?.genes?.core || 'unknown'}</span>
-            <span><b>Roll</b> ${egg.genome?.genes?.locomotion || 'unknown'}</span>
-            <span><b>Pigment</b> ${egg.genome?.genes?.pigment || 'unknown'}</span>
-            <span><b>Mutation</b> ${egg.genome?.genes?.mutation || 'unknown'}</span>
+            <span><b>${tr(d.language, 'eggTraitShell')}</b> ${egg.genome?.genes?.shell || tr(d.language, 'eggTraitUnknown')}</span>
+            <span><b>${tr(d.language, 'eggTraitCore')}</b> ${egg.genome?.genes?.core || tr(d.language, 'eggTraitUnknown')}</span>
+            <span><b>${tr(d.language, 'eggTraitRoll')}</b> ${egg.genome?.genes?.locomotion || tr(d.language, 'eggTraitUnknown')}</span>
+            <span><b>${tr(d.language, 'eggTraitPigment')}</b> ${egg.genome?.genes?.pigment || tr(d.language, 'eggTraitUnknown')}</span>
+            <span><b>${tr(d.language, 'eggTraitMutation')}</b> ${egg.genome?.genes?.mutation || tr(d.language, 'eggTraitUnknown')}</span>
           </div>
         </div>`).join('')}</div>`;
   }
