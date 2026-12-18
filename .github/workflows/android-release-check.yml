@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   android-release:
-    name: Test and assemble Android release APK
+    name: Test and assemble Android release APK and App Bundle
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -47,10 +47,20 @@ jobs:
       - name: Assemble minified Android release APK
         working-directory: puffle-runner/android
         run: bash ./gradlew :app:assembleRelease --no-daemon
+      - name: Assemble Android release App Bundle
+        working-directory: puffle-runner/android
+        run: bash ./gradlew :app:bundleRelease --no-daemon
       - name: Upload release APK
         uses: actions/upload-artifact@v7
         with:
-          name: puffle-rush-android-release-unsigned
+          name: puffle-rush-android-release-unsigned-apk
           path: puffle-runner/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload release App Bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: puffle-rush-android-release-unsigned-aab
+          path: puffle-runner/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
           retention-days: 14
