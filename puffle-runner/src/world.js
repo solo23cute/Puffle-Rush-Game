@@ -1647,7 +1647,7 @@ export class World {
       mesh.castShadow = true;
       // Keep a compact list so only deliberately animated flora is visited
       // during the frame update; static scenery remains untouched.
-      mesh.userData.floraMotion = { phase: rand(0, Math.PI * 2) };
+      mesh.userData.floraMotion = { phase: rand(0, Math.PI * 2), biomeId: id };
       scenery.userData.motionMeshes ||= [];
       scenery.userData.motionMeshes.push(mesh);
       scenery.add(mesh);
@@ -2538,7 +2538,7 @@ export class World {
             base.baseScaleY = mesh.scale.y;
             base.initialized = true;
           }
-          const pose = biomeSceneryMotion(this.biome?.id, motionTime, base.phase);
+          const pose = biomeSceneryMotion(base.biomeId, motionTime, base.phase);
           mesh.rotation.x = base.baseRotationX + pose.tilt;
           mesh.rotation.y = base.baseRotationY + pose.twist;
           mesh.rotation.z = base.baseRotationZ + pose.sway;
