@@ -11,6 +11,7 @@ import { aerialChallengeForBiome } from './aerial-challenge.js';
 import { gatewayStyleForBiome } from './gateway-style.js';
 import { seasonalAccentForBiome } from './seasonal-accent.js';
 import { biomeInteractionForBiome } from './biome-interaction.js';
+import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -1915,6 +1916,8 @@ export class World {
     this.coinColorBeforeFever = null;
     this.biomeIndex = index;
     this.biomeId = b.id;
+    // Each realm exposes its own rolling encounter signature to course generation.
+    this.biomeRollEncounter = biomeRollingEncounterForBiome(b.id);
     this.rideMode = null;
     const meltKey = ['candy', 'donut', 'lollipop', 'gummy'].includes(b.id)
       ? 'cotton'
