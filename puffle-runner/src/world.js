@@ -11,6 +11,7 @@ import { aerialChallengeForBiome } from './aerial-challenge.js';
 import { gatewayStyleForBiome } from './gateway-style.js';
 import { seasonalAccentForBiome } from './seasonal-accent.js';
 import { biomeInteractionForBiome } from './biome-interaction.js';
+import { biomeSceneryMotion } from './biome-scenery-motion.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { biomeRollChallengeHazards } from './biome-roll-challenge.js';
 import { biomeBranchRouteForBiome } from './biome-branch-route.js';
@@ -1644,6 +1645,11 @@ export class World {
       mesh.material = mat;
       mesh.position.set(px, py, pz);
       mesh.castShadow = true;
+      // Keep a compact list so only deliberately animated flora is visited
+      // during the frame update; static scenery remains untouched.
+      mesh.userData.floraMotion = { phase: rand(0, Math.PI * 2), biomeId: id };
+      scenery.userData.motionMeshes ||= [];
+      scenery.userData.motionMeshes.push(mesh);
       scenery.add(mesh);
       return mesh;
     };
@@ -2515,6 +2521,31 @@ export class World {
       if (p.rotator) p.rotator.rotation.y = s * 0.9;
       // Helicopter rotors keep spinning over the tree houses.
       if (p.rotor) p.rotor.rotation.y = (s * 6.5) % (Math.PI * 2);
+      // Biome flora gets a restrained, signature motion: leaves breathe,
+      // coral drifts, crystals shimmer and candy props gently bounce.
+      const movingFlora = p.scenery?.userData?.motionMeshes;
+      if (movingFlora?.length) {
+        const motionTime = s * 0.055;
+        for (const mesh of movingFlora) {
+          const base = mesh.userData.floraMotion;
+          if (!base) continue;
+          // Capture after the prop builder has applied its final shape/tilt.
+          if (!base.initialized) {
+            base.baseY = mesh.position.y;
+            base.baseRotationX = mesh.rotation.x;
+            base.baseRotationY = mesh.rotation.y;
+            base.baseRotationZ = mesh.rotation.z;
+            base.baseScaleY = mesh.scale.y;
+            base.initialized = true;
+          }
+          const pose = biomeSceneryMotion(base.biomeId, motionTime, base.phase);
+          mesh.rotation.x = base.baseRotationX + pose.tilt;
+          mesh.rotation.y = base.baseRotationY + pose.twist;
+          mesh.rotation.z = base.baseRotationZ + pose.sway;
+          mesh.position.y = base.baseY + pose.bob;
+          mesh.scale.y = base.baseScaleY * pose.pulse;
+        }
+      }
     }
 
     while (
