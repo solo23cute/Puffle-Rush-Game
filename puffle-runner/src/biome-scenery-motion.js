@@ -7,6 +7,22 @@ const MOTION = {
   cloud: { sway: 0.028, bob: 0.055, pulse: 0.018, twist: 0.012, speed: 0.64 },
 };
 
+// Signature realms get their own movement rhythm instead of every member of
+// a biome family sharing an identical animation. Values remain deliberately
+// subtle because these poses are applied to roadside meshes during play.
+const SIGNATURE_MOTION = Object.freeze({
+  sakura: { sway: 0.095, bob: 0.035, pulse: 0.018, twist: 0.028, speed: 0.92 },
+  bamboo: { sway: 0.028, bob: 0.018, pulse: 0.012, twist: 0.072, speed: 0.66 },
+  coral: { sway: 0.032, bob: 0.085, pulse: 0.052, twist: 0.044, speed: 0.48 },
+  mangrove: { sway: 0.068, bob: 0.045, pulse: 0.016, twist: 0.026, speed: 0.58 },
+  glacier: { sway: 0.012, bob: 0.012, pulse: 0.058, twist: 0.035, speed: 1.42 },
+  obsidian: { sway: 0.01, bob: 0.016, pulse: 0.075, twist: 0.052, speed: 1.12 },
+  starlit: { sway: 0.018, bob: 0.038, pulse: 0.082, twist: 0.11, speed: 0.96 },
+  geyser: { sway: 0.016, bob: 0.062, pulse: 0.02, twist: 0.028, speed: 0.38 },
+  honeycomb: { sway: 0.026, bob: 0.068, pulse: 0.035, twist: 0.074, speed: 1.18 },
+  saltflat: { sway: 0.012, bob: 0.042, pulse: 0.012, twist: 0.018, speed: 0.32 },
+});
+
 function familyForBiome(biomeId = '') {
   const id = String(biomeId).toLowerCase();
   if (/prism|crystal|opal|geode|glacier|obsidian/.test(id)) return 'crystal';
@@ -19,7 +35,8 @@ function familyForBiome(biomeId = '') {
 
 /** Small, deterministic animation offsets for decorative biome flora. */
 export function biomeSceneryMotion(biomeId = '', time = 0, phase = 0) {
-  const profile = MOTION[familyForBiome(biomeId)];
+  const id = String(biomeId).toLowerCase();
+  const profile = SIGNATURE_MOTION[id] || MOTION[familyForBiome(id)];
   const t = (Number.isFinite(time) ? time : 0) * profile.speed + (Number.isFinite(phase) ? phase : 0);
   return {
     sway: Math.sin(t) * profile.sway,
