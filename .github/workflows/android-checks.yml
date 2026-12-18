@@ -7,6 +7,7 @@ on:
       - ".github/workflows/android-checks.yml"
   push:
     branches:
+      - main
       - puffle-rush-2.0
     paths:
       - "puffle-runner/**"
