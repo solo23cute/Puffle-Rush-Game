@@ -5,6 +5,7 @@ import '@fontsource/titan-one/400.css';
 import * as THREE from 'three';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
+import { pauseForBackground } from './app-lifecycle.js';
 import { World, pastelLook } from './world.js';
 import { Particles } from './particles.js';
 import { Game } from './game.js';
@@ -12082,6 +12083,16 @@ const togglePauseWithMusic = () => {
   if (game.state === 'paused') audio.pauseMusic();
   else if (game.state === 'playing') audio.resumeMusic();
 };
+
+// Android may suspend the WebView when the player switches apps or locks the
+// screen. Pause once on backgrounding and require an intentional resume.
+const pauseForAppBackground = () => pauseForBackground({ game, audio });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseForAppBackground();
+});
+App.addListener('appStateChange', ({ isActive }) => {
+  if (!isActive) pauseForAppBackground();
+}).catch((error) => console.warn('[app] background listener unavailable', error));
 ui.handlers.play = startRunWithMusic;
 ui.handlers.again = startRunWithMusic;
 ui.handlers.home = () => {
@@ -12839,6 +12850,10 @@ function frame(timestamp) {
   requestAnimationFrame(frame);
   // A test picture can freeze the game view (`overlay.freeze`), e.g. for a
   // sheet of every Puffle. Nothing in the game sets it.
+  if (document.hidden) {
+    frame.last = 0;
+    return;
+  }
   if (overlay.freeze) return;
   // Own clock: events run between animation frames in most browsers, so a
   // THREE.Timer would read a zero delta and leave the game standing still.
