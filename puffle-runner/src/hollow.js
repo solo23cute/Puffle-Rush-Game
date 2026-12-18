@@ -2011,7 +2011,10 @@ export function getPuffle(id) {
       // A skinned Puffle brings its own coat; everything else wears a fur style.
       body: special.body,
       patternColors: special.patternColors,
-      style: special.style || STYLES[Math.max(0, SPECIALS.indexOf(special)) % STYLES.length],
+      eyeColor: special.eyeColor || '',
+      style: special.pattern
+        ? { id: `model-${special.id}`, name: `${special.name} Coat`, pattern: special.pattern, scale: special.patternScale || 1, strength: special.patternStrength || 0.3 }
+        : special.style || STYLES[Math.max(0, SPECIALS.indexOf(special)) % STYLES.length],
     });
     cache.set(id, built);
     return built;
@@ -2277,6 +2280,7 @@ for (const c of CANDY_CHARACTERS) {
   SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, c.pal, c.rarity, c.blurb, {
     model: c.model,
     ...(CANDY_MODEL_COATS[c.model] || {}),
+    eyeColor: CANDY_MODEL_COATS[c.model]?.iris || c.pal.iris,
     gameEyes: !!c.gameEyes,
     price: c.price ?? CANDY_CREW_PRICES[c.rarity] ?? 45,
     currency: 'blossoms',
