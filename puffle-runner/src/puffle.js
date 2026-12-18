@@ -8,7 +8,7 @@ import furGlitterSwirl from './assets/fur-glitterswirl.jpg';
 import { coatIris, coatPicture, coatTexture, furPictureUrl, FUR_SKIN_URLS, GLOW_COATS, skinHasPicture } from './model-skins.js';
 import { faceModel } from './puffle-face.js';
 import { faceMask, patternMask, patternTint } from './puffle-patterns.js';
-import { movementAnimationPose, rollingAnimationPose } from './roll-animation.js';
+import { movementAnimationPose, rollingAnimationPose, genomeRollingAnimationPose } from './roll-animation.js';
 import { addGenomeOrnaments } from './genome-ornaments.js';
 
 /** Painted fur coats: the body wears the picture instead of a flat colour. */
@@ -1887,7 +1887,7 @@ export function buildPuffle(species, importedModel = null) {
   const characterFile = importedModel || PUFFLE_FILE;
   if (characterFile) {
     const imported = buildImportedPuffle(species, characterFile);
-    if (imported) return imported;
+    if (imported) { imported.genome = species.genome || null; return imported; }
   }
 
   const pivot = new THREE.Group();
@@ -2209,6 +2209,7 @@ export function buildPuffle(species, importedModel = null) {
     glow,
     shadow,
     speciesId: species.id,
+    genome: species.genome || null,
     headMark,
     rig: { eyes, paws, feet, crest },
     spinAura,
@@ -2277,7 +2278,8 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   );
   // While rolling the body is a round ball, with a soft squash and side-to-side
   // wobble. Reset the extra yaw as soon as the roll ends.
-  const rollPose = rolling ? rollingAnimationPose(t) : null;
+  const locomotion = handle.genome?.genes?.locomotion || 'elastic-roll';
+  const rollPose = rolling ? genomeRollingAnimationPose(t, locomotion) : null;
   const movePose = movementAnimationPose(t, { dashing, spinning, bounce: bouncePhase });
   handle.inner.rotation.y = rollPose ? rollPose.bodyYaw : movePose.spinRotation;
   handle.inner.rotation.x = spinning ? Math.sin(t * 18) * 0.08 : 0;
@@ -2319,7 +2321,7 @@ export function animatePuffle(handle, dt, t, opts = {}) {
       // A rolling or high-speed spinning Puffle tucks into a ball: the feet pull in tight instead of
       // stepping, so the whole body reads as one rolling ball.
       foot.position.set(foot.position.x * 0.55, BODY_Y * 0.42, 0.1);
-      const flutter = spinning ? Math.sin(t * 38 + i * Math.PI) * 0.08 : rollingAnimationPose(t, i).limbFlutter * 0.35;
+      const flutter = spinning ? Math.sin(t * 38 + i * Math.PI) * 0.08 : genomeRollingAnimationPose(t, locomotion, i).limbFlutter * 0.35;
       foot.rotation.x = -0.6 + flutter;
       foot.scale.setScalar(spinning ? 0.62 : 0.7);
     } else {
@@ -2332,7 +2334,7 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   handle.rig.paws.forEach((paw, i) => {
     paw.position.copy(paw.userData.rest);
     if (rolling || spinning) {
-      const flutter = spinning ? Math.sin(t * 38 + i * Math.PI) * 0.08 : rollingAnimationPose(t, i).limbFlutter;
+      const flutter = spinning ? Math.sin(t * 38 + i * Math.PI) * 0.08 : genomeRollingAnimationPose(t, locomotion, i).limbFlutter;
       paw.rotation.x = 1.2 + flutter;
       paw.position.set(paw.position.x * 0.6, paw.position.y - 0.1 + flutter * 0.035, 0.12);
     } else if (dashing) {
