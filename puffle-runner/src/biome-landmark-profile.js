@@ -1,0 +1,29 @@
+const PROFILES = Object.freeze({
+  rosereef: { motif: 'bloom', height: 4.15, radius: 0.82, count: 6 },
+  lemonlane: { motif: 'fruit', height: 4.0, radius: 0.72, count: 5 },
+  frostfern: { motif: 'fern', height: 4.0, radius: 0.76, count: 5 },
+  amberautumn: { motif: 'leaf', height: 4.2, radius: 0.9, count: 6 },
+  pearl pier: { motif: 'pearl', height: 4.1, radius: 0.72, count: 5 },
+  pearl pier: { motif: 'pearl', height: 4.1, radius: 0.72, count: 5 },
+  glitterswirl: { motif: 'star', height: 4.3, radius: 0.95, count: 7 },
+  iridescent: { motif: 'prism', height: 4.2, radius: 0.9, count: 6 },
+  candymoon: { motif: 'moon', height: 4.2, radius: 0.88, count: 5 },
+  candyfloss: { motif: 'cloud', height: 4.0, radius: 0.95, count: 6 },
+  starglitter: { motif: 'star', height: 4.35, radius: 1.0, count: 8 },
+  gummystars: { motif: 'gummy', height: 4.0, radius: 0.82, count: 6 },
+  fruitparade: { motif: 'fruit', height: 4.0, radius: 0.88, count: 7 },
+  woolcosmos: { motif: 'cosmos', height: 4.25, radius: 0.9, count: 6 },
+  mallowswirl: { motif: 'cloud', height: 4.0, radius: 0.88, count: 6 },
+  creamrainbow: { motif: 'rainbow', height: 4.2, radius: 1.0, count: 7 },
+  woolrainbow: { motif: 'rainbow', height: 4.25, radius: 0.96, count: 7 },
+  cuddlecloud: { motif: 'cloud', height: 4.0, radius: 0.92, count: 6 },
+});
+
+const FALLBACK = Object.freeze({ motif: 'prism', height: 4.1, radius: 0.82, count: 5 });
+
+/** A small, stable silhouette recipe for the roadside landmark of a realm. */
+export function biomeLandmarkProfileForBiome(biomeId = '') {
+  const id = String(biomeId).toLowerCase();
+  const profile = PROFILES[id] || FALLBACK;
+  return { ...profile };
+}
