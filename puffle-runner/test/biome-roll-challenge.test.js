@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { biomeRollChallengeHazards } from '../src/biome-roll-challenge.js';
+import { biomeRollChallengeHazards, biomeRollChallengeHazardForRow } from '../src/biome-roll-challenge.js';
 
 const expected = {
   crystal: ['spikes', 'boulder', 'block'],
@@ -27,4 +27,20 @@ test('returned hazard arrays cannot mutate the shared profile data', () => {
   const first = biomeRollChallengeHazards({ style: 'crystal' });
   first.push('unexpected');
   assert.deepEqual(biomeRollChallengeHazards({ style: 'crystal' }), expected.crystal);
+});
+
+
+test('signature hazards cycle predictably through each biome pattern', () => {
+  for (const [style, hazards] of Object.entries(expected)) {
+    assert.deepEqual(
+      hazards.map((_, index) => biomeRollChallengeHazardForRow({ style }, index)),
+      hazards,
+    );
+    assert.equal(biomeRollChallengeHazardForRow({ style }, hazards.length), hazards[0]);
+  }
+});
+
+test('signature hazard cadence safely handles invalid row indices and profiles', () => {
+  assert.equal(biomeRollChallengeHazardForRow({ style: 'unknown' }, -4), expected.cloud[0]);
+  assert.equal(biomeRollChallengeHazardForRow({ style: 'crystal' }, Number.NaN), expected.crystal[0]);
 });

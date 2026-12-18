@@ -13,7 +13,7 @@ import { seasonalAccentForBiome } from './seasonal-accent.js';
 import { biomeInteractionForBiome } from './biome-interaction.js';
 import { biomeSceneryMotion } from './biome-scenery-motion.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
-import { biomeRollChallengeHazards } from './biome-roll-challenge.js';
+import { biomeRollChallengeHazards, biomeRollChallengeHazardForRow } from './biome-roll-challenge.js';
 import { biomeBranchRouteForBiome } from './biome-branch-route.js';
 import { biomeSetPieceForBiome } from './biome-set-pieces.js';
 import { biomeSetPieceLauncherForBiome, biomeSetPieceLaneForBiome } from './biome-set-piece-course.js';
@@ -8344,7 +8344,7 @@ export class World {
         const selectedHazard = Math.random() < 0.18
           ? pick(PASTEL_HAZARDS)
           : Math.random() < 0.62
-            ? pick(signatureHazards)
+            ? biomeRollChallengeHazardForRow(this.biomeRollEncounter, index)
             : pick(hazards);
         if (selectedHazard === 'bridge') {
           this.addObstacle('bridge', at, null);
