@@ -8248,7 +8248,9 @@ export class World {
       if (at < usableStart + 6 || at > usableEnd - 8) continue;
       const setPiece = biomeSetPieceForBiome(this.biome.id);
       const launcher = biomeSetPieceLauncherForBiome(this.biome.id);
-      const sequenceIndex = Math.round((at - 520) / 760);\n      const setPieceLane = biomeSetPieceLaneForBiome(this.biome.id, sequenceIndex, this.laneCount);\n      this.addLauncher(launcher, at, setPieceLane, setPiece);
+      const sequenceIndex = Math.round((at - 520) / 760);
+      const setPieceLane = biomeSetPieceLaneForBiome(this.biome.id, sequenceIndex, this.laneCount);
+      this.addLauncher(launcher, at, setPieceLane, setPiece);
       // A short, centred reward arc marks the intended approach line without
       // blocking either side lane or changing the launcher's flight physics.
       for (let i = 0; i < 3; i += 1) {
