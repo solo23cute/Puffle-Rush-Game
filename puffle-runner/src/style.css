@@ -7185,3 +7185,63 @@ html[data-font='mono'] body {
   pointer-events: none;
 }
 #levelBackdrop.on { display: block; }
+
+
+/* Compact portrait phones: preserve a clear HUD and reachable controls on
+   short displays without shrinking the playfield or covering the Puffle. */
+@media (max-height: 720px) and (orientation: portrait) {
+  .stage-progress {
+    top: calc(68px + var(--safe-top));
+    padding: 6px 10px 7px;
+  }
+  .controls {
+    bottom: calc(10px + var(--safe-bottom));
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+  .ctrl-right,
+  .ctrl-bottom {
+    gap: 7px;
+  }
+  .jump-btn {
+    width: 76px;
+    height: 76px;
+  }
+  .round-btn {
+    width: 54px;
+    height: 54px;
+  }
+  .slide-btn,
+  .board-btn {
+    height: 40px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+@media (max-width: 360px) and (max-height: 720px) and (orientation: portrait) {
+  .controls {
+    padding-left: max(10px, env(safe-area-inset-left, 0px));
+    padding-right: max(10px, env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+  .ctrl-left,
+  .ctrl-bottom {
+    gap: 6px;
+  }
+  .jump-btn {
+    width: 70px;
+    height: 70px;
+    font-size: 14px;
+  }
+  .round-btn {
+    width: 50px;
+    height: 50px;
+  }
+  .slide-btn,
+  .board-btn {
+    padding-left: 11px;
+    padding-right: 11px;
+    font-size: 10px;
+  }
+}
