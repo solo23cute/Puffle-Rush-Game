@@ -2570,7 +2570,8 @@ export class World {
         o.marker.rotation.y = pose.spin;
         o.marker.scale.setScalar(pose.pulse);
         o.feedbackRing.rotation.z = -pose.spin * 0.72;
-        o.feedbackRing.scale.setScalar(1 + pose.pulse * 0.08);
+        const ringScale = 1 + pose.pulse * 0.08;
+        o.feedbackRing.scale.set(2.35 * ringScale, 2.35 * ringScale, 0.72);
         for (let j = 0; j < o.feedbackBits.length; j += 1) {
           const bit = o.feedbackBits[j];
           const angle = bit.userData.feedbackAngle + pose.spin * 0.55;
