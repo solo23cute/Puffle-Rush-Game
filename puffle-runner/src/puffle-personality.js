@@ -13,16 +13,17 @@ export function pufflePersonalityPose(t, {
 } = {}) {
   const time = Number.isFinite(t) ? t : 0;
   const motion = Number.isFinite(moving) ? Math.max(0, Math.min(1, moving / 8)) : 0;
-  const celebration = Number.isFinite(cheer) && cheer >= 0
-    ? Math.max(0, 1 - cheer / 0.8)
+  const cheerProgress = Number.isFinite(cheer) && cheer >= 0
+    ? Math.max(0, Math.min(1, cheer / 0.8))
     : 0;
+  const celebration = 1 - cheerProgress;
   const impact = Number.isFinite(hurt) ? Math.max(0, Math.min(1, hurt / 0.6)) : 0;
   const specialMove = rolling || dashing || spinning;
   const idle = specialMove || airborne ? 0 : 1 - motion;
 
   // A gentle breathing sway gives a waiting Puffle a little life.
   const idleWave = Math.sin(time * 1.8);
-  const happyWave = Math.sin(Math.min(1, Math.max(0, cheer / 0.8)) * Math.PI);
+  const happyWave = Math.sin(cheerProgress * Math.PI);
   const hurtWave = Math.sin(time * 42);
 
   return {
