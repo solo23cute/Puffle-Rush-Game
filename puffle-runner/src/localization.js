@@ -33,7 +33,7 @@ const COPY = {
     panelColors: 'Kolory paneli', font: 'Czcionka',
     commonEgg: 'Zwykłe jajko', rareEgg: 'Rzadkie jajko', epicEgg: 'Epickie jajko', legendaryEgg: 'Legendarne jajko',
     commonPool: 'Zwykłe i niepospolite Puffle · Candy Crew', rarePool: 'Rzadkie i epickie Puffle · Candy Crew', epicPool: 'Epickie i legendarne Puffle · Candy Crew', legendaryPool: 'Legendarne i wyższe Puffle · Candy Crew',
-    runEggHint: 'Biegaj po unoszących się ścieżkach, aby znaleźć jajka. Wykluj z nich nowe Puffle lub otrzymaj bonus monet za duplikat.', eggsReady: 'gotowe', WYKLuj JAJKO, allEggs: 'Wszystkie 100 jajek · po jednym na krainę',
+    runEggHint: 'Biegaj po unoszących się ścieżkach, aby znaleźć jajka. Wykluj z nich nowe Puffle lub otrzymaj bonus monet za duplikat.', eggsReady: 'gotowe', hatchEgg: 'WYKLuj JAJKO', allEggs: 'Wszystkie 100 jajek · po jednym na krainę',
     midnightHint: 'Motyw Północny przyciemnia panele i rozjaśnia napisy. Różowy tekst na czarnym tle pojawi się tylko wtedy, gdy go wybierzesz.',
     dailyMissions: 'Codzienne misje', weeklyChallenges: 'Wyzwania tygodniowe',
     rewardStars: 'gwiazdki', rewardCrystals: 'kryształy', rewardTokens: 'żetony', rewardShards: 'odłamki', rewardDust: 'pył', rewardBoosters: 'wspomagacze',
