@@ -2277,7 +2277,7 @@ const REALM_SPECIALS = {
 // The Candy Rush characters from the GitHub repo, playable as Puffle species.
 const CANDY_CREW_PRICES = { common: 20, uncommon: 32, rare: 48, epic: 65, legendary: 90 };
 for (const c of CANDY_CHARACTERS) {
-  SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, c.pal, c.rarity, c.blurb, {
+  SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, { ...c.pal, iris: CANDY_MODEL_COATS[c.model]?.iris || c.pal.iris }, c.rarity, c.blurb, {
     model: c.model,
     ...(CANDY_MODEL_COATS[c.model] || {}),
     eyeColor: CANDY_MODEL_COATS[c.model]?.iris || c.pal.iris,
