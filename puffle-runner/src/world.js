@@ -16,7 +16,7 @@ import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { biomeRollChallengeHazards } from './biome-roll-challenge.js';
 import { biomeBranchRouteForBiome } from './biome-branch-route.js';
 import { biomeSetPieceForBiome } from './biome-set-pieces.js';
-import { biomeSetPieceLauncherForBiome } from './biome-set-piece-course.js';
+import { biomeSetPieceLauncherForBiome, biomeSetPieceLaneForBiome } from './biome-set-piece-course.js';
 import { biomeSetPieceFeedbackPose, biomeSetPieceFeedbackStyle } from './biome-set-piece-feedback.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
@@ -8248,11 +8248,11 @@ export class World {
       if (at < usableStart + 6 || at > usableEnd - 8) continue;
       const setPiece = biomeSetPieceForBiome(this.biome.id);
       const launcher = biomeSetPieceLauncherForBiome(this.biome.id);
-      this.addLauncher(launcher, at, 0, setPiece);
+      const sequenceIndex = Math.round((at - 520) / 760);\n      const setPieceLane = biomeSetPieceLaneForBiome(this.biome.id, sequenceIndex, this.laneCount);\n      this.addLauncher(launcher, at, setPieceLane, setPiece);
       // A short, centred reward arc marks the intended approach line without
       // blocking either side lane or changing the launcher's flight physics.
       for (let i = 0; i < 3; i += 1) {
-        this.addPickup('gem', at - 6 + i * 2.2, 0, 0.95 + (i === 1 ? 0.42 : 0));
+        this.addPickup('gem', at - 6 + i * 2.2, setPieceLane, 0.95 + (i === 1 ? 0.42 : 0));
       }
     }
 
