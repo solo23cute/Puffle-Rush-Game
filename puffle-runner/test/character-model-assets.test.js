@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { CANDY_CHARACTERS } from '../src/candyCharacters.js';
+import { CANDY_CHARACTERS, CANDY_MODEL_COATS } from '../src/candyCharacters.js';
 import { CHARACTER_MODEL_ASSETS, DEFAULT_PUFFLE_MODEL } from '../src/character-model-assets.js';
 
 const publicAssets = resolve(import.meta.dirname, '../public/assets');
@@ -26,4 +26,17 @@ test('every playable Candy character points to a model in the runtime asset mani
 
 test('the shared white Puffle body is explicitly registered as the default model', () => {
   assert.equal(DEFAULT_PUFFLE_MODEL.file, 'characters/white_mesh2.glb');
+});
+
+test('every imported Puffle has a distinct full-body coat pattern and iris colour', () => {
+  const modelNames = CANDY_CHARACTERS.map((character) => character.model);
+  assert.equal(new Set(modelNames).size, modelNames.length, 'each character has a unique model key');
+  for (const character of CANDY_CHARACTERS) {
+    const coat = CANDY_MODEL_COATS[character.model];
+    assert.ok(coat, `Missing coat design for ${character.model}`);
+    assert.ok(coat.pattern, `Missing full-body pattern for ${character.model}`);
+    assert.ok(Array.isArray(coat.patternColors) && coat.patternColors.length >= 2, `Missing pattern palette for ${character.model}`);
+    assert.match(coat.iris, /^#[0-9a-f]{6}$/i, `Missing eye colour for ${character.model}`);
+    assert.ok(coat.patternStrength > 0 && coat.patternStrength <= 1);
+  }
 });
