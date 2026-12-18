@@ -19,5 +19,10 @@ export function puffleExpressionPose(t, {
   const gazeY = Math.max(-0.1, Math.min(0.1,
     (airborne ? 0.055 : 0) + excitement * 0.055 - impact * 0.075
   ));
-  return { gazeX, gazeY };
+  // Pickups make the eyes brighten; hurt briefly narrows them. The change is
+  // gentle enough to read as expression rather than a blink or eye pop.
+  const eyeOpen = Math.max(0.82, Math.min(1.1,
+    1 + excitement * 0.1 + (airborne ? 0.035 : 0) - impact * 0.18
+  ));
+  return { gazeX, gazeY, eyeOpen };
 }

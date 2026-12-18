@@ -2267,9 +2267,9 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   const expression = puffleExpressionPose(t, { moving, airborne, cheer, hurt, rolling });
   for (const e of handle.rig.eyes) {
     e.rotation.y = expression.gazeX;
-    if (e.userData.lid) e.rotation.x = (1 - lid) * 1.5 + expression.gazeY;
+    if (e.userData.lid) e.rotation.x = (1 - lid) * 1.5 + expression.gazeY + (1 - expression.eyeOpen) * 0.55;
     else {
-      e.scale.y = lid;
+      e.scale.y = lid * expression.eyeOpen;
       e.rotation.x = expression.gazeY;
     }
   }
