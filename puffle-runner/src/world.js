@@ -14,6 +14,7 @@ import { biomeInteractionForBiome } from './biome-interaction.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { biomeRollChallengeHazards } from './biome-roll-challenge.js';
 import { biomeBranchRouteForBiome } from './biome-branch-route.js';
+import { biomeAtmospherePose } from './biome-atmosphere.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -10701,10 +10702,13 @@ export class World {
       if (ring.halo) ring.halo.material.opacity = 0.32 + flare * 0.45;
     }
     this.ringPulse = Math.max(ringHit, this.ringPulse - dt * 1.7);
-    this.ringGlowMat.opacity = Math.min(1, (0.28 + this.ringPulse * 0.6) * (this.glowBoost || 1));
+    const atmosphere = biomeAtmospherePose(t, this.biomeId);
+    this.ringGlowMat.opacity = Math.min(1,
+      (0.28 + this.ringPulse * 0.6) * (this.glowBoost || 1) * atmosphere.glowPulse,
+    );
     this.ringGlowMat.color.copy(this.levelLight().lerp(new THREE.Color(0xffffff), 0.2 + this.ringPulse * 0.5));
     for (const mat of this.ringPalette) {
-      mat.opacity = 0.86 + this.ringPulse * 0.14;
+      mat.opacity = Math.min(1, (0.86 + this.ringPulse * 0.14) * atmosphere.palettePulse);
       mat.color.setHSL(mat.userData.hue, 1, 0.55 + this.ringPulse * 0.2);
     }
     // A soft flash of light runs over the whole floor as the level begins.
@@ -10739,6 +10743,12 @@ export class World {
         this.refreshLevelGlow();
       }
     }
+    // Give every realm's existing edge and sparkle lights a gentle,
+    // biome-specific breathing rhythm without adding draw calls or meshes.
+    this.glowSideMat.opacity = Math.min(0.38,
+      0.26 * (this.glowBoost || 1) * atmosphere.edgePulse,
+    );
+    this.glowSpriteMat.opacity = Math.min(0.72, 0.55 * atmosphere.palettePulse);
     this.animateBridges(dt);
     this.animateGates(dt, t);
     // Bounce pads squash on contact and spring back to shape.
