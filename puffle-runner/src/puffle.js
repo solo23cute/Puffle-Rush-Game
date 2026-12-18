@@ -10,6 +10,7 @@ import { faceModel } from './puffle-face.js';
 import { faceMask, patternMask, patternTint } from './puffle-patterns.js';
 import { movementAnimationPose, rollingAnimationPose, genomeRollingAnimationPose } from './roll-animation.js';
 import { addGenomeOrnaments } from './genome-ornaments.js';
+import { puffleExpressionPose } from './puffle-expression.js';
 
 /** Painted fur coats: the body wears the picture instead of a flat colour. */
 const FUR_IMAGES = {
@@ -2262,10 +2263,15 @@ export function animatePuffle(handle, dt, t, opts = {}) {
     }
   }
   const lid = anim.blinkT > 0 ? 1 - Math.sin((1 - anim.blinkT / BLINK_TIME) * Math.PI) * 0.92 : 1;
-  // An eye group closes, and a lid pivot tips its soft lid down over the eye.
+  // Gaze reacts to movement and game events while preserving the blink.
+  const expression = puffleExpressionPose(t, { moving, airborne, cheer, hurt, rolling });
   for (const e of handle.rig.eyes) {
-    if (e.userData.lid) e.rotation.x = (1 - lid) * 1.5;
-    else e.scale.y = lid;
+    e.rotation.y = expression.gazeX;
+    if (e.userData.lid) e.rotation.x = (1 - lid) * 1.5 + expression.gazeY;
+    else {
+      e.scale.y = lid;
+      e.rotation.x = expression.gazeY;
+    }
   }
 
   // breathing, plus a stretch while airborne
