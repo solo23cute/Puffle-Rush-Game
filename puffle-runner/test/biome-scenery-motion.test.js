@@ -22,6 +22,20 @@ test('scenery motion is deterministic, finite, and returns bounded transforms', 
   }
 });
 
+test('named realms receive distinct signature rhythms within safe animation bounds', () => {
+  const realms = ['sakura', 'bamboo', 'coral', 'mangrove', 'glacier', 'obsidian', 'starlit', 'geyser', 'honeycomb', 'saltflat'];
+  const poses = realms.map((realm) => biomeSceneryMotion(realm, 8, 0.3));
+  assert.equal(new Set(poses.map((pose) => JSON.stringify(pose))).size, realms.length);
+  for (const pose of poses) {
+    assert.ok(Math.abs(pose.sway) <= 0.1);
+    assert.ok(Math.abs(pose.bob) <= 0.1);
+    assert.ok(pose.pulse >= 0.9 && pose.pulse <= 1.1);
+    assert.ok(Math.abs(pose.twist) <= 0.12);
+    assert.ok(Math.abs(pose.tilt) <= 0.05);
+  }
+  assert.notDeepEqual(biomeSceneryMotion('sakura', 8, 0.3), biomeSceneryMotion('CaneForest', 8, 0.3));
+});
+
 test('unknown biomes use a safe cloud-like fallback and invalid time is tolerated', () => {
   assert.equal(biomeSceneryFamily('unlisted-realm'), 'cloud');
   const pose = biomeSceneryMotion('unlisted-realm', Number.NaN, Number.NaN);
