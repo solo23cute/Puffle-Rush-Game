@@ -6,6 +6,7 @@
  */
 
 import { CANDY_CHARACTERS } from './candyCharacters.js';
+import { createEggGenome } from './egg-genetics.js';
 
 /* ── palette helper (shared by the 3D puffle and the card portrait) ── */
 
@@ -2496,6 +2497,13 @@ export const EGGS = BIOMES.map((b, i) => {
     shell: b.grass,
     spot: b.leaf,
     pattern: PUFFLE_PATTERNS[i % PUFFLE_PATTERNS.length],
+    genome: createEggGenome({
+      biome: b.id,
+      rarity,
+      pattern: PUFFLE_PATTERNS[i % PUFFLE_PATTERNS.length],
+      shell: b.grass,
+      spot: b.leaf,
+    }),
     speciesId: puffleId(typeId, rarity),
   };
 });
