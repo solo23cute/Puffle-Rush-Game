@@ -18,14 +18,16 @@ This checklist separates a successful CI build from a store-ready signed release
 
 ### Automated build gates
 
+- [ ] Android release metadata validation passes (Capacitor package ID, Gradle namespace/application ID, version code/name, and launcher manifest declarations agree).
 - [ ] Web unit tests pass (`npm test`).
 - [ ] Production web bundle builds (`npm run build`).
 - [ ] Capacitor sync completes against the built web bundle.
 - [ ] Android debug APK assembly passes.
-- [ ] Minified Android release APK assembly passes.\n- [ ] Android release App Bundle (`bundleRelease`) assembly passes.
+- [ ] Minified Android release APK assembly passes.
+- [ ] Android release App Bundle (`bundleRelease`) assembly passes.
 - [ ] Install and inspect the debug APK artifact on a physical Android device (the CI release APK is unsigned).
 
-The current Android module does not expose a `testReleaseUnitTest` Gradle task, so the release workflow does not claim to run native release unit tests. Game logic unit tests run in the web test step.
+The release workflow runs a dedicated configuration validator before compiling. This catches package-identity drift and missing/invalid version metadata before Gradle packages an artifact. The current Android module does not expose a `testReleaseUnitTest` Gradle task, so the release workflow does not claim to run native release unit tests. Game logic unit tests run in the web test step.
 
 ### Device validation
 
