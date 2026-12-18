@@ -17,6 +17,7 @@ import { biomeRollChallengeHazards } from './biome-roll-challenge.js';
 import { biomeBranchRouteForBiome } from './biome-branch-route.js';
 import { biomeSetPieceForBiome } from './biome-set-pieces.js';
 import { biomeSetPieceLauncherForBiome } from './biome-set-piece-course.js';
+import { biomeSetPieceFeedbackPose, biomeSetPieceFeedbackStyle } from './biome-set-piece-feedback.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -2564,6 +2565,21 @@ export class World {
     }
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const o = this.obstacles[i];
+      if (o.kind === 'launcher' && o.feedbackRing) {
+        const pose = biomeSetPieceFeedbackPose(o.setPiece?.family, s * 0.9 + o.s * 0.013);
+        o.marker.rotation.y = pose.spin;
+        o.marker.scale.setScalar(pose.pulse);
+        o.feedbackRing.rotation.z = -pose.spin * 0.72;
+        const ringScale = 1 + pose.pulse * 0.08;
+        o.feedbackRing.scale.set(2.35 * ringScale, 2.35 * ringScale, 0.72);
+        for (let j = 0; j < o.feedbackBits.length; j += 1) {
+          const bit = o.feedbackBits[j];
+          const angle = bit.userData.feedbackAngle + pose.spin * 0.55;
+          bit.position.set(Math.cos(angle) * 2.05, 0.42 + pose.bob + Math.sin(angle * 2 + pose.spin) * 0.12, Math.sin(angle) * 2.05);
+          bit.rotation.y = -angle;
+          bit.scale.setScalar(0.72 + pose.sparkle * 0.22);
+        }
+      }
       if (o.s < s - KEEP_BEHIND) {
         this.root.remove(o.mesh);
         this.obstacles.splice(i, 1);
@@ -10038,6 +10054,29 @@ export class World {
     }
     group.add(marker);
 
+    // A low, glowing signature ring and orbiting accents make each biome's
+    // launcher readable before contact without changing its collision shape.
+    const feedbackStyle = biomeSetPieceFeedbackStyle(setPiece?.family);
+    const feedbackRing = new THREE.Mesh(
+      ringGeo,
+      new THREE.MeshBasicMaterial({ color: feedbackStyle.color, transparent: true, opacity: 0.72, depthWrite: false })
+    );
+    feedbackRing.rotation.x = -Math.PI / 2;
+    feedbackRing.position.y = 0.34;
+    feedbackRing.scale.set(2.35, 2.35, 0.72);
+    group.add(feedbackRing);
+    const feedbackBits = [];
+    for (let i = 0; i < 6; i += 1) {
+      const bit = new THREE.Mesh(
+        gemGeo,
+        new THREE.MeshBasicMaterial({ color: feedbackStyle.accent, transparent: true, opacity: 0.92 })
+      );
+      bit.userData.feedbackAngle = (i / 6) * Math.PI * 2;
+      bit.scale.setScalar(0.72);
+      feedbackBits.push(bit);
+      group.add(bit);
+    }
+
     const side = lane * LANE_W;
     group.position.set(
       frame.x + frame.right[0] * side,
@@ -10047,7 +10086,7 @@ export class World {
     group.rotation.y = -frame.yaw;
     this.root.add(group);
     this.obstacles.push({
-      kind: 'launcher', launchKind: kind, setPiece, s, lane, width: 1.7, height: 2.2, cleared: false, mesh: group, marker,
+      kind: 'launcher', launchKind: kind, setPiece, s, lane, width: 1.7, height: 2.2, cleared: false, mesh: group, marker, feedbackRing, feedbackBits,
     });
   }
 
