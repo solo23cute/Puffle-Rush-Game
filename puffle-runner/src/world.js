@@ -1474,6 +1474,7 @@ export class World {
       this.root.remove(p.group);
       p.floorGeo?.dispose();
       p.floorGeos?.forEach((geometry) => geometry.dispose());
+      p.routeMaterials?.forEach((material) => material.dispose());
       p.scenery?.userData.townGeos?.forEach((geometry) => geometry.dispose());
     }
     for (const o of this.obstacles) this.root.remove(o.mesh);
@@ -5106,6 +5107,7 @@ export class World {
       roller: { height: () => 0, lateral: () => 0 },
       split: { gap: 1.15, drift: rand(0.5, 1.2), base: rand(0.3, 1.1) },
       floorGeos: [],
+      routeMaterials: [],
     };
     group.add(piece.scenery);
     this.pieces.push(piece);
@@ -5210,13 +5212,14 @@ export class World {
       strip(side * gap, side * TRACK_HALF, this.deckMaterial(piece), -0.08);
       const isTreasureRoute = side === piece.split.bonusSide;
       const routeMat = piece.pathMat.clone();
+      piece.routeMaterials.push(routeMat);
       routeMat.color?.set(isTreasureRoute ? 0xffd76a : (piece.split.routePlan?.accent ?? 0x83c9ff));
       routeMat.emissive?.set(isTreasureRoute ? 0x5a3b08 : (piece.split.routePlan?.accent ?? 0x83c9ff));
       routeMat.emissiveIntensity = isTreasureRoute ? 0.22 : 0.12;
       strip(side * (gap + 0.06), side * (TRACK_HALF - 0.12), routeMat, 0.02);
       // Both decks wear the same glowing rim as the rest of the trail.
       strip(side * (TRACK_HALF - 0.2), side * (TRACK_HALF - 0.06), this.glowMat, 0.09);
-      strip(side * (gap + 0.02), side * (gap + 0.16), this.glowMat, 0.09);
+      strip(side * (gap + 0.02), side * (gap + 0.16), routeMat, 0.09);
       // Only the outer edge is railed: the inner edge opens onto the net.
       for (let row = 0; row <= rows; row += 3) {
         const s = Math.min(piece.s0 + (piece.len * row) / rows, piece.s1 - 0.01);
