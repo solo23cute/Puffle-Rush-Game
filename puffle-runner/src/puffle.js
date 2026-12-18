@@ -2263,7 +2263,7 @@ export function animatePuffle(handle, dt, t, opts = {}) {
     }
   }
   const lid = anim.blinkT > 0 ? 1 - Math.sin((1 - anim.blinkT / BLINK_TIME) * Math.PI) * 0.92 : 1;
-  // Gaze reacts to movement and game events while preserving the blink.
+  // An eye group closes, and a lid pivot tips its soft lid down over the eye.
   const expression = puffleExpressionPose(t, { moving, airborne, cheer, hurt, rolling });
   for (const e of handle.rig.eyes) {
     e.rotation.y = expression.gazeX;
