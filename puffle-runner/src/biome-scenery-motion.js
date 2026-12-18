@@ -1,5 +1,3 @@
-const TAU = Math.PI * 2;
-
 const MOTION = {
   forest: { sway: 0.075, bob: 0.025, pulse: 0.012, twist: 0.018, speed: 0.72 },
   ocean: { sway: 0.045, bob: 0.075, pulse: 0.018, twist: 0.032, speed: 0.52 },
