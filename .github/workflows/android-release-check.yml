@@ -35,6 +35,9 @@ jobs:
       - name: Install locked web dependencies
         working-directory: puffle-runner
         run: npm ci
+      - name: Validate Android release configuration
+        working-directory: puffle-runner
+        run: node scripts/check-android-release-config.mjs
       - name: Run game tests
         working-directory: puffle-runner
         run: npm test
