@@ -11,6 +11,7 @@ import { faceMask, patternMask, patternTint } from './puffle-patterns.js';
 import { movementAnimationPose, rollingAnimationPose, genomeRollingAnimationPose } from './roll-animation.js';
 import { addGenomeOrnaments } from './genome-ornaments.js';
 import { puffleExpressionPose } from './puffle-expression.js';
+import { pufflePersonalityPose } from './puffle-personality.js';
 
 /** Painted fur coats: the body wears the picture instead of a flat colour. */
 const FUR_IMAGES = {
@@ -2250,7 +2251,9 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   // The crest tuft nods as the Puffle hops. It lies flat when the Puffle is
   // still, in the air, or spinning in a fever ball.
   if (handle.rig.crest) {
-    handle.rig.crest.rotation.z = crest > 0 && hop > 0 && !airborne && !rolling ? Math.sin(t * 12) * crest : 0;
+    const personality = pufflePersonalityPose(t, { moving, airborne, cheer, hurt, rolling, dashing, spinning });
+    handle.rig.crest.rotation.z = (crest > 0 && hop > 0 && !airborne && !rolling ? Math.sin(t * 12) * crest : 0)
+      + personality.crestWiggle;
   }
 
   // blink: one quick lid-close, then a random pause
@@ -2306,9 +2309,10 @@ export function animatePuffle(handle, dt, t, opts = {}) {
   // landing-hop celebration after a pickup
   if (cheer >= 0 && cheer < 0.4) bounce += Math.sin((cheer / 0.4) * Math.PI) * 0.14;
 
-  handle.inner.position.y = 0.02 + bounce + hop;
+  handle.inner.position.y = 0.02 + bounce + hop + personality.bob;
   handle.inner.rotation.z = (hurt > 0 ? Math.sin(hurt * 42) * hurt * 0.45 : 0)
-    + (rolling ? 0 : movePose.dashLean + movePose.spinWobble);
+    + (rolling ? 0 : movePose.dashLean + movePose.spinWobble)
+    + personality.tilt;
   // The Club Penguin hop: the body stretches tall at the top of the bounce
   // and squashes wide on landing.
   if (squash && !rolling && !airborne) {
@@ -2319,6 +2323,10 @@ export function animatePuffle(handle, dt, t, opts = {}) {
     handle.inner.scale.y *= tall;
     handle.inner.rotation.x = 0.14;
   }
+
+  handle.inner.scale.x *= personality.stretchX;
+  handle.inner.scale.y *= personality.stretchY;
+  handle.inner.scale.z *= personality.stretchZ;
 
   handle.rig.feet.forEach((foot, i) => {
     const f = Math.sin(phase + i * Math.PI) * stride;
