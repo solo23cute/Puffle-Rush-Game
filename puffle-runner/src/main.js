@@ -24,7 +24,7 @@ import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABI
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
 import { setPaintedScenery } from './dream-world.js';
-import { graphicsPixelRatioCap } from './graphics-budget.js';
+import { graphicsPixelRatioCap, graphicsFrameIntervalMs } from './graphics-budget.js';
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -38,6 +38,12 @@ const desktopPreview =
 // Keep high-density rendering on capable devices, but reduce the GPU pixel
 // workload on memory- or CPU-constrained phones.
 const renderPixelRatioCap = graphicsPixelRatioCap({
+  isMobile,
+  deviceMemory: navigator.deviceMemory,
+  hardwareConcurrency: navigator.hardwareConcurrency,
+});
+
+const renderFrameIntervalMs = graphicsFrameIntervalMs({
   isMobile,
   deviceMemory: navigator.deviceMemory,
   hardwareConcurrency: navigator.hardwareConcurrency,
@@ -12875,6 +12881,11 @@ function frame(timestamp) {
     game.update(step);
     remaining -= step;
   }
+
+  // Keep simulation updates above at 60 Hz, but skip expensive scene/render
+  // preparation on constrained phones to reduce GPU work and battery use.
+  if (renderFrameIntervalMs > 0 && timestamp - (frame.lastRender || 0) < renderFrameIntervalMs) return;
+  frame.lastRender = timestamp;
 
   applyWeatherLook();
   trimWorldFrustum();

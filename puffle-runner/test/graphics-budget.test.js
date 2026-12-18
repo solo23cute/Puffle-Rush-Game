@@ -20,3 +20,18 @@ test('does not raise desktop quality limits for constrained hardware', () => {
   assert.equal(graphicsPixelRatioCap({ isMobile: false, deviceMemory: 3, hardwareConcurrency: 4 }), 1.5);
   assert.equal(graphicsPixelRatioCap({ isMobile: false, deviceMemory: 2, hardwareConcurrency: 2 }), 0.9);
 });
+
+
+import { graphicsFrameIntervalMs } from '../src/graphics-budget.js';
+
+test('limits scene rendering to 30 fps on constrained phones', () => {
+  assert.equal(graphicsFrameIntervalMs({ isMobile: true, deviceMemory: 3, hardwareConcurrency: 8 }), 1000 / 30);
+  assert.equal(graphicsFrameIntervalMs({ isMobile: true, deviceMemory: 8, hardwareConcurrency: 4 }), 1000 / 30);
+  assert.equal(graphicsFrameIntervalMs({ isMobile: true, deviceMemory: 2, hardwareConcurrency: 2 }), 1000 / 30);
+});
+
+test('keeps normal display refresh on capable phones, desktops, and unknown devices', () => {
+  assert.equal(graphicsFrameIntervalMs({ isMobile: true, deviceMemory: 8, hardwareConcurrency: 8 }), 0);
+  assert.equal(graphicsFrameIntervalMs({ isMobile: false, deviceMemory: 2, hardwareConcurrency: 2 }), 0);
+  assert.equal(graphicsFrameIntervalMs({ isMobile: true }), 0);
+});
