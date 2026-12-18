@@ -24,7 +24,7 @@ import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABI
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
 import { setPaintedScenery } from './dream-world.js';
-import { graphicsPixelRatioCap, graphicsFrameIntervalMs } from './graphics-budget.js';
+import { graphicsPixelRatioCap, graphicsFrameIntervalMs, graphicsParticleBudget } from './graphics-budget.js';
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -11518,7 +11518,12 @@ ui.floorGallery = world.allGroundSkins.map((skin) => {
   return item;
 });
 
-const particles = new Particles(scene, dotTex, 1200);
+const particleBudget = graphicsParticleBudget({
+  isMobile,
+  deviceMemory: navigator.deviceMemory,
+  hardwareConcurrency: navigator.hardwareConcurrency,
+});
+const particles = new Particles(scene, dotTex, particleBudget);
 const audio = new AudioEngine();
 
 let activeBiome = BIOMES[0];

@@ -36,3 +36,27 @@ export function graphicsFrameIntervalMs({
   const fewCores = Number.isFinite(hardwareConcurrency) && hardwareConcurrency > 0 && hardwareConcurrency <= 4;
   return lowMemory || fewCores ? 1000 / 30 : 0;
 }
+
+
+/**
+ * Bound the particle pool on lower-resource phones. Desktop retains its full
+ * pool because its device class is not subject to the mobile particle cap.
+ */
+export function graphicsParticleBudget({
+  isMobile = false,
+  deviceMemory,
+  hardwareConcurrency,
+} = {}) {
+  if (!isMobile) return 1200;
+
+  const memoryKnown = Number.isFinite(deviceMemory) && deviceMemory > 0;
+  const coresKnown = Number.isFinite(hardwareConcurrency) && hardwareConcurrency > 0;
+  const veryLowMemory = memoryKnown && deviceMemory <= 2;
+  const veryFewCores = coresKnown && hardwareConcurrency <= 2;
+  const lowMemory = memoryKnown && deviceMemory <= 3;
+  const fewCores = coresKnown && hardwareConcurrency <= 4;
+
+  if (veryLowMemory || veryFewCores) return 360;
+  if (lowMemory || fewCores) return 600;
+  return 900;
+}

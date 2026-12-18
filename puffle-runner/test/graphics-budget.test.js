@@ -35,3 +35,20 @@ test('keeps normal display refresh on capable phones, desktops, and unknown devi
   assert.equal(graphicsFrameIntervalMs({ isMobile: false, deviceMemory: 2, hardwareConcurrency: 2 }), 0);
   assert.equal(graphicsFrameIntervalMs({ isMobile: true }), 0);
 });
+
+
+import { graphicsParticleBudget } from '../src/graphics-budget.js';
+
+test('uses smaller particle pools on constrained mobile devices', () => {
+  assert.equal(graphicsParticleBudget({ isMobile: true, deviceMemory: 2, hardwareConcurrency: 8 }), 360);
+  assert.equal(graphicsParticleBudget({ isMobile: true, deviceMemory: 8, hardwareConcurrency: 2 }), 360);
+  assert.equal(graphicsParticleBudget({ isMobile: true, deviceMemory: 3, hardwareConcurrency: 8 }), 600);
+  assert.equal(graphicsParticleBudget({ isMobile: true, deviceMemory: 8, hardwareConcurrency: 4 }), 600);
+});
+
+test('preserves a balanced mobile pool and full desktop pool when appropriate', () => {
+  assert.equal(graphicsParticleBudget({ isMobile: true, deviceMemory: 8, hardwareConcurrency: 8 }), 900);
+  assert.equal(graphicsParticleBudget({ isMobile: false, deviceMemory: 2, hardwareConcurrency: 2 }), 1200);
+  assert.equal(graphicsParticleBudget({ isMobile: true }), 900);
+  assert.equal(graphicsParticleBudget({ isMobile: false }), 1200);
+});
