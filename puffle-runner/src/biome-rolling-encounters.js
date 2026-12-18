@@ -18,7 +18,7 @@ const DEFAULT_PROFILE = Object.freeze({
   rollSkill: 'cloud-glide',
   hazard: 'gust-ribbons',
   cue: 'Soft wind ribbons reveal the glide corridor.',
-  window: 1.4,
+  rollWindow: 1.4,
 });
 
 /** Return a stable profile for a biome id, with a safe cloud-world fallback. */
