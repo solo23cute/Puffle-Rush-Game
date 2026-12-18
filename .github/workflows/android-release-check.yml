@@ -5,6 +5,12 @@ on:
     paths:
       - "puffle-runner/**"
       - ".github/workflows/android-release-check.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "puffle-runner/**"
+      - ".github/workflows/android-release-check.yml"
   workflow_dispatch:
 
 permissions:
