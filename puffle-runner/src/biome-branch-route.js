@@ -4,13 +4,13 @@
  * signature obstacle from the current biome's existing hazard vocabulary.
  */
 const ROUTES = Object.freeze({
-  crystal: { theme: 'crystal-cavern', hazard: 'spikes' },
-  ocean: { theme: 'tidal-current', hazard: 'hurdle' },
-  volcanic: { theme: 'ember-run', hazard: 'fire' },
-  forest: { theme: 'root-garden', hazard: 'branch' },
-  cosmic: { theme: 'orbit-trail', hazard: 'block' },
-  candy: { theme: 'sugar-sprint', hazard: 'gummyBear' },
-  cloud: { theme: 'cloud-drift', hazard: 'bounceCloud' },
+  crystal: { theme: 'crystal-cavern', hazard: 'spikes', accent: 0x8e7bff },
+  ocean: { theme: 'tidal-current', hazard: 'hurdle', accent: 0x35c9e8 },
+  volcanic: { theme: 'ember-run', hazard: 'fire', accent: 0xff7654 },
+  forest: { theme: 'root-garden', hazard: 'branch', accent: 0x67c978 },
+  cosmic: { theme: 'orbit-trail', hazard: 'block', accent: 0x9b8cff },
+  candy: { theme: 'sugar-sprint', hazard: 'gummyBear', accent: 0xff83bd },
+  cloud: { theme: 'cloud-drift', hazard: 'bounceCloud', accent: 0x83c9ff },
 });
 const STYLE_BY_BIOME = Object.freeze({
   crystal: 'crystal', ocean: 'ocean', reef: 'ocean',
