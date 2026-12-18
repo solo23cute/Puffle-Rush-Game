@@ -101,6 +101,8 @@ const fresh = () => ({
   couple: null,
   furniture: { owned: [], placed: [] },
   wild: {},
+  // Stable cosmetic genomes are stored per owned Puffle species.
+  genomes: {},
   species: ['special.sprinklepuff', 'nature.common', 'candy.common', ...ORB_STARTERS],
   selectedSpecies: ORB_STARTERS[1],
   trails: ['sakura'],
@@ -212,6 +214,10 @@ export class Save {
       }
       if (!d.species.includes(d.selectedSpecies)) d.selectedSpecies = d.species[0];
       d.team = (d.team || []).filter((id) => d.species.includes(id));
+      const savedGenomes = saved.genomes && typeof saved.genomes === 'object' && !Array.isArray(saved.genomes) ? saved.genomes : {};
+      d.genomes = Object.fromEntries(Object.entries(savedGenomes).filter(([id, genome]) =>
+        d.species.includes(id) && genome && typeof genome === 'object' && genome.genes && typeof genome.genes === 'object' && genome.phenotype && typeof genome.phenotype === 'object'
+      ));
       d.floors = Array.isArray(saved.floors) ? saved.floors.filter((id) => typeof id === 'string') : [];
       // Body colours the player saved as colour skins (picked or taken from a picture).
       d.colorSkins = Array.isArray(saved.colorSkins)
@@ -673,7 +679,18 @@ export class Save {
     const pool = unowned.length ? unowned : candidates;
     const pick = candyPick || pool[Math.floor(Math.random() * pool.length)];
     const isNew = !this.data.species.includes(pick.id);
-    if (isNew) this.data.species.push(pick.id);
+    const matchingEggs = EGGS.filter((egg) => egg.speciesId === pick.id && egg.rarity === pick.rarity);
+    const inheritedEgg = matchingEggs.length
+      ? matchingEggs[Math.floor(Math.random() * matchingEggs.length)]
+      : EGGS.find((egg) => egg.speciesId === pick.id);
+    const genome = inheritedEgg?.genome || null;
+    if (isNew) {
+      this.data.species.push(pick.id);
+      if (genome) {
+        if (!this.data.genomes || typeof this.data.genomes !== 'object') this.data.genomes = {};
+        this.data.genomes[pick.id] = genome;
+      }
+    }
     else {
       this.data.wild[pick.id] = (this.data.wild[pick.id] || 0) + 1;
     this.data.coins += 50 + RARITIES[pick.rarity].tier * 25;
@@ -683,6 +700,7 @@ export class Save {
     id: pick.id,
     name: pick.name,
     isNew,
+    genome,
     tier,
     duplicateCoins: isNew ? 0 : 50 + RARITIES[pick.rarity].tier * 25,
     };

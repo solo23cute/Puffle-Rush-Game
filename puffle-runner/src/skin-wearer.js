@@ -1,4 +1,5 @@
 import { getSpecies } from './catalog.js';
+import { applyGenomeAppearance } from './genome-appearance.js';
 
 /**
  * The body colours a player can pick in the Style panel. A picked colour dyes
@@ -63,9 +64,11 @@ export function skinWearer(id, save) {
   const look = save?.d?.looks?.[id];
   const base = skinWearerBase(id, save);
   // A skin with its own picture or palette keeps that look over a flat dye.
-  if (base.fromSkin) return base;
   const ownColor = look && Object.prototype.hasOwnProperty.call(look, 'color') ? look.color : undefined;
-  return dyed(base, save, ownColor);
+  const dressed = base.fromSkin ? base : dyed(base, save, ownColor);
+  // The genome changes the character's visual palette only; ability stats and
+  // movement values remain owned by the original species.
+  return applyGenomeAppearance(dressed, save?.d?.genomes?.[id]);
 }
 
 function skinWearerBase(id, save) {
