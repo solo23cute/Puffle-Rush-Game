@@ -39,14 +39,16 @@ export function graphicsFrameIntervalMs({
 
 
 /**
- * Bound the particle pool on lower-resource devices. The pool size controls
- * both per-tick CPU simulation work and the GPU point buffer size.
+ * Bound the particle pool on lower-resource phones. Desktop retains its full
+ * pool because its device class is not subject to the mobile particle cap.
  */
 export function graphicsParticleBudget({
   isMobile = false,
   deviceMemory,
   hardwareConcurrency,
 } = {}) {
+  if (!isMobile) return 1200;
+
   const memoryKnown = Number.isFinite(deviceMemory) && deviceMemory > 0;
   const coresKnown = Number.isFinite(hardwareConcurrency) && hardwareConcurrency > 0;
   const veryLowMemory = memoryKnown && deviceMemory <= 2;
@@ -55,7 +57,6 @@ export function graphicsParticleBudget({
   const fewCores = coresKnown && hardwareConcurrency <= 4;
 
   if (veryLowMemory || veryFewCores) return 360;
-  if (isMobile && (lowMemory || fewCores)) return 600;
-  if (isMobile) return 900;
-  return 1200;
+  if (lowMemory || fewCores) return 600;
+  return 900;
 }
