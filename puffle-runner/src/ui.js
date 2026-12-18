@@ -2308,6 +2308,13 @@ export class UI {
           <span class="rarity">${egg.rarity} · ${egg.realm}</span>
           <div class="name">${egg.name}</div>
           <div class="blurb">${(TYPE_BY_ID[egg.type] || {}).name || egg.type} · ${egg.pattern} fur</div>
+          <div class="egg-genome" aria-label="Inherited scientific traits">
+            <span><b>Shell</b> ${egg.genome?.genes?.shell || 'unknown'}</span>
+            <span><b>Core</b> ${egg.genome?.genes?.core || 'unknown'}</span>
+            <span><b>Roll</b> ${egg.genome?.genes?.locomotion || 'unknown'}</span>
+            <span><b>Pigment</b> ${egg.genome?.genes?.pigment || 'unknown'}</span>
+            <span><b>Mutation</b> ${egg.genome?.genes?.mutation || 'unknown'}</span>
+          </div>
         </div>`).join('')}</div>`;
   }
 

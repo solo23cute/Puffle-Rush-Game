@@ -4165,6 +4165,31 @@ html[data-font='mono'] body {
   box-shadow: var(--shadow-sm);
 }
 
+.egg-genome {
+  display: grid;
+  width: 100%;
+  gap: 4px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--egg) 32%, white);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--egg) 9%, white);
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.egg-genome span {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.egg-genome b {
+  color: var(--ink);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
 .egg-art {
   display: grid;
   width: 68px;
