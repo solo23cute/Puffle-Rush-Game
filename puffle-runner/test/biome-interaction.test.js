@@ -11,15 +11,22 @@ test('reactive landmarks use distinct signature styles for major biome families'
   assert.equal(biomeInteractionForBiome('PastelCloudway').style, 'cloud');
 });
 
-test('each signature profile has a finite positive pulse rate', () => {
-  for (const id of ['PrismHollow', 'LuckyGalaxy', 'BubblegumBayou', 'CaneForest', 'SugarRush', 'PastelCloudway', 'unknown']) {
-    const profile = biomeInteractionForBiome(id);
-    assert.ok(Number.isFinite(profile.pulseRate));
-    assert.ok(profile.pulseRate > 0);
+test('each biome has a bounded, distinctive approach response', () => {
+  const profiles = ['PrismHollow', 'LuckyGalaxy', 'BubblegumBayou', 'CaneForest', 'SugarRush', 'PastelCloudway']
+    .map(biomeInteractionForBiome);
+  for (const profile of profiles) {
+    assert.ok(Number.isFinite(profile.pulseRate) && profile.pulseRate > 0);
+    assert.ok(Number.isFinite(profile.approachRadius) && profile.approachRadius >= 24 && profile.approachRadius <= 52);
+    assert.ok(Number.isFinite(profile.responseStrength) && profile.responseStrength >= 0.1 && profile.responseStrength <= 0.35);
   }
+  assert.equal(new Set(profiles.map((profile) => profile.approachRadius)).size, profiles.length);
 });
 
 test('biome matching is case-insensitive and safely handles missing identities', () => {
-  assert.deepEqual(biomeInteractionForBiome('OCEAN_REEF'), { style: 'ocean', pulseRate: 0.82 });
-  assert.deepEqual(biomeInteractionForBiome(), { style: 'cloud', pulseRate: 0.94 });
+  assert.deepEqual(biomeInteractionForBiome('OCEAN_REEF'), {
+    style: 'ocean', pulseRate: 0.82, approachRadius: 48, responseStrength: 0.16,
+  });
+  assert.deepEqual(biomeInteractionForBiome(), {
+    style: 'cloud', pulseRate: 0.94, approachRadius: 34, responseStrength: 0.2,
+  });
 });
