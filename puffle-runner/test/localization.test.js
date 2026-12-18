@@ -59,3 +59,13 @@ test('formats every named placeholder without altering missing placeholders', as
   assert.equal(formatCopy('en', 'missionWon', {}), 'WON {name}');
   assert.equal(formatCopy('en', 'missionWon', { name: 'Puffle', extra: 'ignored' }), 'WON Puffle');
 });
+
+import { runtimeCopy } from '../src/localization.js';
+
+test('localizes common in-run events and power feedback in Polish', () => {
+  assert.equal(runtimeCopy('pl', 'FINISH LINE · RUN COMPLETE'), 'META · BIEG UKOŃCZONY');
+  assert.equal(runtimeCopy('pl', 'SPLIT PATH · ROTATOR WILL LIFT YOU'), 'ROZWIDLENIE · OBROTOWA PLATFORMA CIĘ UNIESIE');
+  assert.equal(runtimeCopy('pl', 'POLLEN BURST · LOOT BLOOMS TO YOU'), 'PYŁKOWY WYBUCH · ŁUPY LECĄ DO CIEBIE');
+  assert.equal(runtimeCopy('pl', 'MISSION · DAILY'), 'MISJA · DAILY');
+  assert.equal(runtimeCopy('en', 'FINISH LINE · RUN COMPLETE'), 'FINISH LINE · RUN COMPLETE');
+});
