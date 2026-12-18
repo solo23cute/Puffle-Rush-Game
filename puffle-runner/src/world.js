@@ -5208,7 +5208,12 @@ export class World {
     const gap = piece.split.gap;
     for (const side of [-1, 1]) {
       strip(side * gap, side * TRACK_HALF, this.deckMaterial(piece), -0.08);
-      strip(side * (gap + 0.06), side * (TRACK_HALF - 0.12), piece.pathMat, 0.02);
+      const isTreasureRoute = side === piece.split.bonusSide;
+      const routeMat = piece.pathMat.clone();
+      routeMat.color?.set(isTreasureRoute ? 0xffd76a : (piece.split.routePlan?.accent ?? 0x83c9ff));
+      routeMat.emissive?.set(isTreasureRoute ? 0x5a3b08 : (piece.split.routePlan?.accent ?? 0x83c9ff));
+      routeMat.emissiveIntensity = isTreasureRoute ? 0.22 : 0.12;
+      strip(side * (gap + 0.06), side * (TRACK_HALF - 0.12), routeMat, 0.02);
       // Both decks wear the same glowing rim as the rest of the trail.
       strip(side * (TRACK_HALF - 0.2), side * (TRACK_HALF - 0.06), this.glowMat, 0.09);
       strip(side * (gap + 0.02), side * (gap + 0.16), this.glowMat, 0.09);
