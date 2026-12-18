@@ -33,7 +33,7 @@ export const CANDY_CHARACTERS = [
   { id: 'candychar.puffleCopy', model: 'puffle_copy', name: 'Puffle Copy', type: 'unicorn', rarity: 'uncommon',
     blurb: 'Looks the same, runs faster.', pal: pal('#ffc8e8', '#d888ff', '#e8b0ff', '#ff9fd4', '#ffd6ff') },
   { id: 'candychar.puffleNew', model: 'puffle_new', name: 'New Puffle', type: 'redkin', rarity: 'rare',
-    blurb: 'Fresh from the nest.', pal: pal('#ff9a5a', '#d83a22', '#ffb284', '#ff6f8f', '#ffd36e') },,
+    blurb: 'Fresh from the nest.', pal: pal('#ff9a5a', '#d83a22', '#ffb284', '#ff6f8f', '#ffd36e') },
   { id: 'candychar.confetti', model: 'puffle-confetti', name: 'Confetti Puffle', type: 'candy', rarity: 'epic',
     blurb: 'A party-bright Puffle wrapped in a shower of colour.', pal: pal('#fff0fa', '#ff78bb', '#ffd3ec', '#ff8fc4', '#ffe6a8') },
   { id: 'candychar.glitter', model: 'puffle-glitter', name: 'Glitter Puffle', type: 'galaxy', rarity: 'legendary',
