@@ -9,6 +9,7 @@ import { coatIris, coatPicture, coatTexture, furPictureUrl, FUR_SKIN_URLS, GLOW_
 import { faceModel } from './puffle-face.js';
 import { faceMask, patternMask, patternTint } from './puffle-patterns.js';
 import { movementAnimationPose, rollingAnimationPose } from './roll-animation.js';
+import { addGenomeOrnaments } from './genome-ornaments.js';
 
 /** Painted fur coats: the body wears the picture instead of a flat colour. */
 const FUR_IMAGES = {
@@ -1741,6 +1742,8 @@ function buildImportedPuffle(species, source) {
   });
   turntable.add(model);
   inner.add(turntable);
+  // Inherited mutations are real 3D attachments, not just palette accents.
+  addGenomeOrnaments(inner, species);
   // The face sits on the front of the head of the file. The head is measured
   // from the parts of the file, turned to face the camera, so the eyes are
   // never too big and always on the front.
@@ -2146,6 +2149,8 @@ export function buildPuffle(species, importedModel = null) {
   glow.position.set(0, BODY_Y + 0.38, 0.33);
   glow.visible = crystal.visible;
   inner.add(glow);
+  // The same mutation ornaments dress the built-in plush model.
+  addGenomeOrnaments(inner, species);
 
   // aura halo around the whole spirit
   const aura = new THREE.Sprite(
