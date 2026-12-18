@@ -3,6 +3,8 @@
  * The treasure side stays collectible-focused; the challenge side gets one
  * signature obstacle from the current biome's existing hazard vocabulary.
  */
+import { biomeRollChallengeHazardForRow } from './biome-roll-challenge.js';
+
 const ROUTES = Object.freeze({
   crystal: { theme: 'crystal-cavern', hazard: 'spikes', accent: 0x8e7bff },
   ocean: { theme: 'tidal-current', hazard: 'hurdle', accent: 0x35c9e8 },
@@ -21,6 +23,20 @@ const STYLE_BY_BIOME = Object.freeze({
   candy: 'candy', donut: 'candy', chocolate: 'candy',
   lollipop: 'candy', gummy: 'candy', berry: 'candy',
 });
+/**
+ * Build a short, repeatable three-beat challenge sequence. The route's
+ * signature obstacle leads, followed by two hazards from its rolling profile.
+ * This keeps the branch recognizable while teaching the biome's hazard rhythm.
+ */
+export function biomeBranchChallengeSequence(encounter = {}, leadHazard = '') {
+  const first = leadHazard || biomeRollChallengeHazardForRow(encounter, 0);
+  return [
+    first,
+    biomeRollChallengeHazardForRow(encounter, 1),
+    biomeRollChallengeHazardForRow(encounter, 2),
+  ];
+}
+
 export function biomeBranchRouteForBiome(biomeId, encounter = {}) {
   const style = encounter.style || STYLE_BY_BIOME[biomeId] || 'cloud';
   const route = ROUTES[style] || ROUTES.cloud;
