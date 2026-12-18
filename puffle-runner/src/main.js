@@ -25,6 +25,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
 import { setPaintedScenery } from './dream-world.js';
 import { graphicsPixelRatioCap, graphicsFrameIntervalMs, graphicsParticleBudget } from './graphics-budget.js';
+import { DEFAULT_PUFFLE_MODEL, CHARACTER_MODEL_ASSETS } from './character-model-assets.js';
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -8852,7 +8853,7 @@ const loadPuffleModel = async (name = 'puffle-confetti.glb') => {
 };
 // Start the character model and all boot textures together, so the model file
 // never waits behind them.
-const whiteModelRequest = loadPuffleModel('characters/white_mesh2.glb');
+const whiteModelRequest = loadPuffleModel(DEFAULT_PUFFLE_MODEL.file);
 const [skyTex, sparkleTex, grassTex, fieldTex, launcherWallTex] = await Promise.all([
   loadTexture('sky-islands.webp', gradientFallback),
   loadTexture('sparkle.webp', () => softCircleTexture(128, 0.5)),
@@ -8891,15 +8892,14 @@ setPuffleFile(whiteModel);
 // The Candy Rush characters from the GitHub repo load in the background, one
 // at a time and after the title is up, so they never slow the start or a run.
 const characterModels = {};
-const CHARACTER_FILES = ['bunny', 'blue_puffle', 'crystal_creature', 'donut_sphere', 'fluffy_creature', 'galaxy_ram',
-  'penguin', 'cute_penguin', 'pink_fluffy', 'puffle', 'puffle2', 'puffle_copy', 'puffle_new'];
+const CHARACTER_FILES = CHARACTER_MODEL_ASSETS;
 let refreshCandyCharacter = null;
 const loadCharacterModels = async () => {
-  for (const name of CHARACTER_FILES) {
-    const model = await loadPuffleModel(`characters/${name}.glb`);
+  for (const asset of CHARACTER_FILES) {
+    const model = await loadPuffleModel(asset.file);
     if (model) {
-      characterModels[name] = model;
-      refreshCandyCharacter?.(name);
+      characterModels[asset.name] = model;
+      refreshCandyCharacter?.(asset.name);
     }
     await new Promise((resolve) => setTimeout(resolve, 120));
   }

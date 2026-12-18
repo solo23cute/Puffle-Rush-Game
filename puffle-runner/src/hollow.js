@@ -5,7 +5,7 @@
  * Everything the collection book, the codex and the run pull from.
  */
 
-import { CANDY_CHARACTERS } from './candyCharacters.js';
+import { CANDY_CHARACTERS, CANDY_MODEL_COATS } from './candyCharacters.js';
 import { createEggGenome } from './egg-genetics.js';
 
 /* ── palette helper (shared by the 3D puffle and the card portrait) ── */
@@ -2011,7 +2011,10 @@ export function getPuffle(id) {
       // A skinned Puffle brings its own coat; everything else wears a fur style.
       body: special.body,
       patternColors: special.patternColors,
-      style: special.style || STYLES[Math.max(0, SPECIALS.indexOf(special)) % STYLES.length],
+      eyeColor: special.eyeColor || '',
+      style: special.pattern
+        ? { id: `model-${special.id}`, name: `${special.name} Coat`, pattern: special.pattern, scale: special.patternScale || 1, strength: special.patternStrength || 0.3 }
+        : special.style || STYLES[Math.max(0, SPECIALS.indexOf(special)) % STYLES.length],
     });
     cache.set(id, built);
     return built;
@@ -2274,8 +2277,10 @@ const REALM_SPECIALS = {
 // The Candy Rush characters from the GitHub repo, playable as Puffle species.
 const CANDY_CREW_PRICES = { common: 20, uncommon: 32, rare: 48, epic: 65, legendary: 90 };
 for (const c of CANDY_CHARACTERS) {
-  SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, c.pal, c.rarity, c.blurb, {
+  SPECIALS.push(special(c.id.replace('candychar.', ''), c.name, c.type, { ...c.pal, iris: CANDY_MODEL_COATS[c.model]?.iris || c.pal.iris }, c.rarity, c.blurb, {
     model: c.model,
+    ...(CANDY_MODEL_COATS[c.model] || {}),
+    eyeColor: CANDY_MODEL_COATS[c.model]?.iris || c.pal.iris,
     gameEyes: !!c.gameEyes,
     price: c.price ?? CANDY_CREW_PRICES[c.rarity] ?? 45,
     currency: 'blossoms',

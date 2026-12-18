@@ -1678,7 +1678,7 @@ function buildImportedPuffle(species, source) {
   const furImage = coatImage ? null : furTexture(species.furImage || species.modelSkin);
   // One picture for the whole body: the coat picture of a skin, or the fur
   // picture of the Puffle laid over its own colour.
-  const tint = coatColourTexture(species);
+  const tint = coatTexture(species) || coatColourTexture(species);
   // A fur skin with no picture keeps the colour of its skin.
   const skinPicture = coatImage || (species.coatPicture ? null : furImage ? furWithColour(furImage, tint) : tint);
   const bounds = new THREE.Box3().setFromObject(model);
