@@ -1,24 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { biomeSetPieceLauncherForBiome } from '../src/biome-set-piece-course.js';
+import {
+  biomeSetPieceLaneForBiome,
+  biomeSetPieceLauncherForBiome,
+} from '../src/biome-set-piece-course.js';
 
-test('every biome family maps to a supported playable launcher', () => {
-  const expected = {
-    forest: 'catapult',
-    ocean: 'cannon',
-    crystal: 'cannon',
-    galaxy: 'bungee',
-    candy: 'catapult',
-    cloud: 'bungee',
-  };
-  for (const [biome, launcher] of Object.entries(expected)) {
-    assert.equal(biomeSetPieceLauncherForBiome(biome), launcher);
+const FAMILIES = [
+  ['forest', 'mushroom-forest'],
+  ['ocean', 'coral-reef'],
+  ['crystal', 'prism-hollow'],
+  ['galaxy', 'lucky-galaxy'],
+  ['candy', 'berry-swirl'],
+  ['cloud', 'cuddle-cloud'],
+];
+
+test('every biome keeps its established signature launcher identity', () => {
+  assert.deepEqual(
+    FAMILIES.map(([, id]) => biomeSetPieceLauncherForBiome(id)),
+    ['catapult', 'cannon', 'cannon', 'bungee', 'catapult', 'bungee'],
+  );
+});
+
+test('each biome cycles its signature launcher across all three central lanes', () => {
+  for (const [family, id] of FAMILIES) {
+    const lanes = [0, 1, 2].map((index) => biomeSetPieceLaneForBiome(id, index, 3));
+    assert.equal(new Set(lanes).size, 3, family + ' should visit each central lane');
+    assert.deepEqual([...lanes].sort((a, b) => a - b), [-1, 0, 1]);
   }
 });
 
-test('named realms resolve through their biome family', () => {
-  assert.equal(biomeSetPieceLauncherForBiome('CoralReef'), 'cannon');
-  assert.equal(biomeSetPieceLauncherForBiome('LuckyGalaxy'), 'bungee');
-  assert.equal(biomeSetPieceLauncherForBiome('MushroomForest'), 'catapult');
-  assert.equal(biomeSetPieceLauncherForBiome('unknown-world'), 'bungee');
+test('lane sequence is deterministic and safe on wider tracks', () => {
+  for (const [, id] of FAMILIES) {
+    for (const laneCount of [3, 5, 7, 9]) {
+      for (let index = 0; index < 12; index += 1) {
+        const lane = biomeSetPieceLaneForBiome(id, index, laneCount);
+        assert.ok(Number.isInteger(lane));
+        assert.ok(lane >= -Math.floor((laneCount - 1) / 2));
+        assert.ok(lane <= Math.floor((laneCount - 1) / 2));
+        assert.equal(lane, biomeSetPieceLaneForBiome(id, index, laneCount));
+      }
+    }
+  }
+});
+
+test('invalid sequence values and unknown biomes safely fall back', () => {
+  assert.equal(biomeSetPieceLaneForBiome('unknown', NaN, 3), 1);
+  assert.equal(biomeSetPieceLaneForBiome('unknown', -4, 3), 1);
+  assert.equal(biomeSetPieceLaneForBiome('unknown', 2, 3), -1);
 });
