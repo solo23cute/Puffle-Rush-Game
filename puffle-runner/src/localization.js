@@ -58,7 +58,7 @@ export function translate(language, key) {
 
 export function formatCopy(language, key, values = {}) {
   const template = translate(language, key);
-  return template.replace(/\\{([a-zA-Z0-9_]+)\\}/g, (token, name) =>
+  return template.replace(/\{([a-zA-Z0-9_]+)\}/g, (token, name) =>
     Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : token
   );
 }
