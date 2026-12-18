@@ -79,6 +79,16 @@ export function runtimeCopy(language, value) {
   if (TOAST_PL[text]) return TOAST_PL[text];
   const power = text.match(/^(.+) · (\d+)$/);
   if (power) return text;
+  if (text.startsWith('FINISH LINE · ')) return 'META · BIEG UKOŃCZONY';
+  if (text.startsWith('ACHIEVEMENT · ')) return text.replace('ACHIEVEMENT · ', 'OSIĄGNIĘCIE · ');
+  if (text.startsWith('COLLECTION MILESTONE · ')) return text.replace('COLLECTION MILESTONE · ', 'KAMIEŃ MILOWY KOLEKCJI · ');
+  if (text.startsWith('MISSION · ')) return text.replace('MISSION · ', 'MISJA · ');
+  if (text.startsWith('WEATHER · ')) return text.replace('WEATHER · ', 'POGODA · ');
+  if (text.endsWith(' JOINED THE HOLLOW')) return text.replace(' JOINED THE HOLLOW', ' DOŁĄCZA DO HOLLOW');
+  if (text.endsWith(' SPOTTED')) return text.replace(' SPOTTED', ' ZAUWAŻONO');
+  if (text.startsWith('WATER SLIDE · ')) return text.replace('WATER SLIDE · ', 'WODNA ZJEŻDŻALNIA · ');
+  if (text.startsWith('SPLASH · ')) return text.replace('SPLASH · ', 'PLUSK · ');
+  if (text.startsWith('FOOD · +')) return text.replace('FOOD · +', 'JEDZENIE · +');
   if (text.startsWith('LEVEL ')) return text.replace('LEVEL ', 'POZIOM ');
   if (text.startsWith('PORTAL · ')) return text.replace('PORTAL · ', 'PORTAL · ');
   if (text.startsWith('CLOSE CALL · +')) return text.replace('CLOSE CALL', 'O WŁOS');
