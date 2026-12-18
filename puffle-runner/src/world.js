@@ -10833,19 +10833,22 @@ export class World {
       } else if (o.kind === 'biomeBeacon') {
         const distance = o.s - near;
         const profile = o.mesh.userData.biomeBeaconProfile;
-        const response = 1 - THREE.MathUtils.clamp(Math.abs(distance) / 34, 0, 1);
+        const approachRadius = profile.approachRadius || 34;
+        const responseStrength = profile.responseStrength || 0.2;
+        const response = 1 - THREE.MathUtils.clamp(Math.abs(distance) / approachRadius, 0, 1);
         if (o.mesh.userData.biomeBeaconOrbit) {
           o.mesh.userData.biomeBeaconOrbit.rotation.z = t * profile.pulseRate + o.s * 0.006;
           o.mesh.userData.biomeBeaconOrbit.rotation.y = Math.sin(t * 0.8 + o.s * 0.02) * 0.16;
         }
         if (o.mesh.userData.biomeBeacon) {
-          const pulse = 1 + response * 0.2 + Math.sin(t * profile.pulseRate + o.s * 0.025) * 0.045;
+          const pulse = 1 + response * responseStrength + Math.sin(t * profile.pulseRate + o.s * 0.025) * 0.045;
           o.mesh.userData.biomeBeacon.scale.setScalar(pulse);
-          o.mesh.userData.biomeBeacon.rotation.z = Math.sin(t * 1.25 + o.s * 0.01) * (0.035 + response * 0.1);
+          o.mesh.userData.biomeBeacon.rotation.z = Math.sin(t * 1.25 + o.s * 0.01) * (0.035 + response * responseStrength * 0.5);
         }
         if (o.mesh.userData.biomeBeaconCore) {
           o.mesh.userData.biomeBeaconCore.rotation.y = t * 0.65;
-          o.mesh.userData.biomeBeaconCore.scale.set(0.66 * (1 + response * 0.12), 0.82 * (1 + response * 0.12), 0.56 * (1 + response * 0.12));
+          const corePulse = response * responseStrength * 0.6;
+          o.mesh.userData.biomeBeaconCore.scale.set(0.66 * (1 + corePulse), 0.82 * (1 + corePulse), 0.56 * (1 + corePulse));
         }
         o.mesh.position.y = this.groundHeight(o.s);
       } else if (o.kind === 'worldChime') {
