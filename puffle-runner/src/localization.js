@@ -56,10 +56,17 @@ export function translate(language, key) {
   return COPY[lang][key] ?? COPY.en[key] ?? key;
 }
 
+export function formatCopy(language, key, values = {}) {
+  const template = translate(language, key);
+  return template.replace(/\\{([a-zA-Z0-9_]+)\\}/g, (token, name) =>
+    Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : token
+  );
+}
+
 export function missionCopy(language, type, target, weekly = false) {
   const suffix = ({ blossoms: 'Crystals', coins: 'Stars', distance: 'Distance', gates: 'Gates', board: 'Board', wild: 'Wild', pickups: 'Pickups' })[type] || 'Distance';
   const key = 'mission' + (weekly ? 'Weekly' : 'Daily') + suffix;
-  return translate(language, key).replace('{n}', String(target));
+  return formatCopy(language, key, { n: target });
 }
 
 

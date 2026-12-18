@@ -51,3 +51,11 @@ test('localizes gameplay HUD, pause, results and power-up labels', () => {
   assert.equal(translate('pl', 'resultOver'), 'KONIEC GRY');
   assert.equal(translate('pl', 'powerSonic'), 'Sonic');
 });
+
+
+test('formats every named placeholder without altering missing placeholders', async () => {
+  const { formatCopy } = await import('../src/localization.js');
+  assert.equal(formatCopy('pl', 'missionWon', { name: 'Gwiezdny Puffle' }), 'ZDOBYTO: Gwiezdny Puffle');
+  assert.equal(formatCopy('en', 'missionWon', {}), 'WON {name}');
+  assert.equal(formatCopy('en', 'missionWon', { name: 'Puffle', extra: 'ignored' }), 'WON Puffle');
+});
