@@ -15,6 +15,8 @@ import { biomeSceneryMotion } from './biome-scenery-motion.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { biomeRollChallengeHazards } from './biome-roll-challenge.js';
 import { biomeBranchRouteForBiome } from './biome-branch-route.js';
+import { biomeSetPieceForBiome } from './biome-set-pieces.js';
+import { biomeSetPieceLauncherForBiome } from './biome-set-piece-course.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -8222,11 +8224,20 @@ export class World {
       }
     }
 
-    // A launcher now and then. It is not an obstacle: run into it and it fires
-    // you into the air for a free flight.
-    if (!this.plan && p.s0 > 400 && Math.random() < 0.12) {
-      const at = rand(usableStart + 6, Math.max(usableStart + 6, usableEnd - 8));
-      this.addLauncher(pick(['cannon', 'catapult', 'bungee']), at, pick(laneOffsets(this.laneCount)));
+    // Biome signature set pieces are playable launch moments, not just
+    // scenery. Each world gets its own launcher identity and a stable course
+    // cadence so players can learn the landmark and anticipate the launch.
+    const setPieceAt = 520 + Math.ceil((p.s0 - 520) / 760) * 760;
+    for (let at = setPieceAt; at < p.s1; at += 760) {
+      if (at < usableStart + 6 || at > usableEnd - 8) continue;
+      const setPiece = biomeSetPieceForBiome(this.biome.id);
+      const launcher = biomeSetPieceLauncherForBiome(this.biome.id);
+      this.addLauncher(launcher, at, 0, setPiece);
+      // A short, centred reward arc marks the intended approach line without
+      // blocking either side lane or changing the launcher's flight physics.
+      for (let i = 0; i < 3; i += 1) {
+        this.addPickup('gem', at - 6 + i * 2.2, 0, 0.95 + (i === 1 ? 0.42 : 0));
+      }
     }
 
     this.populatePowerups(p.s0, p.s1);
@@ -9795,7 +9806,7 @@ export class World {
    * A launcher on the deck: the candy cannon, the catapult or the bungee pole.
    * Run into it and it fires you into the air.
    */
-  addLauncher(kind, s, lane = 0) {
+  addLauncher(kind, s, lane = 0, setPiece = null) {
     const frame = this.frameAt(s);
     const group = new THREE.Group();
     // A rainbow brick wall skin on the launcher bodies. Each part gets its own
@@ -10036,7 +10047,7 @@ export class World {
     group.rotation.y = -frame.yaw;
     this.root.add(group);
     this.obstacles.push({
-      kind: 'launcher', launchKind: kind, s, lane, width: 1.7, height: 2.2, cleared: false, mesh: group,
+      kind: 'launcher', launchKind: kind, setPiece, s, lane, width: 1.7, height: 2.2, cleared: false, mesh: group, marker,
     });
   }
 
