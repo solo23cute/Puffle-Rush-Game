@@ -13,6 +13,7 @@ import { seasonalAccentForBiome } from './seasonal-accent.js';
 import { biomeInteractionForBiome } from './biome-interaction.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { biomeRollChallengeHazards } from './biome-roll-challenge.js';
+import { biomeBranchRouteForBiome } from './biome-branch-route.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -5070,12 +5071,19 @@ export class World {
     // reason to scout both branches instead of always steering the same way.
     const bonusSide = splitBonusSide(Math.random());
     piece.split.bonusSide = bonusSide;
+    // Each split is authored as two readable route identities: a treasure
+    // branch with a gem trail and chest, and a challenge branch with a
+    // biome-signature obstacle and a safer coin line around it.
+    const routePlan = biomeBranchRouteForBiome(this.biome.id, this.biomeRollEncounter);
+    piece.split.routePlan = routePlan;
+    piece.split.routeSides = { treasure: bonusSide, challenge: -bonusSide, theme: routePlan.theme };
     for (const side of [-1, 1]) {
       for (let i = 0; i < 8; i++) {
         const s = s0 + 6 + i * (len - 12) / 8;
         this.addPickup('coin', s, side, 0.9);
       }
     }
+    this.addObstacle(routePlan.hazard, s0 + len * 0.48, -bonusSide);
     for (let i = 0; i < 3; i++) {
       const s = s0 + len * (0.3 + i * 0.18);
       this.addPickup('gem', s, bonusSide, 1.12 + (i === 1 ? 0.22 : 0));
