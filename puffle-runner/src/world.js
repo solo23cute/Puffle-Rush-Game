@@ -12,6 +12,7 @@ import { gatewayStyleForBiome } from './gateway-style.js';
 import { seasonalAccentForBiome } from './seasonal-accent.js';
 import { biomeInteractionForBiome } from './biome-interaction.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
+import { biomeRollChallengeHazards } from './biome-roll-challenge.js';
 import { BLOSSOM_GEO, BLOSSOM_CORE_GEO } from './shapes.js';
 import { stageForRealm, isStageRealm, PAINTED_LEVEL_IDS } from './stages.js';
 import { buildDreamDeck, decorateDreamPiece, buildDreamSky, isPaintedScenery } from './dream-world.js';
@@ -8269,8 +8270,14 @@ export class World {
         const lanes = laneOffsets(this.laneCount).sort(() => Math.random() - 0.5);
         const safeLane = lanes[0];
         const hazards = hazardsByBiome[this.biome.id] || ['boulder', 'hurdle', 'block'];
-        // The realm's own hazards stay the norm; the candy set is a garnish.
-        const selectedHazard = Math.random() < 0.18 ? pick(PASTEL_HAZARDS) : pick(hazards);
+        // Most rolling rows now borrow a signature hazard from the realm's
+        // encounter profile, while the existing per-biome pool keeps courses varied.
+        const signatureHazards = biomeRollChallengeHazards(this.biomeRollEncounter);
+        const selectedHazard = Math.random() < 0.18
+          ? pick(PASTEL_HAZARDS)
+          : Math.random() < 0.62
+            ? pick(signatureHazards)
+            : pick(hazards);
         if (selectedHazard === 'bridge') {
           this.addObstacle('bridge', at, null);
         } else {
