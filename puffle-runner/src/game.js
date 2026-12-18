@@ -1,4 +1,5 @@
 import { boardDesignTexture } from './board-art.js';
+import { biomeRollingSkillForBiome } from './biome-rolling-skill.js';
 import { foodOf } from './foods.js';
 import * as THREE from 'three';
 import {
@@ -1791,7 +1792,13 @@ export class Game {
     this.abilityCd = 6;
     this.abilityT = 1.6;
     const p = this.player;
-    const say = (text) => this.ui.toast(text, 'good');
+    const rollingSkill = this.world.courseMode === 'rolling'
+      ? biomeRollingSkillForBiome(this.world.biome?.id)
+      : null;
+    const say = (text) => this.ui.toast(
+      rollingSkill ? `${text} · ${rollingSkill.name}` : text,
+      'good',
+    );
     switch (this.ability) {
       case 'fire':
         this.fireT = 2.4;
@@ -1831,6 +1838,18 @@ export class Game {
       life: 0.6,
       gravity: -1,
     });
+    // Rolling Rush adds a biome signature to the existing Puffle ability.
+    // This is presentation-only: the elemental ability's gameplay values,
+    // cooldown, movement and collision behavior remain unchanged.
+    if (rollingSkill) {
+      this.particles.burst(p.x, p.y + 0.65, p.z, 14, {
+        colors: rollingSkill.colors,
+        speed: rollingSkill.speed,
+        size: 0.72,
+        life: 0.72,
+        gravity: -0.35,
+      });
+    }
     return true;
   }
 
