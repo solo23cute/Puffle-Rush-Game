@@ -14,7 +14,7 @@ import { biomeInteractionForBiome } from './biome-interaction.js';
 import { biomeSceneryMotion } from './biome-scenery-motion.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { biomeRollChallengeHazards, biomeRollChallengeHazardForRow } from './biome-roll-challenge.js';
-import { biomeBranchRouteForBiome } from './biome-branch-route.js';
+import { biomeBranchRouteForBiome, biomeBranchChallengeSequence } from './biome-branch-route.js';
 import { biomeSetPieceForBiome } from './biome-set-pieces.js';
 import { biomeSetPieceLauncherForBiome, biomeSetPieceLaneForBiome } from './biome-set-piece-course.js';
 import { biomeSetPieceFeedbackPose, biomeSetPieceFeedbackStyle } from './biome-set-piece-feedback.js';
@@ -5134,7 +5134,12 @@ export class World {
         this.addPickup('coin', s, side, 0.9);
       }
     }
-    this.addObstacle(routePlan.hazard, s0 + len * 0.48, -bonusSide);
+    const challengeBeats = biomeBranchChallengeSequence(this.biomeRollEncounter, routePlan.hazard);
+    challengeBeats.forEach((hazard, index) => {
+      const at = s0 + len * (0.34 + index * 0.16);
+      if (hazard === 'bridge') this.addObstacle('bridge', at, null);
+      else this.addObstacle(hazard, at, -bonusSide);
+    });
     for (let i = 0; i < 3; i++) {
       const s = s0 + len * (0.3 + i * 0.18);
       this.addPickup('gem', s, bonusSide, 1.12 + (i === 1 ? 0.22 : 0));
