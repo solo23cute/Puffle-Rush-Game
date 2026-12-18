@@ -1,6 +1,6 @@
 # Puffle Rush Android release readiness
 
-This checklist separates a successful CI build from a store-ready signed release. The repository's Android CI currently builds a debug APK; the Android release workflow added alongside this checklist also assembles the minified release variant.
+This checklist separates a successful CI build from a store-ready signed release. The repository's Android CI builds a debug APK for device installation. The Android release workflow assembles both the minified release APK and Android App Bundle (AAB) as unsigned CI artifacts.
 
 ## Current project configuration
 
@@ -22,8 +22,8 @@ This checklist separates a successful CI build from a store-ready signed release
 - [ ] Production web bundle builds (`npm run build`).
 - [ ] Capacitor sync completes against the built web bundle.
 - [ ] Android debug APK assembly passes.
-- [ ] Minified Android release APK assembly passes.
-- [ ] Inspect the release APK artifact on a physical Android device.
+- [ ] Minified Android release APK assembly passes.\n- [ ] Android release App Bundle (`bundleRelease`) assembly passes.
+- [ ] Install and inspect the debug APK artifact on a physical Android device (the CI release APK is unsigned).
 
 The current Android module does not expose a `testReleaseUnitTest` Gradle task, so the release workflow does not claim to run native release unit tests. Game logic unit tests run in the web test step.
 
