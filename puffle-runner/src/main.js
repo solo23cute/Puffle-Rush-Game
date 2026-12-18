@@ -24,6 +24,7 @@ import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABI
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
 import { setPaintedScenery } from './dream-world.js';
+import { graphicsPixelRatioCap } from './graphics-budget.js';
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -33,6 +34,14 @@ const isMobile =
 // Desktop browsers get keyboard controls; touch devices keep the mobile layout.
 const desktopPreview =
   !isMobile || new URLSearchParams(window.location.search).get('desktop') === '1';
+
+// Keep high-density rendering on capable devices, but reduce the GPU pixel
+// workload on memory- or CPU-constrained phones.
+const renderPixelRatioCap = graphicsPixelRatioCap({
+  isMobile,
+  deviceMemory: navigator.deviceMemory,
+  hardwareConcurrency: navigator.hardwareConcurrency,
+});
 
 
 const canvas = document.getElementById('scene');
@@ -56,7 +65,7 @@ canvas.addEventListener('webglcontextrestored', () => {
   characterFallback.classList.add('hidden');
   console.info('[graphics] WebGL context restored.');
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, renderPixelRatioCap));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 // Neutral tone mapping rolls off hot highlights on bright pastel scenes
@@ -12828,7 +12837,7 @@ window.addEventListener('resize', () => {
   camera.aspect = aspect;
   camera.fov = lensFor(aspect);
   camera.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, renderPixelRatioCap));
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
