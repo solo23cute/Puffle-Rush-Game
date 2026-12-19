@@ -6,6 +6,7 @@ test('signature realms receive recognizable landmark motifs', () => {
   assert.equal(biomeLandmarkProfileForBiome('rosereef').motif, 'bloom');
   assert.equal(biomeLandmarkProfileForBiome('lemonlane').motif, 'fruit');
   assert.equal(biomeLandmarkProfileForBiome('frostfern').motif, 'fern');
+  assert.equal(biomeLandmarkProfileForBiome('pearlpier').motif, 'pearl');
   assert.equal(biomeLandmarkProfileForBiome('starglitter').motif, 'star');
   assert.equal(biomeLandmarkProfileForBiome('cuddlecloud').motif, 'cloud');
 });
