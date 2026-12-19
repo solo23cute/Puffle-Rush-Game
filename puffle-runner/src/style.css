@@ -7646,3 +7646,66 @@ html[data-font='mono'] body {
   #title .tp-stages .stage-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #title .menu-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+
+/* Reapply painted surfaces after the desktop art's intentional transparency. */
+@media (orientation: portrait) {
+  #title .tp-panel {
+    background: linear-gradient(180deg, #fffdf8, #ffedf5) !important;
+    border-color: #ffd45c !important;
+    box-shadow: 0 4px 0 #e5b06a, 0 8px 16px rgba(120, 40, 80, 0.18) !important;
+  }
+  #title .tp-runner .char-plate {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-color: #ffd45c !important;
+  }
+  #title .tp-style {
+    background: linear-gradient(180deg, #e6c8ff, #b184ec) !important;
+    border-color: #ffd45c !important;
+    box-shadow: 0 3px 0 #7c4fc0 !important;
+  }
+  #title .title-bottom .candy-start {
+    background: linear-gradient(180deg, #ff8fbf, #e82e78) !important;
+    border-color: #ffe27a !important;
+    box-shadow: 0 5px 0 #a61249, 0 9px 16px rgba(120, 10, 60, 0.25) !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+  }
+  #title .menu-row button {
+    border-color: rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 3px 0 rgba(120, 30, 70, 0.35) !important;
+  }
+  #title .menu-row button[data-panel="characters"],
+  #title .menu-row button[data-panel="missions"] {
+    background: linear-gradient(180deg, #ff9acb, #ef5b9f) !important;
+  }
+  #title .menu-row button[data-panel="habitats"] {
+    background: linear-gradient(180deg, #8fe8c5, #2fb890) !important;
+  }
+  #title .menu-row button[data-panel="realms"] {
+    background: linear-gradient(180deg, #8fe0ff, #3aa9ea) !important;
+  }
+  #title .menu-row button[data-panel="shop"] {
+    background: linear-gradient(180deg, #ffe27a, #f2a72c) !important;
+    color: #7a3c05 !important;
+    -webkit-text-fill-color: #7a3c05 !important;
+  }
+  #title .menu-row button[data-plinko-open] {
+    background: linear-gradient(180deg, #c8b0ff, #8b62e8) !important;
+  }
+  #title .menu-row button[data-panel="hatchery"] {
+    background: linear-gradient(180deg, #ffc27a, #f08a2c) !important;
+  }
+  #title .title-actions .gift-btn {
+    min-height: 36px;
+    padding: 7px 10px;
+    border: 2px solid #fff !important;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff9acb, #ef5b9f) !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    box-shadow: 0 3px 0 #b22a6b !important;
+    font-size: 10px;
+    touch-action: manipulation;
+  }
+}
