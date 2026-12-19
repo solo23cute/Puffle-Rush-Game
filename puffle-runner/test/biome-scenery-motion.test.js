@@ -36,6 +36,10 @@ test('named realms receive distinct signature rhythms within safe animation boun
     assert.ok(Math.abs(pose.driftZ) <= 0.026);
   }
   assert.notDeepEqual(biomeSceneryMotion('sakura', 8, 0.3), biomeSceneryMotion('CaneForest', 8, 0.3));
+  assert.notEqual(
+    Math.abs(biomeSceneryMotion('sakura', 8, 0.3).driftX),
+    Math.abs(biomeSceneryMotion('CaneForest', 8, 0.3).driftX),
+  );
 });
 
 test('unknown biomes use a safe cloud-like fallback and invalid time is tolerated', () => {
