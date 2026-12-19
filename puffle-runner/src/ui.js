@@ -1097,9 +1097,15 @@ export class UI {
     if (showPage === 1 || showPage === 2) this.stagePage = showPage;
     const page = this.stagePage;
     const stages = PLAN_STAGES.filter((s) => (page === 1 ? s.n <= 6 : s.n > 6));
+    // Use the authored level paintings, not colour swatches, as the stage
+    // selector's visual source of truth. Stage 5 has no numbered UI asset, so
+    // it uses the matching candy-rainbow course illustration.
+    const stageArt = (number) => number === 5
+      ? '/assets/levels/candy-rainbow-road.png'
+      : `/assets/ui/stage-${number}.${number >= 11 ? 'jpg' : 'png'}`;
     strip.innerHTML = stages.map(
         (s) => `<button class="stage-card ${s.n === current ? 'active' : ''}" data-stage="${s.n}" aria-label="Start at stage ${s.n}: ${s.name}">
-          <i class="stage-swatch" style="background:${s.swatch}"></i>
+          <img class="stage-art" src="${stageArt(s.n)}" alt="${s.name} level artwork" loading="lazy" decoding="async">
           <b>STAGE ${s.n}</b><span>${s.name}</span><em>${s.length} m · SPEED ${s.speed}</em>
         </button>`
       )
