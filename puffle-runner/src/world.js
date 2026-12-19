@@ -7255,6 +7255,21 @@ export class World {
             [x + Math.cos(angle) * profile.radius, profile.height + Math.sin(angle) * 0.18, z + Math.sin(angle) * profile.radius],
             [0.34, 0.24, 0.3]);
         }
+      } else if (profile.motif === 'pearl') {
+        // Pearl Pier uses luminous nacre beads nested in delicate shell rings,
+        // rather than the generic faceted gems used by the other realms.
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          const pearlX = x + Math.cos(angle) * profile.radius;
+          const pearlZ = z + Math.sin(angle) * profile.radius;
+          add(eggGeo, M.snow,
+            [pearlX, profile.height + Math.sin(angle * 2) * 0.18, pearlZ],
+            [0.27, 0.27, 0.27]);
+          add(ringGeo, M.crystal,
+            [pearlX, profile.height + Math.sin(angle * 2) * 0.18, pearlZ],
+            [0.36, 0.36, 0.36], [Math.PI / 2, angle, 0]);
+        }
+        add(icoGeo, M.candy, [x, profile.height, z], [0.2, 0.2, 0.2]);
       } else {
         for (let i = 0; i < profile.count; i++) {
           const angle = (i / profile.count) * Math.PI * 2;
