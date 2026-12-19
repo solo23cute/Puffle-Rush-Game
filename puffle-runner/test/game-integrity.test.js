@@ -126,6 +126,9 @@ test('malformed save data restores the last readable backup', () => {
   try {
     const save = new Save();
     assert.equal(save.d.coins, 77);
+    assert.equal(save.d.blossoms, 9);
+    assert.ok(Array.isArray(save.d.unlockedRealms), 'recovered backups must receive current schema defaults');
+    assert.equal(save.isRealmUnlocked(1), true, 'recovered backups must retain normalized realm progress');
     const restored = JSON.parse(localStorage.getItem('sprite-hollow-run.v2'));
     assert.equal(restored.coins, 77);
     assert.equal(restored.blossoms, 9);
