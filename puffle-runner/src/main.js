@@ -11549,6 +11549,13 @@ const PAINTED_BACKDROPS = {
   starrygummynight: '/assets/levels/starry-gummy-night.jpg',
   starrycloudcastle: '/assets/levels/starry-cloud-castle.jpg',
   mushroomsodanight: '/assets/levels/mushroom-soda-night.jpg',
+  // The six painted picture realms also need their own matching in-run art.
+  pearlpier: '/assets/levels/sea-shell-shores.jpg',
+  donut: '/assets/levels/donut-factory.jpg',
+  macaron: '/assets/levels/macaron-city.jpg',
+  gummy: '/assets/levels/gummy-bear-forest.jpg',
+  churro: '/assets/levels/churro-desert.jpg',
+  pancake: '/assets/levels/breakfast-forest.jpg',
 };
 const levelBackdrop = document.getElementById('levelBackdrop');
 let hiddenSceneBackground = null;
