@@ -1221,7 +1221,7 @@ function captureBiomePalette(world) {
 
 function applyBiomePaletteTransition(transition, progress) {
   for (const entry of transition.from) {
-    const target = transition.to.find((candidate) => candidate.material === entry.material);
+    const target = transition.toByMaterial.get(entry.material);
     if (!target) continue;
     entry.material.color.copy(entry.color).lerp(target.color, progress);
     if (entry.emissive && target.emissive && entry.material.emissive) {
@@ -2057,7 +2057,12 @@ export class World {
       // Start from the previous realm's palette, then blend the shared scenery
       // materials toward the new realm over a short, eased arrival.
       applyBiomePaletteTransition({ from: transitionFrom, to: transitionTo }, 0);
-      this.biomeTransition = { from: transitionFrom, to: transitionTo, elapsed: 0, duration: 2.4 };
+      this.biomeTransition = {
+        from: transitionFrom,
+        toByMaterial: new Map(transitionTo.map((entry) => [entry.material, entry])),
+        elapsed: 0,
+        duration: 2.4,
+      };
     } else {
       this.biomeTransition = null;
     }
