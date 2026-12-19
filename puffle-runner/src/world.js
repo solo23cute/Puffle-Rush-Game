@@ -13,6 +13,7 @@ import { seasonalAccentForBiome } from './seasonal-accent.js';
 import { biomeInteractionForBiome } from './biome-interaction.js';
 import { biomeSceneryMotion } from './biome-scenery-motion.js';
 import { biomeLandmarkProfileForBiome } from './biome-landmark-profile.js';
+import { biomeTransitionProgress } from './biome-transition.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { biomeRollChallengeHazards, biomeRollChallengeHazardForRow } from './biome-roll-challenge.js';
 import { biomeBranchRouteForBiome, biomeBranchChallengeSequence } from './biome-branch-route.js';
@@ -1206,6 +1207,29 @@ const sampleSkinGlow = (tex) => {
   }
 };
 
+function captureBiomePalette(world) {
+  const materials = new Set(Object.values(M));
+  if (world.floraMats) for (const material of Object.values(world.floraMats)) materials.add(material);
+  return [...materials]
+    .filter((material) => material?.color?.isColor)
+    .map((material) => ({
+      material,
+      color: material.color.clone(),
+      emissive: material.emissive?.clone() || null,
+    }));
+}
+
+function applyBiomePaletteTransition(transition, progress) {
+  for (const entry of transition.from) {
+    const target = transition.to.find((candidate) => candidate.material === entry.material);
+    if (!target) continue;
+    entry.material.color.copy(entry.color).lerp(target.color, progress);
+    if (entry.emissive && target.emissive && entry.material.emissive) {
+      entry.material.emissive.copy(entry.emissive).lerp(target.emissive, progress);
+    }
+  }
+}
+
 export class World {
   constructor(scene, textures) {
     this.scene = scene;
@@ -1853,6 +1877,9 @@ export class World {
 
   setBiome(index) {
     const raw = BIOMES[index % BIOMES.length];
+    const transitionFrom = this.biomeId && this.biomeId !== raw.id
+      ? captureBiomePalette(this)
+      : null;
     // Only the deliberately soft starter realms receive the pastel wash.
     // Dark, neon, icy, volcanic and other themed worlds keep their own colours.
     const b = usesPastelWash(raw.id) ? pastelBiome(raw) : raw;
@@ -2025,6 +2052,15 @@ export class World {
     M.pit.color.set(b.id === 'volcano' ? 0x8c321f : 0x1b1424);
     M.pitRim.color.set(b.id === 'volcano' ? 0xff7542 : b.rock);
     M.pitRim.emissive.set(b.id === 'volcano' ? 0xa92e14 : 0x2a1a3a);
+    if (transitionFrom) {
+      const transitionTo = captureBiomePalette(this);
+      // Start from the previous realm's palette, then blend the shared scenery
+      // materials toward the new realm over a short, eased arrival.
+      applyBiomePaletteTransition({ from: transitionFrom, to: transitionTo }, 0);
+      this.biomeTransition = { from: transitionFrom, to: transitionTo, elapsed: 0, duration: 2.4 };
+    } else {
+      this.biomeTransition = null;
+    }
     this.refreshFuturePowerups();
     // Every level lays out its own zip line and its own Sonic pickups.
     this.nextZipline = this.total + rand(80, 170);
@@ -10829,6 +10865,13 @@ export class World {
 
   animate(dt, t) {
     this.time = t;
+    if (this.biomeTransition) {
+      const transition = this.biomeTransition;
+      transition.elapsed += Math.max(0, dt);
+      const progress = biomeTransitionProgress(transition.elapsed, transition.duration);
+      applyBiomePaletteTransition(transition, progress);
+      if (progress >= 1) this.biomeTransition = null;
+    }
     // The candy dream sky (moon, stars, glowing rainbows) shows on every level.
     if ((!this.pastelSkyGroup || this.dreamSkyArt !== (this.dreamArt || 'candy')) && this.scene) this.buildPastelSky(this.scene);
     if (this.pastelSkyGroup) {
