@@ -32,6 +32,8 @@ test('named realms receive distinct signature rhythms within safe animation boun
     assert.ok(pose.pulse >= 0.9 && pose.pulse <= 1.1);
     assert.ok(Math.abs(pose.twist) <= 0.12);
     assert.ok(Math.abs(pose.tilt) <= 0.05);
+    assert.ok(Math.abs(pose.driftX) <= 0.04);
+    assert.ok(Math.abs(pose.driftZ) <= 0.026);
   }
   assert.notDeepEqual(biomeSceneryMotion('sakura', 8, 0.3), biomeSceneryMotion('CaneForest', 8, 0.3));
 });
