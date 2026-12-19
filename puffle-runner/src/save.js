@@ -168,10 +168,10 @@ export class Save {
   }
 
   load() {
-    const raw = localStorage.getItem(KEY);
-    // A copy is kept, so a bad save can be put back. The new save replaces the
-    // copy only after it is read, so a broken save never overwrites a good one.
-    const backup = localStorage.getItem(BACKUP_KEY);
+    let raw = null;
+    let backup = null;
+    // Storage can be blocked by browser privacy settings or an embedded WebView.
+    // Treat that as an empty, in-memory save instead of failing app startup.
     const keep = (text) => {
       try {
         localStorage.setItem(BACKUP_KEY, text);
@@ -179,6 +179,14 @@ export class Save {
         /* storage unavailable */
       }
     };
+    try {
+      raw = localStorage.getItem(KEY);
+      // A copy is kept, so a bad save can be put back. The new save replaces the
+      // copy only after it is read, so a broken save never overwrites a good one.
+      backup = localStorage.getItem(BACKUP_KEY);
+    } catch {
+      return fresh();
+    }
     try {
       if (!raw) return fresh();
       const saved = JSON.parse(raw);
