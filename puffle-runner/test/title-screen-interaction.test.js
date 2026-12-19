@@ -1,18 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const ui = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
 
-test('portrait title screen restores visible artwork-backed controls', () => {
-  const portrait = css.slice(css.lastIndexOf('/* ── Portrait title screen'));
-  assert.match(portrait, /@media\s*\(orientation:\s*portrait\)/);
-  assert.match(portrait, /#title \.tt-frame \*\s*\{[^}]*opacity:\s*1\s*!important/s);
-  assert.match(portrait, /#title \.tt-frame button\s*\{[^}]*pointer-events:\s*auto/s);
-  assert.match(portrait, /#title \.title-panels\s*\{[^}]*grid-template-columns/s);
-  assert.match(portrait, /#title \.menu-row\s*\{[^}]*display:\s*grid/s);
+const artworkLayout = css.slice(css.lastIndexOf('/* ── Android title screen: use the supplied painted screen as the real UI ──'));
+
+test('portrait title screen displays the exact supplied artwork at its native aspect ratio', () => {
+  assert.match(artworkLayout, /background:\s*#bfe6ff\s+url\(['\"]\/assets\/ui\/title-art\.jpg['\"]\)\s+center\s*\/\s*100%\s+100%\s+no-repeat/);
+  assert.match(artworkLayout, /aspect-ratio:\s*1189\s*\/\s*832/);
+  assert.match(artworkLayout, /width:\s*min\(100vw,\s*calc\(100vh\s*\*\s*1189\s*\/\s*832\)\)/);
+});
+
+test('transparent hitboxes stay aligned to the painted Start and menu buttons', () => {
+  assert.match(artworkLayout, /#title \.play-btn\s*\{[^}]*left:\s*38\.5%[^}]*width:\s*23\.5%/s);
+  assert.match(artworkLayout, /#title \.menu-row\s*\{[^}]*left:\s*24%[^}]*width:\s*51%/s);
+  assert.match(artworkLayout, /#title \.tt-frame button\s*\{[^}]*opacity:\s*0\s*!important[^}]*pointer-events:\s*auto\s*!important/s);
 });
 
 test('start and stage selection remain real semantic buttons', () => {
