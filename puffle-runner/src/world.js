@@ -12,6 +12,7 @@ import { gatewayStyleForBiome } from './gateway-style.js';
 import { seasonalAccentForBiome } from './seasonal-accent.js';
 import { biomeInteractionForBiome } from './biome-interaction.js';
 import { biomeSceneryMotion } from './biome-scenery-motion.js';
+import { biomeLandmarkProfileForBiome } from './biome-landmark-profile.js';
 import { biomeRollingEncounterForBiome } from './biome-rolling-encounters.js';
 import { biomeRollChallengeHazards, biomeRollChallengeHazardForRow } from './biome-roll-challenge.js';
 import { biomeBranchRouteForBiome, biomeBranchChallengeSequence } from './biome-branch-route.js';
@@ -7224,6 +7225,48 @@ export class World {
       for (let i = 0; i < 4; i++) {
         add(lampGeo, i % 2 ? M.crystal : M.candy,
           [x + rand(-2.2, 2.2), rand(1.0, 3.4), z + rand(-1.8, 1.8)], [0.16, 0.16, 0.16]);
+      }
+
+      // Each signature realm gets a second silhouette layered onto the shared
+      // shard arch, so its landmark reads as more than a recoloured crystal.
+      const profile = biomeLandmarkProfileForBiome(id);
+      const accentMaterials = [M.candy, M.crystal, M.gold, M.coral, M.snow];
+      if (profile.motif === 'bloom' || profile.motif === 'leaf' || profile.motif === 'fern') {
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          const material = profile.motif === 'bloom' ? M.candy : i % 2 ? M.leaf : M.leafDark;
+          add(foliageGeo, material,
+            [x + Math.cos(angle) * profile.radius, profile.height + Math.sin(angle) * 0.22, z + Math.sin(angle) * profile.radius],
+            [0.28, 0.48, 0.16], [0, -angle, angle * 0.18]);
+        }
+        add(icoGeo, M.gold, [x, profile.height, z], [0.24, 0.24, 0.24]);
+      } else if (profile.motif === 'fruit' || profile.motif === 'gummy') {
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          add(icoGeo, accentMaterials[i % accentMaterials.length],
+            [x + Math.cos(angle) * profile.radius, profile.height + Math.sin(angle) * 0.28, z + Math.sin(angle) * profile.radius],
+            profile.motif === 'gummy' ? [0.3, 0.3, 0.3] : [0.24, 0.34, 0.24]);
+        }
+        add(foliageGeo, M.leaf, [x, profile.height + 0.42, z], [0.32, 0.16, 0.22]);
+      } else if (profile.motif === 'cloud') {
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          add(foliageGeo, i % 2 ? M.cloud : M.candyCloud,
+            [x + Math.cos(angle) * profile.radius, profile.height + Math.sin(angle) * 0.18, z + Math.sin(angle) * profile.radius],
+            [0.34, 0.24, 0.3]);
+        }
+      } else {
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          const material = profile.motif === 'star' || profile.motif === 'cosmos'
+            ? (i % 2 ? M.gold : M.crystal)
+            : accentMaterials[i % accentMaterials.length];
+          add(profile.motif === 'moon' ? ringGeo : gemGeo, material,
+            [x + Math.cos(angle) * profile.radius, profile.height + Math.sin(angle) * 0.24, z + Math.sin(angle) * profile.radius],
+            profile.motif === 'moon' ? [0.22, 0.22, 0.22] : [0.2, 0.38, 0.2],
+            [Math.PI / 2, angle, angle * 0.12]);
+        }
+        add(icoGeo, M.gold, [x, profile.height, z], [0.22, 0.22, 0.22]);
       }
     } else if (id === 'lagoonlace') {
       // A lily pad stack under a big glass bubble.
