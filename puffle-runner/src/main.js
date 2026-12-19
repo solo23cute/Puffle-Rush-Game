@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { pauseForBackground } from './app-lifecycle.js';
+import { resetPointerSession, isActivePointer } from './pointer-session.js';
 import { World, pastelLook } from './world.js';
 import { Particles } from './particles.js';
 import { Game } from './game.js';
@@ -12106,7 +12107,10 @@ const togglePauseWithMusic = () => {
 
 // Android may suspend the WebView when the player switches apps or locks the
 // screen. Pause once on backgrounding and require an intentional resume.
-const pauseForAppBackground = () => pauseForBackground({ game, audio });
+const pauseForAppBackground = () => {
+  resetPointerSession(pointerSession, game);
+  return pauseForBackground({ game, audio });
+};
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pauseForAppBackground();
 });
@@ -12737,11 +12741,9 @@ const pointerNx = (clientX) => {
 };
 const dragMode = () => (save.d.controlMode || 'drag') === 'drag';
 
-let touchStart = null;
-let activePointer = null;
+const pointerSession = { pointerSession.touchStart: null, pointerSession.activePointer: null, pointerSession.lastTapT: 0 };
 // A second tap within this window is a dash.
 const DOUBLE_TAP_MS = 320;
-let lastTapT = 0;
 
 const spawnRipple = (clientX, clientY) => {
   const ripple = document.createElement('div');
@@ -12757,9 +12759,9 @@ canvas.addEventListener('pointerdown', (e) => {
   if (game.state !== 'playing') return;
   audio.init();
   // One steering finger at a time; extra fingers never break the controls.
-  if (activePointer !== null) return;
-  activePointer = e.pointerId;
-  touchStart = {
+  if (pointerSession.activePointer !== null) return;
+  pointerSession.activePointer = e.pointerId;
+  pointerSession.touchStart = {
     id: e.pointerId,
     x: e.clientX,
     y: e.clientY,
@@ -12783,51 +12785,50 @@ canvas.addEventListener('pointermove', (e) => {
     game.followTo(pointerNx(e.clientX));
     return;
   }
-  if (!touchStart || e.pointerId !== touchStart.id) return;
-  const dx = e.clientX - touchStart.x;
-  const dy = e.clientY - touchStart.y;
-  touchStart.travel = Math.max(touchStart.travel, Math.hypot(dx, dy));
+  if (!pointerSession.touchStart || e.pointerId !== pointerSession.touchStart.id) return;
+  const dx = e.clientX - pointerSession.touchStart.x;
+  const dy = e.clientY - pointerSession.touchStart.y;
+  pointerSession.touchStart.travel = Math.max(pointerSession.touchStart.travel, Math.hypot(dx, dy));
   // A quick sideways flick still snaps a whole lane, like a classic swipe.
   if (
-    !touchStart.flicked &&
+    !pointerSession.touchStart.flicked &&
     Math.abs(dx) > 34 &&
     Math.abs(dx) > Math.abs(dy) * 1.4 &&
-    Math.abs(dx) / Math.max(1, performance.now() - touchStart.t) > 0.55
+    Math.abs(dx) / Math.max(1, performance.now() - pointerSession.touchStart.t) > 0.55
   ) {
-    touchStart.flicked = true;
+    pointerSession.touchStart.flicked = true;
     game.changeLane(Math.sign(dx));
     game.followTo(game.player.lane);
     return;
   }
   game.followTo(pointerNx(e.clientX));
-  if (touchStart.moved) return;
+  if (pointerSession.touchStart.moved) return;
   // Vertical flick jumps or slides; sideways steering is the finger itself.
   if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) {
-    touchStart.moved = true;
+    pointerSession.touchStart.moved = true;
     game.swipe(0, dy > 0 ? 1 : -1);
   }
 });
 const finishPointer = (e) => {
+  if (!pointerSession.touchStart || !isActivePointer(pointerSession, e.pointerId)) return;
   game.setJumpHeld(false);
-  if (!touchStart) return;
-  if (e.pointerId !== undefined && e.pointerId !== touchStart.id) return;
-  const dx = e.clientX - touchStart.x;
-  const dy = e.clientY - touchStart.y;
-  const travel = Math.max(touchStart.travel || 0, Math.hypot(dx, dy));
-  const tap = !touchStart.moved && travel < 12 && performance.now() - touchStart.t < 280;
-  const already = touchStart.moved;
-  const id = touchStart.id;
-  touchStart = null;
-  if (activePointer === id) activePointer = null;
+  const dx = e.clientX - pointerSession.touchStart.x;
+  const dy = e.clientY - pointerSession.touchStart.y;
+  const travel = Math.max(pointerSession.touchStart.travel || 0, Math.hypot(dx, dy));
+  const tap = !pointerSession.touchStart.moved && travel < 12 && performance.now() - pointerSession.touchStart.t < 280;
+  const already = pointerSession.touchStart.moved;
+  const id = pointerSession.touchStart.id;
+  pointerSession.touchStart = null;
+  if (pointerSession.activePointer === id) pointerSession.activePointer = null;
   game.releaseFollow();
   if (game.state !== 'playing' || already) return;
   if (tap) {
     const now = performance.now();
-    if (now - lastTapT < DOUBLE_TAP_MS) {
-      lastTapT = 0;
+    if (now - pointerSession.lastTapT < DOUBLE_TAP_MS) {
+      pointerSession.lastTapT = 0;
       game.startMove('dash');
     } else {
-      lastTapT = now;
+      pointerSession.lastTapT = now;
       game.tapAction();
     }
   }
@@ -12836,11 +12837,11 @@ const finishPointer = (e) => {
 };
 canvas.addEventListener('pointerup', finishPointer);
 canvas.addEventListener('pointercancel', (e) => {
-  if (activePointer !== null && e.pointerId !== activePointer) return;
+  if (pointerSession.activePointer !== null && e.pointerId !== pointerSession.activePointer) return;
   game.setJumpHeld(false);
   game.releaseFollow();
-  touchStart = null;
-  activePointer = null;
+  pointerSession.touchStart = null;
+  pointerSession.activePointer = null;
 });
 
 window.addEventListener('resize', () => {
