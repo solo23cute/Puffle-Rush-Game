@@ -12741,7 +12741,7 @@ const pointerNx = (clientX) => {
 };
 const dragMode = () => (save.d.controlMode || 'drag') === 'drag';
 
-const pointerSession = { pointerSession.touchStart: null, pointerSession.activePointer: null, pointerSession.lastTapT: 0 };
+const pointerSession = { touchStart: null, activePointer: null, lastTapT: 0 };
 // A second tap within this window is a dash.
 const DOUBLE_TAP_MS = 320;
 
