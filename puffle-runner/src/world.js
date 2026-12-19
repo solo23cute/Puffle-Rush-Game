@@ -1209,6 +1209,10 @@ const sampleSkinGlow = (tex) => {
 
 function captureBiomePalette(world) {
   const materials = new Set(Object.values(M));
+  for (const material of [world.grassMaterial, world.glowMat, world.glowSideMat, world.glowSpriteMat, world.ringGlowMat]) {
+    if (material) materials.add(material);
+  }
+  for (const material of world.ringPalette || []) materials.add(material);
   if (world.floraMats) for (const material of Object.values(world.floraMats)) materials.add(material);
   return [...materials]
     .filter((material) => material?.color?.isColor)
