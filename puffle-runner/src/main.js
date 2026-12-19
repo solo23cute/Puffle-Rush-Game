@@ -11549,6 +11549,8 @@ const PAINTED_BACKDROPS = {
   starrygummynight: '/assets/levels/starry-gummy-night.jpg',
   starrycloudcastle: '/assets/levels/starry-cloud-castle.jpg',
   mushroomsodanight: '/assets/levels/mushroom-soda-night.jpg',
+  neonarcadetaffy: '/assets/levels/neon-arcade-taffy.jpg',
+  winterfestivalfrosting: '/assets/levels/winter-festival-frosting.jpg',
   // The six painted picture realms also need their own matching in-run art.
   pearlpier: '/assets/levels/sea-shell-shores.jpg',
   donut: '/assets/levels/donut-factory.jpg',
