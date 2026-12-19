@@ -267,9 +267,14 @@ export class Save {
       // A broken save: put the last good copy back, if there is one.
       try {
         if (backup && backup !== raw) {
-          const d = JSON.parse(backup);
-          localStorage.setItem(KEY, backup);
-          return d;
+          const recovered = JSON.parse(backup);
+          // A backup is only a recovery source, not a trusted in-memory save.
+          // Reload it through the same migration and validation path as the
+          // primary save so legacy fields and malformed values are normalized.
+          if (recovered && typeof recovered === 'object' && !Array.isArray(recovered)) {
+            localStorage.setItem(KEY, backup);
+            return this.load();
+          }
         }
       } catch {
         /* storage unavailable */
