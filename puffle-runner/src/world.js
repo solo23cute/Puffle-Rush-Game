@@ -2582,6 +2582,8 @@ export class World {
           // Capture after the prop builder has applied its final shape/tilt.
           if (!base.initialized) {
             base.baseY = mesh.position.y;
+            base.baseX = mesh.position.x;
+            base.baseZ = mesh.position.z;
             base.baseRotationX = mesh.rotation.x;
             base.baseRotationY = mesh.rotation.y;
             base.baseRotationZ = mesh.rotation.z;
@@ -2592,7 +2594,9 @@ export class World {
           mesh.rotation.x = base.baseRotationX + pose.tilt;
           mesh.rotation.y = base.baseRotationY + pose.twist;
           mesh.rotation.z = base.baseRotationZ + pose.sway;
+          mesh.position.x = base.baseX + pose.driftX;
           mesh.position.y = base.baseY + pose.bob;
+          mesh.position.z = base.baseZ + pose.driftZ;
           mesh.scale.y = base.baseScaleY * pose.pulse;
         }
       }
