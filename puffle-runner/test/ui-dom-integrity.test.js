@@ -32,6 +32,6 @@ test('primary title actions are semantic buttons with stable interaction hooks',
   assert.match(html, /<div class="stage-strip" id="stageStrip"/);
   assert.match(ui, /this\.el\.btnPlay\.onclick\s*=\s*\(\)\s*=>\s*this\.handlers\.play\?\.\(\)/);
   assert.match(ui, /strip\.onclick\s*=\s*\(e\)\s*=>/);
-  assert.match(ui, /document\.querySelectorAll\('\\[data-panel\\]'\)/);
+  assert.match(ui, /document\.querySelectorAll\('\[data-panel\]'\)/);
   assert.match(ui, /btn\.onclick\s*=\s*\(\)\s*=>\s*this\.handlers\.openPanel\?\.\(btn\.dataset\.panel\)/);
 });
