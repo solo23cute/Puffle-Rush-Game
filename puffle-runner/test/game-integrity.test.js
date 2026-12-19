@@ -216,3 +216,22 @@ test('pastel colour wash is limited to explicitly soft starter realms', () => {
   }
   assert.equal(usesPastelWash('unknown-realm'), false);
 });
+
+
+test('save loading falls back safely when browser storage is unavailable', () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() { throw new Error('storage access denied'); },
+  });
+  try {
+    assert.doesNotThrow(() => {
+      const save = new Save();
+      assert.equal(save.d.coins, 0);
+      assert.ok(Array.isArray(save.d.unlockedRealms));
+    });
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'localStorage', previous);
+    else delete globalThis.localStorage;
+  }
+});
