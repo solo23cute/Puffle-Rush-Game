@@ -7270,3 +7270,22 @@ html[data-font='mono'] body {
     font-size: 10px;
   }
 }
+
+
+/* Android WebView touch hit-testing: keep the active title layer above the
+   render canvas and make its transparent painted-art controls real touch
+   targets. The canvas retains its own touch-action:none for runner controls. */
+#title {
+  z-index: 20;
+  pointer-events: auto;
+}
+#title .tt-frame {
+  pointer-events: auto;
+}
+#title .tt-frame button,
+.layer button {
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
