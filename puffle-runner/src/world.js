@@ -7319,6 +7319,44 @@ export class World {
             [0.36, 0.36, 0.36], [Math.PI / 2, angle, 0]);
         }
         add(icoGeo, M.candy, [x, profile.height, z], [0.2, 0.2, 0.2]);
+      } else if (profile.motif === 'bubble') {
+        // Bayou bubbles sit in thin luminous rings, like floating soap pearls.
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          const bx = x + Math.cos(angle) * profile.radius;
+          const bz = z + Math.sin(angle) * profile.radius;
+          const y = profile.height + Math.sin(angle * 2) * 0.3;
+          add(eggGeo, i % 2 ? M.candyCloud : M.crystal, [bx, y, bz], [0.22, 0.3, 0.22]);
+          add(ringGeo, M.snow, [bx, y, bz], [0.3, 0.3, 0.3], [Math.PI / 2, angle, 0]);
+        }
+      } else if (profile.motif === 'honeycomb') {
+        // Nectar cells form a hexagonal crown instead of another crystal halo.
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          add(cylGeo, i % 2 ? M.gold : M.candy,
+            [x + Math.cos(angle) * profile.radius, profile.height + Math.sin(angle) * 0.2, z + Math.sin(angle) * profile.radius],
+            [0.28, 0.12, 0.28], [0, angle, 0]);
+        }
+        add(icoGeo, M.candyCloud, [x, profile.height, z], [0.3, 0.3, 0.3]);
+      } else if (profile.motif === 'aurora') {
+        // Opal Tundra's aurora ribbons cross in a soft, suspended halo.
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          add(ringGeo, i % 2 ? M.neon : M.crystal,
+            [x + Math.cos(angle) * profile.radius * 0.35, profile.height + Math.sin(angle) * 0.32, z + Math.sin(angle) * profile.radius * 0.35],
+            [0.48 + (i % 2) * 0.08, 0.48 + (i % 2) * 0.08, 0.48 + (i % 2) * 0.08],
+            [Math.PI / 2 + angle * 0.18, angle, 0]);
+        }
+        add(icoGeo, M.snow, [x, profile.height, z], [0.26, 0.26, 0.26]);
+      } else if (profile.motif === 'cinnamon') {
+        // Warm rolled pastry spires with a little sugar-glaze cap.
+        for (let i = 0; i < profile.count; i++) {
+          const angle = (i / profile.count) * Math.PI * 2;
+          add(coneGeo, M.caramel,
+            [x + Math.cos(angle) * profile.radius, profile.height * 0.52, z + Math.sin(angle) * profile.radius],
+            [0.2, 0.48, 0.2], [0, angle, 0]);
+        }
+        add(foliageGeo, M.candyCream, [x, profile.height, z], [0.52, 0.22, 0.52]);
       } else {
         for (let i = 0; i < profile.count; i++) {
           const angle = (i / profile.count) * Math.PI * 2;

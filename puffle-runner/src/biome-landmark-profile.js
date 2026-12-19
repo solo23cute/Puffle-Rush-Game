@@ -16,6 +16,10 @@ const PROFILES = Object.freeze({
   creamrainbow: { motif: 'rainbow', height: 4.2, radius: 1.0, count: 7 },
   woolrainbow: { motif: 'rainbow', height: 4.25, radius: 0.96, count: 7 },
   cuddlecloud: { motif: 'cloud', height: 4.0, radius: 0.92, count: 6 },
+  bubblegumbayou: { motif: 'bubble', height: 3.9, radius: 0.9, count: 7 },
+  neonnectar: { motif: 'honeycomb', height: 4.15, radius: 0.86, count: 6 },
+  opaltundra: { motif: 'aurora', height: 4.25, radius: 0.94, count: 6 },
+  cinnamonspire: { motif: 'cinnamon', height: 4.0, radius: 0.78, count: 5 },
 });
 
 const FALLBACK = Object.freeze({ motif: 'prism', height: 4.1, radius: 0.82, count: 5 });
