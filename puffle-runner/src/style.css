@@ -7289,3 +7289,360 @@ html[data-font='mono'] body {
   -webkit-user-select: none;
   user-select: none;
 }
+
+
+/* ── Portrait title screen: real, visible controls over the painted artwork ──
+   The artwork remains the backdrop, but the controls are laid out in the same
+   portrait coordinate space as the screen instead of invisible landscape
+   hotspots. This keeps taps aligned on Android phones and tablets. */
+@media (orientation: portrait) {
+  #title {
+    z-index: 20;
+    pointer-events: auto;
+    overflow: hidden;
+    align-items: stretch;
+    justify-content: stretch;
+    background-position: center;
+    background-size: cover;
+  }
+
+  #title .tt-frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 10px;
+    width: min(100%, 760px);
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0 auto;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(255, 248, 253, 0.84), rgba(255, 239, 247, 0.9));
+  }
+
+  /* The landscape painting used to hide every live child. Restore the actual
+     controls and their labels; the image stays behind them as decoration. */
+  #title .tt-frame * {
+    opacity: 1 !important;
+  }
+
+  #title .title-bar {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: auto;
+    min-height: 42px;
+  }
+
+  #title .title-wallet-group {
+    position: relative;
+    inset: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+  }
+
+  #title .title-actions {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    pointer-events: auto;
+  }
+
+  #title .title-panels {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 14px;
+    flex: none;
+    width: 100%;
+    height: auto;
+    margin: 4px auto 0;
+  }
+
+  #title .tp-panel,
+  #title .tp-runner .char-plate,
+  #title .tp-style,
+  #title .title-bottom button,
+  #title .title-bar button,
+  #title .title-wallet-group .wallet,
+  #title .stage-strip > * {
+    border-color: revert;
+    box-shadow: revert;
+  }
+
+  #title .tp-panel {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 18px 10px 10px;
+    border: 3px solid #ffd45c;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #fffdf8, #ffedf5);
+    box-shadow: 0 4px 0 #e5b06a, 0 8px 16px rgba(120, 40, 80, 0.18);
+  }
+
+  #title .tp-stages {
+    order: 1;
+  }
+
+  #title .tp-runner {
+    order: 2;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 14px;
+    min-height: 120px;
+  }
+
+  #title .tp-panel > *,
+  #title .title-bottom button,
+  #title .title-bar button,
+  #title .title-wallet-group .wallet {
+    color: inherit !important;
+    -webkit-text-fill-color: currentColor !important;
+    text-shadow: none;
+  }
+
+  #title .tp-stages-head {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  #title .stage-page-title {
+    font-size: 12px;
+    color: #d6226f;
+  }
+
+  #title .stage-pager {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  #title .stage-pager button {
+    min-width: 30px;
+    min-height: 30px;
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  #title .tp-stages .stage-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  #title .tp-stages .stage-card {
+    min-height: 76px;
+    padding: 4px 5px 6px;
+    border: 2px solid #ffb2d1;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fff, #fff4fa);
+    color: #4a1638;
+    touch-action: manipulation;
+  }
+
+  #title .tp-stages .stage-swatch {
+    width: calc(100% + 10px);
+    height: 34px;
+    margin: -4px -5px 3px;
+    border-radius: 9px 9px 0 0;
+  }
+
+  #title .tp-stages .stage-card b { font-size: 10px; color: #d6226f; }
+  #title .tp-stages .stage-card span { font-size: 12px; color: #4a1638; }
+  #title .tp-stages .stage-card em { font-size: 9px; color: #8a5a78; }
+
+  #title .tp-runner .char-plate {
+    display: flex;
+    flex: 1 1 140px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    min-height: 72px;
+    padding: 5px;
+    border: 2px solid #ffd45c;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.78);
+  }
+
+  #title .tp-runner .char-plate .pf-slot,
+  #title .tp-runner .char-plate .pf-slot.model-slot,
+  #title #titleAvatar .pf-slot.model-slot,
+  #title #titleAvatar canvas.model-preview {
+    width: 72px !important;
+    height: 72px !important;
+    flex: 0 0 72px;
+  }
+
+  #title .tp-runner .char-meta {
+    min-width: 0;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  #title .tp-runner .char-meta b { font-size: 14px; }
+  #title .tp-runner .char-meta span { font-size: 9px; }
+
+  #title .tp-style,
+  #title .tp-runner .best {
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 14px;
+    border: 2px solid #ffd45c;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e6c8ff, #b184ec);
+    color: #fff !important;
+    font-size: 11px;
+    touch-action: manipulation;
+  }
+
+  #title .tp-runner .best {
+    background: #fff7e8;
+    color: #7a3a52 !important;
+  }
+
+  #title .title-bottom {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    margin: 2px auto 0;
+  }
+
+  #title .candy-start {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: min(100%, 420px);
+    min-height: 58px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    border: 3px solid #ffe27a;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff8fbf, #e82e78);
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    font-size: clamp(20px, 5vw, 27px);
+    touch-action: manipulation;
+  }
+
+  #title .menu-row {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 9px;
+    border: 2px solid #ffd45c;
+    border-radius: 16px;
+    background: rgba(255, 245, 222, 0.96);
+  }
+
+  #title .menu-row button {
+    display: flex;
+    min-width: 0;
+    min-height: 42px;
+    width: 100%;
+    max-width: none;
+    padding: 8px 7px 8px 27px;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+    touch-action: manipulation;
+  }
+
+  #title .collect-line {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  #title .title-quit {
+    position: sticky;
+    top: 4px;
+    align-self: flex-end;
+    z-index: 30;
+    min-width: 38px;
+    min-height: 38px;
+    margin: -4px 0 0;
+    touch-action: manipulation;
+  }
+
+  #title .tt-frame button {
+    position: relative;
+    z-index: 3;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(255, 110, 170, 0.22);
+    cursor: pointer;
+  }
+
+  #title .tt-frame button:focus-visible {
+    outline: 3px solid #6b3cff;
+    outline-offset: 3px;
+  }
+}
+
+@media (orientation: portrait) and (min-width: 700px) {
+  #title .tt-frame { padding-left: 24px; padding-right: 24px; gap: 14px; }
+  #title .title-panels { grid-template-columns: minmax(0, 1.25fr) minmax(230px, 0.75fr); }
+  #title .tp-stages { order: 1; }
+  #title .tp-runner { order: 2; flex-direction: column; }
+  #title .tp-runner .char-plate { flex-direction: column; }
+  #title .tp-runner .char-meta { align-items: center; text-align: center; }
+  #title .tp-stages .stage-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #title .menu-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
