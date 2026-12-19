@@ -9,6 +9,10 @@ test('signature realms receive recognizable landmark motifs', () => {
   assert.equal(biomeLandmarkProfileForBiome('pearlpier').motif, 'pearl');
   assert.equal(biomeLandmarkProfileForBiome('starglitter').motif, 'star');
   assert.equal(biomeLandmarkProfileForBiome('cuddlecloud').motif, 'cloud');
+  assert.equal(biomeLandmarkProfileForBiome('bubblegumBayou').motif, 'bubble');
+  assert.equal(biomeLandmarkProfileForBiome('neonNectar').motif, 'honeycomb');
+  assert.equal(biomeLandmarkProfileForBiome('opalTundra').motif, 'aurora');
+  assert.equal(biomeLandmarkProfileForBiome('cinnamonSpire').motif, 'cinnamon');
 });
 
 test('landmark profiles are fresh values with bounded detail counts', () => {
