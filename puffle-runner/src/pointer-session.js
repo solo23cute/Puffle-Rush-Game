@@ -1,8 +1,10 @@
 /** Track one active touch/pointer session for the runner canvas. */
 export function isActivePointer(session, pointerId) {
-  return session?.activePointer !== null &&
-    session?.activePointer === pointerId &&
-    session?.touchStart?.id === pointerId;
+  return Boolean(
+    session && session.activePointer !== null &&
+    session.activePointer === pointerId &&
+    session.touchStart?.id === pointerId
+  );
 }
 
 /** Clear held input when a run is interrupted or the app loses focus. */
