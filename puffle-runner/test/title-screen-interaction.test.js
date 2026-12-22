@@ -45,3 +45,17 @@ test('painted picture realms display their corresponding in-run artwork', () => 
   ];
   for (const entry of backdrops) assert.ok(main.includes(entry), `Missing painted level art: ${entry}`);
 });
+
+test('portrait title screen displays the supplied artwork at its native aspect ratio', () => {
+  const artworkLayout = css.slice(css.lastIndexOf('/* ── Android title screen: use the supplied painted screen as the real UI ──'));
+  assert.match(artworkLayout, /background:\s*#bfe6ff\s+url\(['"]\/assets\/ui\/title-art\.jpg['"]\)\s+center\s*\/\s*100%\s+100%\s+no-repeat/);
+  assert.match(artworkLayout, /aspect-ratio:\s*1189\s*\/\s*832/);
+  assert.match(artworkLayout, /width:\s*min\(100vw,\s*calc\(100vh\s*\*\s*1189\s*\/\s*832\)\)/);
+});
+
+test('transparent hitboxes stay aligned to the painted Start and menu buttons', () => {
+  const artworkLayout = css.slice(css.lastIndexOf('/* ── Android title screen: use the supplied painted screen as the real UI ──'));
+  assert.match(artworkLayout, /#title \.play-btn\s*\{[^}]*inset:\s*3\.3%\s+auto\s+auto\s+38\.5%[^}]*width:\s*23\.5%/s);
+  assert.match(artworkLayout, /#title \.menu-row\s*\{[^}]*inset:\s*49\.7%\s+auto\s+auto\s+24%[^}]*width:\s*51%/s);
+  assert.match(artworkLayout, /#title \.tt-frame button\s*\{[^}]*opacity:\s*0\s*!important[^}]*pointer-events:\s*auto\s*!important/s);
+});
