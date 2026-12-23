@@ -7731,3 +7731,128 @@ html[data-font='mono'] body {
 @media (max-width: 390px) {
   .stage-card .stage-art { height: 54px; }
 }
+
+/* ── Android title screen: use the supplied painted screen as the real UI ──
+   Keep the original 1189×832 composition intact in portrait WebViews. The
+   artwork is rendered inside the same aspect-ratio frame as its transparent
+   button hit areas, so the hit targets cannot drift away from the picture.
+   The phone/tablet may have space above and below; that is preferable to
+   cropping the artwork or replacing it with a different menu. */
+#title {
+  z-index: 20 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  background: #bfe6ff !important;
+  pointer-events: auto !important;
+}
+
+#title .tt-frame {
+  position: relative !important;
+  display: block !important;
+  flex: none !important;
+  width: min(100vw, calc(100vh * 1189 / 832)) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 1189 / 832 !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: #bfe6ff url('/assets/ui/title-art.jpg') center / 100% 100% no-repeat !important;
+  box-sizing: border-box !important;
+  pointer-events: auto !important;
+}
+
+/* Restore the artwork's original landscape-coordinate hitbox layout. */
+#title .title-bar {
+  position: absolute !important;
+  inset: 2% auto auto 1.6% !important;
+  width: 96.8% !important;
+  height: 6.2% !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+}
+#title .title-wallet-group {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  width: 40% !important;
+  height: 100% !important;
+}
+#title .title-actions {
+  position: absolute !important;
+  inset: 0 0 auto auto !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: auto !important;
+  height: 100% !important;
+  overflow: visible !important;
+}
+#title .title-panels {
+  position: absolute !important;
+  inset: 41.5% auto auto 21.8% !important;
+  display: block !important;
+  width: 58% !important;
+  height: 37% !important;
+  margin: 0 !important;
+}
+#title .tp-stages {
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  display: block !important;
+  width: 62% !important;
+  height: 100% !important;
+}
+#title .tp-runner {
+  position: absolute !important;
+  inset: 0 auto auto 65.7% !important;
+  display: block !important;
+  width: 32% !important;
+  height: 100% !important;
+}
+#title .title-bottom {
+  position: absolute !important;
+  inset: 78% auto auto 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 22% !important;
+}
+#title .play-btn {
+  position: absolute !important;
+  inset: 3.3% auto auto 38.5% !important;
+  width: 23.5% !important;
+  height: 35.5% !important;
+  min-height: 0 !important;
+}
+#title .menu-row {
+  position: absolute !important;
+  inset: 49.7% auto auto 24% !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  width: 51% !important;
+  height: 27% !important;
+}
+
+/* The picture supplies the visible labels and button artwork. These real
+   buttons remain transparent, but receive taps at the exact pictured spots. */
+#title .tt-frame * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#title .tt-frame button {
+  opacity: 0 !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+#title .tt-frame button:focus-visible {
+  opacity: 1 !important;
+  outline: 3px solid #6b3cff !important;
+  outline-offset: 2px !important;
+  background: rgba(255,255,255,.28) !important;
+  border-radius: 12px !important;
+}
+#title .tt-frame .hidden {
+  display: none !important;
+}
