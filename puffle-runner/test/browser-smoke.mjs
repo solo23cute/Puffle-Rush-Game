@@ -34,6 +34,7 @@ try {
   await page.goto(base, { waitUntil: 'networkidle', timeout: 90000 });
   await page.locator('#title').waitFor({ state: 'visible', timeout: 30000 });
   await page.locator('#title .tt-frame').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => window.__sprite?.game?.state === 'title', null, { timeout: 15000 });
 
   const title = await page.evaluate(() => {
     const visible = (selector) => {
