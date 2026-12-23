@@ -95,3 +95,25 @@ test('native Pointer Events are left untouched', () => {
   assert.equal(installPointerEventFallback(window), false);
   assert.equal(window.__pufflePointerEventFallback, undefined);
 });
+
+test('legacy mouse input is bridged without replacing native click behavior', () => {
+  const document = new FakeTarget();
+  const window = new FakeTarget();
+  window.document = document;
+  window.Event = FakeEvent;
+  const button = new FakeTarget();
+  const received = [];
+  for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+    button.addEventListener(type, (event) => received.push([type, event.pointerType, event.pointerId]));
+  }
+
+  installPointerEventFallback(window);
+  document.dispatchEvent(originalEvent('mousedown', button, { button: 0, clientX: 10, clientY: 20 }));
+  document.dispatchEvent(originalEvent('mousemove', document, { clientX: 14, clientY: 25 }));
+  document.dispatchEvent(originalEvent('mouseup', document, { button: 0, clientX: 14, clientY: 25 }));
+  assert.deepEqual(received, [
+    ['pointerdown', 'mouse', 1],
+    ['pointermove', 'mouse', 1],
+    ['pointerup', 'mouse', 1],
+  ]);
+});
