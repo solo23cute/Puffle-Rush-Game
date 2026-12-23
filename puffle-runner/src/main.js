@@ -7,6 +7,7 @@ import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { pauseForBackground } from './app-lifecycle.js';
 import { resetPointerSession, isActivePointer } from './pointer-session.js';
+import { installPointerEventFallback } from './pointer-event-fallback.js';
 import { World, pastelLook } from './world.js';
 import { Particles } from './particles.js';
 import { Game } from './game.js';
@@ -27,6 +28,9 @@ import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from '.
 import { setPaintedScenery } from './dream-world.js';
 import { graphicsPixelRatioCap, graphicsFrameIntervalMs, graphicsParticleBudget } from './graphics-budget.js';
 import { DEFAULT_PUFFLE_MODEL, CHARACTER_MODEL_ASSETS } from './character-model-assets.js';
+// Older Android WebViews lack PointerEvent; bridge their touch input before UI setup.
+installPointerEventFallback();
+
 /** Random number in a range, used by the texture painters. */
 const rnd = (a, b) => a + Math.random() * (b - a);
 
