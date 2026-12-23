@@ -6057,7 +6057,9 @@ html[data-font='mono'] body {
 
 /* ---- Title screen artwork: the reference image is the backdrop (its painted wordmark and START button were removed; the game draws its own). ---- */
 #title {
-  background: #f7d9ee url("/assets/ui/title-art.jpg") center / cover no-repeat !important;
+  /* The title is a live interface, never a flattened screenshot/mock-up. */
+  background: radial-gradient(ellipse at 50% 18%, #ffffff 0%, #eaf7ff 48%, #c8e6f4 100%) !important;
+  background-image: radial-gradient(ellipse at 50% 18%, #ffffff 0%, #eaf7ff 48%, #c8e6f4 100%) !important;
 }
 
 /* ---- Title layout matched to the reference mock-up: ribbon, painted stage cards, pill menu. ---- */
