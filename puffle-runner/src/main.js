@@ -7,6 +7,11 @@ import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { pauseForBackground } from './app-lifecycle.js';
 import { resetPointerSession, isActivePointer } from './pointer-session.js';
+import { installPointerEventFallback } from './pointer-event-fallback.js';
+
+// Older Android WebViews do not expose PointerEvent; bridge touch/mouse input
+// before UI controls and the game canvas register their pointer listeners.
+installPointerEventFallback();
 import { World, pastelLook } from './world.js';
 import { Particles } from './particles.js';
 import { Game } from './game.js';
