@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -58,4 +58,39 @@ test('transparent hitboxes stay aligned to the painted Start and menu buttons', 
   assert.match(artworkLayout, /#title \.play-btn\s*\{[^}]*inset:\s*3\.3%\s+auto\s+auto\s+38\.5%[^}]*width:\s*23\.5%/s);
   assert.match(artworkLayout, /#title \.menu-row\s*\{[^}]*inset:\s*49\.7%\s+auto\s+auto\s+24%[^}]*width:\s*51%/s);
   assert.match(artworkLayout, /#title \.tt-frame button\s*\{[^}]*opacity:\s*0\s*!important[^}]*pointer-events:\s*auto\s*!important/s);
+});
+
+
+test('all twelve stage preview image files are present in the shipped assets', () => {
+  const stageAssets = [
+    'ui/stage-1.png', 'ui/stage-2.png', 'ui/stage-3.png', 'ui/stage-4.png',
+    'levels/candy-rainbow-road.png', 'ui/stage-6.png', 'ui/stage-7.png',
+    'ui/stage-8.png', 'ui/stage-9.png', 'ui/stage-10.png',
+    'ui/stage-11.jpg', 'ui/stage-12.jpg',
+  ];
+  for (const asset of stageAssets) {
+    assert.ok(
+      existsSync(new URL(`../public/assets/${asset}`, import.meta.url)),
+      `Missing stage preview asset: ${asset}`,
+    );
+  }
+});
+
+test('every painted picture realm backdrop has a shipped image asset', () => {
+  const backdropAssets = [
+    'levels/sea-shell-shores.jpg',
+    'levels/donut-factory.jpg',
+    'levels/macaron-city.jpg',
+    'levels/gummy-bear-forest.jpg',
+    'levels/churro-desert.jpg',
+    'levels/breakfast-forest.jpg',
+    'levels/neon-arcade-taffy.jpg',
+    'levels/winter-festival-frosting.jpg',
+  ];
+  for (const asset of backdropAssets) {
+    assert.ok(
+      existsSync(new URL(`../public/assets/${asset}`, import.meta.url)),
+      `Missing painted realm backdrop asset: ${asset}`,
+    );
+  }
 });
