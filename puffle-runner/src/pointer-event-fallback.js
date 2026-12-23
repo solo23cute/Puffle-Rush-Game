@@ -49,10 +49,11 @@ export function installPointerEventFallback(target = window) {
       const id = touch.identifier + 2;
       const element = active.get(id);
       if (!element) continue;
-      emit(element, 'pointermove', event, touch, id, 'touch');
-      // Legacy engines may not implement CSS touch-action. Keep the active
-      // gesture on the game surface instead of scrolling the WebView.
-      event.preventDefault?.();
+      const prevented = emit(element, 'pointermove', event, touch, id, 'touch');
+      // Only cancel the browser gesture when the game explicitly consumes it.
+      // Unconditionally canceling touchmove here breaks scrolling in menus,
+      // character/skin lists, and the title screen on legacy WebViews.
+      if (prevented) event.preventDefault?.();
     }
   }, touchOptions);
 
