@@ -62,7 +62,7 @@ test('legacy touch input is bridged into a complete pointer gesture', () => {
 
   const move = originalEvent('touchmove', button, { changedTouches: [{ ...touch, clientX: 46 }] });
   document.dispatchEvent(move);
-  assert.equal(move.defaultPrevented, true);
+  assert.equal(move.defaultPrevented, false, 'unhandled movement remains scrollable');
 
   document.dispatchEvent(originalEvent('touchend', button, { changedTouches: [touch] }));
   assert.deepEqual(received, [
@@ -116,4 +116,24 @@ test('legacy mouse input is bridged without replacing native click behavior', ()
     ['pointermove', 'mouse', 1],
     ['pointerup', 'mouse', 1],
   ]);
+});
+
+
+test('legacy touch scrolling is preserved unless the game consumes pointermove', () => {
+  const document = new FakeTarget();
+  const window = new FakeTarget();
+  window.document = document;
+  window.Event = FakeEvent;
+  const scrollPanel = new FakeTarget();
+  installPointerEventFallback(window);
+  const touch = { identifier: 1, clientX: 10, clientY: 10 };
+  document.dispatchEvent(originalEvent('touchstart', scrollPanel, { changedTouches: [touch] }));
+  const move = originalEvent('touchmove', scrollPanel, { changedTouches: [{ ...touch, clientY: 30 }] });
+  document.dispatchEvent(move);
+  assert.equal(move.defaultPrevented, false);
+
+  scrollPanel.addEventListener('pointermove', (event) => event.preventDefault());
+  const consumed = originalEvent('touchmove', scrollPanel, { changedTouches: [{ ...touch, clientY: 45 }] });
+  document.dispatchEvent(consumed);
+  assert.equal(consumed.defaultPrevented, true);
 });
