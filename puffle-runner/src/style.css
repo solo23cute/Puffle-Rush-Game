@@ -8100,3 +8100,35 @@ html[data-font='mono'] body {
   }
   #title .title-creatures { pointer-events: none !important; }
 }
+
+
+/* Browser smoke-test corrections: the old artwork mock-up hid the live brand
+   and friends along with the rest of the interface. Restore those real nodes. */
+@media (orientation: portrait) {
+  #title .brand {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    margin: 2px 0 !important;
+    transform: none !important;
+    z-index: 1 !important;
+    text-align: center !important;
+  }
+  #title .collect-line { display: flex !important; position: relative !important; }
+  #title .title-creatures {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+  #title .title-creatures .tc { pointer-events: none !important; }
+  #title .title-panels { position: relative !important; z-index: 1 !important; }
+}
