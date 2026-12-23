@@ -6057,7 +6057,13 @@ html[data-font='mono'] body {
 
 /* ---- Title screen artwork: the reference image is the backdrop (its painted wordmark and START button were removed; the game draws its own). ---- */
 #title {
-  background: #f7d9ee url("/assets/ui/title-art.jpg") center / cover no-repeat !important;
+  /* Use a live game-rendered backdrop, never the flattened UI mock-up image. */
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(255,255,255,.78), transparent 48%),
+    linear-gradient(180deg, #f7d9ee 0%, #fbe9f2 48%, #e5d9ff 100%) !important;
+  background-image:
+    radial-gradient(ellipse at 50% 24%, rgba(255,255,255,.78), transparent 48%),
+    linear-gradient(180deg, #f7d9ee 0%, #fbe9f2 48%, #e5d9ff 100%) !important;
 }
 
 /* ---- Title layout matched to the reference mock-up: ribbon, painted stage cards, pill menu. ---- */
@@ -7855,4 +7861,89 @@ html[data-font='mono'] body {
 }
 #title .tt-frame .hidden {
   display: none !important;
+}
+
+
+/* Android portrait repair pass: real interface elements must replace the
+   flattened reference mock-up, and each panel must own its own scroll area. */
+#title { background-image: linear-gradient(180deg, #f7d9ee, #fbe9f2 52%, #e5d9ff) !important; }
+#title .tt-frame { min-width: 0; }
+#title .title-creatures { pointer-events: none; }
+#title button, #panel button, #pause button, #over button,
+#plinko button, #quitConfirm button, #titleQuit button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#panel {
+  padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+#panel .sheet {
+  width: min(720px, 100%);
+  height: min(88dvh, 760px);
+  max-height: 100%;
+  min-height: 0;
+}
+#panel .sheet-head { flex: 0 0 auto; }
+#panel .tabs {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+#panel .sheet-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+#hud .controls {
+  z-index: 12;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  align-items: flex-end;
+  pointer-events: none;
+}
+#hud .controls button { pointer-events: auto; touch-action: none; }
+#hud .ctrl-left, #hud .ctrl-right, #hud .ctrl-bottom { min-width: 0; }
+#hud .ctrl-left { gap: clamp(5px, 1.8vw, 10px); }
+#hud .ctrl-right { gap: clamp(6px, 1.8vh, 10px); }
+#hud .ctrl-bottom { gap: clamp(5px, 1.8vw, 10px); }
+#hud .fever-track {
+  left: auto !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
+  top: 48% !important;
+  width: min(150px, 34vw) !important;
+  transform: rotate(-90deg) !important;
+  transform-origin: center !important;
+}
+@media (max-width: 420px) and (orientation: portrait) {
+  #hud .hud-top { left: 8px; right: 8px; gap: 5px; }
+  #hud .hud-score { max-width: 43vw; }
+  #hud .score { font-size: clamp(13px, 4vw, 17px); padding: 5px 9px; }
+  #hud .hud-sub { max-width: 42vw; flex-wrap: wrap; font-size: 10px; }
+  #hud .hud-right { gap: 5px; }
+  #hud .hud-dist { padding: 6px 9px; font-size: 14px; }
+  #hud .hud-pause { width: 40px; height: 40px; }
+  #hud .round-btn { width: clamp(46px, 13vw, 56px); height: clamp(46px, 13vw, 56px); }
+  #hud .jump-btn { width: clamp(62px, 18vw, 76px); height: clamp(62px, 18vw, 76px); }
+  #hud .slide-btn { min-width: 58px; min-height: 46px; }
+  #hud .ability-btn { width: 48px; height: 48px; }
+  #hud .board-btn { min-height: 34px; }
+  #title .stage-pager { gap: 4px; }
+  #title .stage-pager button { min-width: 28px; min-height: 30px; padding-inline: 5px; }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  #title .tt-frame { gap: 7px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  #title .title-panels { gap: 8px; margin-top: 0; }
+  #title .tp-panel { padding: 12px 9px 8px; }
+  #title .tp-runner { min-height: 96px; }
+  #title .tp-stages .stage-card { min-height: 66px; }
+  #title .tp-stages .stage-swatch { height: 27px; }
+  #title .title-bottom { gap: 7px; }
+  #title .candy-start { min-height: 50px; padding-block: 8px; }
+  #title .menu-row { gap: 5px; padding: 7px; }
+  #title .menu-row button { min-height: 36px; padding: 6px; font-size: 12px; }
 }
