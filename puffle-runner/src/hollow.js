@@ -1245,6 +1245,7 @@ export const SPRINKLEPUFF = special(
 );
 
 import { CANDY_LEVELS, CANDY_WORLDS } from './candyWorlds.js';
+import { EXPANSION_LEVEL_TYPES } from './level-types.js';
 
 export const SPECIALS = [
   SPRINKLEPUFF,
@@ -2462,6 +2463,32 @@ BIOMES.push(
   realm('ancientlavatemple', 'Ancient Lava Temple', 'Golden Ember Ruins', {grass:'#66513d',grassAlt:'#33291f',dirt:'#33291f',rock:'#66513d',rockDark:'#33291f',leaf:'#e4b45e',leafDark:'#33291f',blossom:'#ffd36a',crystal:'#ffd36a',sky:'#39251f',fog:'#9a6240'}, ["Temple Dust","Golden Embers","Ashfall"], 'Ancient ruined temples, golden bridges, lava waterfalls and colossal stone guardians.'),
   realm('cosmicvolcano', 'Cosmic Volcano', 'Astral Magma Archipelago', {grass:'#393052',grassAlt:'#17132c',dirt:'#17132c',rock:'#393052',rockDark:'#17132c',leaf:'#c18aff',leafDark:'#17132c',blossom:'#f1a4ff',crystal:'#f1a4ff',sky:'#100b38',fog:'#45306f'}, ["Meteor Showers","Cosmic Eclipses","Gravity Waves"], 'Floating volcanic islands, purple cosmic lava, starfields and gravity-defying pathways.'),
 );
+
+
+// The 600-level Candy expansion: the 21 missing Candy Rush designs,
+// eight stages each (168 levels), appended after the Volcano Worlds so
+// realms 0-431 keep their indices, ids, names and save records. These
+// are realms 432-599 (levels 433-600), each a seven-lane twisting
+// course (see levels.js) dressed in its Candy design inside the level.
+const EXPANSION_STAGE_SUFFIXES = [
+  'Trail', 'Twist', 'Turns', 'Slalom', 'Switchbacks', 'Spiral', 'Grand Tour', 'Finale',
+];
+for (const type of EXPANSION_LEVEL_TYPES) {
+  EXPANSION_STAGE_SUFFIXES.forEach((suffix, stage) => {
+    BIOMES.push(realm(
+      `candy600-${type.id}-${stage + 1}`,
+      `${type.name} ${suffix}`,
+      type.name,
+      {
+        grass: type.grass, grassAlt: type.grassAlt, dirt: type.dirt, rock: type.rock,
+        rockDark: type.rockDark, leaf: type.leaf, leafDark: type.leafDark,
+        blossom: type.blossom, crystal: type.crystal, sky: type.sky, fog: type.fog,
+      },
+      ['Candy Rain', 'Sprinkle Squall'],
+      `${type.blurb} Seven lanes of twists and turns, stage ${stage + 1} of 8.`,
+    ));
+  });
+}
 
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [
