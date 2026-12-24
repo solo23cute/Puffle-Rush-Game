@@ -7,6 +7,7 @@
 
 import { CANDY_CHARACTERS, CANDY_MODEL_COATS } from './candyCharacters.js';
 import { createEggGenome } from './egg-genetics.js';
+import { PET_PUFFLES } from './puffle-pets.js';
 
 /* ── palette helper (shared by the 3D puffle and the card portrait) ── */
 
@@ -374,6 +375,9 @@ export const TYPES = [
     blurb: 'Made of clear blue crystal. Light bends through it and lands on the floor.',
     pal: { a: '#d8f4ff', b: '#7fc8f0', fluff: '#a8dcf8', belly: '#c8ecff', cheek: '#9fd8ff', iris: '#2f6fc4', crystal: '#bfe8ff', aura: '#a8dcff' },
     glass: true },
+  /* Pet pack: classic colours, holiday and specialized pet puffles.
+     Original designs; they follow the player as teamed pets. */
+  ...PET_PUFFLES,
 ];
 
 export const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
