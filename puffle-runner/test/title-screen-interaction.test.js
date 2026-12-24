@@ -89,7 +89,7 @@ test('start screen is visible live UI with entering puffles and 48px taps', () =
 test('LEVELS cycles the start background picture and stage cards set it', () => {
   assert.match(ui, /TITLE_LEVEL_BACKGROUNDS/);
   assert.match(ui, /cycleTitleBackground\(\)/);
-  assert.match(ui, /btn\.dataset\.panel === 'realms'\) this\.cycleTitleBackground\(\)/);
+  assert.match(ui, /btn\.dataset\.panel === 'realms'\) btn\.addEventListener\('click', \(\) => this\.cycleTitleBackground\(\)\)/);
   assert.match(ui, /setTitleBackground\(card\.querySelector\('\.stage-art'\)/);
 });
 

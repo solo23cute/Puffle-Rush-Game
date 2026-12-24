@@ -438,10 +438,8 @@ export class UI {
     this.el.panelClose.onclick = () => this.handlers.closePanel?.();
 
     for (const btn of document.querySelectorAll('[data-panel]')) {
-      btn.onclick = () => {
-        if (btn.dataset.panel === 'realms') this.cycleTitleBackground();
-        this.handlers.openPanel?.(btn.dataset.panel);
-      };
+      if (btn.dataset.panel === 'realms') btn.addEventListener('click', () => this.cycleTitleBackground());
+      btn.onclick = () => this.handlers.openPanel?.(btn.dataset.panel);
     }
     for (const btn of this.el.panelTabs.querySelectorAll('[data-tab]')) {
       btn.onclick = () => this.showTab(btn.dataset.tab);
