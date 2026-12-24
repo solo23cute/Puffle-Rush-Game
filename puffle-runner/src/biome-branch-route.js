@@ -17,6 +17,10 @@ const ROUTES = Object.freeze({
 const STYLE_BY_BIOME = Object.freeze({
   crystal: 'crystal', ocean: 'ocean', reef: 'ocean',
   volcano: 'volcanic', chocolatelava: 'volcanic',
+  infernorush: 'volcanic', crystalvolcano: 'crystal', blueflamecavern: 'volcanic',
+  toxicmagma: 'volcanic', shadowvolcano: 'volcanic', frozenvolcano: 'volcanic',
+  rainbowmagma: 'cosmic', thundervolcano: 'volcanic', ancientlavatemple: 'volcanic',
+  cosmicvolcano: 'cosmic',
   forest: 'forest', caneforest: 'forest', garden: 'forest',
   meadow: 'forest', mushroom: 'forest',
   cosmos: 'cosmic', galaxy: 'cosmic', luckygalaxy: 'cosmic',
