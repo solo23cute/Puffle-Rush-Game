@@ -12282,8 +12282,8 @@ ui.handlers.upgradeHabitat = () => {
   ui.toast('PUFFLE HOME UPGRADED', 'good');
 };
 
-// The four plan stages live at these realm numbers. A tap on a swatch card
-// starts the next run at that stage, like the plan's stage picker.
+// Every plan stage maps directly to its realm number. A stage-card tap starts
+// the next run at that stage and opens that realm for the player.
 const PLAN_STAGE_REALMS = PLAN_STAGES.map((s) => s.realm);
 
 ui.handlers.pickPlanStage = (n) => {
