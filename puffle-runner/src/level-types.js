@@ -4,7 +4,8 @@
  * Every level belongs to one type, in repeating worlds of eight levels:
  * Snowy Hills, Marigold Festival, Crystal Cave, Lantern Festival, Galaxy,
  * Ice Castle, Candy Kingdom, Toy Workshop, Holiday Train, Spooky Wonderland,
- * Haunted Carnival, Gingerbread Village, and round again.
+ * Haunted Carnival, Gingerbread Village, Coral Reef, Lighthouse Beach,
+ * Haunted Mine, Storybook Sky, Cookie Galaxy, and round again.
  * The type paints the sky, fog, track, rails, crystals,
  * foliage, rings and coins in game, and shows as a big readable badge on
  * the level-select card. The level keeps its own name and course; the type
@@ -361,6 +362,61 @@ export const LEVEL_TYPES = [
       track: [0xffffff, 0xeaf6ff, 0xffe0f0, 0xd9a05b, 0xd8f7eb],
       rail: [0xe63946, 0xffffff, 0xff8fd0, 0x2e8b62], accent: 0xe63946,
     },
+  },
+  {
+    id: 'coral-reef', name: 'Coral Reef', icon: '🪸',
+    blurb: 'Under the sea: glowing jellyfish, colourful coral, shipwrecks and a glass track.',
+    collectible: 'Pearls and star coins', decor: 'Coral, jellyfish, shipwrecks and bubbles',
+    card: '#073b4c', cardInk: '#d8f7ff', accent: '#ff7b9c',
+    sky: '#063a5e', fog: '#0b5e7a', grass: '#0e7c86', grassAlt: '#0a5e73', dirt: '#7a5c3e',
+    rock: '#1b7f9e', rockDark: '#073b4c', leaf: '#2ec4b6', leafDark: '#15917b', blossom: '#ff9eb5', crystal: '#b8a7ff', coin: '#ffd34a',
+    rings: [0xff7b9c, 0x2ec4b6, 0xb8a7ff, 0xffd34a, 0xff9e5e, 0x7ce8ff],
+    look: { id: 'type-coral-reef', name: 'Coral Reef', skyTop: 0x042a4a, skyMid: 0x0b5e7a, skyBot: 0x2ec4b6, fog: 0x0b5e7a,
+      track: [0xbfefff, 0x7ce8ff, 0x2ec4b6, 0xffc8dd, 0xfff3d8], rail: [0x2ec4b6, 0xff7b9c, 0xb8a7ff, 0xffd34a], accent: 0x2ec4b6 },
+  },
+  {
+    id: 'lighthouse-beach', name: 'Lighthouse Beach', icon: '🏖',
+    blurb: 'A sunny candy beach: a red-and-white lighthouse, palm trees, rock arches and a pastel track over turquoise water.',
+    collectible: 'Pearls and star coins', decor: 'Lighthouse, palm trees, coral and beach umbrellas',
+    card: '#fff3d8', cardInk: '#14507a', accent: '#e63946',
+    sky: '#8fd4ff', fog: '#e6f7ff', grass: '#ffe8b3', grassAlt: '#ffd98a', dirt: '#d9a05b',
+    rock: '#e0a878', rockDark: '#a66a3e', leaf: '#2eaa62', leafDark: '#1d7a45', blossom: '#ff9eb5', crystal: '#7ce8ff', coin: '#ffd34a',
+    rings: [0xff7b9c, 0x2ec4b6, 0xffd34a, 0xff9e5e, 0xb8a7ff, 0xe63946],
+    look: { id: 'type-lighthouse-beach', name: 'Lighthouse Beach', skyTop: 0x4aa8e8, skyMid: 0x8fd4ff, skyBot: 0xeaf7ff, fog: 0xe6f7ff,
+      track: [0xffc8dd, 0xbfefff, 0xfff3b3, 0xd8f7eb, 0xffe0f0], rail: [0xe63946, 0xffffff, 0x2ec4b6, 0xffd34a], accent: 0xe63946 },
+  },
+  {
+    id: 'haunted-mine', name: 'Haunted Mine', icon: '⛏',
+    blurb: 'A spooky candy mine: chocolate drips, mine carts, green slime, purple crystals and cookie tracks.',
+    collectible: 'Star coins and purple skulls', decor: 'Mine carts, timber supports, crystals and slime pools',
+    card: '#2b1a1a', cardInk: '#d8ffd0', accent: '#7dff4a',
+    sky: '#1a1216', fog: '#33241f', grass: '#4a3226', grassAlt: '#3a261c', dirt: '#5e3d26',
+    rock: '#6e5548', rockDark: '#241a16', leaf: '#3a6e3a', leafDark: '#244a24', blossom: '#b06ae8', crystal: '#7dff4a', coin: '#ffd34a',
+    rings: [0x7dff4a, 0xb06ae8, 0xffd34a, 0xe63946, 0xffffff, 0xff8c1a],
+    look: { id: 'type-haunted-mine', name: 'Haunted Mine', skyTop: 0x120a0e, skyMid: 0x2b1a1a, skyBot: 0x4a2e1e, fog: 0x33241f,
+      track: [0x8a5a3a, 0x6e4530, 0xb06ae8, 0x4a3226, 0x7dff4a], rail: [0x8a8a8a, 0x5e3d26, 0xe63946, 0xffffff], accent: 0x7dff4a },
+  },
+  {
+    id: 'storybook-sky', name: 'Storybook Sky', icon: '📖',
+    blurb: 'A sky library: giant open books for a track, floating bookshelves, rainbows and golden waterfalls.',
+    collectible: 'Star coins', decor: 'Bookshelves, flying pages, lanterns and rainbows',
+    card: '#fdf6e3', cardInk: '#6b4a1f', accent: '#d9a05b',
+    sky: '#bfe3ff', fog: '#fdf6e3', grass: '#fdf6e3', grassAlt: '#f5e6c8', dirt: '#a67c52',
+    rock: '#d9b88a', rockDark: '#8a6a3e', leaf: '#7ab5a8', leafDark: '#4a8a7a', blossom: '#ffb3d9', crystal: '#ffd34a', coin: '#ffd34a',
+    rings: [0xffd34a, 0xff9eb5, 0x7ce8ff, 0x7be495, 0xb8a7ff, 0xffb347],
+    look: { id: 'type-storybook-sky', name: 'Storybook Sky', skyTop: 0x7ab5e8, skyMid: 0xbfe3ff, skyBot: 0xfdf6e3, fog: 0xfdf6e3,
+      track: [0xfdf6e3, 0xf5e6c8, 0xffe0f0, 0xd8f0ff, 0xfff3d8], rail: [0xd9a05b, 0xa67c52, 0xff9eb5, 0x7ce8ff], accent: 0xd9a05b },
+  },
+  {
+    id: 'cookie-galaxy', name: 'Cookie Galaxy', icon: '🍪',
+    blurb: 'Gingerbread in space: cookie planets with icing rings, candy castles on clouds and a constellation cookie track.',
+    collectible: 'Star coins', decor: 'Cookie planets, candy castles, constellations and crystals',
+    card: '#2a1660', cardInk: '#ffe9d8', accent: '#ff9eb5',
+    sky: '#1b0d4a', fog: '#3a2a77', grass: '#a67c52', grassAlt: '#8a623e', dirt: '#6e4a2e',
+    rock: '#c89a6a', rockDark: '#4a3220', leaf: '#ff9eb5', leafDark: '#b05a7a', blossom: '#fff6d8', crystal: '#b8a7ff', coin: '#ffd34a',
+    rings: [0xff9eb5, 0x7ce8ff, 0xb8a7ff, 0xffd34a, 0xe63946, 0xffffff],
+    look: { id: 'type-cookie-galaxy', name: 'Cookie Galaxy', skyTop: 0x120a33, skyMid: 0x3a2a77, skyBot: 0x7a4a8a, fog: 0x3a2a77,
+      track: [0xc89a6a, 0xa67c52, 0xffc8dd, 0xbfefff, 0xe8d8ff], rail: [0xe63946, 0xffffff, 0xd9a05b, 0xff9eb5], accent: 0xff9eb5 },
   },
 ];
 
