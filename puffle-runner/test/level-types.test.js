@@ -6,15 +6,12 @@ import {
   LEVEL_TYPES, LEVEL_TYPE_BLOCK, levelTypeForIndex, levelTypeCounts, applyLevelType,
 } from '../src/level-types.js';
 
-test('the twenty-five level types Solo picked are present', () => {
+test('the forty-nine level types are present', () => {
   assert.deepEqual(
     LEVEL_TYPES.map((t) => t.name),
-    ['Snowy Hills', 'Marigold Festival', 'Crystal Cave', 'Lantern Festival', 'Galaxy',
-      'Ice Castle', 'Candy Kingdom', 'Toy Workshop', 'Holiday Train',
-      'Spooky Wonderland', 'Haunted Carnival', 'Gingerbread Village',
-      'Coral Reef', 'Lighthouse Beach', 'Haunted Mine', 'Storybook Sky', 'Cookie Galaxy',
-      'Lava Volcano', 'Mushroom Forest', 'Rainbow Waterfall', 'Bamboo Forest',
-      'Desert Oasis', 'Neon City Night', 'Autumn Maple Forest', 'Pirate Cove'],
+    [
+      'Snowy Hills', 'Marigold Festival', 'Crystal Cave', 'Lantern Festival', 'Galaxy', 'Ice Castle', 'Candy Kingdom', 'Toy Workshop', 'Holiday Train', 'Spooky Wonderland', 'Haunted Carnival', 'Gingerbread Village', 'Coral Reef', 'Lighthouse Beach', 'Haunted Mine', 'Storybook Sky', 'Cookie Galaxy', 'Lava Volcano', 'Mushroom Forest', 'Rainbow Waterfall', 'Bamboo Forest', 'Desert Oasis', 'Neon City Night', 'Autumn Maple Forest', 'Pirate Cove', 'Gumdrop Galaxy', 'Chocolate River Rush', 'Cupcake Castle', 'Donut Dimension', 'Crystal Dragon Valley', 'Rainbow Sky Islands', 'Golden Dragon Kingdom', 'Jungle Waterfall Dash', 'Cosmic Candy Speedway', 'Toy Box Mayhem', 'Ice Cream Glacier', 'Steampunk Sugar Factory', 'Sakura Candy Gardens', 'Cloud Carnival', 'Rainbow Glass City', 'Robot Candy Factory', 'Music Candy World', 'Prehistoric Candy Jungle', 'Sweet Space Station', 'Mirror Dimension', 'Rainbow Waterpark', 'Pizza Party', 'Sushi Garden', 'Popcorn Movie Night',
+    ],
   );
   for (const type of LEVEL_TYPES) {
     assert.ok(type.blurb && type.collectible && type.decor, `${type.id} needs words`);
@@ -23,11 +20,11 @@ test('the twenty-five level types Solo picked are present', () => {
   }
 });
 
-test('every one of the levels has a type, split across all twenty-five', () => {
+test('every one of the levels has a type, split across all forty-nine', () => {
   const counts = levelTypeCounts(BIOMES.length);
   assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), BIOMES.length);
   for (const type of LEVEL_TYPES) {
-    assert.ok(counts[type.id] >= 16, `${type.name} only has ${counts[type.id]} levels`);
+    assert.ok(counts[type.id] >= 8, `${type.name} only has ${counts[type.id]} levels`);
   }
   BIOMES.forEach((biome, i) => {
     assert.ok(levelTypeForIndex(i), `level ${i + 1} (${biome.id}) has no type`);
@@ -66,7 +63,9 @@ test('types run in clear worlds of eight levels', () => {
   assert.equal(levelTypeForIndex(176).id, 'neon-city-night');
   assert.equal(levelTypeForIndex(184).id, 'autumn-maple-forest');
   assert.equal(levelTypeForIndex(192).id, 'pirate-cove');
-  assert.equal(levelTypeForIndex(200).id, 'snowy-hills');
+  assert.equal(levelTypeForIndex(200).id, 'gumdrop-galaxy');
+  assert.equal(levelTypeForIndex(384).id, 'popcorn-movie-night');
+  assert.equal(levelTypeForIndex(392).id, 'snowy-hills');
 });
 
 test('type dressing repaints sky, fog and track colours, candy keeps its own', () => {
@@ -139,6 +138,10 @@ test('type dressing repaints sky, fog and track colours, candy keeps its own', (
   const pirate = applyLevelType(biome, 192);
   assert.equal(pirate.levelType, 'pirate-cove');
   assert.equal(pirate.grass, '#f5e0b3');
+  const choc = applyLevelType(biome, 208);
+  assert.equal(choc.levelType, 'chocolate-river-rush');
+  const pizza = applyLevelType(biome, 368);
+  assert.equal(pizza.levelType, 'pizza-party');
   const candy = applyLevelType(biome, 48);
   assert.equal(candy.levelType, 'candy-kingdom');
   assert.equal(candy.sky, biome.sky);
