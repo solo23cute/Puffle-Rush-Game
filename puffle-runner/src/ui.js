@@ -34,6 +34,23 @@ import { STAGES as PLAN_STAGES } from './stages.js';
 import { translate as tr, normalizeLanguage, missionCopy, runtimeCopy, formatCopy } from './localization.js';
 import { localizeStyleCopy } from './style-localization.js';
 
+/* Level pictures shown behind the start screen. Tapping LEVELS cycles
+   to the next picture every tap; tapping a stage card uses its picture. */
+export const TITLE_LEVEL_BACKGROUNDS = [
+  '/assets/levels/candy-rainbow-road.png',
+  '/assets/levels/crystal-caverns.jpg',
+  '/assets/levels/boba-bazaar.jpg',
+  '/assets/levels/waffle-skyway.jpg',
+  '/assets/levels/neon-arcade-taffy.jpg',
+  '/assets/levels/winter-festival-frosting.jpg',
+  '/assets/levels/gummy-bear-forest.jpg',
+  '/assets/levels/donut-factory.jpg',
+  '/assets/levels/macaron-city.jpg',
+  '/assets/levels/sea-shell-shores.jpg',
+  '/assets/levels/breakfast-forest.jpg',
+  '/assets/levels/lava-volcano.png',
+];
+
 function replayHudAnimation(element, className) {
   if (!element) return;
   element.classList.remove(className);
@@ -421,7 +438,10 @@ export class UI {
     this.el.panelClose.onclick = () => this.handlers.closePanel?.();
 
     for (const btn of document.querySelectorAll('[data-panel]')) {
-      btn.onclick = () => this.handlers.openPanel?.(btn.dataset.panel);
+      btn.onclick = () => {
+        if (btn.dataset.panel === 'realms') this.cycleTitleBackground();
+        this.handlers.openPanel?.(btn.dataset.panel);
+      };
     }
     for (const btn of this.el.panelTabs.querySelectorAll('[data-tab]')) {
       btn.onclick = () => this.showTab(btn.dataset.tab);
@@ -1085,6 +1105,21 @@ export class UI {
     this.refreshWallet(d);
   }
 
+  setTitleBackground(art) {
+    if (!art || !this.el.title) return;
+    const index = TITLE_LEVEL_BACKGROUNDS.indexOf(art);
+    if (index >= 0) this.titleBgIndex = index;
+    this.el.title.style.setProperty('--title-bg', `url("${art}")`);
+    this.el.title.dataset.titleBg = art;
+  }
+
+  cycleTitleBackground() {
+    const next = ((this.titleBgIndex ?? -1) + 1) % TITLE_LEVEL_BACKGROUNDS.length;
+    this.titleBgIndex = next;
+    this.setTitleBackground(TITLE_LEVEL_BACKGROUNDS[next]);
+    return TITLE_LEVEL_BACKGROUNDS[next];
+  }
+
   /**
    * The four plan stages, as swatch cards under the title. A tap picks the
    * stage number the next run starts at. `onPick(n)` gets 1..4.
@@ -1144,6 +1179,7 @@ export class UI {
     strip.onclick = (e) => {
       const card = e.target.closest('[data-stage]');
       const pick = this.stagePick || this.handlers?.pickPlanStage;
+      if (card) this.setTitleBackground(card.querySelector('.stage-art')?.getAttribute('src'));
       if (card && pick) pick(Number(card.dataset.stage));
     };
   }
@@ -1193,7 +1229,13 @@ export class UI {
       this.el.collectLine.textContent = `COLLECTION ${c.pct}% · ${c.counts.rollos}/${c.counts.rollosTotal} PUFFLES · ${c.counts.specials} SPECIALS`;
     }
     this.refreshWallet(this.save.d);
+    if (!this.el.title.dataset.titleBg) this.setTitleBackground(TITLE_LEVEL_BACKGROUNDS[0]);
     this.showLayer(this.el.title);
+    this.el.title.querySelectorAll('.title-creatures .tc').forEach((tc) => {
+      tc.style.animation = 'none';
+      void tc.offsetWidth;
+      tc.style.animation = '';
+    });
   }
 
   /* ── panel ────────────────────────────────────────────────── */
