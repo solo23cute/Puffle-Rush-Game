@@ -1900,7 +1900,7 @@ export class World {
     if (this.paintedLevel && this.pastelSkyGroup) this.pastelSkyGroup.visible = false;
     // The rolling road art: bright candy land, or the pastel cloud castle.
     this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : SKY_REALMS.has(b.id) ? 'sky' : this.stage && ['cloud', 'crystal', 'volcano', 'boba', 'waffle', 'neon', 'winter'].includes(this.stage.art) ? this.stage.art : 'candy';
-    // Four realms follow a written course of items, one row per distance.
+    // Authored realms follow a written course of items, one row per distance.
     this.plan = PLAN_COURSES[b.id] || null;
     this.planCursor = 0;
     // The plan also sets the pace and the length of its own level. A stage
