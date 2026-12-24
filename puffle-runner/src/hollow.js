@@ -2616,6 +2616,7 @@ export const SPECIES = (() => {
   list.push(...SPECIALS.map((s) => getPuffle(s.id)));
   // The generated realm Puffles too, so every species carries an ability.
   for (const [t, r] of Object.entries(TYPE_BY_ID)) {
+    if (r.bookPuffle) continue;
     if (!list.some((s) => s.type === t && s.rarity === RARITY_KEYS[0])) list.push(getPuffle(puffleId(t, RARITY_KEYS[0])));
   }
   return list;
