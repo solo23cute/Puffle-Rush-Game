@@ -3,6 +3,8 @@
  * These describe presentation and interaction intent; callers still own
  * collision, timing, scoring, and difficulty so the profiles stay data-only.
  */
+import { getVolcanoWorld } from './volcano-worlds.js';
+
 const SET_PIECES = Object.freeze({
   forest: Object.freeze({
     id: 'springcap-launch',
@@ -49,6 +51,24 @@ const SET_PIECES = Object.freeze({
     route: 'sugar-skip',
     motion: 'squishy',
   }),
+  volcanic: Object.freeze({
+    id: 'magma-vent-run',
+    prop: 'molten-arch-and-vent',
+    interaction: 'eruption-launch',
+    accent: 'ember-burst',
+    feedback: 'heat-wave-pulse',
+    route: 'molten-rail-sprint',
+    motion: 'eruptive',
+  }),
+  cosmic: Object.freeze({
+    id: 'gravity-lava-fold',
+    prop: 'floating-volcanic-island',
+    interaction: 'gravity-shift',
+    accent: 'cosmic-magma-ribbon',
+    feedback: 'star-warp',
+    route: 'gravity-fold-circuit',
+    motion: 'orbital',
+  }),
   cloud: Object.freeze({
     id: 'cloud-surf',
     prop: 'cloud-platform',
@@ -63,6 +83,7 @@ const SET_PIECES = Object.freeze({
 function familyForBiome(biomeId = '') {
   const id = String(biomeId).toLowerCase();
   if (/prism|crystal|opal|geode|glacier|obsidian/.test(id)) return 'crystal';
+  if (/volcano|magma|inferno|flame|lava|thunder|toxic/.test(id)) return 'volcanic';
   if (/galaxy|star|cosmos|moon|violet|nebula|starlit/.test(id)) return 'galaxy';
   if (/ocean|reef|lagoon|bayou|tropical|palmie|coral|sea|mangrove/.test(id)) return 'ocean';
   if (/forest|fern|tundra|autumn|amber|maple|mint|bamboo|sakura|savanna|lavender|garden|meadow|mushroom/.test(id)) return 'forest';
@@ -72,6 +93,19 @@ function familyForBiome(biomeId = '') {
 
 /** Return a fresh, immutable-by-convention descriptor for a biome set piece. */
 export function biomeSetPieceForBiome(biomeId = '') {
+  const volcano = getVolcanoWorld(biomeId);
+  if (volcano) {
+    return {
+      family: volcano.family,
+      id: volcano.signature,
+      prop: volcano.family === 'cosmic' ? 'floating-volcanic-island' : 'molten-arch-and-vent',
+      interaction: volcano.mechanics[0],
+      accent: 'magma-glow',
+      feedback: 'volcanic-pulse',
+      route: volcano.route,
+      motion: volcano.family === 'cosmic' ? 'orbital' : 'eruptive',
+    };
+  }
   const family = familyForBiome(biomeId);
   return { family, ...SET_PIECES[family] };
 }
