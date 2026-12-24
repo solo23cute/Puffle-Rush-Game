@@ -32,3 +32,15 @@ test('unknown realms use a safe prism landmark fallback', () => {
     motif: 'prism', height: 4.1, radius: 0.82, count: 5,
   });
 });
+
+test('all ten Volcano Worlds receive their own authored 3D landmark motif', () => {
+  const expected = {
+    infernorush: 'eruption', crystalvolcano: 'crystalCrown', blueflamecavern: 'blueFlame',
+    toxicmagma: 'toxicVent', shadowvolcano: 'riftArch', frozenvolcano: 'glacierCrown',
+    rainbowmagma: 'prismArc', thundervolcano: 'stormspire',
+    ancientlavatemple: 'templePillar', cosmicvolcano: 'orbitHalo',
+  };
+  for (const [id, motif] of Object.entries(expected)) {
+    assert.equal(biomeLandmarkProfileForBiome(id).motif, motif, id);
+  }
+});
