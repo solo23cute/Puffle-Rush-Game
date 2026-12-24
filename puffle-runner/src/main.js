@@ -7,6 +7,11 @@ import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { pauseForBackground } from './app-lifecycle.js';
 import { resetPointerSession, isActivePointer } from './pointer-session.js';
+import { installPointerEventFallback } from './pointer-event-fallback.js';
+
+// Older Android WebViews do not expose PointerEvent; bridge touch/mouse input
+// before UI controls and the game canvas register their pointer listeners.
+installPointerEventFallback();
 import { World, pastelLook } from './world.js';
 import { levelTypeForIndex } from './level-types.js';
 import { Particles } from './particles.js';
@@ -85,7 +90,7 @@ renderer.shadowMap.enabled = !isMobile;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(BIOMES[0].fog, 62, 185);
-scene.background = new THREE.Color(0xffd6ea);
+scene.background = new THREE.Color(0x8bc8e8);
 
 // Portrait is the only layout: the run lens stays close to 60 to 70 degrees so
 // the Puffle reads big on screen, and a wider screen takes 70.
@@ -142,9 +147,9 @@ const paintSkyTexture = (texture) => {
 const gradientFallback = () =>
   canvasTexture((ctx, width, height) => {
     const gradient = ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, '#55b9f4');
-    gradient.addColorStop(0.55, '#f2b8ea');
-    gradient.addColorStop(1, '#fff0c8');
+    gradient.addColorStop(0, '#398bd1');
+    gradient.addColorStop(0.58, '#83c9df');
+    gradient.addColorStop(1, '#f4d69a');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
   });
@@ -11258,7 +11263,7 @@ const skyArt = (() => {
 /* ── lights ───────────────────────────────────────────────────── */
 const hemisphere = new THREE.HemisphereLight(0xffffff, 0xa9b0d8, 1.9);
 scene.add(hemisphere);
-const ambient = new THREE.AmbientLight(0xfff4fb, 0.34);
+const ambient = new THREE.AmbientLight(0xffffff, 0.24);
 scene.add(ambient);
 
 const sun = new THREE.DirectionalLight(0xfff6e8, 2.15);
@@ -11874,10 +11879,10 @@ const applyTimeOfDay = (tod) => {
       sky.material.color.set(0xffffff);
     } else {
       sky.material.color.copy(
-        skyColor.clone().lerp(cloudTint, 0.42).lerp(new THREE.Color(0xffffff), whiteMix * 0.55)
+        skyColor.clone().lerp(cloudTint, 0.16).lerp(new THREE.Color(0xffffff), whiteMix * 0.22)
       );
     }
-    sceneBg().copy(skyColor.clone().lerp(cloudTint, 0.28));
+    sceneBg().copy(skyColor.clone().lerp(cloudTint, 0.10));
   }
   // A stage keeps its painted sky through the day, sunset and night. Every
   // other level keeps the pastel look the player picked.

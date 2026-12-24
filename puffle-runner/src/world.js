@@ -1977,14 +1977,14 @@ export class World {
     this.meltName = b.id === 'caneforest'
       ? 'MOLTEN LAVA'
       : meltKey === 'cotton' ? 'HOT COTTON CANDY' : meltKey === 'cocoa' ? 'HOT COCOA' : 'HOT CHOCOLATE';
-    M.floor.color.set(b.rock).lerp(WHITE, 0.66);
-    M.floorAlt.color.set(b.rock).lerp(WHITE, 0.56);
+    M.floor.color.set(b.rock).lerp(WHITE, 0.24);
+    M.floorAlt.color.set(b.rock).lerp(WHITE, 0.16);
     M.base.color.set(b.rockDark).multiplyScalar(0.72);
-    M.rail.color.set(b.rock).lerp(WHITE, 0.4);
+    M.rail.color.set(b.rock).lerp(WHITE, 0.18);
     M.seam.color.set(b.rockDark).lerp(WHITE, 0.15);
-    M.rim.color.set(b.crystal).lerp(WHITE, 0.55);
+    M.rim.color.set(b.crystal).lerp(WHITE, 0.28);
     // A deep ink tint on the lane guides, so they read on very pale floors.
-    M.lane.color.set(b.crystal).lerp(new THREE.Color(0x35283f), 0.44);
+    M.lane.color.set(new THREE.Color(0x263747)).lerp(new THREE.Color(b.crystal), 0.22);
     M.leaf.color.set(b.leaf);
     M.leafDark.color.set(b.leafDark);
     M.crystal.color.set(b.crystal);
