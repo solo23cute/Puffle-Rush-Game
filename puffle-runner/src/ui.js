@@ -28,6 +28,7 @@ import {
 import { currentSeason, HABITAT_UPGRADES, realmUnlockPrice } from './save.js';
 import { BODY_COLORS } from './skin-wearer.js';
 import { PLAN_COURSES } from './levels.js';
+import { LEVEL_TYPES, levelTypeForIndex, levelTypeCounts } from './level-types.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
 import { translate as tr, normalizeLanguage, missionCopy, runtimeCopy, formatCopy } from './localization.js';
@@ -2041,7 +2042,12 @@ export class UI {
     if (report.dupes.length) fail.push(`${report.dupes.length} DUPLICATES`);
     if (report.newMissing.length) fail.push(`${report.newMissing.join(', ')} MISSING`);
     if (report.unnamed) fail.push(`${report.unnamed} WITH NO NAME`);
-    return `<div class="section-heading">New Levels · ${newest.length}</div>
+    const typeCounts = levelTypeCounts(BIOMES.length);
+    const typeLegend = LEVEL_TYPES.map((t) =>
+      `<span class="level-type-chip" style="--type-card:${t.card};--type-ink:${t.cardInk};--type-accent:${t.accent}">${t.icon} ${t.name.toUpperCase()} · ${typeCounts[t.id]}</span>`).join('');
+    return `<div class="section-heading">Level Types · Worlds of 8</div>
+      <div class="level-type-legend">${typeLegend}</div>
+      <div class="section-heading">New Levels · ${newest.length}</div>
       <div class="level-list">${newestRows.join('')}</div>
       <div class="section-heading">All Levels · ${BIOMES.length}</div>
       <div class="level-check ${report.ok ? 'ok' : 'bad'}">LEVEL LIST CHECK · ${report.ok ? 'PASS' : 'FAIL'} · ${report.listed} OF ${report.levels} LISTED · ${report.courses} WRITTEN COURSES${fail.length ? ' · ' + fail.join(' · ') : ' · NO DUPLICATES'}</div>
@@ -2050,13 +2056,14 @@ export class UI {
 
   /** One row of the level list. A tap picks that level for the next run. */
   levelRow(b, i, unlocked, here, big = false) {
+    const type = levelTypeForIndex(i);
     const isNew = NEW_LEVEL_IDS.includes(b.id);
     const open = unlocked.includes(i) || isNew;
     const tag = isNew ? 'NEW · PLAY' : i === here ? 'YOU ARE HERE' : open ? 'OPEN' : 'LOCKED';
     const cls = `level-row${big ? ' big' : ''}${open ? '' : ' is-locked'}${i === here ? ' is-here' : ''}${isNew ? ' is-new' : ''}`;
-    return `<button type="button" class="${cls}" data-startrealm="${i}" style="--a:${b.grass};--b:${b.crystal};--c:${b.rock}" aria-label="Level ${i + 1}: ${b.name}">
+    return `<button type="button" class="${cls}" data-startrealm="${i}" style="--a:${b.grass};--b:${b.crystal};--c:${b.rock}" aria-label="Level ${i + 1}: ${b.name}, ${type.name} type">
       <span class="level-no">${i + 1}</span>
-      <span class="level-text"><b>${b.name}</b><em>${b.biome}</em></span>
+      <span class="level-text"><b>${b.name}</b><em>${b.biome}</em><span class="level-type" style="--type-card:${type.card};--type-ink:${type.cardInk};--type-accent:${type.accent}">${type.icon} ${type.name.toUpperCase()}</span></span>
       <span class="level-tag">${tag}</span>
     </button>`;
   }
@@ -2090,6 +2097,7 @@ export class UI {
       <span class="prize-tag">${next ? `NEXT LEVEL · ${price.amount} BLOSSOMS` : 'THIS LEVEL PRIZE'}</span>
       <div class="prize-rows">
         <div><b>LEVEL</b><span>${index + 1} · ${b.name}</span></div>
+        <div><b>TYPE</b><span>${levelTypeForIndex(index).icon} ${levelTypeForIndex(index).name} · ${levelTypeForIndex(index).collectible}</span></div>
         <div><b>FLOOR</b><span>${b.name} floor</span></div>
         <div><b>SKY</b><span>${sky ? sky.name : b.name}</span></div>
         <div><b>PUFFLE</b><span>${puffle}${owned ? ' · yours' : ''}</span></div>

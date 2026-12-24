@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BIOMES } from './catalog.js';
 import { usesPastelWash } from './biome-style.js';
+import { applyLevelType, levelTypeForIndex } from './level-types.js';
 import { PLAN_COURSES, PLAN_OBSTACLES, PLAN_META } from './levels.js';
 import { laneIndexToOffset, laneIndices } from './lane-layout.js';
 import { nextRollingRouteEvent } from './rolling-route.js';
@@ -1886,7 +1887,10 @@ export class World {
       : null;
     // Only the deliberately soft starter realms receive the pastel wash.
     // Dark, neon, icy, volcanic and other themed worlds keep their own colours.
-    const b = usesPastelWash(raw.id) ? pastelBiome(raw) : raw;
+    // The level type (Snowy Hills / Crystal Cave / Galaxy / Candy Kingdom)
+    // dresses the palette, so worlds of eight levels visibly differ.
+    const b = applyLevelType(usesPastelWash(raw.id) ? pastelBiome(raw) : raw, index % BIOMES.length);
+    this.levelType = levelTypeForIndex(index % BIOMES.length);
     this.biomeRaw = raw;
     this.biome = b;
     // One of the plan stages owns its own sky, track and rails.
@@ -1956,6 +1960,7 @@ export class World {
     // the flower stays bright but never fades into the pastel ground.
     const hue = blossomHsl.s >= 0.22 ? blossomHsl.h : leafHsl.h;
     this.coinMat.color.setHSL(hue, Math.min(0.9, Math.max(0.45, leafHsl.s)), 0.74);
+    if (this.levelType?.coin) this.coinMat.color.set(this.levelType.coin);
     this.feverLook = false;
     this.coinColorBeforeFever = null;
     this.biomeIndex = index;
@@ -2133,6 +2138,9 @@ export class World {
   /** The look this level wears now. */
   currentPastelLook() {
     if (this.pastel) return this.pastel;
+    // On auto, the level type paints the sky and track (stage levels keep
+    // their stage look below, Candy Kingdom keeps the pastel dream).
+    if (!this.stage && this.levelType?.look) return this.levelType.look;
     const n = this.stage ? this.stage.n : 0;
     return pastelLook(n === 1 || n === 5 ? 'pastel' : n === 2 ? 'berry' : n === 3 || n === 6 ? 'cosmos' : 'sugar') || PASTEL_LOOKS[0];
   }
@@ -7546,7 +7554,7 @@ export class World {
   makeRingPalette() {
     for (const mat of this.ringPalette || []) mat.dispose();
     this.ringPalette = [];
-    const NEON = [0xff36c8, 0xff57e0, 0xff2fa0, 0x9d5cff, 0x2fe6ff, 0x24ccff];
+    const NEON = this.levelType?.rings || [0xff36c8, 0xff57e0, 0xff2fa0, 0x9d5cff, 0x2fe6ff, 0x24ccff];
     for (const hex of NEON) {
       const color = new THREE.Color(hex);
       const mat = new THREE.MeshBasicMaterial({
