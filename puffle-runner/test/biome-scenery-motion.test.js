@@ -47,3 +47,15 @@ test('unknown biomes use a safe cloud-like fallback and invalid time is tolerate
   const pose = biomeSceneryMotion('unlisted-realm', Number.NaN, Number.NaN);
   assert.ok(Object.values(pose).every(Number.isFinite));
 });
+
+test('each Volcano World has a distinct and bounded scenery animation rhythm', () => {
+  const realms = ['infernorush','crystalvolcano','blueflamecavern','toxicmagma','shadowvolcano','frozenvolcano','rainbowmagma','thundervolcano','ancientlavatemple','cosmicvolcano'];
+  const poses = realms.map((realm) => biomeSceneryMotion(realm, 8, 0.3));
+  assert.equal(new Set(poses.map((pose) => JSON.stringify(pose))).size, realms.length);
+  for (const pose of poses) {
+    assert.ok(Math.abs(pose.sway) <= 0.1);
+    assert.ok(Math.abs(pose.bob) <= 0.1);
+    assert.ok(pose.pulse >= 0.9 && pose.pulse <= 1.1);
+    assert.ok(Math.abs(pose.twist) <= 0.12);
+  }
+});

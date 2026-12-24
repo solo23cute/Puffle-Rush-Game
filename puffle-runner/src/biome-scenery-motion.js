@@ -21,6 +21,16 @@ const SIGNATURE_MOTION = Object.freeze({
   geyser: { sway: 0.016, bob: 0.062, pulse: 0.02, twist: 0.028, drift: 0.018, speed: 0.38 },
   honeycomb: { sway: 0.026, bob: 0.068, pulse: 0.035, twist: 0.074, drift: 0.032, speed: 1.18 },
   saltflat: { sway: 0.012, bob: 0.042, pulse: 0.012, twist: 0.018, drift: 0.01, speed: 0.32 },
+  infernorush: { sway: 0.018, bob: 0.072, pulse: 0.082, twist: 0.052, drift: 0.012, speed: 1.32 },
+  crystalvolcano: { sway: 0.012, bob: 0.026, pulse: 0.09, twist: 0.074, drift: 0.008, speed: 1.48 },
+  blueflamecavern: { sway: 0.02, bob: 0.054, pulse: 0.088, twist: 0.09, drift: 0.01, speed: 1.72 },
+  toxicmagma: { sway: 0.034, bob: 0.082, pulse: 0.072, twist: 0.048, drift: 0.026, speed: 0.68 },
+  shadowvolcano: { sway: 0.008, bob: 0.018, pulse: 0.096, twist: 0.105, drift: 0.006, speed: 0.84 },
+  frozenvolcano: { sway: 0.01, bob: 0.018, pulse: 0.052, twist: 0.028, drift: 0.004, speed: 0.36 },
+  rainbowmagma: { sway: 0.044, bob: 0.062, pulse: 0.092, twist: 0.086, drift: 0.032, speed: 1.06 },
+  thundervolcano: { sway: 0.016, bob: 0.045, pulse: 0.1, twist: 0.12, drift: 0.018, speed: 1.86 },
+  ancientlavatemple: { sway: 0.008, bob: 0.014, pulse: 0.046, twist: 0.018, drift: 0.004, speed: 0.28 },
+  cosmicvolcano: { sway: 0.028, bob: 0.082, pulse: 0.09, twist: 0.12, drift: 0.038, speed: 0.92 },
 });
 
 function familyForBiome(biomeId = '') {

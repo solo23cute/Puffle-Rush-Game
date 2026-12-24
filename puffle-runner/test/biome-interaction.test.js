@@ -30,3 +30,13 @@ test('biome matching is case-insensitive and safely handles missing identities',
     style: 'cloud', pulseRate: 0.94, approachRadius: 34, responseStrength: 0.2,
   });
 });
+
+test('Volcano Worlds use responsive volcanic or cosmic landmark styles', () => {
+  for (const id of ['infernorush','blueflamecavern','toxicmagma','shadowvolcano','frozenvolcano','thundervolcano','ancientlavatemple']) {
+    assert.equal(biomeInteractionForBiome(id).style, 'volcanic', id);
+  }
+  assert.equal(biomeInteractionForBiome('crystalvolcano').style, 'crystal');
+  for (const id of ['rainbowmagma','cosmicvolcano']) {
+    assert.equal(biomeInteractionForBiome(id).style, 'cosmic', id);
+  }
+});

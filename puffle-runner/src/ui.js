@@ -1093,46 +1093,52 @@ export class UI {
     const strip = this.el.stageStrip;
     if (!strip) return;
     this.stagePick = onPick || this.stagePick;
-    // The title opens on page 2, "The Finishing Touches", like the new art.
-    if (this.stagePage !== 1 && this.stagePage !== 2) this.stagePage = 2;
-    if (showPage === 1 || showPage === 2) this.stagePage = showPage;
+    const pageCount = Math.max(1, Math.ceil(PLAN_STAGES.length / 6));
+    // Keep the existing Finishing Touches landing page, but allow every
+    // additional authored stage family to have its own six-card page.
+    if (!Number.isInteger(this.stagePage) || this.stagePage < 1 || this.stagePage > pageCount) {
+      this.stagePage = Math.min(2, pageCount);
+    }
+    if (Number.isInteger(showPage) && showPage >= 1 && showPage <= pageCount) this.stagePage = showPage;
     const page = this.stagePage;
-    const stages = PLAN_STAGES.filter((s) => (page === 1 ? s.n <= 6 : s.n > 6));
-    // Use the authored level paintings, not colour swatches, as the stage
-    // selector's visual source of truth. Stage 5 has no numbered UI asset, so
-    // it uses the matching candy-rainbow course illustration.
-    const stageArt = (number) => number === 5
+    const firstStage = (page - 1) * 6;
+    const stages = PLAN_STAGES.filter((s) => s.n > firstStage && s.n <= firstStage + 6);
+    const stageArt = (stage) => stage.artImage || (stage.n === 5
       ? '/assets/levels/candy-rainbow-road.png'
-      : `/assets/ui/stage-${number}.${number >= 11 ? 'jpg' : 'png'}`;
+      : stage.n <= 12
+        ? `/assets/ui/stage-${stage.n}.${stage.n >= 11 ? 'jpg' : 'png'}`
+        : '/assets/levels/lava-volcano.png');
     strip.innerHTML = stages.map(
         (s) => `<button class="stage-card ${s.n === current ? 'active' : ''}" data-stage="${s.n}" aria-label="Start at stage ${s.n}: ${s.name}">
-          <img class="stage-art" src="${stageArt(s.n)}" alt="${s.name} level artwork" loading="lazy" decoding="async">
+          <img class="stage-art" src="${stageArt(s)}" alt="${s.name} level artwork" loading="lazy" decoding="async">
           <b>STAGE ${s.n}</b><span>${s.name}</span><em>${s.length} m · SPEED ${s.speed}</em>
         </button>`
       )
       .join('');
     const ribbon = document.getElementById('stageRibbon');
-    if (ribbon) ribbon.textContent = page === 2 ? 'STAGES · PAGE 2' : 'STAGES · PAGE 1';
+    if (ribbon) ribbon.textContent = `STAGES · PAGE ${page}`;
     const title = document.getElementById('stagePageTitle');
     if (title) {
-      title.textContent = page === 2 ? 'The Finishing Touches' : 'Pick Your Stage';
+      title.textContent = page === 2 ? 'The Finishing Touches' : page >= 3 ? 'Volcano Worlds' : 'Pick Your Stage';
       title.classList.toggle('is-finish', page === 2);
     }
     const pager = document.getElementById('stagePager');
     if (pager) {
       pager.querySelectorAll('[data-page-jump]').forEach((b) => {
         const jump = Number(b.dataset.pageJump);
-        b.classList.toggle('active', page === 1 ? jump === 1 : jump === 2);
+        b.hidden = jump > pageCount;
+        b.textContent = `PAGE ${jump}`;
+        b.classList.toggle('active', page === jump);
       });
       const prev = pager.querySelector('[data-page-step="-1"]');
       const next = pager.querySelector('[data-page-step="1"]');
       if (prev) prev.disabled = page === 1;
-      if (next) next.disabled = page === 2;
+      if (next) next.disabled = page === pageCount;
       pager.onclick = (e) => {
         const jump = e.target.closest('[data-page-jump]');
         const step = e.target.closest('[data-page-step]');
-        if (jump) this.renderStageStrip(current, this.stagePick, Number(jump.dataset.pageJump) === 1 ? 1 : 2);
-        else if (step) this.renderStageStrip(current, this.stagePick, Math.min(2, Math.max(1, page + Number(step.dataset.pageStep))));
+        if (jump) this.renderStageStrip(current, this.stagePick, Number(jump.dataset.pageJump));
+        else if (step) this.renderStageStrip(current, this.stagePick, Math.min(pageCount, Math.max(1, page + Number(step.dataset.pageStep))));
       };
     }
     strip.onclick = (e) => {

@@ -1904,13 +1904,18 @@ export class World {
     if (this.paintedLevel && this.pastelSkyGroup) this.pastelSkyGroup.visible = false;
     // The rolling road art: bright candy land, or the pastel cloud castle.
     this.dreamArt = METRO_REALMS.has(b.id) ? 'metro' : CRITTER_REALMS.has(b.id) ? 'critter' : SKY_REALMS.has(b.id) ? 'sky' : this.stage && ['cloud', 'crystal', 'volcano', 'boba', 'waffle', 'neon', 'winter'].includes(this.stage.art) ? this.stage.art : 'candy';
-    // Four realms follow a written course of items, one row per distance.
+    // Authored realms follow a written course of items, one row per distance.
     this.plan = PLAN_COURSES[b.id] || null;
     this.planCursor = 0;
     // The plan also sets the pace and the length of its own level. A stage
     // stage wins: its length, pace and props come from the stage list.
     this.planMeta = this.stage
-      ? { speed: this.stage.speed, length: this.stage.length, props: PLAN_META[b.id]?.props }
+      ? {
+        speed: this.stage.speed,
+        length: this.stage.length,
+        props: PLAN_META[b.id]?.props,
+        laneCount: PLAN_META[b.id]?.laneCount,
+      }
       : PLAN_META[b.id] || null;
     // Authored showcase realms may opt into wider supported layouts; all existing
     // realms retain their established three-lane movement and course coordinates.
@@ -5492,6 +5497,9 @@ export class World {
       'glitterswirl', 'iridescent', 'candymoon', 'candyfloss',
       'starglitter', 'gummystars', 'fruitparade', 'woolcosmos',
       'mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud',
+      'infernorush', 'crystalvolcano', 'blueflamecavern', 'toxicmagma',
+      'shadowvolcano', 'frozenvolcano', 'rainbowmagma', 'thundervolcano',
+      'ancientlavatemple', 'cosmicvolcano',
     ];
     scenery.userData.windMeshes = [];
     if (layeredBiomes.includes(this.biome.id)) {
@@ -5508,6 +5516,10 @@ export class World {
             lollipop: M.candy,
             gummy: M.gummy,
             spaghetti: M.spaghetti,
+            infernorush: M.rockDark, crystalvolcano: M.rock, blueflamecavern: M.rockDark,
+            toxicmagma: M.rock, shadowvolcano: M.pit, frozenvolcano: M.iceWater,
+            rainbowmagma: M.gem, thundervolcano: M.metal, ancientlavatemple: M.statueDark,
+            cosmicvolcano: M.cosmic,
           }[this.biome.id];
           const wall = new THREE.Mesh(icoGeo, candyWallMaterial || M.rockDark);
           wall.scale.set(width * 1.18, height * 1.36, depth * 1.12);
@@ -5544,6 +5556,10 @@ export class World {
             galaxy: M.cosmic,
             creator: M.cloud,
             spaghetti: M.parmesan,
+            infernorush: M.lava, crystalvolcano: M.gem, blueflamecavern: M.crystal,
+            toxicmagma: M.toxic, shadowvolcano: M.pitRim, frozenvolcano: M.snow,
+            rainbowmagma: M.neon, thundervolcano: M.crystal, ancientlavatemple: M.goldStone,
+            cosmicvolcano: M.cosmic,
           }[this.biome.id] || M.leaf;
           const cap = new THREE.Mesh(foliageGeo, capMaterial);
           cap.scale.set(width * 0.72, 0.34, depth * 0.7);
@@ -5551,7 +5567,7 @@ export class World {
           cap.rotation.y = rand(-0.15, 0.15);
           cap.receiveShadow = true;
           scenery.add(cap);
-          if (!['candy', 'donut', 'chocolate', 'lollipop', 'gummy', 'volcano', 'radioactive', 'frost', 'desert', 'galaxy', 'creator'].includes(this.biome.id)) {
+          if (!['candy', 'donut', 'chocolate', 'lollipop', 'gummy', 'volcano', 'radioactive', 'frost', 'desert', 'galaxy', 'creator', 'infernorush', 'crystalvolcano', 'blueflamecavern', 'toxicmagma', 'shadowvolcano', 'frozenvolcano', 'rainbowmagma', 'thundervolcano', 'ancientlavatemple', 'cosmicvolcano'].includes(this.biome.id)) {
             for (let tuft = 0; tuft < 3; tuft++) {
               const shrub = new THREE.Mesh(foliageGeo, tuft % 2 ? M.leaf : M.leafDark);
               shrub.scale.set(rand(1.1, 1.9), rand(0.6, 1.05), rand(1.1, 1.7));
@@ -7356,6 +7372,101 @@ export class World {
             [Math.PI / 2 + angle * 0.18, angle, 0]);
         }
         add(icoGeo, M.snow, [x, profile.height, z], [0.26, 0.26, 0.26]);
+      } else if (profile.motif === 'eruption') {
+        // Inferno Rush: a broken basalt crown around an erupting central vent.
+        add(cylGeo, M.rockDark, [x, 0.35, z], [1.05, 0.34, 1.05]);
+        add(coneGeo, M.lava, [x, profile.height * 0.52, z], [0.58, 1.25, 0.58]);
+        for (let i = 0; i < profile.count; i++) {
+          const a = i / profile.count * Math.PI * 2;
+          add(coneGeo, i % 2 ? M.fire : M.flame,
+            [x + Math.cos(a) * profile.radius, profile.height * (0.62 + (i % 2) * 0.12), z + Math.sin(a) * profile.radius],
+            [0.18, 0.58 + (i % 2) * 0.18, 0.18], [0, a, 0]);
+        }
+      } else if (profile.motif === 'crystalCrown') {
+        // Crystal Volcano: a ring of tall amethyst-like shards.
+        for (let i = 0; i < profile.count; i++) {
+          const a = i / profile.count * Math.PI * 2;
+          add(gemGeo, i % 2 ? M.crystal : M.gem,
+            [x + Math.cos(a) * profile.radius, profile.height * 0.58 + (i % 3) * 0.24, z + Math.sin(a) * profile.radius],
+            [0.22, 0.72 + (i % 3) * 0.16, 0.22], [0, a, Math.PI * 0.08]);
+        }
+        add(icoGeo, M.gem, [x, profile.height * 0.65, z], [0.42, 0.58, 0.42]);
+      } else if (profile.motif === 'blueFlame') {
+        // Blue Flame Cavern: electric flame tongues orbit a luminous ring.
+        add(ringGeo, M.crystal, [x, profile.height * 0.62, z], [1.0, 1.0, 1.0], [Math.PI / 2, 0, 0]);
+        for (let i = 0; i < profile.count; i++) {
+          const a = i / profile.count * Math.PI * 2;
+          add(coneGeo, i % 2 ? M.crystal : M.flame,
+            [x + Math.cos(a) * profile.radius, profile.height * 0.6, z + Math.sin(a) * profile.radius],
+            [0.16, 0.62 + (i % 2) * 0.16, 0.16], [0, a, Math.PI]);
+        }
+      } else if (profile.motif === 'toxicVent') {
+        // Toxic Magma: vent stacks and suspended acid-glow globes.
+        for (let i = 0; i < profile.count; i++) {
+          const a = i / profile.count * Math.PI * 2;
+          const px = x + Math.cos(a) * profile.radius;
+          const pz = z + Math.sin(a) * profile.radius;
+          add(cylGeo, M.rockDark, [px, 1.1, pz], [0.2, 0.8 + (i % 2) * 0.25, 0.2]);
+          add(icoGeo, M.toxicWater, [px, profile.height * 0.78, pz], [0.24, 0.3, 0.24]);
+        }
+        add(ringGeo, M.spike, [x, profile.height * 0.62, z], [0.7, 0.7, 0.7], [Math.PI / 2, 0, 0]);
+      } else if (profile.motif === 'riftArch') {
+        // Shadow Volcano: a crimson-lit rift gate over a dark volcanic plinth.
+        add(cylGeo, M.pit, [x, 0.3, z], [1.05, 0.26, 1.05]);
+        add(ringGeo, M.pitRim, [x, profile.height * 0.7, z], [0.82, 0.82, 0.82], [Math.PI / 2, 0, 0]);
+        add(ringGeo, M.fire, [x, profile.height * 0.7, z], [0.62, 0.62, 0.62], [Math.PI / 2, 0, 0]);
+        for (let i = 0; i < 3; i++) add(gemGeo, M.gem, [x, 1.1 + i * 0.62, z], [0.12, 0.36, 0.12], [0, i, 0]);
+      } else if (profile.motif === 'glacierCrown') {
+        // Frozen Volcano: ice shards encircle a warm magma core.
+        add(icoGeo, M.lava, [x, profile.height * 0.56, z], [0.42, 0.48, 0.42]);
+        for (let i = 0; i < profile.count; i++) {
+          const a = i / profile.count * Math.PI * 2;
+          add(gemGeo, M.snow, [x + Math.cos(a) * profile.radius, profile.height * 0.58, z + Math.sin(a) * profile.radius],
+            [0.18, 0.72 + (i % 2) * 0.12, 0.18], [0, a, Math.PI * 0.06]);
+        }
+        add(ringGeo, M.crystal, [x, profile.height * 0.58, z], [0.95, 0.95, 0.95], [Math.PI / 2, 0, 0]);
+      } else if (profile.motif === 'prismArc') {
+        // Rainbow Magma: layered colour-shifting crystal arcs.
+        const arcMats = [M.gem, M.crystal, M.gold, M.candy, M.neon, M.snow, M.rune];
+        for (let i = 0; i < profile.count; i++) {
+          const a = i / profile.count * Math.PI * 2;
+          add(ringGeo, arcMats[i % arcMats.length],
+            [x + Math.cos(a) * profile.radius * 0.28, profile.height * 0.62 + Math.sin(a) * 0.24, z + Math.sin(a) * profile.radius * 0.28],
+            [0.48 + (i % 2) * 0.08, 0.48 + (i % 2) * 0.08, 0.48 + (i % 2) * 0.08],
+            [Math.PI / 2 + a * 0.18, a, 0]);
+        }
+      } else if (profile.motif === 'stormspire') {
+        // Thunder Volcano: a charged central spire with orbiting lightning nodes.
+        add(coneGeo, M.metal, [x, profile.height * 0.52, z], [0.32, 1.5, 0.32]);
+        for (let i = 0; i < profile.count; i++) {
+          const a = i / profile.count * Math.PI * 2;
+          add(icoGeo, i % 2 ? M.crystal : M.gold,
+            [x + Math.cos(a) * profile.radius, profile.height * 0.68, z + Math.sin(a) * profile.radius],
+            [0.18, 0.3, 0.18]);
+        }
+        add(ringGeo, M.crystal, [x, profile.height * 0.72, z], [0.82, 0.82, 0.82], [Math.PI / 2, 0, 0]);
+      } else if (profile.motif === 'templePillar') {
+        // Ancient Lava Temple: four carved golden pillars around a guardian gem.
+        for (let i = 0; i < 4; i++) {
+          const a = i / 4 * Math.PI * 2;
+          add(cylGeo, i % 2 ? M.gold : M.statue, [x + Math.cos(a) * profile.radius, profile.height * 0.46, z + Math.sin(a) * profile.radius],
+            [0.22, 1.35, 0.22], [0, a, 0]);
+          add(cylGeo, M.gold, [x + Math.cos(a) * profile.radius, profile.height * 0.88, z + Math.sin(a) * profile.radius],
+            [0.34, 0.14, 0.34]);
+        }
+        add(icoGeo, M.lava, [x, profile.height * 0.7, z], [0.34, 0.42, 0.34]);
+      } else if (profile.motif === 'orbitHalo') {
+        // Cosmic Volcano: suspended orbital rings around a glowing magma star.
+        add(icoGeo, M.lava, [x, profile.height * 0.62, z], [0.42, 0.42, 0.42]);
+        for (let i = 0; i < 3; i++) {
+          add(ringGeo, i % 2 ? M.gem : M.crystal, [x, profile.height * 0.62, z],
+            [0.82 + i * 0.18, 0.82 + i * 0.18, 0.82 + i * 0.18],
+            [Math.PI / 2 + i * 0.48, i * 0.64, i * 0.22]);
+        }
+        for (let i = 0; i < profile.count; i++) {
+          const a = i / profile.count * Math.PI * 2;
+          add(icoGeo, i % 2 ? M.gold : M.crystal, [x + Math.cos(a) * profile.radius, profile.height * 0.62, z + Math.sin(a) * profile.radius], [0.14, 0.14, 0.14]);
+        }
       } else if (profile.motif === 'cinnamon') {
         // Warm rolled pastry spires with a little sugar-glaze cap.
         for (let i = 0; i < profile.count; i++) {

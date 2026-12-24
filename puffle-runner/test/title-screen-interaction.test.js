@@ -23,11 +23,12 @@ test('start and stage selection remain real semantic buttons', () => {
   assert.match(ui, /card && pick\) pick\(Number\(card\.dataset\.stage\)\)/);
 });
 
-test('all twelve stage cards use their matching authored level artwork', () => {
-  assert.match(ui, /const stageArt = \(number\) => number === 5/);
+test('stage cards paginate the complete stage catalogue and use valid artwork fallbacks', () => {
+  assert.match(ui, /const pageCount = Math\.max\(1, Math\.ceil\(PLAN_STAGES\.length \/ 6\)\)/);
+  assert.match(ui, /const stageArt = \(stage\) => stage\.artImage/);
   assert.match(ui, /'\/assets\/levels\/candy-rainbow-road\.png'/);
-  assert.match(ui, /\/assets\/ui\/stage-\$\{number\}\.\$\{number >= 11 \? 'jpg' : 'png'\}/);
-  assert.match(ui, /<img class="stage-art" src="\$\{stageArt\(s\.n\)\}" alt="\$\{s\.name\} level artwork"/);
+  assert.match(ui, /'\/assets\/levels\/lava-volcano\.png'/);
+  assert.match(ui, /b\.hidden = jump > pageCount/);
   assert.match(css, /\.stage-card \.stage-art\s*\{[^}]*object-fit:\s*cover/s);
 });
 

@@ -1,10 +1,8 @@
 /**
- * The plan stages. Stages 1 to 6 are the first screen. Stages 7 to 12 are
- * "The Finishing Touches": Crystal Cavern Glaze, Bubblegum Soda Volcano,
- * Midnight Boba Bazaar, Waffle Cone Skyway, Neon Arcade Taffy and Winter
- * Festival Frosting. Each stage has its own sky, fog, pace, length and jump
- * feel. A run starts at the chosen stage, then the portals carry on through
- * the stages in order.
+ * Authored stage selection. Stages 1 to 6 are the original screen, stages 7
+ * to 12 are "The Finishing Touches", and stages 13 to 22 are the ten Volcano
+ * Worlds. Each stage owns its sky, fog, pace, length and jump feel. A run
+ * starts at the chosen stage, then portals carry on through the realm chain.
  */
 /**
  * Picture levels (not plan stages) whose painted art is the road: Shell
@@ -271,6 +269,116 @@ export const STAGES = [
     gravity: -46,
     jumpForce: 18.6,
     swatch: 'linear-gradient(135deg, #2a3a7a, #dff4ff, #ff9cc0)',
+  },
+  {
+    n: 13, realm: 422, key: 'infernorush', name: 'Inferno Rush', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x321c24, skyMid: 0x6d3328, skyBot: 0x44343a,
+    fogColor: 0x6d3328, fogDensity: 0.004,
+    trackColors: [0x51434a, 0x44343a, 0x211b24, 0x51434a, 0x44343a],
+    railColors: [0xff8a32, 0xffb02e, 0xff6a1a, 0xff8a32],
+    accentColor: 0xffb02e, hurdleColor: 0xff6a1a,
+    speed: 34, length: 850, gravity: -47, jumpForce: 18.5,
+    swatch: 'linear-gradient(135deg, #321c24, #ff6a1a, #ffb02e)',
+  },
+  {
+    n: 14, realm: 423, key: 'crystalvolcano', name: 'Crystal Volcano', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x21133f, skyMid: 0x4a2c78, skyBot: 0x40304f,
+    fogColor: 0x4a2c78, fogDensity: 0.004,
+    trackColors: [0x51456b, 0x40304f, 0x20172e, 0x51456b, 0x40304f],
+    railColors: [0xbd83ff, 0xe0a0ff, 0xa64dff, 0xbd83ff],
+    accentColor: 0xe0a0ff, hurdleColor: 0xa64dff,
+    speed: 35, length: 870, gravity: -45, jumpForce: 18.7,
+    swatch: 'linear-gradient(135deg, #21133f, #a64dff, #e0a0ff)',
+  },
+  {
+    n: 15, realm: 424, key: 'blueflamecavern', name: 'Blue Flame Cavern', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x071b36, skyMid: 0x123b62, skyBot: 0x26394c,
+    fogColor: 0x123b62, fogDensity: 0.004,
+    trackColors: [0x263c53, 0x26394c, 0x101c2c, 0x263c53, 0x26394c],
+    railColors: [0x27d8ff, 0x65eaff, 0x16baff, 0x27d8ff],
+    accentColor: 0x65eaff, hurdleColor: 0x16baff,
+    speed: 37, length: 890, gravity: -46, jumpForce: 18.6,
+    swatch: 'linear-gradient(135deg, #071b36, #16baff, #65eaff)',
+  },
+  {
+    n: 16, realm: 425, key: 'toxicmagma', name: 'Toxic Magma', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x17251d, skyMid: 0x4a6a32, skyBot: 0x3e4935,
+    fogColor: 0x4a6a32, fogDensity: 0.004,
+    trackColors: [0x46513b, 0x3e4935, 0x20271e, 0x46513b, 0x3e4935],
+    railColors: [0xb5ff35, 0xd5ff4f, 0x9dff28, 0xb5ff35],
+    accentColor: 0xd5ff4f, hurdleColor: 0x9dff28,
+    speed: 36, length: 880, gravity: -48, jumpForce: 18.8,
+    swatch: 'linear-gradient(135deg, #17251d, #9dff28, #d5ff4f)',
+  },
+  {
+    n: 17, realm: 426, key: 'shadowvolcano', name: 'Shadow Volcano', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x100d1a, skyMid: 0x38202f, skyBot: 0x302b35,
+    fogColor: 0x38202f, fogDensity: 0.004,
+    trackColors: [0x28242f, 0x302b35, 0x100e17, 0x28242f, 0x302b35],
+    railColors: [0xd52c54, 0xff365e, 0x8f163c, 0xd52c54],
+    accentColor: 0xff365e, hurdleColor: 0x8f163c,
+    speed: 38, length: 900, gravity: -47, jumpForce: 18.9,
+    swatch: 'linear-gradient(135deg, #100d1a, #8f163c, #ff365e)',
+  },
+  {
+    n: 18, realm: 427, key: 'frozenvolcano', name: 'Frozen Volcano', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x1a3148, skyMid: 0x9bbbd0, skyBot: 0x536b7a,
+    fogColor: 0x9bbbd0, fogDensity: 0.004,
+    trackColors: [0xb9dce8, 0x536b7a, 0x263e50, 0xb9dce8, 0x536b7a],
+    railColors: [0x68d9ff, 0xa9efff, 0xff7845, 0x68d9ff],
+    accentColor: 0xa9efff, hurdleColor: 0xff7845,
+    speed: 34, length: 860, gravity: -43, jumpForce: 17.8,
+    swatch: 'linear-gradient(135deg, #1a3148, #ff7845, #a9efff)',
+  },
+  {
+    n: 19, realm: 428, key: 'rainbowmagma', name: 'Rainbow Magma', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x35245f, skyMid: 0x9c79c9, skyBot: 0x655078,
+    fogColor: 0x9c79c9, fogDensity: 0.004,
+    trackColors: [0x78638d, 0x655078, 0x342742, 0x78638d, 0x655078],
+    railColors: [0x7ee8ff, 0xfff17a, 0xff6fbd, 0x7ee8ff],
+    accentColor: 0xfff17a, hurdleColor: 0xff6fbd,
+    speed: 36, length: 880, gravity: -40, jumpForce: 18.4,
+    swatch: 'linear-gradient(135deg, #35245f, #ff6fbd, #fff17a)',
+  },
+  {
+    n: 20, realm: 429, key: 'thundervolcano', name: 'Thunder Volcano', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x17213e, skyMid: 0x465a83, skyBot: 0x3e485d,
+    fogColor: 0x465a83, fogDensity: 0.004,
+    trackColors: [0x48566b, 0x3e485d, 0x1b263a, 0x48566b, 0x3e485d],
+    railColors: [0x70dfff, 0x8deaff, 0xf4a33c, 0x70dfff],
+    accentColor: 0x8deaff, hurdleColor: 0xf4a33c,
+    speed: 39, length: 910, gravity: -47, jumpForce: 19,
+    swatch: 'linear-gradient(135deg, #17213e, #f4a33c, #8deaff)',
+  },
+  {
+    n: 21, realm: 430, key: 'ancientlavatemple', name: 'Ancient Lava Temple', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x39251f, skyMid: 0x9a6240, skyBot: 0x66513d,
+    fogColor: 0x9a6240, fogDensity: 0.004,
+    trackColors: [0x8a7558, 0x66513d, 0x33291f, 0x8a7558, 0x66513d],
+    railColors: [0xe4b45e, 0xffd36a, 0xf06a2b, 0xe4b45e],
+    accentColor: 0xffd36a, hurdleColor: 0xf06a2b,
+    speed: 37, length: 890, gravity: -46, jumpForce: 18.6,
+    swatch: 'linear-gradient(135deg, #39251f, #f06a2b, #ffd36a)',
+  },
+  {
+    n: 22, realm: 431, key: 'cosmicvolcano', name: 'Cosmic Volcano', art: 'volcano',
+    artImage: '/assets/levels/lava-volcano.png',
+    skyTop: 0x100b38, skyMid: 0x45306f, skyBot: 0x393052,
+    fogColor: 0x45306f, fogDensity: 0.004,
+    trackColors: [0x51456f, 0x393052, 0x17132c, 0x51456f, 0x393052],
+    railColors: [0xc18aff, 0xf1a4ff, 0xa94dff, 0xc18aff],
+    accentColor: 0xf1a4ff, hurdleColor: 0xa94dff,
+    speed: 41, length: 940, gravity: -38, jumpForce: 17.8,
+    swatch: 'linear-gradient(135deg, #100b38, #a94dff, #f1a4ff)',
   },
 ];
 
