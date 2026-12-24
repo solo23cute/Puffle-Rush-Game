@@ -1906,7 +1906,12 @@ export class World {
     // The plan also sets the pace and the length of its own level. A stage
     // stage wins: its length, pace and props come from the stage list.
     this.planMeta = this.stage
-      ? { speed: this.stage.speed, length: this.stage.length, props: PLAN_META[b.id]?.props }
+      ? {
+        speed: this.stage.speed,
+        length: this.stage.length,
+        props: PLAN_META[b.id]?.props,
+        laneCount: PLAN_META[b.id]?.laneCount,
+      }
       : PLAN_META[b.id] || null;
     // Authored showcase realms may opt into wider supported layouts; all existing
     // realms retain their established three-lane movement and course coordinates.
