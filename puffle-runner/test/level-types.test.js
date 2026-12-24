@@ -6,13 +6,14 @@ import {
   LEVEL_TYPES, LEVEL_TYPE_BLOCK, levelTypeForIndex, levelTypeCounts, applyLevelType,
 } from '../src/level-types.js';
 
-test('the seventeen level types Solo picked are present', () => {
+test('the nineteen level types Solo picked are present', () => {
   assert.deepEqual(
     LEVEL_TYPES.map((t) => t.name),
     ['Snowy Hills', 'Marigold Festival', 'Crystal Cave', 'Lantern Festival', 'Galaxy',
       'Ice Castle', 'Candy Kingdom', 'Toy Workshop', 'Holiday Train',
       'Spooky Wonderland', 'Haunted Carnival', 'Gingerbread Village',
-      'Coral Reef', 'Lighthouse Beach', 'Haunted Mine', 'Storybook Sky', 'Cookie Galaxy'],
+      'Coral Reef', 'Lighthouse Beach', 'Haunted Mine', 'Storybook Sky', 'Cookie Galaxy',
+      'Lava Volcano', 'Mushroom Forest'],
   );
   for (const type of LEVEL_TYPES) {
     assert.ok(type.blurb && type.collectible && type.decor, `${type.id} needs words`);
@@ -21,11 +22,11 @@ test('the seventeen level types Solo picked are present', () => {
   }
 });
 
-test('every one of the levels has a type, split across all seventeen', () => {
+test('every one of the levels has a type, split across all nineteen', () => {
   const counts = levelTypeCounts(BIOMES.length);
   assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), BIOMES.length);
   for (const type of LEVEL_TYPES) {
-    assert.ok(counts[type.id] >= 24, `${type.name} only has ${counts[type.id]} levels`);
+    assert.ok(counts[type.id] >= 16, `${type.name} only has ${counts[type.id]} levels`);
   }
   BIOMES.forEach((biome, i) => {
     assert.ok(levelTypeForIndex(i), `level ${i + 1} (${biome.id}) has no type`);
@@ -56,7 +57,9 @@ test('types run in clear worlds of eight levels', () => {
   assert.equal(levelTypeForIndex(112).id, 'haunted-mine');
   assert.equal(levelTypeForIndex(120).id, 'storybook-sky');
   assert.equal(levelTypeForIndex(128).id, 'cookie-galaxy');
-  assert.equal(levelTypeForIndex(136).id, 'snowy-hills');
+  assert.equal(levelTypeForIndex(136).id, 'lava-volcano');
+  assert.equal(levelTypeForIndex(144).id, 'mushroom-forest');
+  assert.equal(levelTypeForIndex(152).id, 'snowy-hills');
 });
 
 test('type dressing repaints sky, fog and track colours, candy keeps its own', () => {
@@ -112,6 +115,13 @@ test('type dressing repaints sky, fog and track colours, candy keeps its own', (
   const cookie = applyLevelType(biome, 128);
   assert.equal(cookie.levelType, 'cookie-galaxy');
   assert.equal(cookie.grass, '#a67c52');
+  const lava = applyLevelType(biome, 136);
+  assert.equal(lava.levelType, 'lava-volcano');
+  assert.equal(lava.sky, '#5e2410');
+  assert.equal(lava.crystal, '#ff6b1a');
+  const mushroom = applyLevelType(biome, 144);
+  assert.equal(mushroom.levelType, 'mushroom-forest');
+  assert.equal(mushroom.grass, '#4a9e5c');
   const candy = applyLevelType(biome, 48);
   assert.equal(candy.levelType, 'candy-kingdom');
   assert.equal(candy.sky, biome.sky);

@@ -5,7 +5,8 @@
  * Snowy Hills, Marigold Festival, Crystal Cave, Lantern Festival, Galaxy,
  * Ice Castle, Candy Kingdom, Toy Workshop, Holiday Train, Spooky Wonderland,
  * Haunted Carnival, Gingerbread Village, Coral Reef, Lighthouse Beach,
- * Haunted Mine, Storybook Sky, Cookie Galaxy, and round again.
+ * Haunted Mine, Storybook Sky, Cookie Galaxy, Lava Volcano,
+ * Mushroom Forest, and round again.
  * The type paints the sky, fog, track, rails, crystals,
  * foliage, rings and coins in game, and shows as a big readable badge on
  * the level-select card. The level keeps its own name and course; the type
@@ -417,6 +418,28 @@ export const LEVEL_TYPES = [
     rings: [0xff9eb5, 0x7ce8ff, 0xb8a7ff, 0xffd34a, 0xe63946, 0xffffff],
     look: { id: 'type-cookie-galaxy', name: 'Cookie Galaxy', skyTop: 0x120a33, skyMid: 0x3a2a77, skyBot: 0x7a4a8a, fog: 0x3a2a77,
       track: [0xc89a6a, 0xa67c52, 0xffc8dd, 0xbfefff, 0xe8d8ff], rail: [0xe63946, 0xffffff, 0xd9a05b, 0xff9eb5], accent: 0xff9eb5 },
+  },
+  {
+    id: 'lava-volcano', name: 'Lava Volcano', icon: '🌋',
+    blurb: 'A fiery volcano land: orange lava rivers, stone tracks, lava arches and smoking peaks.',
+    collectible: 'Star coins', decor: 'Volcanoes, lava pools, stone bridges and lava arches',
+    card: '#3d1408', cardInk: '#ffe3b3', accent: '#ff6b1a',
+    sky: '#5e2410', fog: '#8a3a14', grass: '#4a3226', grassAlt: '#3a261c', dirt: '#2e1c12',
+    rock: '#6e5548', rockDark: '#241612', leaf: '#ff8c1a', leafDark: '#c95e00', blossom: '#ffd34a', crystal: '#ff6b1a', coin: '#ffd34a',
+    rings: [0xff6b1a, 0xffd34a, 0xe63946, 0xffb347, 0x8a8a8a, 0xfff3d8],
+    look: { id: 'type-lava-volcano', name: 'Lava Volcano', skyTop: 0x2e0f08, skyMid: 0x7a2e0e, skyBot: 0xff8c3a, fog: 0x8a3a14,
+      track: [0x6e5548, 0x4a3226, 0xff6b1a, 0x8a6a4a, 0xffb347], rail: [0x8a8a8a, 0xff6b1a, 0xffd34a, 0x3a261c], accent: 0xff6b1a },
+  },
+  {
+    id: 'mushroom-forest', name: 'Mushroom Forest', icon: '🍄',
+    blurb: 'An enchanted forest: giant glowing mushrooms, mossy stone paths, wooden bridges, lanterns and fireflies.',
+    collectible: 'Glowing mushrooms', decor: 'Mushrooms, old trees, lanterns, vines and fireflies',
+    card: '#dff5e3', cardInk: '#1d4a2e', accent: '#e86a92',
+    sky: '#bfe8d8', fog: '#dff5e3', grass: '#4a9e5c', grassAlt: '#3a8a4a', dirt: '#6b4a2f',
+    rock: '#b8c8b0', rockDark: '#5e7a5e', leaf: '#2e7d4f', leafDark: '#1d5c38', blossom: '#ff9eb5', crystal: '#b8a7ff', coin: '#ffd34a',
+    rings: [0xff9eb5, 0x7ce8ff, 0xb8a7ff, 0xffd34a, 0x7be495, 0xff6b9d],
+    look: { id: 'type-mushroom-forest', name: 'Mushroom Forest', skyTop: 0x7ac8b8, skyMid: 0xbfe8d8, skyBot: 0xeaf7e0, fog: 0xdff5e3,
+      track: [0xd8e8c8, 0xb8c8b0, 0xffe0f0, 0xd8f0ff, 0xf5e6c8], rail: [0x6b4a2f, 0xff9eb5, 0x7ce8ff, 0xffd34a], accent: 0xe86a92 },
   },
 ];
 
