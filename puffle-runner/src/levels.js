@@ -1,5 +1,5 @@
 /**
- * The written course for the four plan realms.
+ * Authored courses for plan realms and special showcase worlds.
  * Each row is [metres from the start, zero-based lane index, item code].
  * h = hurdle, f = fruit slice, b = bounce pad, g = gem,
  * d = donut arch, p = peppermint disc.
