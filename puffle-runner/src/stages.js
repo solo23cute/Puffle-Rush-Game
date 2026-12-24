@@ -16,7 +16,7 @@ export const PAINTED_LEVEL_IDS = new Set(['pearlpier', 'donut', 'macaron', 'gumm
 export const STAGES = [
   {
     n: 1,
-    realm: 0,
+    realm: 11,
     key: 'pastelcloudway',
     name: 'Pastel Cloudway',
     art: 'candy',
@@ -37,7 +37,7 @@ export const STAGES = [
   },
   {
     n: 2,
-    realm: 1,
+    realm: 12,
     key: 'berryswirl',
     name: 'Berry Swirl Sunset',
     art: 'candy',
@@ -58,7 +58,7 @@ export const STAGES = [
   },
   {
     n: 3,
-    realm: 2,
+    realm: 13,
     key: 'starlightcrochet',
     name: 'Starlight Crochet Cosmos',
     art: 'candy',
@@ -79,7 +79,7 @@ export const STAGES = [
   },
   {
     n: 4,
-    realm: 3,
+    realm: 14,
     key: 'sugarrush',
     name: 'Sugar Rush Grand Prix',
     art: 'candy',
@@ -142,7 +142,7 @@ export const STAGES = [
   },
   {
     n: 7,
-    realm: 399,
+    realm: 400,
     key: 'crystalcavernglaze',
     name: 'Crystal Cavern Glaze',
     art: 'crystal',
@@ -164,7 +164,7 @@ export const STAGES = [
   },
   {
     n: 8,
-    realm: 400,
+    realm: 401,
     key: 'bubblegumsodavolcano',
     name: 'Bubblegum Soda Volcano',
     art: 'volcano',
@@ -186,7 +186,7 @@ export const STAGES = [
   },
   {
     n: 9,
-    realm: 401,
+    realm: 402,
     key: 'midnightbobabazaar',
     name: 'Midnight Boba Bazaar',
     art: 'boba',
@@ -208,7 +208,7 @@ export const STAGES = [
   },
   {
     n: 10,
-    realm: 402,
+    realm: 403,
     key: 'waffleconeskyway',
     name: 'Waffle Cone Skyway',
     art: 'waffle',
@@ -230,7 +230,7 @@ export const STAGES = [
   },
   {
     n: 11,
-    realm: 403,
+    realm: 404,
     key: 'neonarcadetaffy',
     name: 'Neon Arcade Taffy',
     art: 'neon',
@@ -252,7 +252,7 @@ export const STAGES = [
   },
   {
     n: 12,
-    realm: 404,
+    realm: 405,
     key: 'winterfestivalfrosting',
     name: 'Winter Festival Frosting',
     art: 'winter',
