@@ -63,6 +63,7 @@ const SET_PIECES = Object.freeze({
 function familyForBiome(biomeId = '') {
   const id = String(biomeId).toLowerCase();
   if (/prism|crystal|opal|geode|glacier|obsidian/.test(id)) return 'crystal';
+  if (/volcano|magma|inferno|flame|lava|thunder|toxic/.test(id)) return 'volcanic';
   if (/galaxy|star|cosmos|moon|violet|nebula|starlit/.test(id)) return 'galaxy';
   if (/ocean|reef|lagoon|bayou|tropical|palmie|coral|sea|mangrove/.test(id)) return 'ocean';
   if (/forest|fern|tundra|autumn|amber|maple|mint|bamboo|sakura|savanna|lavender|garden|meadow|mushroom/.test(id)) return 'forest';
