@@ -12,9 +12,9 @@ const PROFILES = {
 
 export function biomeInteractionForBiome(biomeId = '') {
   const id = String(biomeId).toLowerCase();
-  if (/inferno|magma|flame|toxic|shadow|thunder|volcano|lava|temple/.test(id)) return { ...PROFILES.volcanic };
   if (/rainbowmagma|cosmicvolcano/.test(id)) return { ...PROFILES.cosmic };
   if (/prism|crystal|opal/.test(id)) return { ...PROFILES.crystal };
+  if (/inferno|magma|flame|toxic|shadow|thunder|volcano|lava|temple/.test(id)) return { ...PROFILES.volcanic };
   if (/galaxy|star|cosmos|moon|violet|nebula/.test(id)) return { ...PROFILES.galaxy };
   if (/ocean|reef|lagoon|bayou|tropical|palmie|coral|sea/.test(id)) return { ...PROFILES.ocean };
   if (/forest|fern|tundra|autumn|amber|maple|mint|bamboo/.test(id)) return { ...PROFILES.forest };
