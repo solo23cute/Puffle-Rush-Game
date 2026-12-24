@@ -8,6 +8,7 @@
 import { CANDY_CHARACTERS, CANDY_MODEL_COATS } from './candyCharacters.js';
 import { createEggGenome } from './egg-genetics.js';
 import { PET_PUFFLES, PET_3D_PUFFLES } from './puffle-pets.js';
+import { BOOK_PUFFLES } from './spritehollow-puffles.js';
 
 /* ── palette helper (shared by the 3D puffle and the card portrait) ── */
 
@@ -381,6 +382,9 @@ export const TYPES = [
   /* 3D pet pack: dimensional original pets, each with its own 3D
      model and silhouette (src/pet-3d.js). */
   ...PET_3D_PUFFLES,
+  /* SpriteHollow Puffle Book port: 344 more collectible pets (the
+     other 36 book creatures are the PET_PUFFLES above). */
+  ...BOOK_PUFFLES,
 ];
 
 export const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
@@ -2070,6 +2074,12 @@ export function getPuffle(id) {
     holiday: type.holiday || '',
     unlock: type.unlock || null,
     design: type.design || '',
+    bookPuffle: !!type.bookPuffle,
+    bookName: type.bookName || '',
+    bookFamily: type.bookFamily || '',
+    bookFamilyName: type.bookFamilyName || '',
+    bookTier: type.bookTier || '',
+    bookStars: type.bookStars || 0,
     blurb: shiny ? shiny.blurb : type.blurb,
     price: shiny?.price ?? Math.round((30 + rarity.tier * 45) * rarity.mul * (shiny ? shiny.mul : 1)),
     currency: shiny?.currency || (rarity.tier >= 4 ? 'blossoms' : 'coins'),
@@ -2594,7 +2604,13 @@ export const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
 export const SPECIES = (() => {
   const list = [];
   for (const t of TYPES) {
-    for (const r of RARITY_KEYS) list.push(getPuffle(puffleId(t.id, r)));
+    if (t.bookPuffle) {
+      // Book pets keep their SpriteHollow tier as their one rarity,
+      // instead of exploding into every rarity like native types.
+      list.push(getPuffle(puffleId(t.id, RARITY_KEYS[Math.min(t.bookStars - 1, RARITY_KEYS.length - 1)])));
+    } else {
+      for (const r of RARITY_KEYS) list.push(getPuffle(puffleId(t.id, r)));
+    }
   }
   for (const s of SHINIES) list.push(getPuffle(puffleId('celestial', 'creator', s.id)));
   list.push(...SPECIALS.map((s) => getPuffle(s.id)));
