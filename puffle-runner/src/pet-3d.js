@@ -266,6 +266,74 @@ function bellyPatch(c, col = c.pal.belly, y = 0.4, r = 0.3) {
    Each receives the context and dresses the shared body. Body shape
    tweaks happen through c.bodyScale / c.bodyKind set before build. */
 
+/* Crystal puffle pets: a round fluffy puffle whose fluff is faceted
+   translucent crystal — soft fur spikes with gem shards grown through
+   them and a warm inner glow. Deliberately unlike the Geode Golem
+   (a rock body with a crystal crown): this is all fluff and sparkle.
+   Original designs only. */
+function crystalPuff(c, variant) {
+  c.features.push('crystal-fluff', 'gem-shards-in-fur', 'inner-glow');
+  const gem = (col, op = 0.85) => mat(col, {
+    transparent: true, opacity: op, roughness: 0.12, metalness: 0.15,
+    flatShading: true, emissive: new THREE.Color(col).multiplyScalar(0.4),
+    emissiveIntensity: 0.55,
+  });
+  // Inner glow core showing through the translucent body.
+  const core = ball(c.inner, glowMat(c.pal.crystal, 0.95), 0, BODY_Y - 0.03, 0.04, 0.3, [1, 1.05, 0.9]);
+  core.castShadow = false;
+  // Fluffy crystal fur: soft spikes all over, face kept clear, with
+  // faceted gem shards poking through the fluff.
+  for (let i = 0; i < 42; i += 1) {
+    const a = (i / 42) * Math.PI * 2 + (i % 5) * 0.13;
+    const y = 0.2 + ((i * 37) % 72) / 100;
+    if (Math.sin(a) > 0.5 && y > 0.36 && y < 0.88) continue;
+    const r = 0.48 * Math.sqrt(Math.max(0.12, 1 - ((y - BODY_Y) / 0.54) ** 2));
+    const x = Math.cos(a) * r;
+    const z = Math.sin(a) * r;
+    if (i % 3 === 0) {
+      shard(c.inner, gem(i % 2 ? c.pal.crystal : c.pal.a),
+        x, y, z, 0.075, [0.8, 1.9, 0.8], [Math.sin(a) * 0.9, a, -Math.cos(a) * 0.9]);
+    } else {
+      cone(c.inner, mat(i % 2 ? c.pal.fluff : c.pal.a, { roughness: 0.75 }),
+        x, y, z, 0.085, 0.3, [1, 1, 0.8], [Math.sin(a) * 1.05, 0, -Math.cos(a) * 1.05], 7);
+    }
+  }
+  // Sparkle stars hovering in the fluff.
+  c.features.push('sparkle-stars');
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i / 6) * Math.PI * 2 + 0.5;
+    const sp = shard(c.inner, glowMat(c.pal.crystal, 1),
+      Math.cos(a) * 0.62, 0.62 + Math.sin(i * 2.1) * 0.26, Math.sin(a) * 0.62,
+      0.04, [0.55, 1.9, 0.55], [0, a, 0.35]);
+    sp.castShadow = false;
+  }
+  if (variant === 'amethyst') {
+    c.features.push('tall-shard-crest');
+    shard(c.inner, gem(c.pal.crystal, 0.92), 0, 1.16, 0, 0.13, [0.8, 2.1, 0.8]);
+    for (const side of [-1, 1]) {
+      shard(c.inner, gem(c.pal.a, 0.88), side * 0.17, 1.05, 0, 0.095,
+        [0.75, 1.7, 0.75], [0, 0, side * -0.4]);
+    }
+  } else if (variant === 'rose') {
+    c.features.push('petal-gem-ears');
+    for (const side of [-1, 1]) {
+      shard(c.inner, gem(c.pal.crystal, 0.9), side * 0.3, 0.98, 0, 0.12,
+        [0.7, 1.6, 0.45], [0, 0, side * -0.5]);
+      ball(c.inner, mat(c.pal.cheek), side * 0.3, 0.95, 0.07, 0.055, [1, 1, 0.5]);
+    }
+    shard(c.inner, gem(c.pal.a, 0.9), 0, 1.08, 0.04, 0.085, [0.8, 1.6, 0.8]);
+  } else {
+    c.features.push('droplet-fin-crest');
+    shard(c.inner, gem(c.pal.crystal, 0.9), 0, 1.12, -0.03, 0.12,
+      [0.55, 2.0, 0.95], [-0.3, 0, 0]);
+    for (const side of [-1, 1]) {
+      shard(c.inner, gem(c.pal.a, 0.85), side * 0.34, 0.72, -0.14, 0.09,
+        [0.5, 1.5, 0.9], [0.3, side * 0.5, side * -0.8]);
+    }
+  }
+  bellyPatch(c, c.pal.belly, 0.4, 0.27);
+}
+
 const BUILDERS = {
   dragon(c) {
     horns(c, c.pal.crystal, 0.34);
@@ -613,6 +681,9 @@ const BUILDERS = {
     wingsFeather(c, c.pal.b, c.pal.aura, 0.4, 0.6);
     bellyPatch(c, c.pal.belly, 0.4, 0.27);
   },
+  'crystalpuff-amethyst'(c) { crystalPuff(c, 'amethyst'); },
+  'crystalpuff-rose'(c) { crystalPuff(c, 'rose'); },
+  'crystalpuff-aqua'(c) { crystalPuff(c, 'aqua'); },
 };
 
 export const PET3D_ARCHETYPES = Object.keys(BUILDERS);
@@ -635,6 +706,9 @@ const BODY_SHAPE = {
   mushroom: { s: [0.84, 1.0, 0.84] },
   alien: { s: [0.92, 1.1, 0.94] },
   peacock: { s: [0.9, 1.06, 0.94] },
+  'crystalpuff-amethyst': { s: [1, 1, 0.96], kind: 'crystalfluff' },
+  'crystalpuff-rose': { s: [1.04, 0.96, 0.98], kind: 'crystalfluff' },
+  'crystalpuff-aqua': { s: [0.96, 1.05, 0.96], kind: 'crystalfluff' },
 };
 
 /**
@@ -682,6 +756,20 @@ export function buildPet3D(species) {
     body = box(inner, mat(pal.fluff, { metalness: 0.35, roughness: 0.35 }), 0, BODY_Y, 0, 0.88, 0.92, 0.82);
     box(inner, mat(pal.b, { metalness: 0.4, roughness: 0.35 }), 0, BODY_Y + 0.48, 0, 0.7, 0.1, 0.64);
     c.features.push('box-body');
+  } else if (shape.kind === 'crystalfluff') {
+    body = part(inner, new THREE.IcosahedronGeometry(0.5, 1),
+      mat(pal.fluff, {
+        transparent: true, opacity: 0.8, roughness: 0.14, metalness: 0.12,
+        flatShading: true, emissive: new THREE.Color(pal.crystal).multiplyScalar(0.35),
+        emissiveIntensity: 0.5,
+      }), 0, BODY_Y, 0, shape.s);
+    const outline = part(inner, new THREE.IcosahedronGeometry(0.5, 1),
+      new THREE.MeshBasicMaterial({
+        color: new THREE.Color(pal.b).multiplyScalar(0.72), side: THREE.BackSide,
+      }), 0, BODY_Y, 0, [shape.s[0] * 1.045, shape.s[1] * 1.045, shape.s[2] * 1.045]);
+    outline.castShadow = false;
+    outline.receiveShadow = false;
+    c.features.push('faceted-body', 'outline');
   } else if (shape.kind === 'rock') {
     body = part(inner, new THREE.DodecahedronGeometry(0.54, 0),
       mat(pal.fluff, { roughness: 0.85, flatShading: true }), 0, BODY_Y, 0, shape.s);
@@ -755,7 +843,7 @@ export function buildPet3D(species) {
   // archetype has no crown feature of its own.
   const crest = new THREE.Group();
   crest.position.set(0, 0.98, 0.04);
-  if (!c.features.some((f) => ['crest', 'spiral-horn', 'antennae', 'mushroom-cap', 'crystal-crown', 'antlers', 'tail-fan'].includes(f))) {
+  if (!c.features.some((f) => ['crest', 'spiral-horn', 'antennae', 'mushroom-cap', 'crystal-crown', 'antlers', 'tail-fan', 'tall-shard-crest', 'petal-gem-ears', 'droplet-fin-crest'].includes(f))) {
     for (let i = -1; i <= 1; i += 1) {
       cone(crest, mats.light, i * 0.09, 0.1 - Math.abs(i) * 0.035, 0, 0.07, 0.24 - Math.abs(i) * 0.05,
         [1, 1, 0.65], [-0.3, 0, -i * 0.55], 8);

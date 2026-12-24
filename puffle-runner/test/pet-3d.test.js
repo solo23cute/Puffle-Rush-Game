@@ -5,8 +5,8 @@ import { TYPES, TYPE_BY_ID, getSpecies, ABILITY_IDS } from '../src/hollow.js';
 import { buildPet3D, PET3D_ARCHETYPES } from '../src/pet-3d.js';
 import { petSpinPose, advancePetSpin, unwindPetSpin } from '../src/pet-spin.js';
 
-test('3D pet pack: 34 new original pets, unique ids and names', () => {
-  assert.equal(PET_3D_PUFFLES.length, 34);
+test('3D pet pack: 37 new original pets, unique ids and names', () => {
+  assert.equal(PET_3D_PUFFLES.length, 37);
   const ids = new Set(TYPES.map((t) => t.id));
   assert.equal(ids.size, TYPES.length, 'no type id collisions');
   const names = new Set(TYPES.map((t) => t.name));
@@ -24,8 +24,8 @@ test('3D pet pack: 34 new original pets, unique ids and names', () => {
       assert.match(pet.pal[key], /^#[0-9a-f]{6}$/i, `${pet.id} pal.${key}`);
     }
   }
-  // Every archetype is used exactly once: 34 distinct designs.
-  assert.equal(new Set(PET_3D_PUFFLES.map((p) => p.pet3d)).size, 34);
+  // Every archetype is used exactly once: 37 distinct designs.
+  assert.equal(new Set(PET_3D_PUFFLES.map((p) => p.pet3d)).size, 37);
 });
 
 test('3D pets are real collection types that can follow as teamed pets', () => {

@@ -13,6 +13,7 @@ import { addGenomeOrnaments } from './genome-ornaments.js';
 import { puffleExpressionPose } from './puffle-expression.js';
 import { pufflePersonalityPose } from './puffle-personality.js';
 import { buildPet3D } from './pet-3d.js';
+import { buildCrystalToon } from './crystal-character.js';
 
 /** Painted fur coats: the body wears the picture instead of a flat colour. */
 const FUR_IMAGES = {
@@ -1889,6 +1890,8 @@ export function buildPuffle(species, importedModel = null) {
   // 3D pets wear their own dimensional model (ears, wings, tails and
   // all) in runs and in the collection, never the shared body file.
   if (species?.pet3d) return buildPet3D(species);
+  // Crystal toon characters wear their own original rubber-hose model.
+  if (species?.crystalToon) return buildCrystalToon(species);
   // The new 3D model file is the only body. It enters plain, with no skin.
   const characterFile = importedModel || PUFFLE_FILE;
   if (characterFile) {

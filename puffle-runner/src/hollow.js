@@ -2010,6 +2010,8 @@ export function getPuffle(id) {
       // True only for the four sheet skins: the ones the shop sells in 3D.
       model3d: !!special.model3d || !!(special.modelSkin && isSheetSkin(special.modelSkin)),
       magnetised: !!special.magnetised,
+      crystalToon: special.crystalToon || '',
+      personality: special.personality || '',
       glass: !!special.glass,
       starter: !!special.starter,
       outOfTime: !!special.outOfTime,
@@ -2300,6 +2302,24 @@ for (const c of CANDY_CHARACTERS) {
     currency: 'blossoms',
   }));
 }
+// Crystal toon characters: original 1930s rubber-hose-inspired crystal
+// puffles (src/crystal-character.js). Shop specials like the Candy crew:
+// priced in gems, bought once (save.buy refuses a second charge), and
+// their sparkle magnet draws pickups in while they run.
+SPECIALS.push(
+  special('prismpip', 'Prism Pip', 'crystal',
+    { a: '#eaf6ff', b: '#7a5ae8', fluff: '#b8a8ff', belly: '#fff6e3', cheek: '#ff9fb8', iris: '#4a2a8a', crystal: '#c6a8ff', aura: '#a8dcff' },
+    'epic', 'A cheerful crystal puffle in white gloves and oversized shoes, tap-dancing through every gate.',
+    { crystalToon: 'pip', personality: 'cheerful show-off', price: 90, currency: 'blossoms', magnetised: true, skill: 'Crystal Vision', ability: 'rainbow', accessory: 'glasscrown' }),
+  special('luluquartz', 'Lulu Quartz', 'crystal',
+    { a: '#fff0f6', b: '#d95a9a', fluff: '#ffb3d9', belly: '#fff6e3', cheek: '#ff7ab8', iris: '#8a2a5f', crystal: '#ff9fd4', aura: '#ffd6ec' },
+    'epic', 'A rose-quartz puffle with petal-gem crest and a curtsy for every finish line.',
+    { crystalToon: 'lulu', personality: 'graceful daydreamer', price: 110, currency: 'blossoms', magnetised: true, skill: 'Sweet Attraction', ability: 'rainbow', accessory: 'glasscrown' }),
+  special('bixbyberyl', 'Bixby Beryl', 'crystal',
+    { a: '#e0fbff', b: '#2a8ab8', fluff: '#8fe8f4', belly: '#fff6e3', cheek: '#ffb37a', iris: '#1a5a7a', crystal: '#6ee7ff', aura: '#a8f0ff' },
+    'legendary', 'An aqua beryl puffle with a droplet-fin crest, forever sliding in sideways with a grin.',
+    { crystalToon: 'bixby', personality: 'mischievous slider', price: 130, currency: 'blossoms', magnetised: true, skill: 'Tidal Float', ability: 'ice', accessory: 'glasscrown' }),
+);
 // One realm special for every realm in the table above; the hand-placed
 // specials in SPECIALS sit alongside them.
 const specialsNeeded = Object.keys(REALM_SPECIALS).length;

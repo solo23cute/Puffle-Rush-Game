@@ -392,7 +392,7 @@ export class Save {
     const list = kind === 'species' ? this.data.species : kind === 'trail' ? this.data.trails : kind === 'floor' ? this.data.floors : this.data.boards;
     // Fur skins are sold for gems and the Out of Time set for crystals; every
     // other special is a Plinko prize only.
-    if (kind === 'species' && item.id.startsWith('special.') && !item.furSkin && !item.outOfTime && !item.model && !list.includes(item.id)) return false;
+    if (kind === 'species' && item.id.startsWith('special.') && !item.furSkin && !item.outOfTime && !item.model && !item.crystalToon && !list.includes(item.id)) return false;
     if (list.includes(item.id)) return false;
     if (!this.spend(item.price, item.currency)) return false;
     list.push(item.id);
