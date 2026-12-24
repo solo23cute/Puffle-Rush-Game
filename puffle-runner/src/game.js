@@ -17,6 +17,7 @@ import {
   stageForXp,
 } from './catalog.js';
 import { buildPuffle, disposePuffle, animatePuffle } from './puffle.js';
+import { petSpinPose, advancePetSpin, unwindPetSpin } from './pet-spin.js';
 import { softCircleTexture } from './shapes.js';
 import { LANE_W, TRACK_HALF, slideStripeTexture } from './world.js';
 import { laneCameraScale } from './lane-layout.js';
@@ -5202,6 +5203,9 @@ export class Game {
     for (const id of this.teamed) {
       const petSpecies = getSpecies(id);
       const pet = buildPuffle(petSpecies, this.characterModel(petSpecies));
+      pet.spinAngle = 0;
+      pet.spinTrailT = 0;
+      pet.spinColor = parseInt((petSpecies.pal?.fluff || '#ffffff').slice(1), 16);
       pet.root.scale.setScalar(0.38);
       pet.pivot.visible = false;
       this.scene.add(pet.pivot);
@@ -5230,14 +5234,50 @@ export class Game {
         const side = i % 2 === 0 ? -1 : 1;
         const ring = 1.25 + Math.floor(i / 2) * 0.4;
         pet.pivot.visible = true;
+        // Spin-dash: while the run moves (and always while the player rolls,
+        // dashes, slides or spins) each pet curls into a fast rolling ball
+        // beside the player, with speed-line puffs in its own colour.
+        const boost =
+          this.move.state === 'roll' || this.move.state === 'rollJump' ||
+          this.move.state === 'dash' || this.move.state === 'spin' ||
+          this.power.roll > 0 || this.power.dash > 0 || p.slide > 0;
+        const pose = petSpinPose({
+          speed: p.speed || 0, boost, airborne: !p.grounded, index: i,
+        });
+        const hoverY = p.y + 1.35 + Math.sin(a * 1.6) * 0.16;
+        const rollY = p.y + 0.34 + Math.abs(Math.sin(pet.spinAngle)) * 0.05;
         pet.pivot.position.set(
-          p.x + side * ring + Math.cos(a) * 0.25,
-          p.y + 1.35 + Math.sin(a * 1.6) * 0.16,
-          p.z - 0.55 - Math.abs(Math.cos(a)) * 0.55
+          p.x + side * ring + Math.cos(a) * 0.25 * (1 - pose.drop),
+          hoverY + (rollY - hoverY) * pose.drop,
+          p.z - 0.55 - Math.abs(Math.cos(a)) * 0.55 * (1 - pose.drop)
         );
-        pet.root.rotation.y = -a * 0.6;
-        pet.root.rotation.z = Math.sin(a * 2) * 0.1;
-        animatePuffle(pet, dt, this.time + i * 1.7);
+        if (pose.spinning) {
+          pet.spinAngle = advancePetSpin(pet.spinAngle, dt, pose.spinRate);
+          pet.spinTrailT -= dt;
+          if (pet.spinTrailT <= 0) {
+            pet.spinTrailT = pose.trailEvery;
+            const pos = pet.pivot.position;
+            this.particles.burst(pos.x, pos.y + 0.1, pos.z + 0.3, 2, {
+              colors: [pet.spinColor, 0xffffff],
+              speed: boost ? 6.5 : 4.5,
+              size: 0.3,
+              life: 0.32,
+              gravity: 0,
+            });
+          }
+        } else {
+          pet.spinAngle = unwindPetSpin(pet.spinAngle, dt);
+        }
+        pet.root.rotation.x = pet.spinAngle;
+        pet.root.rotation.y = pose.spinning ? 0 : -a * 0.6;
+        pet.root.rotation.z = pose.spinning ? Math.sin(this.time * 9 + pose.phase) * 0.07 : Math.sin(a * 2) * 0.1;
+        pet.root.scale.setScalar(0.38 * pose.curl);
+        animatePuffle(pet, dt, this.time + i * 1.7, {
+          rolling: pose.spinning,
+          dashing: boost,
+          moving: pose.spinning ? 0 : (p.speed || 0) * 0.75,
+          airborne: !p.grounded,
+        });
       }
     }
     if (!this.puffle) return;

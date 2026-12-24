@@ -1823,13 +1823,13 @@ html[data-font='mono'] body {
 
 .stage-card b {
   display: block;
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 0.12em;
 }
 
 .stage-card span {
   display: block;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.15;
   text-shadow: 0 1px 4px rgba(30, 6, 40, 0.7);
@@ -1839,7 +1839,7 @@ html[data-font='mono'] body {
   display: block;
   margin-top: 2px;
   color: rgba(255, 255, 255, 0.78);
-  font-size: 7px;
+  font-size: 9px;
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -3106,27 +3106,46 @@ html[data-font='mono'] body {
   min-width: 96px;
 }
 
-/* Level select list: every level, one row each, newest four on top. */
+/* Level select: every level on a winding snow path. Cards zig-zag left and
+   right like footprints in snow, bright candy colours, big readable words. */
 .level-list {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   margin: 6px 0 4px;
+  padding: 10px 6px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.95) 0 26px, transparent 27px),
+    radial-gradient(circle at 84% 100%, rgba(255, 255, 255, 0.9) 0 30px, transparent 31px),
+    linear-gradient(180deg, #dff3ff, #fff6fb 55%, #e8fbff);
 }
 
 .level-row {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
+  grid-template-columns: 52px 1fr auto;
   gap: 10px;
   align-items: center;
-  width: 100%;
-  padding: 7px 10px;
-  border-radius: 14px;
-  border: 1px solid var(--line-2);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--a) 38%, #fff) 0%, var(--paper) 64%);
+  width: calc(100% - 26px);
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 2px solid color-mix(in srgb, var(--b) 65%, #fff);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--a) 55%, #fff) 0%, color-mix(in srgb, var(--b) 34%, #fff) 58%, #fff 100%);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 45%, #fff);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* The winding path: alternate cards step left, then right. */
+.level-row:nth-child(odd) {
+  justify-self: start;
+  transform: rotate(-0.4deg);
+}
+
+.level-row:nth-child(even) {
+  justify-self: end;
+  transform: rotate(0.4deg);
 }
 
 .level-row.big {
@@ -3150,12 +3169,12 @@ html[data-font='mono'] body {
 .level-no {
   display: grid;
   place-items: center;
-  height: 30px;
-  border-radius: 9px;
+  height: 38px;
+  border-radius: 12px;
   background: color-mix(in srgb, var(--c) 50%, #fff);
   border: 1px solid color-mix(in srgb, var(--c) 70%, #fff);
   color: var(--ink);
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 800;
 }
 
@@ -3166,7 +3185,7 @@ html[data-font='mono'] body {
 }
 
 .level-text b {
-  font-size: 13px;
+  font-size: 17px;
   line-height: 1.15;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3175,7 +3194,7 @@ html[data-font='mono'] body {
 
 .level-text em {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--ink-3);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3183,7 +3202,7 @@ html[data-font='mono'] body {
 }
 
 .level-tag {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.07em;
   color: var(--pink-lo);
@@ -7855,4 +7874,31 @@ html[data-font='mono'] body {
 }
 #title .tt-frame .hidden {
   display: none !important;
+}
+
+/* Level types: big readable badge on every level card, plus a legend.
+   Snowy Hills (pale blue), Crystal Cave (dark purple), Galaxy (dark navy
+   and gold), Candy Kingdom (pink). */
+.level-type-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 8px;
+}
+.level-type-chip,
+.level-type {
+  display: inline-block;
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--type-accent);
+  background: var(--type-card);
+  color: var(--type-ink);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+}
+.level-type {
+  margin-top: 3px;
 }
