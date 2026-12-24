@@ -8499,11 +8499,25 @@ html[data-font='mono'] body {
 #title .tt-frame .title-actions .gift-btn,
 #title .tt-frame .shop-icon { min-height: 48px !important; height: 48px !important; }
 
-/* Reference font match: glossy block Bungee wordmark like Solo's picture —
-   PUFFLE pink-purple, RUSH gold-orange, cream Fredoka UI lettering. */
-#title .brand h1{font-family:"Bungee","Fredoka",system-ui,sans-serif!important;font-size:clamp(52px,9.5vw,96px)!important;line-height:.92!important;letter-spacing:.01em!important}
-#title .brand h1 .title-word{display:block;white-space:nowrap;line-height:.95}
-#title .brand h1 .title-rush{font-size:.82em;margin-top:.02em}
-#title .brand h1 .tl{animation:none!important}
+/* Reference font match: custom retro-arcade SVG letters (see index.html h1) —
+   wide chunky pixel-stepped shapes like Solo's picture: PUFFLE glossy
+   pink-to-purple, RUSH gold-orange, dark outline + extruded depth.
+   Bungee was too tall/narrow; these drawn letters match the reference. */
+#title .brand h1{display:flex!important;flex-direction:column!important;align-items:center!important;line-height:0!important}
+#title .brand h1 .retro-word{display:block;width:100%;height:auto;overflow:visible}
 #title .brand-kicker,#title .gift-btn,#title .play-btn,#title .title-bottom button{font-family:"Fredoka",system-ui,sans-serif!important;font-weight:700!important;letter-spacing:.04em!important}
 #title .play-btn{font-size:clamp(22px,3.4vw,34px)!important;color:#fff7d6!important;text-shadow:0 2px 0 #a83a12,0 3px 6px rgba(90,20,0,.45)!important}
+@media (orientation: landscape) and (max-height: 650px) {
+  #title .brand h1{flex-direction:row!important;gap:10px!important}
+}
+/* Letters fall in like bricks and land with a break/shake. */
+#title .brand h1 .rl{transform-box:fill-box;transform-origin:50% 100%;animation:brick-fall .78s cubic-bezier(.28,.84,.42,1) both}
+@keyframes brick-fall{
+  0%{transform:translateY(-190px) rotate(-7deg);opacity:0}
+  55%{transform:translateY(0) rotate(1.5deg) scaleY(.9);opacity:1}
+  68%{transform:translateY(-14px) rotate(-1deg) scaleY(1.03)}
+  80%{transform:translateY(0) rotate(.8deg) scaleY(.96)}
+  90%{transform:translateY(-4px) rotate(0)}
+  100%{transform:translateY(0) rotate(0) scaleY(1);opacity:1}
+}
+@media (prefers-reduced-motion: reduce){#title .brand h1 .rl{animation:none}}
