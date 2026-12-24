@@ -8178,3 +8178,323 @@ html[data-font='mono'] body {
 .level-type {
   margin-top: 3px;
 }
+
+/* ════════════════════════════════════════════════════════════════
+   Start screen repair (reference match): live, visible controls on
+   every phone/tablet, candy level-picture background that cycles
+   from LEVELS / stage cards, and puffles that enter in the corners.
+   This final section intentionally overrides the older flattened
+   artwork rules above, which hid the whole interface in landscape
+   and hid stage cards / puffles in portrait.
+   ════════════════════════════════════════════════════════════════ */
+#title {
+  --title-bg: url("/assets/levels/candy-rainbow-road.png");
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  background-color: #ffd9ec !important;
+  background-image:
+    linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,183,220,.10) 45%, rgba(122,44,92,.20)),
+    var(--title-bg) !important;
+  background-size: cover, cover !important;
+  background-position: center, center !important;
+  background-repeat: no-repeat !important;
+  transition: background-image .45s ease-in-out;
+  z-index: 20 !important;
+  pointer-events: auto !important;
+}
+#title .tt-frame {
+  position: relative !important;
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  width: min(1240px, 100%) !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+  margin: 0 auto !important;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: transparent !important;
+  box-sizing: border-box !important;
+  gap: 6px !important;
+  pointer-events: auto !important;
+}
+#title .tt-frame, #title .tt-frame * {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+#title .tt-frame .hidden, #title .hidden { display: none !important; }
+#title button {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: rgba(255,110,170,.28) !important;
+  cursor: pointer;
+  min-height: 48px !important;
+}
+#title .title-bar {
+  position: relative !important; inset: auto !important;
+  display: flex !important; flex: 0 0 auto !important; flex-wrap: wrap !important;
+  align-items: center !important; justify-content: space-between !important;
+  width: 100% !important; height: auto !important; gap: 6px !important;
+  padding-right: 56px !important; z-index: 6 !important;
+}
+#title .title-wallet-group, #title .title-actions {
+  position: relative !important; inset: auto !important;
+  display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+  width: auto !important; height: auto !important; gap: 6px !important; overflow: visible !important;
+}
+#title .wallet { overflow-x: auto !important; max-width: 100%; }
+#title .shop-icon { width: 48px !important; height: 48px !important; }
+#title .gift-btn { min-height: 48px !important; padding: 8px 14px !important; }
+#title .title-quit {
+  position: absolute !important; top: max(8px, env(safe-area-inset-top)) !important;
+  right: max(10px, env(safe-area-inset-right)) !important;
+  width: 48px !important; height: 48px !important; min-width: 48px !important; z-index: 30 !important;
+}
+#title .brand {
+  display: flex !important; position: relative !important; inset: auto !important;
+  flex: 0 0 auto !important; flex-direction: column !important; align-items: center !important;
+  width: 100% !important; height: auto !important; margin: 0 !important; z-index: 2 !important;
+  text-align: center !important; pointer-events: none !important;
+}
+#title .brand h1 { display: flex !important; flex-direction: column !important; align-items: center !important; margin: 0 !important; line-height: .82 !important; }
+#title .brand h1 .drawn-line-1 { width: clamp(230px, 34vw, 430px) !important; }
+#title .brand h1 .drawn-line-2 { width: clamp(170px, 25vw, 320px) !important; margin-top: clamp(-22px, -2vw, -8px) !important; }
+#title .brand-tag { display: none !important; }
+#title .title-panels {
+  position: relative !important; inset: auto !important;
+  display: grid !important; flex: 1 1 auto !important;
+  grid-template-columns: minmax(0, 1.65fr) minmax(220px, .8fr) !important;
+  align-items: stretch !important; width: min(980px, 100%) !important; height: auto !important;
+  min-height: 0 !important; margin: 8px auto 0 !important; gap: 14px !important; z-index: 3 !important;
+}
+#title .tp-panel {
+  position: relative !important; inset: auto !important;
+  display: flex !important; flex-direction: column !important;
+  width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+  padding: 20px 12px 12px !important;
+  border: 3px solid #ffd45c !important; border-radius: 20px !important;
+  background: linear-gradient(180deg, rgba(255,253,248,.96), rgba(255,237,245,.94)) !important;
+  box-shadow: 0 5px 0 #e5b06a, 0 10px 22px rgba(120,40,80,.24) !important;
+  color: #4a1638 !important;
+}
+#title .tp-panel > *, #title .title-bottom button, #title .title-bar button,
+#title .title-wallet-group .wallet { color: inherit !important; text-shadow: none !important; }
+#title .tp-stages-head { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 6px !important; }
+#title .stage-pager { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 5px !important; max-width: 100%; }
+#title .stage-pager button { min-width: 48px !important; min-height: 48px !important; padding: 6px 9px !important; }
+#title .tp-stages .stage-strip {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  gap: 8px !important; width: 100% !important; flex: 1 1 auto !important; min-height: 0 !important;
+}
+#title .tp-stages .stage-card {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important;
+  min-width: 0 !important; min-height: 76px !important; height: auto !important;
+  padding: 5px 6px 7px !important; border: 2px solid #ffb2d1 !important; border-radius: 13px !important;
+  background: linear-gradient(180deg,#fff,#fff4fa) !important; color: #4a1638 !important;
+  box-shadow: 0 3px 0 rgba(216,138,30,.45) !important; text-align: center !important;
+}
+#title .tp-stages .stage-card.active { border-color: #ffcf3f !important; box-shadow: 0 0 0 3px rgba(255,226,122,.85) !important; }
+#title .stage-card .stage-art { display: block !important; width: 100% !important; height: clamp(34px, 7vh, 64px) !important; object-fit: cover !important; border-radius: 9px !important; }
+#title .stage-card b { color: #d6226f !important; font-size: 11px !important; }
+#title .stage-card span { color: #4a1638 !important; font-size: clamp(11px,1.4vw,14px) !important; line-height: 1.15 !important; }
+#title .stage-card em { color: #8a5a78 !important; font-size: 10px !important; }
+#title .tp-runner { align-items: center !important; justify-content: flex-start !important; gap: 8px !important; }
+#title .tp-runner .char-plate {
+  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;
+  width: 100% !important; min-height: 132px !important; padding: 8px !important;
+  border: 2px solid #ffd45c !important; border-radius: 16px !important;
+  background: rgba(255,255,255,.9) !important; color: #4a1638 !important;
+}
+#title .tp-runner .char-plate .pf-slot, #title #titleAvatar canvas.model-preview {
+  width: clamp(84px, 16vh, 132px) !important; height: clamp(84px, 16vh, 132px) !important; flex: none !important;
+}
+#title .char-meta { display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; }
+#title .char-meta b { font-size: clamp(15px,2vw,20px) !important; color: #4a1638 !important; }
+#title .char-meta span { font-size: 10px !important; color: #8a5a78 !important; }
+#title .tp-style {
+  min-width: 104px !important; min-height: 48px !important; padding: 8px 18px !important;
+  border: 2px solid #ffd45c !important; border-radius: 999px !important;
+  background: linear-gradient(180deg,#e6c8ff,#b184ec) !important; color: #fff !important;
+}
+#title .tp-runner .best { min-height: 40px !important; padding: 7px 14px !important; background: #fff7e8 !important; color: #7a3a52 !important; border-radius: 999px !important; }
+#title .title-bottom {
+  position: relative !important; inset: auto !important;
+  display: flex !important; flex: 0 0 auto !important; flex-direction: column !important; align-items: center !important;
+  width: min(980px,100%) !important; height: auto !important; margin: 4px auto 0 !important; gap: 7px !important; z-index: 5 !important;
+}
+#title .play-btn, #title .candy-start {
+  position: relative !important; inset: auto !important; display: block !important;
+  width: min(420px, 92%) !important; min-height: 60px !important; height: auto !important; margin: 0 auto !important;
+  border: 3px solid #ffe27a !important; border-radius: 999px !important;
+  background: linear-gradient(180deg,#ff8fbf,#e82e78) !important; color: #fff !important;
+  -webkit-text-fill-color: #fff !important; font-size: clamp(21px,3vw,30px) !important;
+  box-shadow: 0 6px 0 #a61249, 0 12px 20px rgba(120,10,60,.32) !important;
+}
+#title .menu-row {
+  position: relative !important; inset: auto !important;
+  display: flex !important; flex-wrap: wrap !important; justify-content: center !important;
+  width: 100% !important; height: auto !important; margin: 0 !important; padding: 8px !important; gap: 7px !important;
+  border: 3px solid #ffd45c !important; border-radius: 18px !important;
+  background: linear-gradient(180deg, rgba(255,244,218,.97), rgba(255,230,189,.97)) !important;
+}
+#title .menu-row button {
+  display: inline-flex !important; flex: 1 1 118px !important; align-items: center !important; justify-content: center !important;
+  min-width: 104px !important; min-height: 48px !important; width: auto !important; max-width: 190px !important;
+  padding: 8px 10px 8px 28px !important; border: 2px solid #fff !important; border-radius: 999px !important;
+  color: #fff !important; -webkit-text-fill-color: #fff !important; font-size: clamp(11px,1.3vw,13px) !important;
+  white-space: normal !important; text-align: center !important;
+}
+#title .menu-row button[data-panel="characters"], #title .menu-row button[data-panel="missions"] { background: linear-gradient(180deg,#ff9acb,#ef5b9f) !important; }
+#title .menu-row button[data-panel="habitats"] { background: linear-gradient(180deg,#8fe8c5,#2fb890) !important; }
+#title .menu-row button[data-panel="realms"] { background: linear-gradient(180deg,#8fe0ff,#3aa9ea) !important; }
+#title .menu-row button[data-panel="shop"] { background: linear-gradient(180deg,#ffe27a,#f2a72c) !important; color:#7a3c05 !important; -webkit-text-fill-color:#7a3c05 !important; }
+#title .menu-row button[data-plinko-open] { background: linear-gradient(180deg,#c8b0ff,#8b62e8) !important; }
+#title .menu-row button[data-panel="hatchery"] { background: linear-gradient(180deg,#ffc27a,#f08a2c) !important; }
+#title .collect-line {
+  display: block !important; width: fit-content !important; max-width: 100% !important; margin: 0 auto !important;
+  padding: 5px 18px !important; border: 2px solid #ffd45c !important; border-radius: 999px !important;
+  background: rgba(255,247,228,.96) !important; color: #7a3a52 !important; text-align: center !important;
+}
+/* Puffles enter, visibly, in the corners like the reference. */
+#title .title-creatures {
+  display: block !important; position: absolute !important; inset: 0 !important;
+  z-index: 4 !important; pointer-events: none !important; overflow: visible !important;
+}
+#title .title-creatures .tc {
+  position: absolute !important; display: block !important; height: auto !important;
+  opacity: 1 !important; visibility: visible !important; pointer-events: none !important;
+  filter: drop-shadow(0 7px 0 rgba(90,20,56,.22)) !important;
+  animation: puffle-enter .85s cubic-bezier(.2,1.4,.4,1) both !important;
+}
+#title .tc-galaxy { left: max(4px, env(safe-area-inset-left)) !important; right: auto !important; top: auto !important; bottom: 4px !important; width: clamp(92px,15vw,190px) !important; }
+#title .tc-pink { right: max(4px, env(safe-area-inset-right)) !important; left: auto !important; top: auto !important; bottom: 4px !important; width: clamp(92px,15vw,190px) !important; animation-delay: .14s !important; }
+#title .tc-crystal { left: clamp(6px,16vw,210px) !important; right: auto !important; top: clamp(150px,34vh,320px) !important; bottom: auto !important; width: clamp(64px,8vw,104px) !important; animation-delay: .28s !important; }
+@keyframes puffle-enter {
+  from { transform: translateY(70px) scale(.55) rotate(-7deg); opacity: 0; }
+  65% { transform: translateY(-12px) scale(1.06) rotate(3deg); opacity: 1; }
+  to { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #title .title-creatures .tc { animation: none !important; }
+}
+/* Portrait phones (Galaxy A14/A17) and portrait tablets (Tab A9 / Tab 3). */
+@media (orientation: portrait) {
+  #title .brand h1 .drawn-line-1 { width: min(78vw, 380px) !important; }
+  #title .brand h1 .drawn-line-2 { width: min(58vw, 280px) !important; }
+  #title .title-panels { grid-template-columns: minmax(0,1fr) !important; width: 100% !important; }
+  #title .tp-runner { flex-direction: row !important; flex-wrap: wrap !important; justify-content: center !important; }
+  #title .tp-runner .char-plate { flex: 1 1 220px !important; flex-direction: row !important; min-height: 104px !important; }
+  #title .menu-row { padding-inline: 58px !important; }
+  #title .menu-row button { flex-basis: 128px !important; }
+  #title .tc-galaxy, #title .tc-pink { width: clamp(76px,22vw,128px) !important; }
+  #title .tc-crystal { left: 4px !important; top: auto !important; bottom: 150px !important; width: 72px !important; }
+}
+@media (orientation: portrait) and (min-width: 700px) {
+  #title .title-panels { grid-template-columns: minmax(0,1.5fr) minmax(230px,.8fr) !important; }
+  #title .tp-runner { flex-direction: column !important; }
+  #title .tp-runner .char-plate { flex-direction: column !important; }
+  #title .tc-galaxy, #title .tc-pink { width: 150px !important; }
+}
+/* Short landscape (phones sideways, Tab 3 / Tab A9 landscape): compact, scrollable, still 48px taps. */
+@media (orientation: landscape) and (max-height: 650px) {
+  #title .brand h1 { flex-direction: row !important; gap: 10px !important; }
+  #title .brand h1 .drawn-line-1 { width: clamp(190px,28vw,300px) !important; }
+  #title .brand h1 .drawn-line-2 { width: clamp(140px,20vw,220px) !important; margin-top: 0 !important; }
+  #title .brand-kicker { padding: 4px 24px 5px !important; font-size: 11px !important; }
+  #title .tp-panel { padding-top: 17px !important; }
+  #title .stage-card .stage-art { height: 28px !important; }
+  #title .tp-stages .stage-card { min-height: 62px !important; }
+  #title .tp-runner .char-plate { min-height: 96px !important; }
+  #title .tp-runner .char-plate .pf-slot, #title #titleAvatar canvas.model-preview { width: 72px !important; height: 72px !important; }
+  #title .tc-galaxy, #title .tc-pink { width: clamp(76px,12vw,128px) !important; }
+  #title .tc-crystal { top: 118px !important; width: 64px !important; }
+}
+/* Beat the old invisible-hotspot specificity (#title .tt-frame button). */
+#title .tt-frame button,
+#title .tt-frame .stage-card,
+#title .tt-frame .char-plate,
+#title .tt-frame .play-btn,
+#title .tt-frame .menu-row button,
+#title .tt-frame .title-bar button,
+#title .tt-frame .tp-style {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+#title .tt-frame .play-btn, #title .tt-frame .candy-start {
+  background: linear-gradient(180deg,#ff8fbf,#e82e78) !important;
+  border-color: #ffe27a !important;
+  color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
+#title .tt-frame .char-plate { background: rgba(255,255,255,.92) !important; border-color: #ffd45c !important; }
+#title .tt-frame .tp-style { background: linear-gradient(180deg,#e6c8ff,#b184ec) !important; color:#fff !important; }
+#title .tt-frame .stage-card { background: linear-gradient(180deg,#fff,#fff4fa) !important; }
+#title .tt-frame .menu-row button[data-panel="characters"],
+#title .tt-frame .menu-row button[data-panel="missions"] { background: linear-gradient(180deg,#ff9acb,#ef5b9f) !important; }
+#title .tt-frame .menu-row button[data-panel="habitats"] { background: linear-gradient(180deg,#8fe8c5,#2fb890) !important; }
+#title .tt-frame .menu-row button[data-panel="realms"] { background: linear-gradient(180deg,#8fe0ff,#3aa9ea) !important; }
+#title .tt-frame .menu-row button[data-panel="shop"] { background: linear-gradient(180deg,#ffe27a,#f2a72c) !important; }
+#title .tt-frame .menu-row button[data-plinko-open] { background: linear-gradient(180deg,#c8b0ff,#8b62e8) !important; }
+#title .tt-frame .menu-row button[data-panel="hatchery"] { background: linear-gradient(180deg,#ffc27a,#f08a2c) !important; }
+#title .tt-frame .title-actions .gift-btn { background: linear-gradient(180deg,#ff9acb,#ef5b9f) !important; color:#fff !important; }
+#title .tt-frame #btnGift { background: linear-gradient(180deg,#ffe57f,#ffb531) !important; color:#7a3c05 !important; }
+#title .tt-frame #btnSeason { background: linear-gradient(180deg,#b6ecff,#58bff2) !important; color:#0c466e !important; }
+#title .tt-frame .stage-card { overflow: hidden !important; }
+#title .tt-frame .stage-card b,
+#title .tt-frame .stage-card span,
+#title .tt-frame .stage-card em {
+  display: block !important; opacity: 1 !important; visibility: visible !important;
+  -webkit-text-fill-color: currentColor !important; line-height: 1.12 !important;
+}
+#title .tt-frame .stage-card b { color: #d6226f !important; }
+#title .tt-frame .stage-card span { color: #4a1638 !important; }
+#title .tt-frame .stage-card em { color: #8a5a78 !important; }
+#title .tt-frame .stage-pager button {
+  background: #fff !important; color: #d6226f !important; -webkit-text-fill-color: #d6226f !important;
+  border: 2px solid #ffb2d1 !important; border-radius: 999px !important; font-weight: 800 !important;
+}
+#title .tt-frame .stage-pager button.active { background: #ff7ab8 !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+#title .tt-frame .char-plate { height: auto !important; overflow: visible !important; }
+#title .tt-frame .char-meta b { color: #4a1638 !important; -webkit-text-fill-color: #4a1638 !important; }
+#title .tt-frame .char-meta span { color: #8a5a78 !important; -webkit-text-fill-color: #8a5a78 !important; }
+@media (orientation: landscape) {
+  #title .brand h1 .drawn-line-1 { width: clamp(220px,30vw,360px) !important; }
+  #title .brand h1 .drawn-line-2 { width: clamp(165px,22vw,265px) !important; }
+  #title .stage-card .stage-art { height: clamp(30px,5.5vh,48px) !important; }
+  #title .tp-stages .stage-card { min-height: 66px !important; }
+}
+@media (orientation: portrait) {
+  #title .title-panels { flex: 0 0 auto !important; }
+  #title .tp-panel { flex: 0 0 auto !important; }
+  #title .tp-stages .stage-strip { flex: 0 0 auto !important; }
+  #title .stage-card .stage-art { height: 44px !important; }
+  #title .tp-stages .stage-card { min-height: 92px !important; }
+}
+@media (orientation: landscape) {
+  #title .title-panels { flex: 0 0 auto !important; }
+  #title .tp-stages .stage-strip { grid-auto-rows: auto !important; }
+  #title .tp-stages .stage-card { min-height: 88px !important; }
+  #title .stage-card .stage-art { height: 38px !important; flex: none !important; }
+  #title .tp-runner .char-plate { padding-bottom: 14px !important; }
+  #title .tp-runner .char-plate .pf-slot, #title #titleAvatar canvas.model-preview { width: 96px !important; height: 96px !important; }
+  #title .stage-pager button { font-size: 10px !important; padding-inline: 6px !important; }
+}
+@media (orientation: portrait) and (max-width: 699px) {
+  #title .tc-galaxy { top: 118px !important; bottom: auto !important; left: 2px !important; width: 68px !important; }
+  #title .tc-pink { top: 118px !important; bottom: auto !important; right: 2px !important; width: 68px !important; }
+  #title .tc-crystal { top: auto !important; bottom: 6px !important; left: 6px !important; width: 60px !important; }
+  #title .menu-row { padding-inline: 10px !important; }
+}
+#title .tt-frame .title-actions .gift-btn,
+#title .tt-frame .shop-icon { min-height: 48px !important; height: 48px !important; }

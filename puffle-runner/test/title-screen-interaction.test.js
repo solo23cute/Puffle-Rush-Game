@@ -77,3 +77,26 @@ test('every painted picture realm backdrop has a shipped image asset', () => {
     assert.ok(existsSync(new URL(`../public/assets/${asset}`, import.meta.url)), `Missing painted realm backdrop asset: ${asset}`);
   }
 });
+
+test('start screen is visible live UI with entering puffles and 48px taps', () => {
+  assert.match(css, /#title \.tt-frame button,[\s\S]*?opacity:\s*1\s*!important/);
+  assert.match(css, /#title button \{[^}]*min-height:\s*48px\s*!important/s);
+  assert.match(css, /@keyframes puffle-enter/);
+  assert.match(css, /#title \.title-creatures \.tc \{[^}]*animation:\s*puffle-enter/s);
+  assert.match(css, /--title-bg:\s*url\("\/assets\/levels\/candy-rainbow-road\.png"\)/);
+});
+
+test('LEVELS cycles the start background picture and stage cards set it', () => {
+  assert.match(ui, /TITLE_LEVEL_BACKGROUNDS/);
+  assert.match(ui, /cycleTitleBackground\(\)/);
+  assert.match(ui, /btn\.dataset\.panel === 'realms'\) btn\.addEventListener\('click', \(\) => this\.cycleTitleBackground\(\)\)/);
+  assert.match(ui, /setTitleBackground\(card\.querySelector\('\.stage-art'\)/);
+});
+
+test('Android config covers Android 9, 15 and 16', () => {
+  const gradle = readFileSync(new URL('../android/variables.gradle', import.meta.url), 'utf8');
+  const min = Number(gradle.match(/minSdkVersion\s*=\s*(\d+)/)[1]);
+  const target = Number(gradle.match(/targetSdkVersion\s*=\s*(\d+)/)[1]);
+  assert.ok(min <= 28, `minSdk ${min} must include Android 9 (API 28)`);
+  assert.ok(target >= 36, `targetSdk ${target} must include Android 16 (API 36)`);
+});
