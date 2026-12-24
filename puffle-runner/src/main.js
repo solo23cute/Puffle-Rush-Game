@@ -8,6 +8,7 @@ import { App } from '@capacitor/app';
 import { pauseForBackground } from './app-lifecycle.js';
 import { resetPointerSession, isActivePointer } from './pointer-session.js';
 import { World, pastelLook } from './world.js';
+import { levelTypeForIndex } from './level-types.js';
 import { Particles } from './particles.js';
 import { Game } from './game.js';
 import { UI, avatarMarkup, applyUiLook, UI_THEMES, NEW_LEVEL_IDS } from './ui.js';
@@ -11773,7 +11774,13 @@ const pastelLookFor = (biome) => {
   // Candy Critter Kingdom keeps its own sunny meadow sky instead of the
   // shared dark pastel sky.
   if (biome.id === 'critterkingdom' || biome.id === 'skycity') return null;
-  const id = save.d.pastelLook || 'pastel';
+  const id = save.d.pastelLook || 'auto';
+  // On auto the level type paints the sky; a picked look still wins.
+  if (id === 'auto') {
+    const type = levelTypeForIndex(BIOMES.indexOf(biome));
+    if (type?.look) return type.look;
+    return pastelLook('pastel');
+  }
   return pastelLook(id) || pastelLook('pastel');
 };
 
