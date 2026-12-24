@@ -1,10 +1,8 @@
 /**
- * The plan stages. Stages 1 to 6 are the first screen. Stages 7 to 12 are
- * "The Finishing Touches": Crystal Cavern Glaze, Bubblegum Soda Volcano,
- * Midnight Boba Bazaar, Waffle Cone Skyway, Neon Arcade Taffy and Winter
- * Festival Frosting. Each stage has its own sky, fog, pace, length and jump
- * feel. A run starts at the chosen stage, then the portals carry on through
- * the stages in order.
+ * Authored stage selection. Stages 1 to 6 are the original screen, stages 7
+ * to 12 are "The Finishing Touches", and stages 13 to 22 are the ten Volcano
+ * Worlds. Each stage owns its sky, fog, pace, length and jump feel. A run
+ * starts at the chosen stage, then portals carry on through the realm chain.
  */
 /**
  * Picture levels (not plan stages) whose painted art is the road: Shell
