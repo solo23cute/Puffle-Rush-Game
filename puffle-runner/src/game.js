@@ -5205,7 +5205,7 @@ export class Game {
       const pet = buildPuffle(petSpecies, this.characterModel(petSpecies));
       pet.spinAngle = 0;
       pet.spinTrailT = 0;
-      pet.spinColor = parseInt((petSpecies.pal?.fluff || '#ffffff').slice(1), 16);
+      pet.spinColor = parseInt((petSpecies.fluff || petSpecies.pal?.fluff || '#ffffff').slice(1), 16);
       pet.root.scale.setScalar(0.38);
       pet.pivot.visible = false;
       this.scene.add(pet.pivot);
@@ -5269,6 +5269,12 @@ export class Game {
           pet.spinAngle = unwindPetSpin(pet.spinAngle, dt);
         }
         pet.root.rotation.x = pet.spinAngle;
+        // Roll around the body centre, not the ground origin: without
+        // this counter-offset the pet swings under the track once per
+        // revolution instead of rolling in place beside the player.
+        const spinCentre = 0.52 * 1.3 * 0.38 * pose.curl;
+        pet.pivot.position.y += spinCentre * (1 - Math.cos(pet.spinAngle));
+        pet.pivot.position.z -= spinCentre * Math.sin(pet.spinAngle);
         pet.root.rotation.y = pose.spinning ? 0 : -a * 0.6;
         pet.root.rotation.z = pose.spinning ? Math.sin(this.time * 9 + pose.phase) * 0.07 : Math.sin(a * 2) * 0.1;
         pet.root.scale.setScalar(0.38 * pose.curl);
