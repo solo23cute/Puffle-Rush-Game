@@ -49,3 +49,12 @@ test('every Volcano World includes its signature collidable hazards in the autho
     for (const code of codes) assert.ok(present.has(code), `${id} is missing signature hazard ${code}`);
   }
 });
+
+test('all Volcano Worlds have populated scenery prop recipes', () => {
+  const allowed = new Set(['cloud','castle','lollipop','cottage','cottonTree','iceCone','moon','sun']);
+  for (const world of VOLCANO_WORLDS) {
+    const props = PLAN_META[world.id]?.props;
+    assert.ok(Array.isArray(props) && props.length >= 2, `${world.id} must have actual scenery props`);
+    for (const prop of props) assert.ok(allowed.has(prop), `${world.id} has unsupported scenery prop ${prop}`);
+  }
+});
