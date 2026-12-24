@@ -7,7 +7,7 @@
 
 import { CANDY_CHARACTERS, CANDY_MODEL_COATS } from './candyCharacters.js';
 import { createEggGenome } from './egg-genetics.js';
-import { PET_PUFFLES } from './puffle-pets.js';
+import { PET_PUFFLES, PET_3D_PUFFLES } from './puffle-pets.js';
 
 /* ── palette helper (shared by the 3D puffle and the card portrait) ── */
 
@@ -378,6 +378,9 @@ export const TYPES = [
   /* Pet pack: classic colours, holiday and specialized pet puffles.
      Original designs; they follow the player as teamed pets. */
   ...PET_PUFFLES,
+  /* 3D pet pack: dimensional original pets, each with its own 3D
+     model and silhouette (src/pet-3d.js). */
+  ...PET_3D_PUFFLES,
 ];
 
 export const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
@@ -2056,6 +2059,13 @@ export function getPuffle(id) {
     skill: type.skill,
     ability: type.ability || abilityNamed(type.id),
     accessory: type.accessory,
+    // Pet fields ride along so buildPuffle can pick the 3D pet model
+    // and the collection can show personality/unlock for pets.
+    pet: !!type.pet,
+    pet3d: type.pet3d || '',
+    personality: type.personality || '',
+    holiday: type.holiday || '',
+    unlock: type.unlock || null,
     design: type.design || '',
     blurb: shiny ? shiny.blurb : type.blurb,
     price: shiny?.price ?? Math.round((30 + rarity.tier * 45) * rarity.mul * (shiny ? shiny.mul : 1)),
