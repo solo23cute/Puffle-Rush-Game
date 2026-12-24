@@ -5489,6 +5489,9 @@ export class World {
       'glitterswirl', 'iridescent', 'candymoon', 'candyfloss',
       'starglitter', 'gummystars', 'fruitparade', 'woolcosmos',
       'mallowswirl', 'creamrainbow', 'woolrainbow', 'cuddlecloud',
+      'infernorush', 'crystalvolcano', 'blueflamecavern', 'toxicmagma',
+      'shadowvolcano', 'frozenvolcano', 'rainbowmagma', 'thundervolcano',
+      'ancientlavatemple', 'cosmicvolcano',
     ];
     scenery.userData.windMeshes = [];
     if (layeredBiomes.includes(this.biome.id)) {
@@ -5505,6 +5508,10 @@ export class World {
             lollipop: M.candy,
             gummy: M.gummy,
             spaghetti: M.spaghetti,
+            infernorush: M.rockDark, crystalvolcano: M.rock, blueflamecavern: M.rockDark,
+            toxicmagma: M.rock, shadowvolcano: M.pit, frozenvolcano: M.iceWater,
+            rainbowmagma: M.gem, thundervolcano: M.metal, ancientlavatemple: M.statueDark,
+            cosmicvolcano: M.cosmic,
           }[this.biome.id];
           const wall = new THREE.Mesh(icoGeo, candyWallMaterial || M.rockDark);
           wall.scale.set(width * 1.18, height * 1.36, depth * 1.12);
@@ -5541,6 +5548,10 @@ export class World {
             galaxy: M.cosmic,
             creator: M.cloud,
             spaghetti: M.parmesan,
+            infernorush: M.lava, crystalvolcano: M.gem, blueflamecavern: M.crystal,
+            toxicmagma: M.toxic, shadowvolcano: M.pitRim, frozenvolcano: M.snow,
+            rainbowmagma: M.neon, thundervolcano: M.crystal, ancientlavatemple: M.goldStone,
+            cosmicvolcano: M.cosmic,
           }[this.biome.id] || M.leaf;
           const cap = new THREE.Mesh(foliageGeo, capMaterial);
           cap.scale.set(width * 0.72, 0.34, depth * 0.7);
@@ -5548,7 +5559,7 @@ export class World {
           cap.rotation.y = rand(-0.15, 0.15);
           cap.receiveShadow = true;
           scenery.add(cap);
-          if (!['candy', 'donut', 'chocolate', 'lollipop', 'gummy', 'volcano', 'radioactive', 'frost', 'desert', 'galaxy', 'creator'].includes(this.biome.id)) {
+          if (!['candy', 'donut', 'chocolate', 'lollipop', 'gummy', 'volcano', 'radioactive', 'frost', 'desert', 'galaxy', 'creator', 'infernorush', 'crystalvolcano', 'blueflamecavern', 'toxicmagma', 'shadowvolcano', 'frozenvolcano', 'rainbowmagma', 'thundervolcano', 'ancientlavatemple', 'cosmicvolcano'].includes(this.biome.id)) {
             for (let tuft = 0; tuft < 3; tuft++) {
               const shrub = new THREE.Mesh(foliageGeo, tuft % 2 ? M.leaf : M.leafDark);
               shrub.scale.set(rand(1.1, 1.9), rand(0.6, 1.05), rand(1.1, 1.7));
