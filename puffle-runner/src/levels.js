@@ -4,6 +4,8 @@
  * h = hurdle, f = fruit slice, b = bounce pad, g = gem,
  * d = donut arch, p = peppermint disc.
  */
+import { EXPANSION_LEVEL_TYPES } from './level-types.js';
+
 const course = (rows, laneShift = 0) => rows.map(([s, lane, type]) => ({ s, lane: lane + laneShift, type })).sort((a, b) => a.s - b.s);
 
 export const PLAN_COURSES = {
@@ -333,6 +335,37 @@ export const PLAN_META = {
   ancientlavatemple: { speed: 21, length: 890, laneCount: 5, props: ['castle', 'sun', 'moon'] },
   cosmicvolcano: { speed: 24, length: 940, laneCount: 5, props: ['moon', 'sun', 'cloud'] },
 };
+
+
+// The 600-level Candy expansion courses (levels 433-600): every one is
+// a seven-lane twisting course. The reward/hazard line slaloms across
+// all seven lanes and back (twists and turns), one blocking hazard at
+// a time so a safe lane always exists, matching the master roadmap's
+// fair-route rule. Deterministic per stage so courses never shuffle.
+const TWIST_LANES = [3, 2, 1, 0, 1, 2, 3, 4, 5, 6, 5, 4];
+const TWIST_TYPES = ['g', 'h', 'b', 'f', 'g', 'd', 'p', 'g'];
+EXPANSION_LEVEL_TYPES.forEach((type, themeIndex) => {
+  for (let stage = 0; stage < 8; stage += 1) {
+    const id = `candy600-${type.id}-${stage + 1}`;
+    const rows = [];
+    const seed = themeIndex * 8 + stage;
+    const spacing = 16 + (seed % 5);
+    const start = 20 + (seed % 7);
+    for (let i = 0; i < 44; i += 1) {
+      const lane = TWIST_LANES[(i + seed) % TWIST_LANES.length];
+      rows.push([start + i * spacing, lane, TWIST_TYPES[(i + seed) % TWIST_TYPES.length]]);
+      if (i % 4 === 2) rows.push([start + i * spacing, (lane + 1 + (seed % 6)) % 7, 'g']);
+    }
+    PLAN_COURSES[id] = course(rows);
+    PLAN_META[id] = {
+      speed: 20 + (stage % 5),
+      length: 920 + stage * 20,
+      laneCount: 7,
+      route: 'twists-turns',
+      props: [['cloud', 'lollipop', 'castle'], ['sun', 'cloud', 'lollipop'], ['moon', 'castle', 'cloud']][(themeIndex + stage) % 3],
+    };
+  }
+});
 
 /** The obstacles a plan level can place, and the pickup it drops. */
 export const PLAN_OBSTACLES = {

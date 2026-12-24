@@ -82,6 +82,7 @@ Jump, slide, dive and the Puffle special stay on the touch buttons (or swipe dow
 - **Milestones** — 10 / 25 / 50 / 75 / 100% completion each pay out a star, crystal and token reward.
 - **Plinko** — play an animated reward drop from the title, special-variant gallery, or pause menu. Drops award unowned special Puffles; after collecting them all, each drop awards 100 stars.
 - **Sweet realms** — Donut Gardens, Chocolate Swirl, Lollipop Grove, and Gumdrop Lagoon add frosted ring landmarks, chocolate-and-caramel rivers, striped lollipop trees, translucent gumdrops, matching launch styles, and themed bounce/power-up pairings. They are appended after existing realms to preserve saved unlock order.
+- **600 levels** — the 21 missing Candy Rush designs (Taco Fiesta, Bubble Gum Pop, Honeycomb Hive, Lollipop Lane and more) join as levels 433–600, eight stages each, every one a seven-lane twisting course. They are appended after the existing 432 levels, so saved unlock order never moves. See `../docs/MASTER_ROADMAP.md`.
 - **Weather and candy obstacles** — enable or disable realm weather in Profile, and encounter candy-shaped blockers, bridges, weather showers, and bounce pads in sweet realms.
 - **Alien Gardens** — explore Farland Flora's cool-toned alien biome, dodge gummy creatures, and bounce from alien gummy spring pads.
 - **Spaghetti Skies** — weave beneath pasta arches, leap over falling meatballs, and collect themed power-ups in a new food realm.
