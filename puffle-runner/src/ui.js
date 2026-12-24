@@ -444,7 +444,16 @@ export class UI {
     for (const btn of this.el.panelTabs.querySelectorAll('[data-tab]')) {
       btn.onclick = () => this.showTab(btn.dataset.tab);
     }
-    this.filter = { type: 'all', owned: false, set: 'all' };
+    this.filter = { type: 'all', owned: false, set: 'all', search: '' };
+    this.el.panelBody.addEventListener('input', (e) => {
+      const box = e.target.closest('[data-collect-search]');
+      if (!box) return;
+      this.filter.search = box.value;
+      this.limit = 60;
+      this.renderPanel();
+      const next = this.el.panelBody.querySelector('[data-collect-search]');
+      if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+    });
     this.limit = 60;
     this.detail = null;
 
@@ -1903,9 +1912,11 @@ export class UI {
     if (f.set === 'outoftime') list = list.filter((s) => s.outOfTime);
     else if (f.set === 'special') list = list.filter((s) => s.special);
     else if (f.set === 'candy') list = list.filter((s) => s.model);
+    else if (f.set === 'spritehollow') list = list.filter((s) => s.bookPuffle || s.pet);
+    if (f.search) { const q = f.search.toLowerCase(); list = list.filter((s) => `${s.name} ${s.bookName || ''} ${s.bookFamilyName || ''} ${s.bookTier || ''}`.toLowerCase().includes(q)); }
     if (f.owned) list = list.filter((s) => d.species.includes(s.id));
     const shown = list.slice(0, this.limit);
-    const chips = [{ id: 'all', name: 'All types' }, ...TYPES.map((t) => ({ id: t.id, name: t.name.replace(' Puffle', '') }))]
+    const chips = [{ id: 'all', name: 'All types' }, ...TYPES.filter((t) => !t.bookPuffle).map((t) => ({ id: t.id, name: t.name.replace(' Puffle', '') }))]
       .map((t) => `<button class="chip-btn ${f.type === t.id ? 'on' : ''}" data-filter="${t.id}">${t.name}</button>`)
       .join('');
     const setChips = [
@@ -1913,11 +1924,13 @@ export class UI {
       { id: 'outoftime', name: 'Out of Time' },
       { id: 'special', name: 'Specials' },
       { id: 'candy', name: 'Candy Crew' },
+      { id: 'spritehollow', name: 'SpriteHollow Book' },
     ]
       .map((t) => `<button class="chip-btn ${f.set === t.id ? 'on' : ''}" data-set="${t.id}">${t.name}</button>`)
       .join('');
     this.el.panelBody.innerHTML = `
       <div class="filter-row">${setChips}</div>
+      <div class="filter-row"><input type="search" data-collect-search placeholder="Search puffles, families, tiers…" value="${(f.search || '').replace(/"/g, '&quot;')}" aria-label="Search collection"></div>
       <div class="filter-row">${chips}<button class="chip-btn ${f.owned ? 'on' : ''}" data-owned="1">Owned only</button></div>
       <div class="collect-count">${list.length} puffles · ${SPECIES.length} in the collection · ${d.species.length} owned · ${this.save.completion().pct}% complete</div>
       <div class="grid">${shown.map((s) => this.card(s, d)).join('')}</div>
