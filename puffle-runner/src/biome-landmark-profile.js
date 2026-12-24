@@ -20,6 +20,16 @@ const PROFILES = Object.freeze({
   neonnectar: { motif: 'honeycomb', height: 4.15, radius: 0.86, count: 6 },
   opaltundra: { motif: 'aurora', height: 4.25, radius: 0.94, count: 6 },
   cinnamonspire: { motif: 'cinnamon', height: 4.0, radius: 0.78, count: 5 },
+  infernorush: { motif: 'eruption', height: 4.6, radius: 0.92, count: 6 },
+  crystalvolcano: { motif: 'crystalCrown', height: 4.7, radius: 0.98, count: 7 },
+  blueflamecavern: { motif: 'blueFlame', height: 4.4, radius: 0.84, count: 6 },
+  toxicmagma: { motif: 'toxicVent', height: 4.2, radius: 0.9, count: 6 },
+  shadowvolcano: { motif: 'riftArch', height: 4.8, radius: 1.0, count: 5 },
+  frozenvolcano: { motif: 'glacierCrown', height: 4.5, radius: 0.94, count: 6 },
+  rainbowmagma: { motif: 'prismArc', height: 4.6, radius: 0.96, count: 7 },
+  thundervolcano: { motif: 'stormspire', height: 4.8, radius: 0.88, count: 6 },
+  ancientlavatemple: { motif: 'templePillar', height: 4.5, radius: 0.92, count: 4 },
+  cosmicvolcano: { motif: 'orbitHalo', height: 4.7, radius: 1.02, count: 7 },
 });
 
 const FALLBACK = Object.freeze({ motif: 'prism', height: 4.1, radius: 0.82, count: 5 });
