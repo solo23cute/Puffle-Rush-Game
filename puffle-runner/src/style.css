@@ -6076,7 +6076,13 @@ html[data-font='mono'] body {
 
 /* ---- Title screen artwork: the reference image is the backdrop (its painted wordmark and START button were removed; the game draws its own). ---- */
 #title {
-  background: #f7d9ee url("/assets/ui/title-art.jpg") center / cover no-repeat !important;
+  /* Use a live game-rendered backdrop, never the flattened UI mock-up image. */
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(255,255,255,.78), transparent 48%),
+    linear-gradient(180deg, #eaf7ff 0%, #dff3f5 48%, #f5e7c8 100%) !important;
+  background-image:
+    radial-gradient(ellipse at 50% 24%, rgba(255,255,255,.78), transparent 48%),
+    linear-gradient(180deg, #eaf7ff 0%, #dff3f5 48%, #f5e7c8 100%) !important;
 }
 
 /* ---- Title layout matched to the reference mock-up: ribbon, painted stage cards, pill menu. ---- */
@@ -6441,7 +6447,7 @@ html[data-font='mono'] body {
   gap: 2px;
   padding: calc(6px + var(--safe-top)) clamp(10px, 2vw, 20px) calc(6px + var(--safe-bottom));
   overflow: hidden;
-  background: #bfe6ff url("/assets/ui/title-art.jpg") center / cover no-repeat !important;
+  background: linear-gradient(180deg, #eaf7ff 0%, #dff3f5 54%, #f5e7c8 100%) !important;
   font-family: 'Fredoka', system-ui, sans-serif;
 }
 #title::after { display: none; }
@@ -7145,7 +7151,7 @@ html[data-font='mono'] body {
 
 /* ── Title: the painted art is the screen; the live controls sit over it ── */
 #title {
-  background: #bfe6ff url(/assets/ui/title-art.jpg) center / cover no-repeat;
+  background: linear-gradient(180deg, #eaf7ff 0%, #dff3f5 54%, #f5e7c8 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7779,7 +7785,7 @@ html[data-font='mono'] body {
   margin: 0 auto !important;
   padding: 0 !important;
   overflow: visible !important;
-  background: #bfe6ff url('/assets/ui/title-art.jpg') center / 100% 100% no-repeat !important;
+  background: linear-gradient(180deg, #eaf7ff 0%, #dff3f5 54%, #f5e7c8 100%) !important;
   box-sizing: border-box !important;
   pointer-events: auto !important;
 }
@@ -7874,6 +7880,276 @@ html[data-font='mono'] body {
 }
 #title .tt-frame .hidden {
   display: none !important;
+}
+
+
+/* Android portrait repair pass: real interface elements must replace the
+   flattened reference mock-up, and each panel must own its own scroll area. */
+#title { background-image: linear-gradient(180deg, #eaf7ff, #dff3f5 52%, #f5e7c8) !important; }
+#title .tt-frame { min-width: 0; }
+#title .title-creatures { pointer-events: none; }
+#title button, #panel button, #pause button, #over button,
+#plinko button, #quitConfirm button, #titleQuit button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#panel {
+  padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+#panel .sheet {
+  width: min(720px, 100%);
+  height: min(88dvh, 760px);
+  max-height: 100%;
+  min-height: 0;
+}
+#panel .sheet-head { flex: 0 0 auto; }
+#panel .tabs {
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+#panel .sheet-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+#hud .controls {
+  z-index: 12;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  align-items: flex-end;
+  pointer-events: none;
+}
+#hud .controls button { pointer-events: auto; touch-action: none; }
+#hud .ctrl-left, #hud .ctrl-right, #hud .ctrl-bottom { min-width: 0; }
+#hud .ctrl-left { gap: clamp(5px, 1.8vw, 10px); }
+#hud .ctrl-right { gap: clamp(6px, 1.8vh, 10px); }
+#hud .ctrl-bottom { gap: clamp(5px, 1.8vw, 10px); }
+#hud .fever-track {
+  left: auto !important;
+  right: max(14px, env(safe-area-inset-right)) !important;
+  top: 48% !important;
+  width: min(150px, 34vw) !important;
+  transform: rotate(-90deg) !important;
+  transform-origin: center !important;
+}
+@media (max-width: 420px) and (orientation: portrait) {
+  #hud .hud-top { left: 8px; right: 8px; gap: 5px; }
+  #hud .hud-score { max-width: 43vw; }
+  #hud .score { font-size: clamp(13px, 4vw, 17px); padding: 5px 9px; }
+  #hud .hud-sub { max-width: 42vw; flex-wrap: wrap; font-size: 10px; }
+  #hud .hud-right { gap: 5px; }
+  #hud .hud-dist { padding: 6px 9px; font-size: 14px; }
+  #hud .hud-pause { width: 40px; height: 40px; }
+  #hud .round-btn { width: clamp(46px, 13vw, 56px); height: clamp(46px, 13vw, 56px); }
+  #hud .jump-btn { width: clamp(62px, 18vw, 76px); height: clamp(62px, 18vw, 76px); }
+  #hud .slide-btn { min-width: 58px; min-height: 46px; }
+  #hud .ability-btn { width: 48px; height: 48px; }
+  #hud .board-btn { min-height: 34px; }
+  #title .stage-pager { gap: 4px; }
+  #title .stage-pager button { min-width: 28px; min-height: 30px; padding-inline: 5px; }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  #title .tt-frame { gap: 7px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  #title .title-panels { gap: 8px; margin-top: 0; }
+  #title .tp-panel { padding: 12px 9px 8px; }
+  #title .tp-runner { min-height: 96px; }
+  #title .tp-stages .stage-card { min-height: 66px; }
+  #title .tp-stages .stage-swatch { height: 27px; }
+  #title .title-bottom { gap: 7px; }
+  #title .candy-start { min-height: 50px; padding-block: 8px; }
+  #title .menu-row { gap: 5px; padding: 7px; }
+  #title .menu-row button { min-height: 36px; padding: 6px; font-size: 12px; }
+}
+
+
+/* Final Android portrait override: remove the stale flattened title mock-up.
+   Keep the real DOM controls visible and laid out in portrait coordinates. */
+@media (orientation: portrait) {
+  #title {
+    display: flex !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    overflow: hidden !important;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) !important;
+    background: linear-gradient(180deg, #eaf7ff 0%, #dff3f5 52%, #f5e7c8 100%) !important;
+  }
+  #title .tt-frame {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-sizing: border-box !important;
+    gap: 10px !important;
+  }
+  #title .tt-frame,
+  #title .tt-frame * {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  #title .tt-frame * { pointer-events: auto; }
+  #title .tt-frame .hidden { display: none !important; }
+  #title .title-bar,
+  #title .title-wallet-group,
+  #title .title-actions,
+  #title .title-panels,
+  #title .tp-stages,
+  #title .tp-runner,
+  #title .title-bottom,
+  #title .menu-row {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+  #title .title-bar {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  #title .title-wallet-group,
+  #title .title-actions {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+  #title .title-panels {
+    display: grid !important;
+    flex: 0 0 auto !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+  }
+  #title .tp-stages,
+  #title .tp-runner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+  }
+  #title .tp-stages .stage-strip {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #title .tp-runner .char-plate {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 84px !important;
+  }
+  #title .title-bottom {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+  }
+  #title .play-btn,
+  #title .candy-start {
+    position: relative !important;
+    inset: auto !important;
+    display: block !important;
+    width: min(100%, 420px) !important;
+    min-height: 54px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+  }
+  #title .menu-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 8px !important;
+  }
+  #title .menu-row button,
+  #title .title-bar button,
+  #title .title-actions button,
+  #title .title-bottom button,
+  #title .stage-pager button,
+  #title .stage-card {
+    position: relative !important;
+    display: flex !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    height: auto !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: rgba(255, 110, 170, .25) !important;
+  }
+  #title .title-creatures { pointer-events: none !important; }
+}
+
+
+/* Browser smoke-test corrections: the old artwork mock-up hid the live brand
+   and friends along with the rest of the interface. Restore those real nodes. */
+@media (orientation: portrait) {
+  #title .brand {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    margin: 2px 0 !important;
+    transform: none !important;
+    z-index: 1 !important;
+    text-align: center !important;
+  }
+  #title .collect-line { display: flex !important; position: relative !important; }
+  #title .title-creatures {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+  #title .title-creatures .tc { pointer-events: none !important; }
+  #title .title-panels { position: relative !important; z-index: 1 !important; }
 }
 
 /* Level types: big readable badge on every level card, plus a legend.
