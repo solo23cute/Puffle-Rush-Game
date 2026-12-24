@@ -773,7 +773,52 @@ export const LEVEL_TYPES = [
     look: { id: 'type-popcorn-movie-night', name: 'Popcorn Movie Night', skyTop: 0x1a1226, skyMid: 0x33241a, skyBot: 0x2b1a33, fog: 0x33241a,
       track: [0x8a2a3a, 0x6e1f2e, 0x2b1a33, 0xfff3d8, 0xffd34a], rail: [0xe63946, 0xffd34a, 0xffd34a, 0x4a2e1c], accent: 0xe63946 },
   },
+  {
+    id: 'amethyst-hollow', name: 'Amethyst Hollow', icon: '◆',
+    blurb: 'A violet crystal cavern inside the level: glowing shard clusters, hanging stalactites, lantern orbs and a deep amethyst track.',
+    collectible: 'Amethyst gems', decor: 'Shard clusters, stalactites, lantern orbs and gem gates',
+    scenery: 'amethyst-hollow',
+    card: '#2a1454', cardInk: '#e8dcff', accent: '#b48cff',
+    sky: '#1a0d3d', fog: '#3a2470', grass: '#4a3577', grassAlt: '#3a2a63', dirt: '#241447',
+    rock: '#6a4ac9', rockDark: '#2a1a52', leaf: '#8a6ae8', leafDark: '#553a9e', blossom: '#e8dcff', crystal: '#c6a8ff', coin: '#ffd34a',
+    rings: [0xc6a8ff, 0x8ff0ff, 0xff9fd4, 0xffd34a, 0xb48cff, 0xffffff],
+    look: { id: 'type-amethyst-hollow', name: 'Amethyst Hollow', skyTop: 0x12082e, skyMid: 0x2a1454, skyBot: 0x553a9e, fog: 0x3a2470,
+      track: [0x6a4ac9, 0x4a3577, 0xc6a8ff, 0x8ff0ff, 0xe8dcff], rail: [0xb48cff, 0xffd34a, 0x8ff0ff, 0xff9fd4], accent: 0xb48cff },
+  },
+  {
+    id: 'prism-peaks', name: 'Prism Peaks', icon: '▲',
+    blurb: 'Sunlit crystal mountains inside the level: tall faceted spires, leaning prism arches, floating gems and a bright glass track.',
+    collectible: 'Prism gems', decor: 'Crystal spires, prism arches, floating gems and shard bridges',
+    scenery: 'prism-peaks',
+    card: '#e0f7ff', cardInk: '#2a4a7a', accent: '#38b6e8',
+    sky: '#a8e6ff', fog: '#e8f9ff', grass: '#bfe9ff', grassAlt: '#9fd8f4', dirt: '#6a8aa8',
+    rock: '#d8f0ff', rockDark: '#4a6a9e', leaf: '#7ce8ff', leafDark: '#38a8c8', blossom: '#ffb3d9', crystal: '#6ee7ff', coin: '#ffd34a',
+    rings: [0x38b6e8, 0xff9fd4, 0xffd34a, 0x6ee7ff, 0xb48cff, 0xffffff],
+    look: { id: 'type-prism-peaks', name: 'Prism Peaks', skyTop: 0x5ec8e8, skyMid: 0xa8e6ff, skyBot: 0xffe0f0, fog: 0xe8f9ff,
+      track: [0xbfefff, 0x8fd8ff, 0xe8d8ff, 0xffc8dd, 0xfff3b3], rail: [0x38b6e8, 0xff9fd4, 0xffd34a, 0xb48cff], accent: 0x38b6e8 },
+  },
+  {
+    id: 'geode-garden', name: 'Geode Garden', icon: '✿',
+    blurb: 'A garden of split geodes inside the level: crystal-lined stone domes, gem flowers, sparkle grass and a rose-quartz track.',
+    collectible: 'Geode gems', decor: 'Geode domes, gem flowers, crystal sprouts and sparkle grass',
+    scenery: 'geode-garden',
+    card: '#fff0f6', cardInk: '#7a2a5e', accent: '#e85a9a',
+    sky: '#ffd6ec', fog: '#fff0f6', grass: '#a8e8b0', grassAlt: '#8ad898', dirt: '#8a6a7a',
+    rock: '#c8a8b8', rockDark: '#6e4a5e', leaf: '#3ac85a', leafDark: '#1d7a45', blossom: '#ffb3d9', crystal: '#ff9fd4', coin: '#ffd34a',
+    rings: [0xe85a9a, 0xffd34a, 0x7be495, 0xff9fd4, 0xb48cff, 0xffffff],
+    look: { id: 'type-geode-garden', name: 'Geode Garden', skyTop: 0xffb3d9, skyMid: 0xffd6ec, skyBot: 0xeafff0, fog: 0xfff0f6,
+      track: [0xffc8dd, 0xffa8c8, 0xd8f7c8, 0xe8d8ff, 0xfff3d8], rail: [0xe85a9a, 0x3ac85a, 0xffd34a, 0xb48cff], accent: 0xe85a9a },
+  },
+
 ];
+
+/** The crystal level types: in-level crystal scenery (world.js
+ *  addFlourish) on top of their sky/track/ring dressing. They sit at
+ *  the end of the list, so levels 393-416 (worlds of eight) wear
+ *  them and every earlier level keeps its type, name and save id. */
+export const CRYSTAL_LEVEL_TYPE_IDS = Object.freeze(
+  LEVEL_TYPES.filter((t) => t.scenery).map((t) => t.id),
+);
 
 const TYPE_BY_ID = new Map(LEVEL_TYPES.map((t) => [t.id, t]));
 export const levelTypeById = (id) => TYPE_BY_ID.get(id) || null;

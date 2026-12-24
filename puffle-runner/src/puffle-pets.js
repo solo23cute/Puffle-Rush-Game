@@ -311,6 +311,21 @@ export const PET_3D_PUFFLES = [
     pet: true, pet3d: 'peacock', personality: 'showy', holiday: '3d', unlock: { kind: 'levels', value: 120 },
     blurb: 'Opens its tail fan and the whole hollow applauds.', puffleModel: '',
     pal: { a: '#a8e8ff', b: '#1a5a9e', fluff: '#2a9ad8', belly: '#e8f8ff', cheek: '#8ff0ff', iris: '#0f3a66', crystal: '#ffd36e', aura: '#5ad8ff' } },
+  // Crystal puffle pets: round fluffy puffles made of faceted crystal,
+  // gem shards grown through their fluff. Original names and art.
+  { id: 'amethystpuff', name: 'Amethyst Crystal Puffle', element: 'Prism', accessory: 'glasscrown', skill: 'Magnet Aura', ability: 'rainbow',
+    pet: true, pet3d: 'crystalpuff-amethyst', personality: 'serene', holiday: '3d', unlock: { kind: 'levels', value: 85 },
+    blurb: 'Fluffy violet crystal that hums when coins are near.', puffleModel: '',
+    pal: { a: '#e8dcff', b: '#7a4ac9', fluff: '#b48ae8', belly: '#f6efff', cheek: '#ffb3e0', iris: '#4a2a8a', crystal: '#c6a8ff', aura: '#a88fff' } },
+  { id: 'rosepuff', name: 'Rose Crystal Puffle', element: 'Prism', accessory: 'petal', skill: 'Sweet Attraction', ability: 'rainbow',
+    pet: true, pet3d: 'crystalpuff-rose', personality: 'tender', holiday: '3d', unlock: { kind: 'coins', value: 170 },
+    blurb: 'Rose-quartz fluff with petal-gem ears. Blushes in sparkles.', puffleModel: '',
+    pal: { a: '#ffe6f2', b: '#d95a9a', fluff: '#ffb3d9', belly: '#fff6fa', cheek: '#ff7ab8', iris: '#8a2a5f', crystal: '#ff9fd4', aura: '#ffc6e4' } },
+  { id: 'aquapuff', name: 'Aqua Crystal Puffle', element: 'Prism', accessory: 'ice', skill: 'Rainbow Bounce', ability: 'ice',
+    pet: true, pet3d: 'crystalpuff-aqua', personality: 'bubbly', holiday: '3d', unlock: { kind: 'coins', value: 190 },
+    blurb: 'Aqua crystal fluff with a droplet fin. Bounces like a raindrop.', puffleModel: '',
+    pal: { a: '#dcfbff', b: '#2a9ac9', fluff: '#8fe0f4', belly: '#f0feff', cheek: '#ffb37a', iris: '#1a5a7a', crystal: '#6ee7ff', aura: '#a8f0ff' } },
+
 ];
 
 export const PET_3D_BY_ID = Object.fromEntries(PET_3D_PUFFLES.map((p) => [p.id, p]));

@@ -6,11 +6,11 @@ import {
   LEVEL_TYPES, LEVEL_TYPE_BLOCK, levelTypeForIndex, levelTypeCounts, applyLevelType,
 } from '../src/level-types.js';
 
-test('the forty-nine level types are present', () => {
+test('the fifty-two level types are present', () => {
   assert.deepEqual(
     LEVEL_TYPES.map((t) => t.name),
     [
-      'Snowy Hills', 'Marigold Festival', 'Crystal Cave', 'Lantern Festival', 'Galaxy', 'Ice Castle', 'Candy Kingdom', 'Toy Workshop', 'Holiday Train', 'Spooky Wonderland', 'Haunted Carnival', 'Gingerbread Village', 'Coral Reef', 'Lighthouse Beach', 'Haunted Mine', 'Storybook Sky', 'Cookie Galaxy', 'Lava Volcano', 'Mushroom Forest', 'Rainbow Waterfall', 'Bamboo Forest', 'Desert Oasis', 'Neon City Night', 'Autumn Maple Forest', 'Pirate Cove', 'Gumdrop Galaxy', 'Chocolate River Rush', 'Cupcake Castle', 'Donut Dimension', 'Crystal Dragon Valley', 'Rainbow Sky Islands', 'Golden Dragon Kingdom', 'Jungle Waterfall Dash', 'Cosmic Candy Speedway', 'Toy Box Mayhem', 'Ice Cream Glacier', 'Steampunk Sugar Factory', 'Sakura Candy Gardens', 'Cloud Carnival', 'Rainbow Glass City', 'Robot Candy Factory', 'Music Candy World', 'Prehistoric Candy Jungle', 'Sweet Space Station', 'Mirror Dimension', 'Rainbow Waterpark', 'Pizza Party', 'Sushi Garden', 'Popcorn Movie Night',
+      'Snowy Hills', 'Marigold Festival', 'Crystal Cave', 'Lantern Festival', 'Galaxy', 'Ice Castle', 'Candy Kingdom', 'Toy Workshop', 'Holiday Train', 'Spooky Wonderland', 'Haunted Carnival', 'Gingerbread Village', 'Coral Reef', 'Lighthouse Beach', 'Haunted Mine', 'Storybook Sky', 'Cookie Galaxy', 'Lava Volcano', 'Mushroom Forest', 'Rainbow Waterfall', 'Bamboo Forest', 'Desert Oasis', 'Neon City Night', 'Autumn Maple Forest', 'Pirate Cove', 'Gumdrop Galaxy', 'Chocolate River Rush', 'Cupcake Castle', 'Donut Dimension', 'Crystal Dragon Valley', 'Rainbow Sky Islands', 'Golden Dragon Kingdom', 'Jungle Waterfall Dash', 'Cosmic Candy Speedway', 'Toy Box Mayhem', 'Ice Cream Glacier', 'Steampunk Sugar Factory', 'Sakura Candy Gardens', 'Cloud Carnival', 'Rainbow Glass City', 'Robot Candy Factory', 'Music Candy World', 'Prehistoric Candy Jungle', 'Sweet Space Station', 'Mirror Dimension', 'Rainbow Waterpark', 'Pizza Party', 'Sushi Garden', 'Popcorn Movie Night', 'Amethyst Hollow', 'Prism Peaks', 'Geode Garden',
     ],
   );
   for (const type of LEVEL_TYPES) {
@@ -20,7 +20,7 @@ test('the forty-nine level types are present', () => {
   }
 });
 
-test('every one of the levels has a type, split across all forty-nine', () => {
+test('every one of the levels has a type, split across all fifty-two', () => {
   const counts = levelTypeCounts(BIOMES.length);
   assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), BIOMES.length);
   for (const type of LEVEL_TYPES) {
@@ -65,7 +65,10 @@ test('types run in clear worlds of eight levels', () => {
   assert.equal(levelTypeForIndex(192).id, 'pirate-cove');
   assert.equal(levelTypeForIndex(200).id, 'gumdrop-galaxy');
   assert.equal(levelTypeForIndex(384).id, 'popcorn-movie-night');
-  assert.equal(levelTypeForIndex(392).id, 'snowy-hills');
+  assert.equal(levelTypeForIndex(392).id, 'amethyst-hollow');
+  assert.equal(levelTypeForIndex(400).id, 'prism-peaks');
+  assert.equal(levelTypeForIndex(408).id, 'geode-garden');
+  assert.equal(levelTypeForIndex(416).id, 'snowy-hills');
 });
 
 test('type dressing repaints sky, fog and track colours, candy keeps its own', () => {

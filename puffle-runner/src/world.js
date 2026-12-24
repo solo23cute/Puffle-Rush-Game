@@ -1709,6 +1709,50 @@ export class World {
       m.scale.set(sx, sy, sz);
       return m;
     };
+    // Crystal level types grow their design inside the level, beside
+    // the track: shard clusters and stalactites in Amethyst Hollow,
+    // tall spires and prism arches on Prism Peaks, split geode domes
+    // and gem flowers in Geode Garden. Original code-drawn scenery.
+    const crystalScenery = this.levelType?.scenery;
+    if (crystalScenery === 'amethyst-hollow') {
+      for (let i = 0; i < 5; i++) {
+        spike(i % 2 ? FM.glow : FM.a, rand(0.28, 0.55), rand(1.1, 2.6),
+          x + rand(-2.6, 2.6), rand(0.4, 1.0), z + rand(-2.6, 2.6), rand(-0.3, 0.3), rand(0, 3));
+      }
+      // Hanging stalactite shards and a lantern orb on a stone stalk.
+      const hang = spike(FM.glow, 0.34, rand(1.2, 1.9), x + rand(-1.6, 1.6), rand(3.4, 4.4), z + rand(-1.6, 1.6), Math.PI, rand(0, 3));
+      hang.rotation.x = Math.PI;
+      stalk(FM.b, 0.09, 1.5, x + side * 1.2, 0.75, z + rand(-1.4, 1.4));
+      blob(FM.glow, 0.34, x + side * 1.2, 1.65, z);
+      return;
+    }
+    if (crystalScenery === 'prism-peaks') {
+      const h = rand(3.2, 5.2);
+      spike(FM.glow, rand(0.7, 1.05), h, x, h * 0.42, z, rand(-0.08, 0.08), rand(0, 3));
+      spike(FM.a, rand(0.4, 0.65), h * 0.62, x + side * rand(1.2, 2.0), h * 0.26, z + rand(-1.4, 1.4), rand(-0.2, 0.2), rand(0, 3));
+      // Leaning prism arch shard and a floating gem.
+      spike(FM.c, 0.3, rand(2.2, 3.0), x - side * 1.5, 1.1, z + rand(-1, 1), side * 0.55, rand(0, 3));
+      blob(FM.glow, rand(0.26, 0.4), x + rand(-1.8, 1.8), rand(2.2, 3.4), z + rand(-1.8, 1.8));
+      return;
+    }
+    if (crystalScenery === 'geode-garden') {
+      // Split geode dome: stone shell with crystal spikes inside.
+      const dome = blob(FM.b, rand(1.1, 1.6), x, 0.35, z);
+      dome.scale.y *= 0.72;
+      for (let i = 0; i < 4; i++) {
+        spike(i % 2 ? FM.glow : FM.c, rand(0.2, 0.38), rand(0.7, 1.4),
+          x + rand(-0.7, 0.7), rand(0.6, 1.0), z + rand(-0.7, 0.7), rand(-0.35, 0.35), rand(0, 3));
+      }
+      // Gem flowers and crystal sprouts in the grass.
+      for (let i = 0; i < 3; i++) {
+        const px = x + rand(-2.6, 2.6);
+        const pz = z + rand(-2.6, 2.6);
+        stalk(FM.a, 0.055, 0.65, px, 0.32, pz);
+        blob(FM.glow, 0.24, px, 0.78, pz);
+        spike(FM.c, 0.16, 0.55, px + rand(-0.8, 0.8), 0.24, pz + rand(-0.8, 0.8), rand(-0.2, 0.2), rand(0, 3));
+      }
+      return;
+    }
     if (id === 'savanna') {
       const h = rand(3.2, 4.6);
       stalk(FM.b, 0.22, h, x, h * 0.5, z);
