@@ -1,4 +1,4 @@
-/** Achievement definitions for Roller Rush. Each achievement has 5 tiers. */
+/** Achievement definitions for Puffle Rush. Each achievement has 5 tiers. */
 
 export const ACHIEVEMENTS = [
   {
@@ -14,7 +14,7 @@ export const ACHIEVEMENTS = [
     ],
   },
   {
-    id: 'rollos',
+    id: 'puffles',
     name: 'Puffles Owned',
     icon: '🐾',
     tiers: [

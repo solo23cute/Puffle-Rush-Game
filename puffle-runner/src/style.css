@@ -8521,3 +8521,202 @@ html[data-font='mono'] body {
   100%{transform:translateY(0) rotate(0) scaleY(1);opacity:1}
 }
 @media (prefers-reduced-motion: reduce){#title .brand h1 .rl{animation:none}}
+
+/* ════════════════════════════════════════════════════════════════
+   Puffle Rush identity — evolved, not replaced.
+   The game keeps its start screen, layout, touch targets and soft
+   readable surfaces. What changes is the accent system so Puffle
+   Rush reads as its own game, not a recolour of a candy UI:
+   deep plum ink, mint/teal primary, coral secondary, blob-round
+   panels with a stitched paw-dot edge, chunky squash buttons and
+   Bungee display accents on sheet titles.
+   ════════════════════════════════════════════════════════════════ */
+:root {
+  --ink: #241436;
+  --ink-2: #57436e;
+  --paper-2: #f4fbf7;
+  --paper-3: #e7f6ee;
+  --line: #d9ecdf;
+  --line-2: #b9dcc6;
+  --pink: #ff7a59;          /* coral, Puffle Rush's warm accent */
+  --pink-hi: #ffa07f;
+  --pink-lo: #e85a38;
+  --pink-soft: #ffeee7;
+  --violet: #6a4fd0;
+  --mint: #17b890;          /* mint/teal becomes the primary */
+  --mint-lo: #0e8a6c;
+  --mint-soft: #dcf7ec;
+  --grad-pink: linear-gradient(180deg, #ffa07f 0%, #ff7a59 100%);
+  --grad-mint: linear-gradient(180deg, #3fd9b2 0%, #12a37e 100%);
+  --grad-progress: linear-gradient(90deg, #17b890 0%, #6a4fd0 100%);
+  --shadow-md: 0 6px 18px rgba(36, 20, 54, 0.16);
+  --shadow-lg: 0 24px 56px rgba(36, 20, 54, 0.3);
+}
+/* Blob-round sheet with a stitched mint edge. */
+.sheet {
+  border-radius: 34px 34px 26px 26px;
+  border: 3px solid var(--mint-soft);
+  box-shadow: inset 0 0 0 2px #fff, var(--shadow-lg);
+}
+.sheet-head {
+  background:
+    radial-gradient(circle at 12px 12px, rgba(23, 184, 144, 0.16) 5px, transparent 6px) 0 0 / 34px 34px,
+    linear-gradient(180deg, #eafff4, #fff);
+  border-bottom: 3px dashed var(--line-2);
+  border-radius: 31px 31px 0 0;
+}
+.sheet-title {
+  font-family: "Bungee", "Fredoka", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-shadow: 0 2px 0 var(--mint-soft);
+}
+/* Cards: rounder, plum-tinted edge, mint selection ring. */
+.card {
+  border-radius: 24px 24px 20px 20px;
+  border: 2px solid var(--line);
+}
+.card.selected {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px var(--mint-soft), var(--shadow-md);
+}
+/* Chunky squash buttons: solid base edge that compresses on tap. */
+.card .cta, .chip-btn {
+  border-radius: 999px;
+  border-bottom: 4px solid rgba(36, 20, 54, 0.28);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.card .cta:active, .chip-btn:active {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+.chip-btn.on {
+  background: var(--grad-mint);
+  color: #fff;
+  border-color: var(--mint-lo);
+}
+/* Profile/stats rows read as mint ledger lines. */
+.profile-row {
+  border-bottom: 2px dotted var(--line-2);
+}
+.profile-row b { color: var(--mint-lo); }
+/* Leaderboard: plum header tabs, mint active tab. */
+.lb-tab.active {
+  background: var(--grad-mint);
+  color: #fff;
+}
+.lb-row.top { background: var(--mint-soft); border-radius: 14px; }
+
+/* ── Lucky Drop elevator ─────────────────────────────────────────
+   Ride the mint-and-plum elevator down into the daily mini-game:
+   doors close, the cabin descends past glowing floors with your
+   Puffle inside, then the doors open on the prize. */
+.lucky-elevator {
+  position: fixed; inset: 0; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(36, 20, 54, 0.72);
+}
+.lucky-elevator.hidden { display: none; }
+.lucky-shaft {
+  position: relative; width: min(86vw, 340px); height: min(72vh, 520px);
+  border-radius: 30px; overflow: hidden;
+  background: linear-gradient(180deg, #241436, #3a2456 55%, #173d33);
+  border: 4px solid var(--mint-soft);
+  box-shadow: var(--shadow-lg);
+}
+.lucky-floors {
+  position: absolute; inset: -120% 0 0 0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 86px, rgba(127, 255, 176, 0.35) 86px 90px),
+    radial-gradient(circle at 20% 10%, rgba(255, 179, 232, 0.5) 6px, transparent 7px),
+    radial-gradient(circle at 80% 30%, rgba(143, 240, 255, 0.5) 5px, transparent 6px),
+    radial-gradient(circle at 60% 60%, rgba(255, 228, 94, 0.45) 5px, transparent 6px);
+  background-size: auto, 120px 180px, 150px 210px, 130px 190px;
+}
+.lucky-shaft.riding .lucky-floors { animation: lucky-descend 2.6s ease-in-out both; }
+@keyframes lucky-descend {
+  from { transform: translateY(0); }
+  to { transform: translateY(46%); }
+}
+.lucky-cabin {
+  position: absolute; left: 50%; top: 16%; transform: translateX(-50%);
+  width: 68%; padding: 18px 12px 14px; text-align: center;
+  background: linear-gradient(180deg, #fff, var(--mint-soft));
+  border: 3px solid var(--mint);
+  border-radius: 26px 26px 20px 20px;
+  box-shadow: var(--shadow-md);
+}
+.lucky-shaft.riding .lucky-cabin { animation: lucky-cabin 2.6s ease-in-out both; }
+@keyframes lucky-cabin {
+  0% { top: 10%; } 18% { top: 13%; } 82% { top: 44%; } 100% { top: 42%; }
+}
+.lucky-puffle { font-size: 64px; line-height: 1.1; }
+.lucky-shaft.riding .lucky-puffle { animation: lucky-bob 0.5s ease-in-out infinite alternate; }
+@keyframes lucky-bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+.lucky-title {
+  font-family: "Bungee", "Fredoka", system-ui, sans-serif;
+  color: var(--ink); font-size: 20px; margin-top: 6px;
+}
+.lucky-prize { color: var(--ink-2); font-weight: 700; min-height: 44px; margin: 6px 4px; }
+.lucky-door {
+  position: absolute; top: 0; bottom: 0; width: 51%;
+  background: linear-gradient(90deg, #57436e, #7a68a8 60%, #57436e);
+  transition: transform 0.7s ease-in-out; z-index: 2;
+}
+.lucky-door.left { left: 0; border-right: 3px solid var(--mint); }
+.lucky-door.right { right: 0; border-left: 3px solid var(--mint); }
+.lucky-shaft.open .lucky-door.left { transform: translateX(-102%); }
+.lucky-shaft.open .lucky-door.right { transform: translateX(102%); }
+.lucky-close { margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .lucky-shaft.riding .lucky-floors, .lucky-shaft.riding .lucky-cabin,
+  .lucky-shaft.riding .lucky-puffle { animation-duration: 0.01s; }
+}
+
+/* Shop trail preview: a little Puffle with its animated ground trail
+   painted behind it, flowing like it does in a run. */
+.trail-preview {
+  position: relative; overflow: hidden;
+  background:
+    linear-gradient(180deg, #2a1838 55%, #3a2456 56%, #241436);
+}
+.trail-preview::after {
+  content: ""; position: absolute; left: 4%; right: 38%; bottom: 18%;
+  height: 12px; border-radius: 999px;
+  background: repeating-linear-gradient(90deg, var(--trail-a) 0 18px, var(--trail-b) 18px 36px, var(--trail-c) 36px 54px);
+  background-size: 54px 100%;
+  animation: trail-preview-flow 0.7s linear infinite;
+  box-shadow: 0 0 12px var(--trail-a);
+}
+.trail-preview-puffle {
+  position: absolute; right: 16%; bottom: 22%; font-size: 30px; z-index: 1;
+  animation: lucky-bob 0.45s ease-in-out infinite alternate;
+}
+@keyframes trail-preview-flow {
+  from { background-position: 0 0; }
+  to { background-position: -54px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail-preview::after, .trail-preview-puffle { animation: none; }
+}
+
+/* Preview layering: biome backdrop, then the ground trail, then the
+   Puffle clearly in front — never hidden behind either. */
+.trail-preview::after { z-index: 0; opacity: 0.95; }
+.trail-preview .dot { position: relative; z-index: 0; opacity: 0.85; }
+.trail-preview-puffle {
+  z-index: 2; font-size: 38px; right: 12%; bottom: 16%;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+}
+.card .pf-slot { position: relative; z-index: 1; }
+.card .pf-slot canvas, .card .pf-slot svg { position: relative; z-index: 2; }
+
+/* Panels and the mini-game must sit above the painted title screen
+   (which is z-index 20), or every menu button opens behind it. */
+#panel, #plinko { z-index: 30; }
+
+/* Leaderboard rows carry rank, Puffle, score and date — give the
+   name room so it is not truncated. */
+.lb-row { grid-template-columns: 40px 1fr auto auto; }
+.lb-date { grid-column: 2 / -1; text-align: right; color: var(--ink-2); font-size: 12px; }

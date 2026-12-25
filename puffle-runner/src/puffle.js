@@ -1175,6 +1175,51 @@ export function headpiece(type, species) {
     star.position.set(0, top + 0.2, 0.02);
     star.scale.setScalar(1.4);
     g.add(star);
+  } else if (type === 'antennae') {
+    // Alien puffle antennae on the same puffle body: two soft stalks
+    // tipped with glowing orbs in the puffle's own crystal colour.
+    const glow = new THREE.Color(species.crystal || '#7fffb0');
+    for (const side of [-1, 1]) {
+      const stalk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.018, 0.026, 0.42, 6),
+        softMat(new THREE.Color(species.fluff).getHex())
+      );
+      stalk.position.set(side * 0.16, top + 0.2, 0.02);
+      stalk.rotation.z = side * 0.34;
+      g.add(stalk);
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.085, 12, 10),
+        new THREE.MeshStandardMaterial({ color: glow, emissive: glow, emissiveIntensity: 1.15, roughness: 0.25 })
+      );
+      orb.position.set(side * 0.24, top + 0.44, 0.02);
+      g.add(orb);
+    }
+  } else if (type === 'saucer') {
+    // A tiny pastel saucer worn as a hat on the puffle's fluff: disc,
+    // glass dome and a ring of glowing lights.
+    const disc = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.3, 0.11, 24),
+      new THREE.MeshStandardMaterial({ color: 0xd8e8ff, metalness: 0.55, roughness: 0.3 })
+    );
+    disc.position.set(0, top + 0.16, 0);
+    disc.rotation.z = 0.14;
+    g.add(disc);
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0x8ff0ff, emissive: 0x3ac8d8, emissiveIntensity: 0.55, transparent: true, opacity: 0.85, roughness: 0.15 })
+    );
+    dome.position.set(-0.03, top + 0.2, 0);
+    dome.rotation.z = 0.14;
+    g.add(dome);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const light = new THREE.Mesh(
+        new THREE.SphereGeometry(0.04, 8, 6),
+        new THREE.MeshStandardMaterial({ color: i % 2 ? 0xffb3e8 : 0x7fffb0, emissive: i % 2 ? 0xff6fd8 : 0x2ee66b, emissiveIntensity: 1.2, roughness: 0.3 })
+      );
+      light.position.set(Math.cos(a) * 0.38, top + 0.13 - Math.cos(a) * 0.05, Math.sin(a) * 0.38);
+      g.add(light);
+    }
   } else if (type === 'halo') {
     const halo = new THREE.Mesh(
       new THREE.TorusGeometry(0.28, 0.04, 8, 22),
@@ -2230,7 +2275,7 @@ const BLINK_TIME = 0.17;
 
 
 /**
- * Per-frame life for a Rollo: blinking, idle breathing, a running step,
+ * Per-frame life for a Puffle: blinking, idle breathing, a running step,
  * a tucked-up pose in the air, a happy hop after a pickup and a shake
  * when hurt. Options (all optional):
  *   moving   stride speed in rad/s while running on the ground (0 = idle)

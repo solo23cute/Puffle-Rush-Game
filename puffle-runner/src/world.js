@@ -2114,7 +2114,7 @@ export class World {
       const transitionTo = captureBiomePalette(this);
       // Start from the previous realm's palette, then blend the shared scenery
       // materials toward the new realm over a short, eased arrival.
-      applyBiomePaletteTransition({ from: transitionFrom, to: transitionTo }, 0);
+      applyBiomePaletteTransition({ from: transitionFrom, toByMaterial: new Map(transitionTo.map((entry) => [entry.material, entry])) }, 0);
       this.biomeTransition = {
         from: transitionFrom,
         toByMaterial: new Map(transitionTo.map((entry) => [entry.material, entry])),
@@ -5504,7 +5504,10 @@ export class World {
     }
     // Rolling levels wear the candy dream art: frosting platforms piled with
     // sweets, cotton-candy trees and icing hills beside the road.
-    if (this.courseMode === 'rolling' || this.dreamArt === 'metro' || this.dreamArt === 'critter' || this.dreamArt === 'sky') {
+    // Alien Candy levels always wear their own in-level scenery
+    // (saucers, candy planets, crystals), even on the rolling course.
+    const alienLevel = String(this.biome?.id || '').startsWith('alien-');
+    if (!alienLevel && (this.courseMode === 'rolling' || this.dreamArt === 'metro' || this.dreamArt === 'critter' || this.dreamArt === 'sky')) {
       piece.waterSurfaces = [];
       piece.waterRipples = [];
       piece.waterfalls = [];
@@ -5643,6 +5646,8 @@ export class World {
     }
     if (this.biome.id === 'chocolatelava' || this.biome.id === 'chocolate') {
       this.addChocoDistrict(scenery, piece.len);
+    } else if (String(this.biome.id).startsWith('alien-')) {
+      this.addAlienTown(scenery, piece.len);
     } else if (this.biome.id === 'luckygalaxy') {
       this.addCharmCastle(scenery, piece.len);
     } else if (this.biome.id === 'pastelcloudway') {
@@ -6642,6 +6647,90 @@ export class World {
         add(coneGeo, M.gold, [x, height + 1.0, z], [0.5, 1.5, 0.5]);
         if (Math.random() < 0.55) {
           add(coneGeo, M.crystal, [x + side * 0.9, height * 0.78, z + 0.6], [0.36, 1.2, 0.36]);
+        }
+      }
+    }
+  }
+
+  /**
+   * Alien Candy scenery, in the game's own cute puffle style: pastel
+   * saucers bobbing beside the road, ringed candy planets, glowing
+   * crystals, space-candy lollipops and round alien puffles (the same
+   * puffle silhouette) waving from the sidelines. In-level dressing,
+   * never banners over the road.
+   */
+  addAlienTown(scenery, len) {
+    const add = (geometry, material, position, scale, rotation = null, parent = scenery) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.position.set(...position);
+      mesh.scale.set(...scale);
+      if (rotation) mesh.rotation.set(...rotation);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    // Own bright materials: the shared palette is re-tinted per biome
+    // and washed these props out to grey silhouettes.
+    const basic = (color, opacity = 1) => new THREE.MeshBasicMaterial({
+      color, transparent: opacity < 1, opacity,
+    });
+    const alienMats = {
+      silver: basic(0xd9e6ff), mint: basic(0x7dffb0), pink: basic(0xffb3e8),
+      cyan: basic(0x8ff0ff), gold: basic(0xffe45e), green: basic(0x59e07a),
+      white: basic(0xffffff), ink: basic(0x241436), beam: basic(0xbaffd9, 0.35),
+      purple: basic(0xc4a6ff),
+    };
+    const saucerMats = [alienMats.silver, alienMats.mint, alienMats.pink, alienMats.cyan];
+    for (let z = -len / 2 + 7; z < len / 2 - 5; z += 13) {
+      for (const side of [-1, 1]) {
+        const roll = Math.random();
+        const x = side * rand(10.4, 12.6); // just outside the outer lanes, in view
+        if (roll < 0.34) {
+          // A cute saucer hovering over the sideline, lights around its rim.
+          const saucer = new THREE.Group();
+          add(cylGeo, saucerMats[(Math.random() * saucerMats.length) | 0], [0, 0, 0], [1.5, 0.32, 1.5], null, saucer);
+          add(eggGeo, alienMats.cyan, [0, 0.34, 0], [1.5, 1.1, 1.5], null, saucer);
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            add(gemGeo, i % 2 ? alienMats.mint : alienMats.gold, [Math.cos(a) * 1.42, -0.1, Math.sin(a) * 1.42], [0.5, 0.5, 0.5], null, saucer);
+          }
+          // A soft beam of light under the saucer.
+          const beam = add(coneGeo, alienMats.beam, [0, -1.5, 0], [1.7, 2.8, 1.7], [Math.PI, 0, 0], saucer);
+          beam.castShadow = false;
+          saucer.scale.setScalar(1.9);
+          saucer.position.set(x, rand(3.0, 4.2), z + rand(-2, 2));
+          saucer.rotation.z = rand(-0.12, 0.12);
+          scenery.add(saucer);
+        } else if (roll < 0.58) {
+          // A ringed candy planet on a lollipop stick.
+          add(cylGeo, alienMats.white, [x, 1.1, z], [0.09, 2.2, 0.09]);
+          add(eggGeo, Math.random() < 0.5 ? alienMats.pink : alienMats.purple, [x, 2.9, z], [2.2, 2.2, 2.2]);
+          add(ringGeo, alienMats.gold, [x, 2.9, z], [3.4, 3.4, 3.4], [Math.PI / 2.6, 0, 0.3]);
+        } else if (roll < 0.82) {
+          // Glowing crystal cluster.
+          for (let i = 0; i < 3; i++) {
+            add(gemGeo, i % 2 ? alienMats.cyan : alienMats.purple,
+              [x + rand(-0.7, 0.7), rand(0.5, 1.1), z + rand(-0.7, 0.7)],
+              [rand(1.4, 2.4), rand(2.6, 4.4), rand(1.4, 2.4)],
+              [rand(-0.2, 0.2), rand(0, 3), rand(-0.25, 0.25)]);
+          }
+        } else {
+          // A round alien puffle statue: puffle body, eyes, antennae.
+          const puff = new THREE.Group();
+          add(eggGeo, alienMats.green, [0, 0.75, 0], [1.9, 1.9, 1.9], null, puff);
+          add(eggGeo, alienMats.white, [-0.24, 0.95, 0.72], [0.42, 0.5, 0.3], null, puff);
+          add(eggGeo, alienMats.white, [0.24, 0.95, 0.72], [0.42, 0.5, 0.3], null, puff);
+          add(gemGeo, alienMats.ink, [-0.24, 0.95, 0.92], [0.34, 0.42, 0.2], null, puff);
+          add(gemGeo, alienMats.ink, [0.24, 0.95, 0.92], [0.34, 0.42, 0.2], null, puff);
+          for (const s2 of [-1, 1]) {
+            add(cylGeo, alienMats.green, [s2 * 0.3, 1.75, 0], [0.05, 0.7, 0.05], [0, 0, s2 * 0.35], puff);
+            add(gemGeo, alienMats.mint, [s2 * 0.44, 2.12, 0], [0.55, 0.55, 0.55], null, puff);
+          }
+          puff.scale.setScalar(1.5);
+          puff.position.set(x, 0, z);
+          puff.rotation.y = side < 0 ? 0.5 : -0.5;
+          scenery.add(puff);
         }
       }
     }

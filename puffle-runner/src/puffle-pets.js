@@ -118,7 +118,7 @@ export const PET_PUFFLES = [
     pet: true, personality: 'brilliant', holiday: 'special', unlock: { kind: 'levels', value: 150 },
     blurb: 'Hard to find, impossible to forget.', puffleModel: '',
     pal: { a: '#ffffff', b: '#b8e4f4', fluff: '#e8f8ff', belly: '#ffffff', cheek: '#ffb3e0', iris: '#3a7ab8', crystal: '#dff8ff', aura: '#c8f0ff' } },
-  { id: 'robotpuff', name: 'Robot Puffle', element: 'Circuit', accessory: 'gears', skill: 'Lightning Warp', ability: 'electric',
+  { id: 'robotpuff', name: 'Robot Puffle', element: 'Circuit', accessory: 'gears', skill: 'Speed Dash', ability: 'electric',
     pet: true, personality: 'curious', holiday: 'special', unlock: { kind: 'levels', value: 40 },
     blurb: 'Beeps happily. Upgrades its own hugs.', puffleModel: '',
     pal: { a: '#d8e4ec', b: '#5a7a8a', fluff: '#a8c0cc', belly: '#eef6fa', cheek: '#8ff0ff', iris: '#1a4a5a', crystal: '#8ff0ff', aura: '#a8d8e8' } },
@@ -130,7 +130,7 @@ export const PET_PUFFLES = [
     pet: true, personality: 'heroic', holiday: 'special', unlock: { kind: 'levels', value: 45 },
     blurb: 'Cape flutters even with no wind. Dramatic.', puffleModel: '',
     pal: { a: '#d8e8ff', b: '#2a4ac9', fluff: '#4a7ae8', belly: '#fff0e8', cheek: '#ff9f8a', iris: '#1a2f7a', crystal: '#ffd36e', aura: '#6a9aff' } },
-  { id: 'wizardpuff', name: 'Wizard Puffle', element: 'Dream', accessory: 'crescent', skill: 'Galaxy Warp', ability: 'shadow',
+  { id: 'wizardpuff', name: 'Wizard Puffle', element: 'Dream', accessory: 'crescent', skill: 'Star Storm', ability: 'shadow',
     pet: true, personality: 'wise', holiday: 'special', unlock: { kind: 'levels', value: 55 },
     blurb: 'Knows a spell for every locked door and snack jar.', puffleModel: '',
     pal: { a: '#d8ccff', b: '#4a2a8a', fluff: '#7a5ac9', belly: '#f0eaff', cheek: '#ffb3e0', iris: '#2a1a5a', crystal: '#ffe27a', aura: '#a88fff' } },
@@ -187,7 +187,7 @@ export const PET_3D_PUFFLES = [
     pet: true, pet3d: 'phoenix', personality: 'radiant', holiday: '3d', unlock: { kind: 'levels', value: 90 },
     blurb: 'Every sunrise, it practices being brand new.', puffleModel: '',
     pal: { a: '#ffe0a8', b: '#c94a1a', fluff: '#f08a2a', belly: '#fff3dc', cheek: '#ff9f6a', iris: '#7a2a08', crystal: '#ffd36e', aura: '#ffb05a' } },
-  { id: 'threetail', name: 'Threetail Kitsune', element: 'Spirit', accessory: 'fox', skill: 'Galaxy Warp', ability: 'shadow',
+  { id: 'threetail', name: 'Threetail Kitsune', element: 'Spirit', accessory: 'fox', skill: 'Star Storm', ability: 'shadow',
     pet: true, pet3d: 'kitsune', personality: 'clever', holiday: '3d', unlock: { kind: 'levels', value: 70 },
     blurb: 'Three tails, three secrets, zero spoilers.', puffleModel: '',
     pal: { a: '#ffe8d6', b: '#c95a2a', fluff: '#f08a4a', belly: '#fff8f0', cheek: '#ffb37a', iris: '#7a3410', crystal: '#8ff0ff', aura: '#ffb37a' } },
@@ -215,11 +215,11 @@ export const PET_3D_PUFFLES = [
     pet: true, pet3d: 'jellyfish', personality: 'floaty', holiday: '3d', unlock: { kind: 'coins', value: 140 },
     blurb: 'A living lantern that drifts where the music goes.', puffleModel: '',
     pal: { a: '#d6f0ff', b: '#7a9ae8', fluff: '#a8c8ff', belly: '#eef6ff', cheek: '#ffb3e0', iris: '#2a4a8a', crystal: '#8ff0ff', aura: '#b8d8ff' } },
-  { id: 'boltbot', name: 'Boltbot Buddy', element: 'Circuit', accessory: 'gears', skill: 'Lightning Warp', ability: 'electric',
+  { id: 'boltbot', name: 'Boltbot Buddy', element: 'Circuit', accessory: 'gears', skill: 'Speed Dash', ability: 'electric',
     pet: true, pet3d: 'robot', personality: 'helpful', holiday: '3d', unlock: { kind: 'levels', value: 40 },
     blurb: 'Beeps in Morse code. Mostly says hello.', puffleModel: '',
     pal: { a: '#d8f0f4', b: '#3a6a7a', fluff: '#8ac8d8', belly: '#eefaff', cheek: '#8ff0ff', iris: '#1a4a5a', crystal: '#ffe27a', aura: '#8ff0ff' } },
-  { id: 'novavisitor', name: 'Nova Visitor', element: 'Cosmos', accessory: 'star', skill: 'Galaxy Warp', ability: 'rainbow',
+  { id: 'novavisitor', name: 'Nova Visitor', element: 'Cosmos', accessory: 'star', skill: 'Star Storm', ability: 'rainbow',
     pet: true, pet3d: 'alien', personality: 'curious', holiday: '3d', unlock: { kind: 'levels', value: 100 },
     blurb: 'Came from very far away to see the snack table.', puffleModel: '',
     pal: { a: '#d0f4c0', b: '#3a8a5a', fluff: '#7ad8a8', belly: '#eafff0', cheek: '#a8ffc8', iris: '#1a5a3a', crystal: '#c6ff8a', aura: '#8affc8' } },
@@ -329,3 +329,48 @@ export const PET_3D_PUFFLES = [
 ];
 
 export const PET_3D_BY_ID = Object.fromEntries(PET_3D_PUFFLES.map((p) => [p.id, p]));
+
+/**
+ * Alien Puffles: collectible pets/characters in the game's own puffle
+ * style — the same round 3D puffle body, eyes and fluff as every other
+ * puffle (buildPuffle in puffle.js), with alien traits on that model:
+ * glowing antennae, a tiny saucer hat, crystal glow. Tiers run from a
+ * first landing (coins) to deep-space rarities (levels). They follow
+ * as teamed pets and spin-dash like every other pet, and their home
+ * levels are the Alien Candy realms (601-608).
+ */
+export const ALIEN_PUFFLES = [
+  { id: 'saucerpuff', name: 'Saucer Puffle', element: 'Alien', accessory: 'saucer', skill: 'Speed Dash', ability: 'electric',
+    pet: true, personality: 'curious', holiday: 'alien', unlock: { kind: 'coins', value: 120 },
+    blurb: 'Wears its saucer as a hat. Parking is someone else\'s problem.', puffleModel: '',
+    pal: { a: '#d8ffe8', b: '#3fc06a', fluff: '#8fe8a8', belly: '#f0fff4', cheek: '#c68fff', iris: '#1f7f4a', crystal: '#8ff0ff', aura: '#7fffb0' } },
+  { id: 'moonmallowpuff', name: 'Moonmallow Puffle', element: 'Alien', accessory: 'antennae', skill: 'Celestial Flight', ability: 'rainbow',
+    pet: true, personality: 'sleepy', holiday: 'alien', unlock: { kind: 'coins', value: 160 },
+    blurb: 'Soft as a marshmallow moon, antennae tuned to lullabies.', puffleModel: '',
+    pal: { a: '#f0eaff', b: '#a88ff0', fluff: '#c8b8ff', belly: '#faf5ff', cheek: '#ffb3e8', iris: '#5a3a9e', crystal: '#8ff0ff', aura: '#b8a8ff' } },
+  { id: 'cometpuff', name: 'Comet Tail Puffle', element: 'Alien', accessory: 'antennae', skill: 'Speed Dash', ability: 'electric',
+    pet: true, personality: 'zippy', holiday: 'alien', unlock: { kind: 'coins', value: 220 },
+    blurb: 'Leaves a glitter tail and arrives before it leaves.', puffleModel: '',
+    pal: { a: '#dcfbff', b: '#2a9ac9', fluff: '#8fe0f4', belly: '#f0feff', cheek: '#ffb37a', iris: '#1a5a7a', crystal: '#6ee7ff', aura: '#a8f0ff' } },
+  { id: 'nebulapuff', name: 'Nebula Cloud Puffle', element: 'Alien', accessory: 'saucer', skill: 'Star Storm', ability: 'shadow',
+    pet: true, personality: 'dreamy', holiday: 'alien', unlock: { kind: 'levels', value: 90 },
+    blurb: 'A pocket nebula with pink clouds and very big dreams.', puffleModel: '',
+    pal: { a: '#ffe6f8', b: '#c65cff', fluff: '#e8a8ff', belly: '#fff0fa', cheek: '#8ff0ff', iris: '#7a2a9e', crystal: '#ffb3e8', aura: '#d88fff' } },
+  { id: 'orbitpuff', name: 'Orbit Puffle', element: 'Alien', accessory: 'ring', skill: 'Magnet Aura', ability: 'rainbow',
+    pet: true, personality: 'steady', holiday: 'alien', unlock: { kind: 'levels', value: 140 },
+    blurb: 'A tiny ringed planet that decided to be a puffle instead.', puffleModel: '',
+    pal: { a: '#fff0d8', b: '#e88a3a', fluff: '#ffb86a', belly: '#fff8ec', cheek: '#ff9fb8', iris: '#8a4a1a', crystal: '#ffd36e', aura: '#ffc88a' } },
+  { id: 'glowbugpuff', name: 'Glowbug Alien Puffle', element: 'Alien', accessory: 'antennae', skill: 'Coin Burst', ability: 'nature',
+    pet: true, personality: 'bright', holiday: 'alien', unlock: { kind: 'coins', value: 300 },
+    blurb: 'Antennae glow brighter near snacks, stars and good ideas.', puffleModel: '',
+    pal: { a: '#f4ffd8', b: '#7ac92a', fluff: '#b8f06a', belly: '#fbffe8', cheek: '#ffb3d9', iris: '#3a6a1a', crystal: '#eaff8a', aura: '#c6ff7a' } },
+  { id: 'crystalienpuff', name: 'Crystal Alien Puffle', element: 'Alien', accessory: 'glasscrown', skill: 'Crystal Vision', ability: 'ice',
+    pet: true, personality: 'serene', holiday: 'alien', unlock: { kind: 'levels', value: 220 },
+    blurb: 'Grew in a crystal comet. Chimes softly when it bounces.', puffleModel: '',
+    pal: { a: '#eafff8', b: '#3ac8a8', fluff: '#8ff0d8', belly: '#f2fffb', cheek: '#ffb3e8', iris: '#1a6a55', crystal: '#7fffb0', aura: '#a8ffd8' } },
+  { id: 'captainpuff', name: 'Captain Saucer Puffle', element: 'Alien', accessory: 'saucer', skill: 'Star Storm', ability: 'electric',
+    pet: true, personality: 'brave', holiday: 'alien', unlock: { kind: 'levels', value: 320 },
+    blurb: 'Captain of the candy fleet. Crew of one. Morale excellent.', puffleModel: '',
+    pal: { a: '#e0f0ff', b: '#3a6ac9', fluff: '#8ab8f0', belly: '#f2f8ff', cheek: '#ffb3d9', iris: '#1a3a7a', crystal: '#ffd36e', aura: '#8ac8ff' } },
+];
+export const ALIEN_BY_ID = Object.fromEntries(ALIEN_PUFFLES.map((p) => [p.id, p]));

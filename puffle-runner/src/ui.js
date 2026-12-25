@@ -24,6 +24,8 @@ import {
   stageForXp,
   getSpecies,
   ABILITIES,
+  RUSH_VARIANTS,
+  biomeTheme,
 } from './catalog.js';
 import { currentSeason, HABITAT_UPGRADES, realmUnlockPrice } from './save.js';
 import { BODY_COLORS } from './skin-wearer.js';
@@ -84,6 +86,9 @@ export const NEW_LEVEL_IDS = [
   'starrygummynight',
   'starrycloudcastle',
   'mushroomsodanight',
+  'alien-saucer-landing', 'alien-moonmallow', 'alien-comet-cove',
+  'alien-bubblegum-nebula', 'alien-star-sprinkle', 'alien-gumdrop-galaxy',
+  'alien-moon-base', 'alien-rainbow-rocket',
 ];
 
 /** A check that the level list shows every level once, with a name and a course. */
@@ -708,6 +713,12 @@ export class UI {
         this.handlers.pastelLook?.(pastel.dataset.pastelLook);
         return;
       }
+      const rushMode = e.target.closest('[data-rush-mode]');
+      if (rushMode) {
+        this.handlers.rushMode?.();
+        this.renderPanel();
+        return;
+      }
       const courseMode = e.target.closest('[data-course-mode]');
       if (courseMode) {
         this.handlers.courseMode?.(courseMode.dataset.courseMode);
@@ -835,7 +846,77 @@ export class UI {
     this.el.plinkoBall.style.left = '50%';
     this.el.plinkoBall.style.top = '5%';
     for (const slot of this.el.plinkoSlots.children) slot.classList.remove('winner');
+    // The daily Lucky Drop lives with the Plinko board: one free prize a
+    // day, with rare Rush variants and fire/lightning trails in the pool.
+    let lucky = this.el.plinko.querySelector('[data-lucky-drop]');
+    if (!lucky) {
+      lucky = document.createElement('button');
+      lucky.className = 'cta';
+      lucky.dataset.luckyDrop = '1';
+      lucky.style.marginTop = '10px';
+      lucky.onclick = () => this.handlers.luckyDrop?.();
+      this.el.plinkoDrop.after(lucky);
+    }
+    const luckyReady = this.save ? this.save.luckyDropReady() : false;
+    const streak = this.save?.d?.luckyStreak || 0;
+    lucky.disabled = !luckyReady;
+    lucky.textContent = luckyReady
+      ? `🛗🍀 LUCKY DROP ELEVATOR${streak ? ` · ${streak}-DAY STREAK` : ''}`
+      : '🍀 LUCKY DROP DONE · BACK TOMORROW';
     this.showLayer(this.el.plinko);
+  }
+
+  /**
+   * The Lucky Drop elevator: doors close, the cabin rides down past
+   * glowing floors with a Puffle inside, then the doors open on the
+   * prize. `prizeText` is revealed at the bottom; tapping COLLECT
+   * closes the ride. Returns a promise that resolves when closed.
+   */
+  rideLuckyElevator(prizeText) {
+    let overlay = document.querySelector('.lucky-elevator');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.className = 'lucky-elevator hidden';
+      overlay.innerHTML = `<div class="lucky-shaft">
+        <div class="lucky-floors"></div>
+        <div class="lucky-cabin">
+          <div class="lucky-puffle">🐾</div>
+          <div class="lucky-title">LUCKY DROP</div>
+          <div class="lucky-prize">Going down…</div>
+          <button class="cta lucky-close" disabled>COLLECT</button>
+        </div>
+        <div class="lucky-door left"></div>
+        <div class="lucky-door right"></div>
+      </div>`;
+      document.body.appendChild(overlay);
+    }
+    const shaft = overlay.querySelector('.lucky-shaft');
+    const prize = overlay.querySelector('.lucky-prize');
+    const close = overlay.querySelector('.lucky-close');
+    const puffle = overlay.querySelector('.lucky-puffle');
+    const species = this.save ? getSpecies(this.save.d.selectedSpecies) : null;
+    puffle.textContent = '🛸';
+    puffle.title = species ? species.name : 'Puffle';
+    prize.textContent = 'Going down…';
+    close.disabled = true;
+    overlay.classList.remove('hidden');
+    shaft.classList.remove('open', 'riding');
+    // Doors close, ride down, doors open on the prize.
+    requestAnimationFrame(() => {
+      shaft.classList.add('riding');
+      setTimeout(() => {
+        shaft.classList.add('open');
+        prize.textContent = prizeText;
+        close.disabled = false;
+      }, 2700);
+    });
+    return new Promise((resolve) => {
+      close.onclick = () => {
+        overlay.classList.add('hidden');
+        shaft.classList.remove('open', 'riding');
+        resolve();
+      };
+    });
   }
 
   closePlinko() {
@@ -1233,7 +1314,7 @@ export class UI {
     this.renderStageStrip(stageNow ? stageNow.n : 1, this.handlers.pickPlanStage);
     if (this.el.collectLine) {
       const c = this.save.completion();
-      this.el.collectLine.textContent = `COLLECTION ${c.pct}% · ${c.counts.rollos}/${c.counts.rollosTotal} PUFFLES · ${c.counts.specials} SPECIALS`;
+      this.el.collectLine.textContent = `COLLECTION ${c.pct}% · ${c.counts.puffles}/${c.counts.pufflesTotal} PUFFLES · ${c.counts.specials} SPECIALS`;
     }
     this.refreshWallet(this.save.d);
     if (!this.el.title.dataset.titleBg) this.setTitleBackground(TITLE_LEVEL_BACKGROUNDS[0]);
@@ -1541,7 +1622,7 @@ export class UI {
     }
 
     if (this.activeTab === 'trails') {
-      body.innerHTML = `<div class="grid">${TRAILS.map((t) => {
+      body.innerHTML = `<div class="sheet-note">Every trail paints a bright ribbon on the ground behind you, following your exact path. Fire trails flicker, lightning trails zig-zag. ${TRAILS.length} trails to unlock.</div><div class="grid">${TRAILS.map((t) => {
         const owned = d.trails.includes(t.id);
         const selected = d.selectedTrail === t.id;
         const canBuy = this.save.canAfford(t.price, t.currency);
@@ -1553,10 +1634,10 @@ export class UI {
           .map((c) => `<span class="dot" style="background:#${c.toString(16).padStart(6, '0')};color:#${c.toString(16).padStart(6, '0')}"></span>`)
           .join('');
         return `<div class="card ${owned ? '' : 'locked'} ${selected ? 'selected' : ''}" style="--edge:#ffb3d9;--tint:#ffe6f3">
-          <span class="rarity" style="color:#c2457e">Trail</span>
-          <div class="swatch" style="background:linear-gradient(135deg,#2a1838,#5b3b72)">${dots}</div>
+          <span class="rarity" style="color:#c2457e">${t.effect === 'fire' ? '🔥 Fire Trail' : t.effect === 'lightning' ? '⚡ Lightning Trail' : 'Trail'}</span>
+          <div class="swatch trail-preview" style="--trail-a:#${t.colors[0].toString(16).padStart(6, '0')};--trail-b:#${(t.colors[1] ?? t.colors[0]).toString(16).padStart(6, '0')};--trail-c:#${(t.colors[2] ?? t.colors[0]).toString(16).padStart(6, '0')}"><span class="trail-preview-puffle">🐾</span>${dots}</div>
           <div class="name">${t.name}</div>
-          <div class="blurb">Leaves a ribbon of ${t.name.toLowerCase()} behind you.</div>
+          <div class="blurb">Paints ${t.name.toLowerCase()} on the ground behind you.</div>
           ${cta}
         </div>`;
       }).join('')}</div>`;
@@ -1681,7 +1762,8 @@ export class UI {
     }
 
     if (this.activeTab === 'leaderboard') {
-      // Four local boards: distance, stars, speed and this week's runs.
+      const lang = normalizeLanguage(d.language);
+      // Local boards: distance, stars, speed, this week and Speed Rush.
       const board = this.lbBoard || 'distance';
       const raw = this.save.data.leaderboards || [];
       const boards = typeof this.save.leaderboard === 'function' ? this.save.leaderboard(board) : raw;
@@ -1693,7 +1775,7 @@ export class UI {
             ? tr(lang, 'lbSpeedNote')
             : tr(lang, 'lbWeeklyNote');
       var html = '<div class="lb-tabs">';
-      var tabs = [['distance', tr(lang, 'lbDistance')], ['coins', tr(lang, 'lbStars')], ['speed', tr(lang, 'lbSpeed')], ['weekly', tr(lang, 'lbWeekly')]];
+      var tabs = [['distance', tr(lang, 'lbDistance')], ['coins', tr(lang, 'lbStars')], ['speed', tr(lang, 'lbSpeed')], ['weekly', tr(lang, 'lbWeekly')], ['rush', '⚡ Speed Rush']];
       for (var t = 0; t < tabs.length; t++) {
         html += '<button class="lb-tab' + (tabs[t][0] === board ? ' active' : '') + '" data-lbboard="' + tabs[t][0] + '">' + tabs[t][1] + '</button>';
       }
@@ -1716,12 +1798,14 @@ export class UI {
           '<span class="lb-name">' + species.name + '</span>' +
           '<span class="lb-stat">' + main + '</span>' +
           '<span class="lb-stat">' + side + '</span>' +
+          '<span class="lb-stat lb-date">' + (r.date || '') + '</span>' +
           '</div>';
       }
       html += '</div>';
       if (board === 'speed' && d.bestSpeed) {
         html += '<div class="sheet-note">Your fastest speed so far: <b>' + Number(d.bestSpeed).toFixed(1) + ' m/s</b></div>';
       }
+      if (board === 'rush') note = 'Your best Speed Rush runs, saved on this device. There is no online leaderboard.';
       html += '<div class="sheet-note">' + note + '</div>';
       body.innerHTML = html;
       return;
@@ -1761,8 +1845,13 @@ export class UI {
       [tr(d.language, 'profileStars'), (d.totalCoins || d.coins || 0).toLocaleString()],
       [tr(d.language, 'profileRuns'), (d.runs || 0).toLocaleString()],
       [tr(d.language, 'profileTime'), formatPlayTime(d.timePlayed)],
+      ['📅 Days played', String(this.save.stats().daysPlayed)],
+      ['🚪 Times opened', String(this.save.stats().openCount)],
+      ['🔥 Day streak', `${this.save.stats().currentStreak} day${this.save.stats().currentStreak === 1 ? '' : 's'} (best ${this.save.stats().bestStreak})`],
+      ['🌱 First played', this.save.stats().firstPlayedAt || '—'],
+      ['🕐 Last played', this.save.stats().lastPlayedAt || '—'],
       [tr(d.language, 'profileDistance'), `${Math.floor(d.totalDistance || 0).toLocaleString()} m`],
-      [tr(d.language, 'profilePuffles'), `${c.counts.rollos} / ${c.counts.rollosTotal}`],
+      [tr(d.language, 'profilePuffles'), `${c.counts.puffles} / ${c.counts.pufflesTotal}`],
       [tr(d.language, 'profileVariants'), String(c.counts.variants)],
       [tr(d.language, 'profileSpecials'), `${c.counts.specials} / ${c.counts.specialsTotal}`],
       [tr(d.language, 'profileTrails'), `${c.counts.trails} / ${c.counts.trailsTotal}`],
@@ -1772,7 +1861,7 @@ export class UI {
     ];
     const statHtml = rows.map(([k, v]) => `<div class="profile-row"><span>${k}</span><b>${v}</b></div>`).join('');
     const groupRows = [
-      [tr(d.language, 'profilePufflesGroup'), c.groups.rollos],
+      [tr(d.language, 'profilePufflesGroup'), c.groups.puffles],
       ['Variants', c.groups.variants],
       [tr(d.language, 'profileSpecialsGroup'), c.groups.specials],
       [tr(d.language, 'profileTrailsGroup'), c.groups.trails],
@@ -1865,7 +1954,28 @@ export class UI {
       const have = d.species.filter((id) => id.startsWith(`${t.id}.`)).length;
       return `<div class="type-progress"><span>${t.name}</span><i><em style="width:${Math.round((have / total) * 100)}%"></em></i><b>${have}/${total}</b></div>`;
     }).join('');
+    const rushOwned = d.rushVariants || [];
+    const rushCards = RUSH_VARIANTS.map((v) => {
+      const has = rushOwned.includes(v.id);
+      const selected = d.selectedVariant === v.id;
+      const canBuy = this.save.canAfford(v.price, v.currency);
+      const cta = selected
+        ? '<button class="cta select" disabled>EQUIPPED</button>'
+        : has
+          ? `<button class="cta owned" data-buy="variant:${v.id}">EQUIP</button>`
+          : `<button class="cta locked-btn" data-buy="variant:${v.id}" ${canBuy ? '' : 'disabled'}>${PRICE_LABEL(v)}</button>`;
+      return `<div class="card ${has ? '' : 'locked'} ${selected ? 'selected' : ''}" style="--edge:${v.tint};--tint:${v.tint}33">
+        <span class="rarity" style="color:${v.tint}">${v.rarity.toUpperCase()} · ${v.finishName.toUpperCase()}</span>
+        <div class="swatch trail-preview" style="--trail-a:${v.tint};--trail-b:#ffffff;--trail-c:${v.tint}"><span class="trail-preview-puffle">🐾</span></div>
+        <div class="name">${v.name}</div>
+        <div class="blurb">Wears the ${v.finishName} finish with its matching ground trail.</div>
+        ${cta}
+      </div>`;
+    }).join('');
     this.el.panelBody.innerHTML = `
+      <div class="gallery-title">Rush Variants · ${rushOwned.length}/${RUSH_VARIANTS.length} collected</div>
+      <div class="sheet-note">96 unlockable character variants: 12 Puffles in 8 finishes. Buy one here or win a rare one in the daily Lucky Drop (in the Plinko panel). Equipping wears its Puffle, tint and matching trail.</div>
+      <div class="grid">${rushCards}</div>
       <div class="gallery-title">Special Variants</div>
       <div class="variant-list">${specials}</div>
       <div class="gallery-title">Variant Progress by Puffle</div>
@@ -2065,13 +2175,15 @@ export class UI {
     <div class="filter-row course-mode-row">
       <button class="chip-btn ${d.courseMode === 'rolling' ? 'on' : ''}" data-course-mode="rolling">ROLLING RUSH</button>
       <button class="chip-btn ${d.courseMode !== 'rolling' ? 'on' : ''}" data-course-mode="biomes">BIOME RUN</button>
+      <button class="chip-btn ${d.rushMode ? 'on' : ''}" data-rush-mode="toggle">⚡ SPEED RUSH ${d.rushMode ? 'ON' : 'OFF'}</button>
     </div>
+    <div class="sheet-note">Speed Rush runs 35% faster for 1.5x score, with its own local leaderboard board.</div>
     <div class="realm-list"><div class="realm-card ${open ? '' : 'locked'}" style="--a:${b.grass};--b:${b.rock};--c:${b.crystal}">
         <div class="realm-swatch"><span></span><i></i><b></b></div>
         <div class="realm-info">
           <span class="realm-idx">LEVEL ${i + 1} OF ${BIOMES.length}</span>
           <h3>${b.name}</h3>
-          <p>${b.biome} · ${b.weather.join(' / ')}</p>
+          <p>${biomeTheme(b.id) ? `${biomeTheme(b.id).icon} ${biomeTheme(b.id).name} · ` : ''}${b.biome} · ${b.weather.join(' / ')}</p>
           <div class="realm-progress">${clears ? `PORTALS CLEARED ×${clears}` : open ? 'READY TO EXPLORE' : 'UNLOCK WITH CHERRY BLOSSOMS'}</div>
         </div>
         ${open
