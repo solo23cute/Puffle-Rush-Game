@@ -6,12 +6,13 @@ import {
   LEVEL_TYPES, LEVEL_TYPE_BLOCK, levelTypeForIndex, levelTypeCounts, applyLevelType,
 } from '../src/level-types.js';
 
-test('the seventy-four level types are present', () => {
+test('the ninety-two level types are present', () => {
   assert.deepEqual(
     LEVEL_TYPES.map((t) => t.name),
     [
       'Snowy Hills', 'Marigold Festival', 'Crystal Cave', 'Lantern Festival', 'Galaxy', 'Ice Castle', 'Candy Kingdom', 'Toy Workshop', 'Holiday Train', 'Spooky Wonderland', 'Haunted Carnival', 'Gingerbread Village', 'Coral Reef', 'Lighthouse Beach', 'Haunted Mine', 'Storybook Sky', 'Cookie Galaxy', 'Lava Volcano', 'Mushroom Forest', 'Rainbow Waterfall', 'Bamboo Forest', 'Desert Oasis', 'Neon City Night', 'Autumn Maple Forest', 'Pirate Cove', 'Gumdrop Galaxy', 'Chocolate River Rush', 'Cupcake Castle', 'Donut Dimension', 'Crystal Dragon Valley', 'Rainbow Sky Islands', 'Golden Dragon Kingdom', 'Jungle Waterfall Dash', 'Cosmic Candy Speedway', 'Toy Box Mayhem', 'Ice Cream Glacier', 'Steampunk Sugar Factory', 'Sakura Candy Gardens', 'Cloud Carnival', 'Rainbow Glass City', 'Robot Candy Factory', 'Music Candy World', 'Prehistoric Candy Jungle', 'Sweet Space Station', 'Mirror Dimension', 'Rainbow Waterpark', 'Pizza Party', 'Sushi Garden', 'Popcorn Movie Night', 'Amethyst Hollow', 'Prism Peaks', 'Geode Garden',
       'Taco Fiesta', 'Bubble Gum Pop', 'Sour Candy Splash', 'Rock Candy Crystal', 'Jellybean Falls', 'Caramel River', 'Pretzel Twist', 'Honeycomb Hive', 'Amethyst Geode Grotto', 'Prism Sugar Falls', 'Mint Emerald Hollow', 'Obsidian Cola Depths', 'Boba Lantern Lane', 'Marshmallow Meltdown', 'Pancake Hills', 'Donut Factory', 'Patisserie City', 'Cotton Candy Carnival', 'Ice Cream Cloudland', 'Gummy Jungle', 'Lollipop Lane', 'Alien Candy',
+      'Candy Runway', 'Burger Boulevard', 'Golden Coop Run', 'Gummy Bear Parade', 'Crystal Nest Circuit', 'Gingerbread Aurora', 'Candy Cove Boardwalk', 'Frost Crystal Grotto', 'Starlight Dreamland', 'Ice Cream Sundae', 'Jungle Temple', 'Moonlit Star Stairway', 'Moonlit Graveyard', 'Gummy Ghoul Village', 'Gummy UFO Landing', 'Sugar Saturn Rings', 'Nebula Lollipop Planet', 'Crystal Comet Colony',
     ],
   );
   for (const type of LEVEL_TYPES) {
@@ -21,7 +22,7 @@ test('the seventy-four level types are present', () => {
   }
 });
 
-test('every one of the levels has a type, split across all seventy-four', () => {
+test('every one of the levels has a type, split across all ninety-two', () => {
   const counts = levelTypeCounts(BIOMES.length);
   assert.equal(Object.values(counts).reduce((a, b) => a + b, 0), BIOMES.length);
   for (const type of LEVEL_TYPES) {

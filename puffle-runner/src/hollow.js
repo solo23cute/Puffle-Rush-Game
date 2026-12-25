@@ -1252,7 +1252,7 @@ export const SPRINKLEPUFF = special(
 );
 
 import { CANDY_LEVELS, CANDY_WORLDS } from './candyWorlds.js';
-import { EXPANSION_LEVEL_TYPES } from './level-types.js';
+import { EXPANSION_LEVEL_TYPES, EXPANSION2_LEVEL_TYPES } from './level-types.js';
 
 export const SPECIALS = [
   SPRINKLEPUFF,
@@ -2536,6 +2536,30 @@ BIOMES.push(
     { grass: '#8fd8ff', grassAlt: '#5ab8f0', dirt: '#2a4a7a', rock: '#ffb3e8', rockDark: '#8a4a9e', leaf: '#ffe45e', leafDark: '#e8b83a', blossom: '#eaffff', crystal: '#ff8fd8', sky: '#241a6e', fog: '#3d2a8a' },
     ['Rainbow Rain', 'Meteor Showers'], 'Rainbow rockets and ringed candy planets over a sparkling reef.'),
 );
+
+
+// The remaining Candy Rush designs: 18 designs found by the second
+// audit, eight stages each (144 levels), appended after the Alien
+// Candy realms so realms 0-607 keep their indices, ids, names and
+// save records. These are realms 608-751 (levels 609-752), each a
+// seven-lane twisting course (see levels.js) dressed in its own
+// Candy design inside the level — never as a banner or menu skin.
+for (const type of EXPANSION2_LEVEL_TYPES) {
+  EXPANSION_STAGE_SUFFIXES.forEach((suffix, stage) => {
+    BIOMES.push(realm(
+      `candyrest-${type.id}-${stage + 1}`,
+      `${type.name} ${suffix}`,
+      type.name,
+      {
+        grass: type.grass, grassAlt: type.grassAlt, dirt: type.dirt, rock: type.rock,
+        rockDark: type.rockDark, leaf: type.leaf, leafDark: type.leafDark,
+        blossom: type.blossom, crystal: type.crystal, sky: type.sky, fog: type.fog,
+      },
+      ['Candy Rain', 'Sprinkle Squall'],
+      `${type.blurb} Seven lanes of twists and turns, stage ${stage + 1} of 8.`,
+    ));
+  });
+}
 
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [
