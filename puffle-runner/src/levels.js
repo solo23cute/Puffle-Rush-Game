@@ -4,7 +4,7 @@
  * h = hurdle, f = fruit slice, b = bounce pad, g = gem,
  * d = donut arch, p = peppermint disc.
  */
-import { EXPANSION_LEVEL_TYPES } from './level-types.js';
+import { EXPANSION_LEVEL_TYPES, EXPANSION2_LEVEL_TYPES } from './level-types.js';
 
 const course = (rows, laneShift = 0) => rows.map(([s, lane, type]) => ({ s, lane: lane + laneShift, type })).sort((a, b) => a.s - b.s);
 
@@ -392,6 +392,33 @@ ALIEN_LEVEL_IDS.forEach((id, stage) => {
     route: 'twists-turns',
     props: ['moon', 'cloud', 'castle'],
   };
+});
+
+// The remaining Candy Rush design courses (levels 609-752): the same
+// seven-lane twisting fair-route generator as the first expansion,
+// with its own seed range so every new course layout differs from the
+// 433-608 courses while staying deterministic.
+EXPANSION2_LEVEL_TYPES.forEach((type, themeIndex) => {
+  for (let stage = 0; stage < 8; stage += 1) {
+    const id = `candyrest-${type.id}-${stage + 1}`;
+    const rows = [];
+    const seed = 200 + themeIndex * 8 + stage;
+    const spacing = 16 + (seed % 5);
+    const start = 20 + (seed % 7);
+    for (let i = 0; i < 44; i += 1) {
+      const lane = TWIST_LANES[(i + seed) % TWIST_LANES.length];
+      rows.push([start + i * spacing, lane, TWIST_TYPES[(i + seed) % TWIST_TYPES.length]]);
+      if (i % 4 === 2) rows.push([start + i * spacing, (lane + 1 + (seed % 6)) % 7, 'g']);
+    }
+    PLAN_COURSES[id] = course(rows);
+    PLAN_META[id] = {
+      speed: 20 + (stage % 5),
+      length: 920 + stage * 20,
+      laneCount: 7,
+      route: 'twists-turns',
+      props: [['cloud', 'lollipop', 'castle'], ['sun', 'cloud', 'lollipop'], ['moon', 'castle', 'cloud']][(themeIndex + stage) % 3],
+    };
+  }
 });
 
 /** The obstacles a plan level can place, and the pickup it drops. */

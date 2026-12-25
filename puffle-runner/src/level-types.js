@@ -822,8 +822,9 @@ export const LEVEL_TYPES = [
  * level, so saved realm indices, unlocks and records never move. */
 export const LEGACY_LEVEL_COUNT = 432;
 export const EXPANSION_FIRST_INDEX = LEGACY_LEVEL_COUNT;
-export const TOTAL_LEVEL_COUNT = 608;
+export const TOTAL_LEVEL_COUNT = 752;
 export const ALIEN_FIRST_INDEX = 600;
+export const EXPANSION2_FIRST_INDEX = 608;
 const candyExpansionType = (t) => ({
   ...t,
   coin: '#ffd34a',
@@ -878,6 +879,45 @@ export const ALIEN_LEVEL_TYPE = candyExpansionType({
 });
 LEVEL_TYPES.push(ALIEN_LEVEL_TYPE);
 
+/* ── The remaining Candy Rush designs ───────────────────────────────
+ * A second audit against Candy Rush v1.4.51 (117 themes) found 18
+ * designs still not represented as their own Puffle Rush level type:
+ * five night-picture designs whose old-port levels wear the Midnight
+ * Fast Food Rush palette, four later picture/kingdom designs, two
+ * Halloween designs, and the four Space Candy designs added to Candy
+ * after the first expansion audit — plus Gingerbread Aurora, Candy
+ * Cove Boardwalk, Frost Crystal Grotto, Starlight Dreamland, Ice
+ * Cream Sundae, Jungle Temple and Moonlit Star Stairway. Each keeps
+ * its own Candy palette and in-level decor, eight stages each,
+ * appended after the Alien Candy levels (608-751) so no saved index,
+ * unlock or record moves. Near-identical scenery already in Puffle
+ * (for example Gingerbread Cosmos for Gingerbread Galaxy, Neon Star
+ * Lane for Neon Star Road, Haunted Carnival for Phantom Carnival and
+ * Haunted Mine for Crystal Crypt Mine) was counted as present and is
+ * not duplicated here. */
+export const EXPANSION2_LEVEL_TYPES = [
+  candyExpansionType({ id: 'candy-runway', name: 'Candy Runway', icon: '🎀', blurb: 'A violet fashion runway of sugar-glass catwalks, candy spotlights and ribbon arches.', collectible: 'Runway ribbons', decor: 'Sugar-glass catwalks, spotlights, ribbon arches and candy heels', card: '#f7e8ff', cardInk: '#3e2468', accent: '#ff5c8a', sky: '#7c68d2', fog: '#1d1248', grass: '#e9c6ff', grassAlt: '#d9a8f5', dirt: '#3e2468', rock: '#b9a6ff', rockDark: '#2a1450', leaf: '#5ce1e6', leafDark: '#2aa8b8', blossom: '#ffffff', crystal: '#56d8ff' }),
+  candyExpansionType({ id: 'burger-boulevard', name: 'Burger Boulevard', icon: '🍔', blurb: 'A neon burger boulevard with stacked burger towers, fry fences and ketchup-gold rails.', collectible: 'Burger coins', decor: 'Burger towers, fry fences, sesame arches and soda fountains', card: '#fff3d8', cardInk: '#4e265c', accent: '#ff8a3d', sky: '#9a66d8', fog: '#25104a', grass: '#f2c6f0', grassAlt: '#e8a8e8', dirt: '#4e265c', rock: '#ffd8a8', rockDark: '#25104a', leaf: '#7ac74f', leafDark: '#3f7a2a', blossom: '#fff3d8', crystal: '#ffd24d' }),
+  candyExpansionType({ id: 'golden-coop-run', name: 'Golden Coop Run', icon: '🥚', blurb: 'A golden coop run of candy nests, glowing eggs and feather-soft rainbow rails.', collectible: 'Golden eggs', decor: 'Candy coops, glowing eggs, nests and feather banners', card: '#fff8e0', cardInk: '#5a2e62', accent: '#ffb02e', sky: '#a274dc', fog: '#2a124c', grass: '#f7d2e4', grassAlt: '#f0b8d8', dirt: '#5a2e62', rock: '#ffe9a8', rockDark: '#2a124c', leaf: '#ffe08a', leafDark: '#e8a83a', blossom: '#ffffff', crystal: '#6bd8ff' }),
+  candyExpansionType({ id: 'gummy-bear-parade', name: 'Gummy Bear Parade', icon: '🧸', blurb: 'A marching gummy bear parade with jelly drums, candy batons and rainbow confetti.', collectible: 'Parade stars', decor: 'Gummy bear floats, jelly drums, batons and confetti arches', card: '#fff0fa', cardInk: '#4a2a70', accent: '#ff5c8a', sky: '#8a62d8', fog: '#221046', grass: '#f4c8ee', grassAlt: '#eda8e4', dirt: '#4a2a70', rock: '#ffc8f0', rockDark: '#221046', leaf: '#8cffb0', leafDark: '#35b878', blossom: '#ffffff', crystal: '#7cdcff' }),
+  candyExpansionType({ id: 'crystal-nest-circuit', name: 'Crystal Nest Circuit', icon: '💎', blurb: 'A racing circuit through crystal nests, glowing eggs and violet gem gates.', collectible: 'Nest gems', decor: 'Crystal nests, glowing eggs, gem gates and circuit ribbons', card: '#f4eaff', cardInk: '#442c70', accent: '#ff7a8a', sky: '#8c6fd8', fog: '#211246', grass: '#f2d4f0', grassAlt: '#e2b8ea', dirt: '#442c70', rock: '#e8d8ff', rockDark: '#211246', leaf: '#b388ff', leafDark: '#6a4ac9', blossom: '#ffffff', crystal: '#5ce0ff' }),
+  candyExpansionType({ id: 'gingerbread-aurora', name: 'Gingerbread Aurora', icon: '🍪', blurb: 'Gingerbread cottages and cookie pines under rippling green-and-pink aurora skies.', collectible: 'Aurora cookies', decor: 'Gingerbread cottages, cookie pines, icing snow and aurora ribbons', card: '#fff7ec', cardInk: '#5a3a28', accent: '#e62b47', sky: '#23457a', fog: '#17305c', grass: '#eaf3ff', grassAlt: '#cfe4ff', dirt: '#5a3a28', rock: '#c98a5e', rockDark: '#3a2418', leaf: '#7ef0c1', leafDark: '#2e9e7a', blossom: '#ffffff', crystal: '#9fc4e8' }),
+  candyExpansionType({ id: 'candy-cove-boardwalk', name: 'Candy Cove Boardwalk', icon: '🏖️', blurb: 'A sunny candy cove boardwalk with shell stalls, taffy rails and sparkling shore water.', collectible: 'Cove shells', decor: 'Boardwalk planks, shell stalls, taffy rails and shore umbrellas', card: '#fffaf0', cardInk: '#8a5a32', accent: '#ff8fb8', sky: '#9be4fa', fog: '#c4efff', grass: '#f2d8a8', grassAlt: '#eac98a', dirt: '#8a5a32', rock: '#f2c89a', rockDark: '#8a5a32', leaf: '#35c8e0', leafDark: '#1d8aa8', blossom: '#ffffff', crystal: '#35c8e0' }),
+  candyExpansionType({ id: 'frost-crystal-grotto', name: 'Frost Crystal Grotto', icon: '❄️', blurb: 'A frozen grotto of ice crystals, frosted stalactites and deep blue crystal pools.', collectible: 'Frost crystals', decor: 'Ice crystal clusters, frosted stalactites, frozen arches and crystal pools', card: '#eaf6ff', cardInk: '#12285a', accent: '#7ad8ff', sky: '#12285a', fog: '#1a3560', grass: '#dcebff', grassAlt: '#bcd8f8', dirt: '#2a4a7a', rock: '#bfe0ff', rockDark: '#12285a', leaf: '#8ff0ff', leafDark: '#3a8fd8', blossom: '#ffffff', crystal: '#7ad8ff' }),
+  candyExpansionType({ id: 'starlight-dreamland', name: 'Starlight Dreamland', icon: '🌟', blurb: 'A sleepy starlight dreamland of lavender clouds, moon pillows and golden star rails.', collectible: 'Dream stars', decor: 'Lavender clouds, moon pillows, star lanterns and dream ribbons', card: '#f0eaff', cardInk: '#2a2468', accent: '#ffe08a', sky: '#1a1454', fog: '#2a2468', grass: '#c8b8f0', grassAlt: '#a898e4', dirt: '#4a3a7a', rock: '#e8dcff', rockDark: '#2a2468', leaf: '#c8a6ff', leafDark: '#7a6ed8', blossom: '#ffffff', crystal: '#ffe08a' }),
+  candyExpansionType({ id: 'ice-cream-sundae', name: 'Ice Cream Sundae', icon: '🍨', blurb: 'A giant sundae course of scooped hills, wafer bridges, cherry towers and mint rails.', collectible: 'Sundae cherries', decor: 'Ice-cream scoops, wafer bridges, cherry towers and sundae glasses', card: '#fff8f2', cardInk: '#9e6a8a', accent: '#ff6f9a', sky: '#d8eeff', fog: '#ffe8f4', grass: '#fff4e6', grassAlt: '#ffe3c8', dirt: '#e8c090', rock: '#ffe0ec', rockDark: '#9e6a8a', leaf: '#b8ffe0', leafDark: '#4ac88a', blossom: '#ffffff', crystal: '#ffc2a0' }),
+  candyExpansionType({ id: 'jungle-temple', name: 'Jungle Temple', icon: '🛕', blurb: 'A candy jungle temple of mossy stone gates, vine rails and golden idol arches.', collectible: 'Temple gems', decor: 'Stone temple gates, jungle vines, idol arches and gem torches', card: '#f4ffe8', cardInk: '#3a4a2a', accent: '#f2b33a', sky: '#b8f0c8', fog: '#d8f5c8', grass: '#6fb84a', grassAlt: '#549a38', dirt: '#5a6a3a', rock: '#c8d8a8', rockDark: '#3a4a2a', leaf: '#2e7d3a', leafDark: '#1d5c1d', blossom: '#ffffff', crystal: '#3acfb0' }),
+  candyExpansionType({ id: 'moonlit-star-stairway', name: 'Moonlit Star Stairway', icon: '🌙', blurb: 'A moonlit stairway of floating star steps, violet clouds and golden moon rails.', collectible: 'Stairway stars', decor: 'Floating star steps, moon gates, violet clouds and star lanterns', card: '#f4efff', cardInk: '#3a2a7a', accent: '#ffe08a', sky: '#3a2a7a', fog: '#d8c8ff', grass: '#c8b0f0', grassAlt: '#a890e0', dirt: '#6a55a8', rock: '#e8dcff', rockDark: '#3a2a7a', leaf: '#b08aff', leafDark: '#7a5ae8', blossom: '#ffffff', crystal: '#ffe08a' }),
+  candyExpansionType({ id: 'moonlit-graveyard', name: 'Moonlit Graveyard', icon: '🪦', blurb: 'A friendly moonlit graveyard of candy tombstones, violet mist and ember lanterns.', collectible: 'Graveyard embers', decor: 'Candy tombstones, moon gates, violet mist and ember lanterns', card: '#e8e4ff', cardInk: '#17142f', accent: '#b47cff', sky: '#6c6aa8', fog: '#17142f', grass: '#283b35', grassAlt: '#1e2e2a', dirt: '#493b55', rock: '#6a6288', rockDark: '#17142f', leaf: '#593b72', leafDark: '#2e2440', blossom: '#d8c8ff', crystal: '#ff704d' }),
+  candyExpansionType({ id: 'gummy-ghoul-village', name: 'Gummy Ghoul Village', icon: '👻', blurb: 'A gummy ghoul village of jelly cottages, friendly ghosts and glowing pumpkin candy.', collectible: 'Ghoul gummies', decor: 'Jelly cottages, ghost lanterns, pumpkin candy and gummy fences', card: '#f0ffe8', cardInk: '#26143c', accent: '#8cff8a', sky: '#7760a8', fog: '#26143c', grass: '#416a45', grassAlt: '#33573a', dirt: '#55405d', rock: '#8a7aa8', rockDark: '#26143c', leaf: '#52c878', leafDark: '#2e7a45', blossom: '#ffb3e8', crystal: '#ff8a4d' }),
+  candyExpansionType({ id: 'gummy-ufo-landing', name: 'Gummy UFO Landing', icon: '🛸', blurb: 'A minty gummy UFO landing field with jelly saucers, beacon crystals and star sprinkles.', collectible: 'UFO gummies', decor: 'Jelly saucers, landing lights, beacon crystals and gummy craters', card: '#eafff2', cardInk: '#2e6a4a', accent: '#5ce0a8', sky: '#c8f8e0', fog: '#d8ffe8', grass: '#b8f0c8', grassAlt: '#8ad8a8', dirt: '#4a8a68', rock: '#eafff2', rockDark: '#2e6a4a', leaf: '#5ce0a8', leafDark: '#2e9e78', blossom: '#ffffff', crystal: '#ff5c8a' }),
+  candyExpansionType({ id: 'sugar-saturn-rings', name: 'Sugar Saturn Rings', icon: '🪐', blurb: 'A pastel Saturn course ringed with sugar bands, candy moons and sparkling ring rails.', collectible: 'Saturn sugars', decor: 'Ringed sugar planets, candy moons, ring bridges and star sprinkles', card: '#fff0fa', cardInk: '#a86a9e', accent: '#ff8fe3', sky: '#ffe0f0', fog: '#ffe8f4', grass: '#ffd6e8', grassAlt: '#ffb8d9', dirt: '#e8b8d8', rock: '#fff0fa', rockDark: '#a86a9e', leaf: '#b07cff', leafDark: '#7a4dff', blossom: '#ffffff', crystal: '#ffb3d9' }),
+  candyExpansionType({ id: 'nebula-lollipop-planet', name: 'Nebula Lollipop Planet', icon: '🍭', blurb: 'A deep-space lollipop planet swirling through pink nebula clouds and cyan star rails.', collectible: 'Nebula swirls', decor: 'Lollipop continents, nebula clouds, swirl craters and star ribbons', card: '#efe8ff', cardInk: '#241448', accent: '#7af0ff', sky: '#241448', fog: '#2a1a5a', grass: '#3a2568', grassAlt: '#2e1c54', dirt: '#4a3578', rock: '#8a70c8', rockDark: '#241448', leaf: '#ff8fe3', leafDark: '#c44aa8', blossom: '#e8dcff', crystal: '#7af0ff' }),
+  candyExpansionType({ id: 'crystal-comet-colony', name: 'Crystal Comet Colony', icon: '☄️', blurb: 'A bright crystal comet colony with icy domes, comet trails and violet beacon towers.', collectible: 'Comet crystals', decor: 'Crystal domes, comet trails, ice bridges and beacon towers', card: '#eafcff', cardInk: '#5a8aa8', accent: '#5ee8ff', sky: '#bfefff', fog: '#d8f8ff', grass: '#c8f0f8', grassAlt: '#a8d8ea', dirt: '#a8d8e8', rock: '#ffffff', rockDark: '#5a8aa8', leaf: '#9b5de5', leafDark: '#6a3ab5', blossom: '#ffffff', crystal: '#5ee8ff' }),
+];
+export const EXPANSION2_LEVEL_TYPE_IDS = Object.freeze(EXPANSION2_LEVEL_TYPES.map((t) => t.id));
+LEVEL_TYPES.push(...EXPANSION2_LEVEL_TYPES);
+
 /** The crystal level types: in-level crystal scenery (world.js
  *  addFlourish) on top of their sky/track/ring dressing. They sit at
  *  the end of the list, so levels 393-416 (worlds of eight) wear
@@ -895,8 +935,13 @@ export function levelTypeForIndex(index) {
   // The first 432 levels keep exactly the type they always had (the
   // original 52 types in worlds of eight, wrapping at level 417).
   if (i < EXPANSION_FIRST_INDEX) {
-    const legacy = LEVEL_TYPES.length - EXPANSION_LEVEL_TYPES.length - 1;
+    const legacy = LEVEL_TYPES.length - EXPANSION_LEVEL_TYPES.length - EXPANSION2_LEVEL_TYPES.length - 1;
     return LEVEL_TYPES[Math.floor(i / LEVEL_TYPE_BLOCK) % legacy];
+  }
+  // Levels 609-752 wear the remaining 18 Candy designs, eight each.
+  if (i >= EXPANSION2_FIRST_INDEX) {
+    const block = Math.floor((i - EXPANSION2_FIRST_INDEX) / LEVEL_TYPE_BLOCK);
+    return EXPANSION2_LEVEL_TYPES[block % EXPANSION2_LEVEL_TYPES.length];
   }
   // Levels 601-608 wear the Alien Candy design.
   if (i >= ALIEN_FIRST_INDEX) return ALIEN_LEVEL_TYPE;

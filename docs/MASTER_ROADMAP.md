@@ -15,6 +15,12 @@ as world banners or menu decoration.
 - Candy Rush kept growing to 113 themes / 707 stages, so its newer
   designs (food worlds, crystal worlds and later themes) never
   reached Puffle Rush. That gap is the missing 168 levels.
+- A second audit against Candy Rush v1.4.51 (117 theme entries /
+  719 stages; 115 distinct design names, since Rainbow Crystal Falls
+  and Glowing Mushroom Grove each appear twice as palette variants)
+  found 18 designs still not represented as their own Puffle Rush
+  designs. The other 97 were already present as old-port themes,
+  native realms, level types or near-identical in-level scenery.
 
 ## Done: 600 levels (432 + 168)
 
@@ -36,6 +42,27 @@ as world banners or menu decoration.
   roadmap's fair-route rule). Lane math already supports 3/5/7/9.
 - [x] Tests lock the count (600), save anchors (levels 1, 423–432),
   eight levels per new design, seven lanes and repeated turns.
+
+## Done: 752 levels (608 + 144)
+
+- [x] Add the remaining 18 Candy Rush designs to Puffle Rush, eight
+  levels each = 144 levels, appended after level 608 so every saved
+  realm index, unlock and record stays exactly where it was.
+  Designs: Candy Runway, Burger Boulevard, Golden Coop Run, Gummy
+  Bear Parade, Crystal Nest Circuit, Gingerbread Aurora, Candy Cove
+  Boardwalk, Frost Crystal Grotto, Starlight Dreamland, Ice Cream
+  Sundae, Jungle Temple, Moonlit Star Stairway, Moonlit Graveyard,
+  Gummy Ghoul Village, Gummy UFO Landing, Sugar Saturn Rings,
+  Nebula Lollipop Planet, Crystal Comet Colony.
+- [x] Each design keeps its own Candy palette and in-level decor
+  (sky, fog, track, rails, rings and scenery words), re-implemented
+  in Puffle Rush's level-type system — designs inside playable
+  levels, never world banners or menu decoration.
+- [x] Seven lanes with twists and turns on every new level, one
+  blocking hazard at a time so a safe lane always exists.
+- [x] Tests lock the count (752), save anchors (levels 1, 423–432,
+  433, 600–608), eight levels per design, seven lanes and repeated
+  turns. App version 1.44 (versionCode 46).
 
 ## Shared priorities (both games)
 
@@ -61,5 +88,7 @@ as world banners or menu decoration.
 
 - [ ] Play levels 433, 500 and 600 on Tab 3 / A14 / A17 / Tab A9:
   seven-lane steering, camera framing, twist readability, finish.
+- [ ] Play levels 609, 680 and 752 on the same devices: seven-lane
+  steering, camera framing, twist readability, finish.
 - [ ] Confirm an old save (unlocks before level 433) loads unchanged
   and can unlock into the expansion in order.

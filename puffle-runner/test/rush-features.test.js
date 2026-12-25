@@ -219,9 +219,9 @@ import { levelTypeForIndex, ALIEN_FIRST_INDEX } from '../src/level-types.js';
 
 test('alien levels appended after 600, nothing renumbered', () => {
   assert.equal(ALIEN_FIRST_INDEX, 600);
-  assert.equal(BIOMES.length, 608);
+  assert.equal(BIOMES.length, 752);
   assert.equal(BIOMES[599].id, 'candy600-lollipop-lane-8');
-  assert.deepEqual(BIOMES.slice(600).map((b) => b.id), ALIEN_LEVEL_IDS);
+  assert.deepEqual(BIOMES.slice(600, 608).map((b) => b.id), ALIEN_LEVEL_IDS);
   for (let i = 600; i < 608; i += 1) {
     assert.equal(levelTypeForIndex(i).id, 'alien-candy');
     assert.equal(BIOMES[i].biome, 'Alien Candy');
