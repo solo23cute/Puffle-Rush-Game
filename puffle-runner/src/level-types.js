@@ -822,7 +822,8 @@ export const LEVEL_TYPES = [
  * level, so saved realm indices, unlocks and records never move. */
 export const LEGACY_LEVEL_COUNT = 432;
 export const EXPANSION_FIRST_INDEX = LEGACY_LEVEL_COUNT;
-export const TOTAL_LEVEL_COUNT = 600;
+export const TOTAL_LEVEL_COUNT = 608;
+export const ALIEN_FIRST_INDEX = 600;
 const candyExpansionType = (t) => ({
   ...t,
   coin: '#ffd34a',
@@ -863,6 +864,20 @@ export const EXPANSION_LEVEL_TYPES = [
 export const EXPANSION_LEVEL_TYPE_IDS = Object.freeze(EXPANSION_LEVEL_TYPES.map((t) => t.id));
 LEVEL_TYPES.push(...EXPANSION_LEVEL_TYPES);
 
+/* The Alien Candy levels (601-608), appended after the 600 existing
+ * levels so no saved index, unlock or record moves. Cute puffle-style
+ * alien: pastel saucers, candy planets and glowing crystals, dressed
+ * in the same in-level look system as every other design. */
+export const ALIEN_LEVEL_TYPE = candyExpansionType({
+  id: 'alien-candy', name: 'Alien Candy', icon: '🛸',
+  blurb: 'Cute alien puffles, pastel saucers, candy planets and glowing crystals on a star-sprinkle track.',
+  collectible: 'Star sprinkles', decor: 'Saucers, ringed candy planets, glowing crystals and alien puffles',
+  card: '#eafff2', cardInk: '#1d5c46', accent: '#2ee66b', sky: '#2a1b5e', fog: '#4a3a8a',
+  grass: '#7fe8b0', grassAlt: '#5ad89a', dirt: '#3a2a6e', rock: '#b8a8ff', rockDark: '#4a3a8a',
+  leaf: '#8ff0ff', leafDark: '#3ac8d8', blossom: '#ffb3e8', crystal: '#7fffb0',
+});
+LEVEL_TYPES.push(ALIEN_LEVEL_TYPE);
+
 /** The crystal level types: in-level crystal scenery (world.js
  *  addFlourish) on top of their sky/track/ring dressing. They sit at
  *  the end of the list, so levels 393-416 (worlds of eight) wear
@@ -880,9 +895,11 @@ export function levelTypeForIndex(index) {
   // The first 432 levels keep exactly the type they always had (the
   // original 52 types in worlds of eight, wrapping at level 417).
   if (i < EXPANSION_FIRST_INDEX) {
-    const legacy = LEVEL_TYPES.length - EXPANSION_LEVEL_TYPES.length;
+    const legacy = LEVEL_TYPES.length - EXPANSION_LEVEL_TYPES.length - 1;
     return LEVEL_TYPES[Math.floor(i / LEVEL_TYPE_BLOCK) % legacy];
   }
+  // Levels 601-608 wear the Alien Candy design.
+  if (i >= ALIEN_FIRST_INDEX) return ALIEN_LEVEL_TYPE;
   // Levels 433-600 wear the 21 missing Candy designs, eight each.
   const block = Math.floor((i - EXPANSION_FIRST_INDEX) / LEVEL_TYPE_BLOCK);
   return EXPANSION_LEVEL_TYPES[block % EXPANSION_LEVEL_TYPES.length];

@@ -80,8 +80,11 @@ export {
 
 const TRAIL_EFFECTS = {
   sakura: 'petals', sparkle: 'sparks', smoke: 'smoke', rainbow: 'ribbon',
-  starfall: 'sparks', confetti: 'confetti', fire: 'embers', pinkfire: 'embers',
-  lightning: 'glitch', cherryblossom: 'petals', bubble: 'bubbles', glitch: 'glitch',
+  starfall: 'sparks', confetti: 'confetti', fire: 'fire', pinkfire: 'fire',
+  'fire-blue': 'fire', 'fire-green': 'fire', 'fire-purple': 'fire', 'fire-rainbow': 'fire',
+  lightning: 'lightning', 'lightning-blue': 'lightning', 'lightning-purple': 'lightning',
+  'lightning-pink': 'lightning', 'lightning-green': 'lightning', 'lightning-red': 'lightning',
+  'lightning-rainbow': 'lightning', cherryblossom: 'petals', bubble: 'bubbles', glitch: 'glitch',
   aurora: 'ribbon', frost: 'frost', lava: 'embers', shadow: 'smoke',
   cosmic: 'orbit', neon: 'glitch', golden: 'sparks', crystal: 'orbit',
   candy: 'confetti', nature: 'petals', dream: 'ribbon', ocean: 'bubbles',
@@ -122,6 +125,18 @@ export const TRAILS = [
   { id: 'rosebeam', name: 'Rosebeam Trail', price: 750, currency: 'coins', colors: [0xff2f9f, 0xff7fc8, 0xffd0ea] },
   { id: 'rainbowfall', name: 'Rainbow Rain Trail', price: 900, currency: 'coins', colors: [0x5fdc4e, 0xffe84a, 0xff8a2a, 0xff2f6a, 0xff2f9f] },
   { id: 'sunfall', name: 'Sunfall Trail', price: 800, currency: 'coins', colors: [0xb6ff4a, 0xffd24a, 0xff9a2a, 0xffe6a8] },
+  // Fire ground trails in every colour: painted flames with flickering edges.
+  { id: 'fire-blue', name: 'Blue Fire Trail', price: 650, currency: 'coins', colors: [0x2a7fff, 0x3fc8ff, 0xbdf3ff] },
+  { id: 'fire-green', name: 'Green Fire Trail', price: 650, currency: 'coins', colors: [0x2ee66b, 0x8dff57, 0xeaffb0] },
+  { id: 'fire-purple', name: 'Purple Fire Trail', price: 700, currency: 'coins', colors: [0x8a3ffc, 0xc65cff, 0xffb0ff] },
+  { id: 'fire-rainbow', name: 'Rainbow Fire Trail', price: 1200, currency: 'coins', colors: [0xff3b30, 0xff9500, 0xffd60a, 0x32d74b, 0x0a84ff, 0xbf5af2] },
+  // Lightning ground trails: a jagged electric arc painted on the track.
+  { id: 'lightning-blue', name: 'Blue Lightning Trail', price: 700, currency: 'coins', colors: [0x3fc8ff, 0xbdf3ff, 0xffffff] },
+  { id: 'lightning-purple', name: 'Purple Lightning Trail', price: 700, currency: 'coins', colors: [0xa06bff, 0xd8b0ff, 0xffffff] },
+  { id: 'lightning-pink', name: 'Pink Lightning Trail', price: 700, currency: 'coins', colors: [0xff4fd8, 0xffb0ec, 0xffffff] },
+  { id: 'lightning-green', name: 'Green Lightning Trail', price: 700, currency: 'coins', colors: [0x3dff8a, 0xb0ffd0, 0xffffff] },
+  { id: 'lightning-red', name: 'Red Lightning Trail', price: 750, currency: 'coins', colors: [0xff3b30, 0xff9a8a, 0xffffff] },
+  { id: 'lightning-rainbow', name: 'Rainbow Lightning Trail', price: 1300, currency: 'coins', colors: [0xff3b30, 0xff9500, 0xffd60a, 0x32d74b, 0x0a84ff, 0xbf5af2] },
 ].map((trail) => ({ ...trail, effect: TRAIL_EFFECTS[trail.id] }));
 
 // The four boards the player can buy.
@@ -311,6 +326,7 @@ export function makeWeeklyMissions(weekKey = missionWeekKey()) {
 }
 
 export const getTrail = (id) => TRAILS.find((t) => t.id === id) || TRAILS[0];
+export { RUSH_VARIANTS, VARIANT_FINISHES, getVariant, BIOME_THEMES, biomeTheme, RUSH_MODE } from './rush-features.js';
 export const getBoard = (id) => BOARDS.find((b) => b.id === id) || BOARDS[0];
 
 /**

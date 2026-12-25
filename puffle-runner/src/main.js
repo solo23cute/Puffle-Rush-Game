@@ -27,7 +27,7 @@ import { skinWearer, BODY_COLORS } from './skin-wearer.js';
 import { colorFromImage } from './color-from-image.js';
 import { createCustomPuffle, loadCustomPuffles } from './custom-puffles.js';
 import { mountHome } from './home3d.js';
-import { getSpecies, getTrail, getBoard, getFloor, FLOOR_SKIN_NAMES, BIOMES, ABILITIES, ABILITY_IDS, TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK } from './catalog.js';
+import { getSpecies, getTrail, getBoard, getFloor, getVariant, FLOOR_SKIN_NAMES, BIOMES, ABILITIES, ABILITY_IDS, TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK } from './catalog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
 import { setPaintedScenery } from './dream-world.js';
@@ -11287,7 +11287,7 @@ for (const puffle of customPuffles) {
   if (!save.d.species.includes(puffle.id)) save.d.species.push(puffle.id);
 }
 if (save.d.customPuffles.length) save.persist();
-save.recordDayPlayed();
+save.recordOpen();
 const ui = new UI();
 ui.setSave(save);
 const dotTex = softCircleTexture(128, 0.82);
@@ -12434,6 +12434,48 @@ ui.handlers.courseMode = (mode) => {
   ui.toast(mode === 'rolling' ? 'ROLLING RUSH COURSE SELECTED' : 'BIOME RUN SELECTED', 'good');
 };
 
+ui.handlers.rushMode = () => {
+  const on = save.setRushMode(!save.d.rushMode);
+  audio.init();
+  ui.toast(on ? '⚡ SPEED RUSH ON · FASTER RUN, 1.5X SCORE' : 'SPEED RUSH OFF', 'good');
+};
+
+ui.handlers.luckyDrop = async () => {
+  audio.init();
+  const result = save.claimLuckyDrop();
+  if (!result || result.kind === 'cooldown') {
+    ui.toast('🍀 LUCKY DROP DONE · BACK TOMORROW', 'bad');
+    ui.openPlinko();
+    return;
+  }
+  audio.play('coin', 1.3, 1);
+  if (result.kind === 'variant') {
+    ui.toast(result.isNew ? `🍀 LUCKY DROP · NEW VARIANT · ${result.name.toUpperCase()}!` : `🍀 LUCKY DROP · ${result.name.toUpperCase()} AGAIN · +250 STARS`, 'good');
+  } else if (result.kind === 'trail') {
+    const trail = getTrail(result.id);
+    ui.toast(result.isNew ? `🍀 LUCKY DROP · NEW TRAIL · ${trail.name.toUpperCase()}!` : `🍀 LUCKY DROP · ${trail.name.toUpperCase()} AGAIN · +200 STARS`, 'good');
+  } else if (result.kind === 'keys') {
+    ui.toast('🍀 LUCKY DROP · REVIVE KEY', 'good');
+  } else if (result.kind === 'crystals') {
+    ui.toast(`🍀 LUCKY DROP · +${result.amount} COSMIC CRYSTALS`, 'good');
+  } else if (result.kind === 'blossoms') {
+    ui.toast(`🍀 LUCKY DROP · +${result.amount} GEMS`, 'good');
+  } else {
+    ui.toast(`🍀 LUCKY DROP · +${result.amount} STARS`, 'good');
+  }
+  ui.refreshWallet(save.d);
+  const prizeText = result.kind === 'variant'
+    ? (result.isNew ? `New Puffle variant: ${result.name}!` : `${result.name} again · +250 stars`)
+    : result.kind === 'trail'
+      ? (result.isNew ? `New trail: ${getTrail(result.id).name}!` : `${getTrail(result.id).name} again · +200 stars`)
+      : result.kind === 'keys' ? 'A revive key!'
+      : result.kind === 'crystals' ? `+${result.amount} cosmic crystals!`
+      : result.kind === 'blossoms' ? `+${result.amount} gems!`
+      : `+${result.amount} stars!`;
+  await ui.rideLuckyElevator(`🍀 ${prizeText}${result.streak > 1 ? ` · ${result.streak}-day streak` : ''}`);
+  ui.openPlinko();
+};
+
 ui.handlers.featured = (id) => {
   const item = getSpecies(id);
   if (save.owns('species', id)) {
@@ -12687,6 +12729,26 @@ ui.handlers.plinko = async () => {
 };
 
 ui.handlers.buy = (kind, id) => {
+  if (kind === 'variant') {
+    const variant = getVariant(id);
+    if (!variant) return;
+    if (!save.ownsVariant(id)) {
+      if (!save.buyVariant(id)) {
+        ui.toast(variant.currency === 'blossoms' ? 'NOT ENOUGH GEMS' : 'NOT ENOUGH STARS', 'bad');
+        return;
+      }
+      audio.init();
+      audio.play('coin', 1.25, 1);
+      ui.toast(`${variant.name.toUpperCase()} VARIANT UNLOCKED`, 'good');
+    }
+    save.selectVariant(id);
+    game.setSpecies(save.d.selectedSpecies, skinWearer(save.d.selectedSpecies, save), true);
+    game.buildPets();
+    ui.refreshWallet(save.d);
+    ui.showTitle(game.titleState());
+    ui.renderPanel();
+    return;
+  }
   if (kind === 'doorSkin') {
     if (id !== 'auto') {
       const skin = (ui.doorSkins || []).find((s) => s.id === id);
@@ -12736,7 +12798,7 @@ ui.handlers.buy = (kind, id) => {
     audio.init();
     audio.play('coin', 1.25, 1);
     ui.toast(`${item.name.toUpperCase()} UNLOCKED`, 'good');
-    // A bought Rollo, trail or board is worn at once, like the pickers show.
+    // A bought Puffle, trail or board is worn at once, like the pickers show.
     save.select(kind, id);
   } else {
     save.select(kind, id);

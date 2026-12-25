@@ -149,9 +149,9 @@ test('crystal puffle pets: three fluffy crystal variants, distinct from Geode Go
 });
 
 test('crystal level types dress levels 393-416 in-level, count and ids preserved', () => {
-  assert.equal(LEVEL_TYPES.length, 73);
+  assert.equal(LEVEL_TYPES.length, 74);
   assert.deepEqual([...CRYSTAL_LEVEL_TYPE_IDS], ['amethyst-hollow', 'prism-peaks', 'geode-garden']);
-  assert.equal(BIOMES.length, 600, '600 levels: 432 preserved + 168 Candy expansion');
+  assert.equal(BIOMES.length, 608, '608 levels: 432 preserved + 168 Candy expansion + 8 Alien Candy');
   const counts = levelTypeCounts(BIOMES.length);
   for (const id of CRYSTAL_LEVEL_TYPE_IDS) assert.equal(counts[id], 8, id);
   // Earlier worlds keep their type; the crystal worlds follow Popcorn.

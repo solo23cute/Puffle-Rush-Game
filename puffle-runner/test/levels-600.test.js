@@ -8,13 +8,15 @@ import {
   levelTypeForIndex, levelTypeCounts,
 } from '../src/level-types.js';
 
-test('Puffle Rush has exactly 600 levels, first 432 preserved for saves', () => {
-  assert.equal(BIOMES.length, 600);
-  assert.equal(TOTAL_LEVEL_COUNT, 600);
+test('Puffle Rush has 608 levels, first 600 preserved for saves', () => {
+  assert.equal(BIOMES.length, 608);
+  assert.equal(TOTAL_LEVEL_COUNT, 608);
   assert.equal(EXPANSION_FIRST_INDEX, 432);
-  assert.equal(new Set(BIOMES.map((b) => b.id)).size, 600, 'level ids unique');
-  assert.equal(new Set(BIOMES.slice(432).map((b) => b.name)).size, 168, 'expansion names unique');
+  assert.equal(new Set(BIOMES.map((b) => b.id)).size, 608, 'level ids unique');
+  assert.equal(new Set(BIOMES.slice(432, 600).map((b) => b.name)).size, 168, 'expansion names unique');
   assert.ok(BIOMES.slice(432).every((b) => !BIOMES.slice(0, 432).some((old) => old.name === b.name)), 'expansion names do not collide with existing levels');
+  assert.equal(BIOMES[600].id, 'alien-saucer-landing');
+  assert.equal(BIOMES[607].id, 'alien-rainbow-rocket');
   // Save-critical anchors: existing indices never move.
   assert.equal(BIOMES[0].id, 'candy');
   assert.equal(BIOMES[422].id, 'infernorush');
@@ -30,7 +32,7 @@ test('Puffle Rush has exactly 600 levels, first 432 preserved for saves', () => 
 
 test('the missing 168 are 21 missing Candy Rush designs, eight levels each', () => {
   assert.equal(EXPANSION_LEVEL_TYPES.length, 21);
-  assert.equal(LEVEL_TYPES.length, 73);
+  assert.equal(LEVEL_TYPES.length, 74);
   const counts = levelTypeCounts(BIOMES.length);
   for (const type of EXPANSION_LEVEL_TYPES) {
     assert.equal(counts[type.id], 8, `${type.name} should dress eight levels`);

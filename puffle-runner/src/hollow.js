@@ -7,7 +7,7 @@
 
 import { CANDY_CHARACTERS, CANDY_MODEL_COATS } from './candyCharacters.js';
 import { createEggGenome } from './egg-genetics.js';
-import { PET_PUFFLES, PET_3D_PUFFLES } from './puffle-pets.js';
+import { PET_PUFFLES, PET_3D_PUFFLES, ALIEN_PUFFLES } from './puffle-pets.js';
 import { BOOK_PUFFLES } from './spritehollow-puffles.js';
 
 /* ── palette helper (shared by the 3D puffle and the card portrait) ── */
@@ -252,7 +252,7 @@ export const TYPES = [
     blurb: 'A pocket-sized dragon with violet scales and very warm feet.',
     pal: { a: '#efe0ff', b: '#7c3ce0', fluff: '#c09aff', belly: '#fdf7ff', cheek: '#ff8fc8', iris: '#4a1f92', crystal: '#d4aaff', aura: '#a874ff' } },
   /* ── other worlds, myths and creatures ─────────────────────── */
-  { id: 'alien', name: 'Alien Puffle', element: 'Alien', accessory: 'halo', skill: 'Lightning Warp', ability: 'electric',
+  { id: 'alien', name: 'Alien Puffle', element: 'Alien', accessory: 'antennae', skill: 'Lightning Warp', ability: 'electric',
     blurb: 'Landed in a saucer. Insists it is just visiting.',
     pal: { a: '#d8ffe8', b: '#3fc06a', fluff: '#8fe8a8', belly: '#f0fff4', cheek: '#c68fff', iris: '#1f7f4a', crystal: '#8ff0ff', aura: '#7fffb0' } },
   { id: 'phoenix', name: 'Phoenix Puffle', element: 'Ember', accessory: 'star', skill: 'Magma Dash', ability: 'fire',
@@ -385,6 +385,9 @@ export const TYPES = [
   /* SpriteHollow Puffle Book port: 344 more collectible pets (the
      other 36 book creatures are the PET_PUFFLES above). */
   ...BOOK_PUFFLES,
+  /* Alien puffles: the same round 3D puffle body, eyes and fluff as
+     every other puffle, with antennae, saucer hats and glow. */
+  ...ALIEN_PUFFLES,
 ];
 
 export const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
@@ -1277,7 +1280,7 @@ export const SPECIALS = [
   special('circuit', 'Circuit Puffle', 'cyber', { a: '#c0e0ff', b: '#3060b0', fluff: '#80b0e0', belly: '#e8f4ff', cheek: '#ff7fd0', iris: '#204fa0', crystal: '#6ff0ff', aura: '#70a8e0' }, 'epic', 'Runs on bubblegum and bandwidth.'),
   special('runekeeper', 'Runekeeper Puffle', 'ancient', { a: '#ffe0b0', b: '#a06030', fluff: '#d09060', belly: '#fff4e0', cheek: '#ff9a8a', iris: '#6a3a1a', crystal: '#5fe6cf', aura: '#e0b080' }, 'legendary', 'Older than the first gate.'),
   special('monarch', 'Monarch Puffle', 'royal', { a: '#fff0c0', b: '#9040c0', fluff: '#d080e0', belly: '#fff4ff', cheek: '#ff7fbf', iris: '#5a2090', crystal: '#ffd36e', aura: '#c090d8' }, 'mythic', 'Expects a red carpet.'),
-  // New Rollos special variants
+  // New Puffle special variants
   special('fintastic', 'Fintastic Puffle', 'shark', { a: '#80c8ff', b: '#1a6fa8', fluff: '#50a0d0', belly: '#d8e8ff', cheek: '#ff8fc4', iris: '#105f98', crystal: '#8ff0ff', aura: '#40a0d8' }, 'epic', 'Small but fierce.'),
   special('skydive', 'Skydive Puffle', 'pigeon', { a: '#b0a8a0', b: '#5a5048', fluff: '#908880', belly: '#d8d4d0', cheek: '#ff9fc4', iris: '#3a3028', crystal: '#c8c0b8', aura: '#a09890' }, 'rare', 'Coos at the moon.'),
   special('goodboy', 'Good Boy Puffle', 'dog', { a: '#c09060', b: '#6a4020', fluff: '#a07040', belly: '#e0d0c0', cheek: '#ff8fc4', iris: '#4a2810', crystal: '#ffd36e', aura: '#b08050' }, 'legendary', 'Loyal to the bone.'),
@@ -2500,6 +2503,40 @@ for (const type of EXPANSION_LEVEL_TYPES) {
   });
 }
 
+
+// The Alien Candy levels: eight cute alien realms appended after level
+// 600 (realms 600-607, levels 601-608), so every existing index, id,
+// unlock and save record stays exactly where it was. Same pastel
+// puffle style as the rest of the game: saucers, candy planets,
+// glowing crystals and alien puffles inside the level (world.js
+// addAlienTown), not banners.
+BIOMES.push(
+  realm('alien-saucer-landing', 'Saucer Sweetheart Landing', 'Alien Candy',
+    { grass: '#7fe8b0', grassAlt: '#5ad89a', dirt: '#3a2a6e', rock: '#b8a8ff', rockDark: '#4a3a8a', leaf: '#8ff0ff', leafDark: '#3ac8d8', blossom: '#ffb3e8', crystal: '#7fffb0', sky: '#2a1b5e', fog: '#4a3a8a' },
+    ['Starfall', 'Sparkle Rain'], 'Pastel saucers bob over a minty landing meadow while alien puffles wave from the crystals.'),
+  realm('alien-moonmallow', 'Moonmallow Meadows', 'Alien Candy',
+    { grass: '#c8b8ff', grassAlt: '#a88ff0', dirt: '#4a3a7a', rock: '#e0d0ff', rockDark: '#6a55b0', leaf: '#ffb3e8', leafDark: '#e88ac8', blossom: '#fff0fa', crystal: '#8ff0ff', sky: '#241447', fog: '#3d2a70' },
+    ['Starfall', 'Candy Snow'], 'Marshmallow moons and gumdrop craters under a sleepy violet sky.'),
+  realm('alien-comet-cove', 'Crystal Comet Cove', 'Alien Candy',
+    { grass: '#8ff0d8', grassAlt: '#5ad8b8', dirt: '#2a4a6e', rock: '#a8e8ff', rockDark: '#3a7ab0', leaf: '#c6ff8a', leafDark: '#7ad84a', blossom: '#eafff2', crystal: '#8ff0ff', sky: '#1a2a5e', fog: '#2a4a8a' },
+    ['Meteor Showers', 'Sparkle Rain'], 'Glowing crystal comets splash into a fizzy lagoon of space candy.'),
+  realm('alien-bubblegum-nebula', 'Bubblegum Nebula', 'Alien Candy',
+    { grass: '#ffb3e8', grassAlt: '#ff8fd8', dirt: '#6e2a5e', rock: '#ffc8f0', rockDark: '#a83a8a', leaf: '#8ff0ff', leafDark: '#3ab8d8', blossom: '#fff0fa', crystal: '#ffe45e', sky: '#3a1454', fog: '#5e2a7a' },
+    ['Candy Rain', 'Starfall'], 'Pink nebula clouds, bubblegum planets and sprinkle stars everywhere.'),
+  realm('alien-star-sprinkle', 'Star Sprinkle Orbit', 'Alien Candy',
+    { grass: '#ffe8a8', grassAlt: '#ffd36e', dirt: '#7a5a2a', rock: '#fff0c8', rockDark: '#b08a3a', leaf: '#8fe8a8', leafDark: '#3ab86a', blossom: '#fff8e0', crystal: '#ffb3e8', sky: '#2a1b5e', fog: '#4a3a8a' },
+    ['Sprinkle Squall', 'Starfall'], 'An orbit of star sprinkles around a honey-gold candy planet.'),
+  realm('alien-gumdrop-galaxy', 'Gumdrop Galaxy Gardens', 'Alien Candy',
+    { grass: '#a8ffb8', grassAlt: '#7ae89a', dirt: '#2a5e3a', rock: '#c8ffd8', rockDark: '#3a8a55', leaf: '#ffb3d9', leafDark: '#e87ab8', blossom: '#eafff2', crystal: '#c6a8ff', sky: '#1d3a4a', fog: '#2a5e6e' },
+    ['Sparkle Rain', 'Candy Rain'], 'Gumdrop trees and jellybean flowers in a galaxy garden.'),
+  realm('alien-moon-base', 'Marshmallow Moon Base', 'Alien Candy',
+    { grass: '#e8e0ff', grassAlt: '#c8b8f0', dirt: '#5a4a8a', rock: '#f0eaff', rockDark: '#7a68b0', leaf: '#8ff0d8', leafDark: '#3ac8a8', blossom: '#ffb3e8', crystal: '#7fffb0', sky: '#1a1440', fog: '#33255e' },
+    ['Starfall', 'Candy Snow'], 'A cosy marshmallow moon base where alien puffles park their saucers.'),
+  realm('alien-rainbow-rocket', 'Rainbow Rocket Reef', 'Alien Candy',
+    { grass: '#8fd8ff', grassAlt: '#5ab8f0', dirt: '#2a4a7a', rock: '#ffb3e8', rockDark: '#8a4a9e', leaf: '#ffe45e', leafDark: '#e8b83a', blossom: '#eaffff', crystal: '#ff8fd8', sky: '#241a6e', fog: '#3d2a8a' },
+    ['Rainbow Rain', 'Meteor Showers'], 'Rainbow rockets and ringed candy planets over a sparkling reef.'),
+);
+
 /* 67 more colourways, each a distinct hue rotation sold in the shop. */
 const COLOUR_WORDS = [
   'Mango', 'Melon', 'Sky', 'Fern', 'Cocoa', 'Plum', 'Lime', 'Rose', 'Aqua', 'Amber',
@@ -2533,8 +2570,8 @@ const PATTERN_LABEL = {
 };
 const STYLE_TUNE = ['Soft', 'Bold', 'Fine', 'Wide', 'Dense', 'Sparse', 'Drift', 'Bright', 'Deep', 'Dusk'];
 
-/** The six coats from the Rollo Rush menu, so every Puffle can wear them. */
-const ROLLO_COATS = [
+/** Six extra coats, so every Puffle can wear them. */
+const EXTRA_COATS = [
   { id: 'clover', name: 'Clover Coat', pattern: 'speckle', scale: 2.4, strength: 0.45 },
   { id: 'spark', name: 'Spark Coat', pattern: 'sparkle', scale: 2.0, strength: 0.85 },
   { id: 'crystal', name: 'Crystal Coat', pattern: 'swirl', scale: 1.6, strength: 0.35 },
@@ -2556,8 +2593,8 @@ export const STYLES = (() => {
       });
     }
   }
-  // The Rollo Rush coats: six named skins that every Puffle can wear.
-  for (const coat of ROLLO_COATS) list.unshift(coat);
+  // The extra coats: six named skins that every Puffle can wear.
+  for (const coat of EXTRA_COATS) list.unshift(coat);
   return list;
 })();
 export const STYLE_BY_ID = Object.fromEntries(STYLES.map((s) => [s.id, s]));

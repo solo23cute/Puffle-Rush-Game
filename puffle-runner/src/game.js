@@ -26,6 +26,8 @@ import { stageForRealm, isStageRealm, nextStage } from './stages.js';
 import { choosePortalAdventure } from './portal-adventure.js';
 import { entryLaunchStyle } from './entry-launch.js';
 import { ziplineCableLift } from './zipline-route.js';
+import { GroundTrail } from './ground-trail.js';
+import { RUSH_MODE } from './rush-features.js';
 
 /* What each thing smacks you with when you bump into it. Pure cosmetics: the
  * splats never hurt, they just cover the screen for a moment. */
@@ -574,6 +576,8 @@ export class Game {
     // The pastel look the player picked for every level.
     this.world.setPastelLook(this.save.d.pastelLook || 'auto');
     this.world.reset();
+    this.groundTrail?.clear();
+    for (const t of this.petTrails || []) t.clear();
     this.lavaRescue = null;
     this.treeRide = null;
     this.mountainZipAt = null;
@@ -1313,23 +1317,22 @@ export class Game {
     this.overShown = false;
     this.showTurnHint(null);
 
-    const dist = Math.floor(this.distance);
-    this.newBest = dist > this.save.d.best;
-    this.save.d.best = Math.max(this.save.d.best, dist);
-    this.save.d.bestScore = Math.max(this.save.d.bestScore, this.score);
-    this.save.d.runs += 1;
-    this.save.d.totalDistance = (this.save.d.totalDistance || 0) + dist;
-    this.creditPlayTime();
-    this.save.visitRealm(this.biome);
-    this.bankRun();
-    this.save.recordRun({
+    // High score first, atomically and persisted, so a new best can
+    // never break the level, the unlock path or the results screen.
+    const result = this.save.recordResult({
       species: this.save.d.selectedSpecies,
       distance: this.distance,
       score: this.score,
       coins: this.coins,
       gates: this.gateCount,
       speed: this.topSpeed || 0,
+      realm: this.biome,
+      mode: this.save.d.rushMode ? 'rush' : 'normal',
     });
+    this.newBest = result.newBest;
+    this.newHighScore = result.newHighScore;
+    this.creditPlayTime();
+    this.bankRun();
     if (this.ghostRec && this.distance > 30) {
       this.save.recordGhost(this.distance, this.ghostRec.s, this.ghostRec.l, this.save.d.selectedSpecies);
     }
@@ -2244,6 +2247,7 @@ export class Game {
       this.jumpQueued = true;
     }
     let speed = BASE_SPEED + Math.min(MAX_SPEED - BASE_SPEED, this.distance / 300);
+    if (this.save.d.rushMode) speed *= RUSH_MODE.speed;
     if (this.boostT > 0) {
       this.boostT = Math.max(0, this.boostT - dt);
       speed *= 1.12;
@@ -2663,6 +2667,7 @@ export class Game {
 
     this.score =
       Math.floor(this.distance) * 4 + this.pickupPoints + this.gateCount * 250 + this.shards * 400;
+    if (this.save.d.rushMode) this.score = Math.floor(this.score * RUSH_MODE.score);
     if (this.fever.active) this.score += this.pickupPoints;
     this.ui.setHud({
       coins: this.coins,
@@ -5000,55 +5005,67 @@ export class Game {
   emitTrail(dt) {
     const p = this.player;
     const trail = getTrail(this.save.d.selectedTrail);
+    // The painted ground trail: a bright ribbon laid flat on the track
+    // behind the runner, following their exact path through lane changes
+    // and turns, tapering and fading at the tail. Every trail style uses
+    // it; fire flickers along its edges, lightning zig-zags across it.
+    if (!this.groundTrail) {
+      this.groundTrail = new GroundTrail(this.scene, {
+        maxPoints: RUSH_MODE.trailPoints,
+        width: 0.66,
+        spacing: 0.3,
+      });
+    }
+    this.groundTrail.maxPoints = this.save.d.rushMode ? RUSH_MODE.trailPoints : 90;
+    const groundY = this.world.groundHeight(p.s, p.lanePos);
+    this.groundTrail.push(p.x, groundY, p.z, p.grounded);
+    this.groundTrail.update(trail, this.time);
+    // Particle accents stay low over the painted ribbon: flames lick up
+    // from fire trails, sparks jump off lightning, petals and sparks drift
+    // just above the paint instead of floating at body height.
     const effects = {
-      petals: { spacing: 0.16, size: 0.26, life: 1.05, vy: -0.1, vz: 0.25, spread: 0.7, gravity: -0.8, drag: 1.1 },
-      sparks: { spacing: 0.13, size: 0.18, life: 0.7, vy: 0.65, vz: 0.8, spread: 0.3, gravity: -3.2, drag: 2.4 },
-      smoke: { spacing: 0.2, size: 0.3, life: 1.2, vy: 0.18, vz: 0.12, spread: 0.4, gravity: 0.15, drag: 0.65 },
-      ribbon: { spacing: 0.1, size: 0.21, life: 0.85, vy: 0.1, vz: 0.75, spread: 0.75, gravity: -0.25, drag: 0.9 },
-      confetti: { spacing: 0.16, size: 0.24, life: 0.95, vy: 0.35, vz: 0.4, spread: 1, gravity: -1.7, drag: 1.5 },
-      embers: { spacing: 0.12, size: 0.19, life: 0.75, vy: 0.8, vz: 0.5, spread: 0.4, gravity: -2.7, drag: 2.2 },
-      bubbles: { spacing: 0.2, size: 0.28, life: 1.2, vy: 0.55, vz: 0.05, spread: 0.55, gravity: 0.6, drag: 0.5 },
-      glitch: { spacing: 0.14, size: 0.2, life: 0.55, vy: 0, vz: 0.3, spread: 1.1, gravity: 0, drag: 3.5 },
-      frost: { spacing: 0.16, size: 0.2, life: 1.1, vy: 0.15, vz: 0.35, spread: 0.55, gravity: -0.35, drag: 0.7 },
-      orbit: { spacing: 0.12, size: 0.18, life: 0.9, vy: 0.3, vz: 0.6, spread: 0.7, gravity: -0.2, drag: 1.2 },
-      // Tall thin sparks that shoot up and settle back like falling light.
-      rain: { spacing: 0.11, size: 0.15, life: 0.9, vy: 1.5, vz: 0.18, spread: 0.3, gravity: -4.4, drag: 1.5 },
+      petals: { spacing: 0.3, size: 0.22, life: 0.8, vy: 0.25, vz: 0.2, spread: 0.6, gravity: -0.7, drag: 1.1 },
+      sparks: { spacing: 0.24, size: 0.15, life: 0.55, vy: 0.7, vz: 0.5, spread: 0.35, gravity: -3.0, drag: 2.2 },
+      smoke: { spacing: 0.34, size: 0.3, life: 1.0, vy: 0.3, vz: 0.1, spread: 0.4, gravity: 0.2, drag: 0.7 },
+      ribbon: { spacing: 0.26, size: 0.17, life: 0.65, vy: 0.35, vz: 0.45, spread: 0.55, gravity: -0.6, drag: 1.0 },
+      confetti: { spacing: 0.3, size: 0.2, life: 0.8, vy: 0.5, vz: 0.3, spread: 0.8, gravity: -1.8, drag: 1.5 },
+      embers: { spacing: 0.2, size: 0.17, life: 0.65, vy: 0.9, vz: 0.4, spread: 0.4, gravity: -2.4, drag: 2.0 },
+      fire: { spacing: 0.14, size: 0.24, life: 0.55, vy: 1.5, vz: 0.35, spread: 0.42, gravity: 1.6, drag: 1.6 },
+      lightning: { spacing: 0.16, size: 0.15, life: 0.34, vy: 1.1, vz: 0.6, spread: 0.85, gravity: -4.5, drag: 2.6 },
+      bubbles: { spacing: 0.34, size: 0.24, life: 1.0, vy: 0.6, vz: 0.05, spread: 0.5, gravity: 0.7, drag: 0.5 },
+      glitch: { spacing: 0.24, size: 0.17, life: 0.45, vy: 0.2, vz: 0.25, spread: 0.9, gravity: 0, drag: 3.0 },
+      frost: { spacing: 0.28, size: 0.18, life: 0.9, vy: 0.3, vz: 0.3, spread: 0.5, gravity: -0.5, drag: 0.7 },
+      orbit: { spacing: 0.24, size: 0.16, life: 0.7, vy: 0.45, vz: 0.4, spread: 0.6, gravity: -0.4, drag: 1.2 },
+      rain: { spacing: 0.2, size: 0.14, life: 0.7, vy: 1.4, vz: 0.15, spread: 0.3, gravity: -4.2, drag: 1.5 },
     };
     const effect = effects[trail.effect] || effects.sparks;
-    // Emit by distance travelled, not by timer: at speed a timer leaves gaps
-    // between puffs, which is what made trails read as a line of spots.
     const prev = this.trailPrev || (this.trailPrev = { x: p.x, z: p.z });
     const moved = Math.hypot(p.x - prev.x, p.z - prev.z);
     prev.x = p.x;
     prev.z = p.z;
-    if (moved > 4) {
-      // A teleport or level reset: don't count the jump as trail distance.
+    if (moved > 4 || !p.grounded) {
       this.trailCarry = 0;
       return;
     }
     this.trailCarry = (this.trailCarry || 0) + moved;
     if (this.trailCarry < effect.spacing) return;
-    // Catch up in a few puffs, spread back along the path so they fill the gap.
     let puffs = 0;
     while (this.trailCarry >= effect.spacing && puffs < 5) {
       this.trailCarry -= effect.spacing;
       puffs += 1;
     }
-    const phase = this.time * 12;
     for (let n = 0; n < puffs; n += 1) {
       const back = (puffs - 1 - n) * effect.spacing;
       const color = trail.colors[(Math.random() * trail.colors.length) | 0];
-      const orbitX = trail.effect === 'orbit' ? Math.sin(phase) * 0.45 : (Math.random() - 0.5) * effect.spread;
-      const orbitY = trail.effect === 'orbit' ? Math.cos(phase) * 0.22 : Math.random() * 0.18;
       this.particles.spawn(
-        p.x + orbitX,
-        p.y + 0.1 + orbitY,
-        p.z + 0.35 + back + Math.random() * 0.1,
+        p.x + (Math.random() - 0.5) * effect.spread,
+        groundY + 0.08 + Math.random() * 0.12,
+        p.z + 0.3 + back + Math.random() * 0.1,
         (Math.random() - 0.5) * effect.spread,
-        effect.vy + Math.random() * 0.3,
+        effect.vy + Math.random() * 0.35,
         effect.vz + Math.random() * 0.15,
         color,
-        effect.size * (0.85 + Math.random() * 0.4),
+        effect.size * (0.85 + Math.random() * 0.5),
         effect.life,
         effect.gravity,
         effect.drag
@@ -5257,10 +5274,11 @@ export class Game {
           if (pet.spinTrailT <= 0) {
             pet.spinTrailT = pose.trailEvery;
             const pos = pet.pivot.position;
-            this.particles.burst(pos.x, pos.y + 0.1, pos.z + 0.3, 2, {
+            // Ground puffs under the rolling pet, not a cloud at body height.
+            this.particles.burst(pos.x, p.y + 0.12, pos.z + 0.3, 2, {
               colors: [pet.spinColor, 0xffffff],
-              speed: boost ? 6.5 : 4.5,
-              size: 0.3,
+              speed: boost ? 3.2 : 2.2,
+              size: 0.26,
               life: 0.32,
               gravity: 0,
             });
@@ -5284,6 +5302,15 @@ export class Game {
           moving: pose.spinning ? 0 : (p.speed || 0) * 0.75,
           airborne: !p.grounded,
         });
+        // Each pet paints its own little ground ribbon in its own colour,
+        // following the same painted-on-the-track style as the player.
+        if (!this.petTrails) this.petTrails = [];
+        if (!this.petTrails[i]) {
+          this.petTrails[i] = new GroundTrail(this.scene, { maxPoints: 46, width: 0.3, spacing: 0.3 });
+        }
+        const petTrail = this.petTrails[i];
+        petTrail.push(pet.pivot.position.x, this.world.groundHeight(p.s, p.lanePos), pet.pivot.position.z, p.grounded);
+        petTrail.update({ colors: [pet.spinColor, 0xffffff], effect: 'ribbon' }, this.time);
       }
     }
     if (!this.puffle) return;

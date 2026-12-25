@@ -367,6 +367,33 @@ EXPANSION_LEVEL_TYPES.forEach((type, themeIndex) => {
   }
 });
 
+// The Alien Candy courses (levels 601-608): seven-lane twisting
+// courses in the same fair-route style as the Candy expansion.
+export const ALIEN_LEVEL_IDS = [
+  'alien-saucer-landing', 'alien-moonmallow', 'alien-comet-cove',
+  'alien-bubblegum-nebula', 'alien-star-sprinkle', 'alien-gumdrop-galaxy',
+  'alien-moon-base', 'alien-rainbow-rocket',
+];
+ALIEN_LEVEL_IDS.forEach((id, stage) => {
+  const rows = [];
+  const seed = 600 + stage;
+  const spacing = 16 + (seed % 5);
+  const start = 20 + (seed % 7);
+  for (let i = 0; i < 44; i += 1) {
+    const lane = TWIST_LANES[(i + seed) % TWIST_LANES.length];
+    rows.push([start + i * spacing, lane, TWIST_TYPES[(i + seed) % TWIST_TYPES.length]]);
+    if (i % 4 === 2) rows.push([start + i * spacing, (lane + 1 + (seed % 6)) % 7, 'g']);
+  }
+  PLAN_COURSES[id] = course(rows);
+  PLAN_META[id] = {
+    speed: 20 + (stage % 5),
+    length: 920 + stage * 20,
+    laneCount: 7,
+    route: 'twists-turns',
+    props: ['moon', 'cloud', 'castle'],
+  };
+});
+
 /** The obstacles a plan level can place, and the pickup it drops. */
 export const PLAN_OBSTACLES = {
   // The plan's own models, from the pastel sky level file: a candy cane

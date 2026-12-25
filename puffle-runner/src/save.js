@@ -17,6 +17,7 @@ import {
   ORB_PACK,
 } from './catalog.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
+import { RUSH_VARIANTS, getVariant, luckyDropPrize } from './rush-features.js';
 
 // The eight Orb-pack Puffles, owned from the start.
 const ORB_STARTERS = ORB_PACK.map((t) => `${t.id}.common`);
@@ -107,6 +108,12 @@ const fresh = () => ({
   selectedSpecies: ORB_STARTERS[1],
   trails: ['sakura'],
   selectedTrail: 'sakura',
+  // Rush variants (96 finishes), Speed Rush mode and the daily Lucky Drop.
+  rushVariants: [],
+  selectedVariant: '',
+  rushMode: false,
+  luckyDropDate: '',
+  luckyStreak: 0,
   boards: ['petal'],
   selectedBoard: 'petal',
   floors: [],
@@ -127,6 +134,12 @@ const fresh = () => ({
   seasonClaimed: '',
   achievements: {},
   daysPlayed: [],
+  // Lifetime stats: opens, first/last played, day streaks.
+  openCount: 0,
+  firstPlayedAt: '',
+  lastPlayedAt: '',
+  currentStreak: 0,
+  bestStreak: 0,
   timeOfDay: 'day',
   // 'normal' keeps the full look; 'fast' draws less fur, one light and a
   // shorter view distance, for slower phones.
@@ -269,6 +282,29 @@ export class Save {
           species: typeof ghost.species === 'string' ? ghost.species : d.selectedSpecies,
         }
         : null;
+      const variantIds = new Set(RUSH_VARIANTS.map((v) => v.id));
+      d.rushVariants = Array.isArray(saved.rushVariants)
+        ? [...new Set(saved.rushVariants.filter((id) => variantIds.has(id)))]
+        : [];
+      d.selectedVariant = d.rushVariants.includes(saved.selectedVariant) ? saved.selectedVariant : '';
+      d.rushMode = saved.rushMode === true;
+      d.luckyDropDate = typeof saved.luckyDropDate === 'string' ? saved.luckyDropDate : '';
+      d.luckyStreak = Math.max(0, Math.floor(Number(saved.luckyStreak) || 0));
+      // A poisoned (NaN) best must never stick: it would block every
+      // future high score and soft-lock progression checks.
+      d.best = Math.max(0, Math.floor(Number(saved.best) || 0));
+      d.bestScore = Math.max(0, Math.floor(Number(saved.bestScore) || 0));
+      d.openCount = Math.max(0, Math.floor(Number(saved.openCount) || 0));
+      d.firstPlayedAt = typeof saved.firstPlayedAt === 'string' ? saved.firstPlayedAt : '';
+      d.lastPlayedAt = typeof saved.lastPlayedAt === 'string' ? saved.lastPlayedAt : '';
+      d.currentStreak = Math.max(0, Math.floor(Number(saved.currentStreak) || 0));
+      d.bestStreak = Math.max(d.currentStreak, Math.floor(Number(saved.bestStreak) || 0));
+      d.daysPlayed = Array.isArray(saved.daysPlayed)
+        ? [...new Set(saved.daysPlayed.filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)))].sort()
+        : [];
+      // Older saves never stored first/last: seed them from days played.
+      if (!d.firstPlayedAt && d.daysPlayed.length) d.firstPlayedAt = d.daysPlayed[0];
+      if (!d.lastPlayedAt && d.daysPlayed.length) d.lastPlayedAt = d.daysPlayed[d.daysPlayed.length - 1];
       keep(raw);
       return d;
     } catch {
@@ -309,7 +345,7 @@ export class Save {
 
   unlockRealm(index) {
     if (!Number.isInteger(index) || index < 1 || index >= BIOMES.length || this.isRealmUnlocked(index)) return false;
-    const nextIndex = (this.data.unlockedRealms[this.data.unlockedRealms.length - 1] || 0) + 1;
+    const nextIndex = Math.max(...this.data.unlockedRealms, 0) + 1;
     if (index !== nextIndex) return false;
     const price = realmUnlockPrice(index);
     if (!this.spend(price.amount, price.currency)) return false;
@@ -321,7 +357,7 @@ export class Save {
 
   /** A level won in the memory game: the next sealed portal opens for free. */
   unlockNextFree() {
-    const next = (this.data.unlockedRealms[this.data.unlockedRealms.length - 1] || 0) + 1;
+    const next = Math.max(...this.data.unlockedRealms, 0) + 1;
     if (next >= BIOMES.length) return null;
     this.data.unlockedRealms.push(next);
     this.data.realm = Math.max(this.data.realm || 0, next);
@@ -638,6 +674,95 @@ export class Save {
     return { kind: 'puffle', id: pick.id, name: pick.name, isNew, duplicateCoins: isNew ? 0 : 100 };
   }
 
+
+  /* ── Rush variants, Speed Rush and the daily Lucky Drop ── */
+
+  ownsVariant(id) {
+    return (this.data.rushVariants || []).includes(id);
+  }
+
+  /** Buy a Rush variant; its base Puffle joins the collection with it. */
+  buyVariant(id) {
+    const variant = getVariant(id);
+    if (!variant || this.ownsVariant(id)) return false;
+    if (!this.spend(variant.price, variant.currency)) return false;
+    this.grantVariant(id);
+    return true;
+  }
+
+  /** Add a variant (and its base Puffle) without charging. */
+  grantVariant(id) {
+    const variant = getVariant(id);
+    if (!variant) return false;
+    if (!this.data.rushVariants) this.data.rushVariants = [];
+    if (!this.data.rushVariants.includes(id)) this.data.rushVariants.push(id);
+    if (!this.data.species.includes(variant.speciesId)) this.data.species.push(variant.speciesId);
+    this.persist();
+    return true;
+  }
+
+  /**
+   * Wear a variant: its Puffle, body tint and matching ground trail (the
+   * trail is worn only when already owned; the variant never takes a trail
+   * away). Passing '' takes the variant off and clears the tint.
+   */
+  selectVariant(id) {
+    if (!id) {
+      this.data.selectedVariant = '';
+      this.data.bodyColor = '';
+      this.persist();
+      return true;
+    }
+    const variant = getVariant(id);
+    if (!variant || !this.ownsVariant(id)) return false;
+    this.data.selectedVariant = id;
+    this.data.selectedSpecies = variant.speciesId;
+    this.data.bodyColor = variant.tint;
+    if ((this.data.trails || []).includes(variant.trail)) this.data.selectedTrail = variant.trail;
+    this.persist();
+    return true;
+  }
+
+  setRushMode(on) {
+    this.data.rushMode = on === true;
+    this.persist();
+    return this.data.rushMode;
+  }
+
+  /** The Lucky Drop is free once per calendar day. */
+  luckyDropReady(today = missionDateKey()) {
+    return this.data.luckyDropDate !== today;
+  }
+
+  /**
+   * Claim today's Lucky Drop: a rare variant, a fire/lightning trail or
+   * currency. Streaks count consecutive days. Duplicates pay out in stars.
+   */
+  claimLuckyDrop(rng = Math.random, today = missionDateKey()) {
+    if (!this.luckyDropReady(today)) return { kind: 'cooldown' };
+    const yesterday = missionDateKey(new Date(Date.parse(today) - 86400000));
+    this.data.luckyStreak = this.data.luckyDropDate === yesterday ? (this.data.luckyStreak || 0) + 1 : 1;
+    this.data.luckyDropDate = today;
+    const prize = luckyDropPrize(rng, this.data.rushVariants || [], this.data.trails || []);
+    if (prize.kind === 'variant') {
+      const isNew = !this.ownsVariant(prize.id);
+      this.grantVariant(prize.id);
+      if (!isNew) this.data.coins += 250;
+      this.persist();
+      return { ...prize, isNew, streak: this.data.luckyStreak };
+    }
+    if (prize.kind === 'trail') {
+      const isNew = !(this.data.trails || []).includes(prize.id);
+      if (isNew) this.data.trails.push(prize.id);
+      else this.data.coins += 200;
+      this.persist();
+      return { ...prize, isNew, streak: this.data.luckyStreak };
+    }
+    this.data[prize.kind] = (this.data[prize.kind] || 0) + prize.amount;
+    this.persist();
+    return { ...prize, streak: this.data.luckyStreak };
+  }
+
   petXp(id) {
     return this.data.pets[id]?.xp || 0;
   }
@@ -784,6 +909,28 @@ export class Save {
     return true;
   }
 
+  /**
+   * Finish a run safely: best distance, high score, run count, total
+   * distance, visited realm and the leaderboard row are written and
+   * persisted together, before anything else can throw. Non-finite
+   * numbers are treated as 0 so a glitch can never poison the high
+   * score or break level completion/unlocking after a new best.
+   */
+  recordResult(entry = {}) {
+    const dist = Math.max(0, Math.floor(Number(entry.distance) || 0));
+    const score = Math.max(0, Math.floor(Number(entry.score) || 0));
+    const newBest = dist > (this.data.best || 0);
+    const newHighScore = score > (this.data.bestScore || 0);
+    this.data.best = Math.max(this.data.best || 0, dist);
+    this.data.bestScore = Math.max(this.data.bestScore || 0, score);
+    this.data.runs = (this.data.runs || 0) + 1;
+    this.data.totalDistance = (this.data.totalDistance || 0) + dist;
+    if (Number.isInteger(entry.realm)) this.visitRealm(entry.realm);
+    this.recordRun({ ...entry, distance: dist, score });
+    this.persist();
+    return { newBest, newHighScore, best: this.data.best, bestScore: this.data.bestScore };
+  }
+
   /** Record a run result into the local leaderboards: distance, stars,
    *  speed and weekly, each kept to its own top 10. */
   recordRun(entry) {
@@ -796,12 +943,13 @@ export class Save {
       coins: Math.floor(entry.coins || 0),
       speed: Math.round(speed * 10) / 10,
       gates: entry.gates,
+      mode: entry.mode === 'rush' ? 'rush' : 'normal',
       date: new Date().toISOString().slice(0, 10),
     };
     this.data.leaderboards.push(row);
     // Keep ten runs for every board: ten rows can cover four short lists.
     this.data.leaderboards.sort((a, b) => b.distance - a.distance || b.score - a.score);
-    this.data.leaderboards = this.data.leaderboards.slice(0, 10);
+    this.data.leaderboards = this.data.leaderboards.slice(0, 30);
     this.data.bestSpeed = Math.max(this.data.bestSpeed || 0, row.speed);
     // Weekly: only the runs of the last 7 days, newest kept first.
     if (!Array.isArray(this.data.weeklyRuns)) this.data.weeklyRuns = [];
@@ -814,7 +962,7 @@ export class Save {
     this.persist();
   }
 
-  /** The top 10 for one board: 'distance' | 'coins' | 'speed' | 'weekly'. */
+  /** The top 10 for one board: 'distance' | 'coins' | 'speed' | 'weekly' | 'rush'. Local only: there is no online backend. */
   leaderboard(kind = 'distance') {
     const sorters = {
       distance: (a, b) => b.distance - a.distance || b.score - a.score,
@@ -831,6 +979,8 @@ export class Save {
       if (!rows.length) {
         rows = (this.data.leaderboards || []).filter((r) => (Date.parse(r.date) || 0) >= weekAgo);
       }
+    } else if (kind === 'rush') {
+      rows = (this.data.leaderboards || []).filter((r) => r.mode === 'rush');
     } else {
       rows = [...(this.data.leaderboards || [])];
     }
@@ -840,6 +990,7 @@ export class Save {
       score: r.score || 0,
       coins: r.coins || 0,
       speed: r.speed || 0,
+      mode: r.mode || 'normal',
       date: r.date || '',
     }));
   }
@@ -862,13 +1013,55 @@ export class Save {
   }
 
   /** Record a day played for the Days Played achievement. */
-  recordDayPlayed() {
-    const today = missionDateKey();
+  recordDayPlayed(today = missionDateKey()) {
     if (!this.data.daysPlayed) this.data.daysPlayed = [];
     if (!this.data.daysPlayed.includes(today)) {
       this.data.daysPlayed.push(today);
+      this.data.daysPlayed.sort();
       this.persist();
     }
+  }
+
+  /**
+   * Count one time the game was opened ("came in"), and refresh the
+   * lifetime stats: first/last played and the day streak. Called once
+   * per app open from main.js. Existing saves keep everything; their
+   * first day is seeded from daysPlayed on load.
+   */
+  recordOpen(now = new Date()) {
+    const today = missionDateKey(now);
+    const yesterday = missionDateKey(new Date(now.getTime() - 86400000));
+    const days = this.data.daysPlayed || [];
+    const lastDay = days.length ? days[days.length - 1] : '';
+    this.data.openCount = (this.data.openCount || 0) + 1;
+    if (!this.data.firstPlayedAt) this.data.firstPlayedAt = today;
+    this.data.lastPlayedAt = today;
+    if (lastDay === today) {
+      this.data.currentStreak = Math.max(1, this.data.currentStreak || 1);
+    } else if (lastDay === yesterday) {
+      this.data.currentStreak = (this.data.currentStreak || 0) + 1;
+    } else {
+      this.data.currentStreak = 1;
+    }
+    this.data.bestStreak = Math.max(this.data.bestStreak || 0, this.data.currentStreak);
+    this.recordDayPlayed(today);
+    this.persist();
+    return this.stats();
+  }
+
+  /** Lifetime stats for the profile screen. */
+  stats() {
+    const d = this.data;
+    return {
+      daysPlayed: (d.daysPlayed || []).length,
+      openCount: d.openCount || 0,
+      currentStreak: d.currentStreak || 0,
+      bestStreak: d.bestStreak || 0,
+      firstPlayedAt: d.firstPlayedAt || '',
+      lastPlayedAt: d.lastPlayedAt || '',
+      timePlayed: d.timePlayed || 0,
+      runs: d.runs || 0,
+    };
   }
 
   /** Get achievement progress for a given achievement id. */
@@ -876,7 +1069,7 @@ export class Save {
     const d = this.data;
     switch (id) {
       case 'highscore': return Math.max(d.bestScore || 0, d.best || 0);
-      case 'rollos': return this.ownedTypeIds().length;
+      case 'puffles': return this.ownedTypeIds().length;
       case 'variants': return (d.species || []).filter((s) => s.includes('.') && !s.startsWith('special.')).length;
       case 'specials': return (d.species || []).filter((s) => s.startsWith('special.')).length;
       case 'coins': return (d.totalCoins || d.coins || 0);
@@ -888,6 +1081,8 @@ export class Save {
   /** Check all achievements and return newly completed tiers. */
   checkAchievements() {
     if (!this.data.achievements) this.data.achievements = {};
+    // Achievement tiers are derived from progress, so a renamed
+    // achievement id simply re-derives its tier on the next check.
     const completed = [];
     for (const ach of ACHIEVEMENTS) {
       const progress = this.achievementProgress(ach.id);
@@ -904,7 +1099,7 @@ export class Save {
     return completed;
   }
 
-  /** Unique Rollo types owned (at least one variant of the type). */
+  /** Unique Puffle types owned (at least one variant of the type). */
   ownedTypeIds() {
     const ids = new Set();
     for (const id of this.data.species || []) {
@@ -921,7 +1116,7 @@ export class Save {
   /** Lifetime collection completion across every track. */
   completion() {
     const d = this.data;
-    const rollos = TYPES.length ? this.ownedTypeIds().length / TYPES.length : 0;
+    const puffles = TYPES.length ? this.ownedTypeIds().length / TYPES.length : 0;
     const variantsOwned = (d.species || []).filter((s) => s.includes('.') && !s.startsWith('special.')).length;
     const variants = Math.min(1, variantsOwned / 60);
     const specialsOwned = (d.species || []).filter((s) => s.startsWith('special.')).length;
@@ -931,9 +1126,9 @@ export class Save {
     let tiers = 0;
     for (const ach of ACHIEVEMENTS) tiers += Math.max(0, (d.achievements?.[ach.id] ?? -1) + 1);
     const achievements = (ACHIEVEMENTS.length * 5) ? tiers / (ACHIEVEMENTS.length * 5) : 0;
-    const groups = { rollos, variants, specials, trails, realms, achievements };
-    const pct = Math.round((rollos + variants + specials + trails + realms + achievements) / 6 * 100);
-    return { pct, groups, counts: { rollos: this.ownedTypeIds().length, rollosTotal: TYPES.length, variants: variantsOwned, specials: specialsOwned, specialsTotal: SPECIALS.length, trails: (d.trails || []).length, trailsTotal: TRAILS.length, realms: this.visitedRealmCount(), realmsTotal: BIOMES.length, tiers, tiersTotal: ACHIEVEMENTS.length * 5 } };
+    const groups = { puffles, variants, specials, trails, realms, achievements };
+    const pct = Math.round((puffles + variants + specials + trails + realms + achievements) / 6 * 100);
+    return { pct, groups, counts: { puffles: this.ownedTypeIds().length, pufflesTotal: TYPES.length, variants: variantsOwned, specials: specialsOwned, specialsTotal: SPECIALS.length, trails: (d.trails || []).length, trailsTotal: TRAILS.length, realms: this.visitedRealmCount(), realmsTotal: BIOMES.length, tiers, tiersTotal: ACHIEVEMENTS.length * 5 } };
   }
 
   /** Collection milestones: reward the player as completion grows. */
