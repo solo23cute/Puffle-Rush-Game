@@ -1,6 +1,6 @@
 apply plugin: 'com.android.application'
 
-def appVersionName = "1.44"
+def appVersionName = "1.45"
 
 // Release signing comes from android/keystore.properties, which is ignored by git.
 def keystorePropertiesFile = rootProject.file("keystore.properties")
@@ -24,7 +24,7 @@ android {
     defaultConfig {
         applicationId "com.spritehollows.pufflerush"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 46
+        versionCode 47
         versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
