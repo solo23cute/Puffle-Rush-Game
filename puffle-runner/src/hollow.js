@@ -10,6 +10,7 @@ import { createEggGenome } from './egg-genetics.js';
 import { PET_PUFFLES, PET_3D_PUFFLES, ALIEN_PUFFLES } from './puffle-pets.js';
 import { BOOK_PUFFLES } from './spritehollow-puffles.js';
 import { WILD_PUFFLES } from './spritehollow-wilds.js';
+import { COMPANION_PETS } from './companion-puffles.js';
 
 /* ── palette helper (shared by the 3D puffle and the card portrait) ── */
 
@@ -390,6 +391,10 @@ export const TYPES = [
   /* Alien puffles: the same round 3D puffle body, eyes and fluff as
      every other puffle, with antennae, saucer hats and glow. */
   ...ALIEN_PUFFLES,
+  /* Companion Puffles: the sprite-inspired companion line — 20 types in
+     8 collectible finishes each, plus Mastered Dripple, as pets in the
+     pet book (src/companion-puffles.js). */
+  ...COMPANION_PETS,
 ];
 
 export const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.id, t]));
@@ -2088,6 +2093,9 @@ export function getPuffle(id) {
     wildPuffle: !!type.wildPuffle,
     wildSet: type.wildSet || '',
     wildTier: type.wildTier || '',
+    companion: !!type.companion,
+    companionKey: type.companionKey || '',
+    finish: type.finish || '',
     blurb: shiny ? shiny.blurb : type.blurb,
     price: shiny?.price ?? Math.round((30 + rarity.tier * 45) * rarity.mul * (shiny ? shiny.mul : 1)),
     currency: shiny?.currency || (rarity.tier >= 4 ? 'blossoms' : 'coins'),
@@ -2670,9 +2678,11 @@ export const EGG_BY_ID = Object.fromEntries(EGGS.map((e) => [e.id, e]));
 export const SPECIES = (() => {
   const list = [];
   for (const t of TYPES) {
-    if (t.bookPuffle || t.wildPuffle) {
+    if (t.bookPuffle || t.wildPuffle || t.companion) {
       // Book pets keep their SpriteHollow tier as their one rarity,
       // instead of exploding into every rarity like native types.
+      // Companion pets do the same: the finish is the variant, so each
+      // companion keeps its finish tier as its one rarity.
       list.push(getPuffle(puffleId(t.id, RARITY_KEYS[Math.min(t.bookStars - 1, RARITY_KEYS.length - 1)])));
     } else {
       for (const r of RARITY_KEYS) list.push(getPuffle(puffleId(t.id, r)));
@@ -2682,7 +2692,7 @@ export const SPECIES = (() => {
   list.push(...SPECIALS.map((s) => getPuffle(s.id)));
   // The generated realm Puffles too, so every species carries an ability.
   for (const [t, r] of Object.entries(TYPE_BY_ID)) {
-    if (r.bookPuffle || r.wildPuffle) continue;
+    if (r.bookPuffle || r.wildPuffle || r.companion) continue;
     if (!list.some((s) => s.type === t && s.rarity === RARITY_KEYS[0])) list.push(getPuffle(puffleId(t, RARITY_KEYS[0])));
   }
   return list;
