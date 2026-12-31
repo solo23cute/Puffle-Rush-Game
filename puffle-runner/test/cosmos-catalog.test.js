@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { POWERUPS } from '../src/hollow.js';
+import { POWERUPS, getSpecies } from '../src/hollow.js';
+import { FOODS } from '../src/foods.js';
 import {
   COSMOS_COUNTS,
   cosmosBloodline,
@@ -8,6 +9,7 @@ import {
   cosmosWorld,
   cosmosDish,
   cosmosPowerUpForWorld,
+  cosmosBiome,
   scanCosmosBloodlines,
 } from '../src/cosmos-catalog.js';
 
@@ -94,4 +96,35 @@ test('generated bloodline metadata contains collection and appearance fields', (
   assert.match(p.body[0], /^#[0-9a-f]{6}$/i);
   assert.ok(p.element);
   assert.ok(p.rarity);
+});
+
+test('cosmos worlds produce full palette-compatible playable biome data', () => {
+  const biome = cosmosBiome(4321);
+  assert.ok(biome.id.startsWith('cosmos-world-'));
+  for (const key of ['grass','grassAlt','dirt','rock','rockDark','leaf','leafDark','blossom','crystal','sky','fog']) {
+    assert.match(biome[key], /^#[0-9a-f]{6}$/i, key);
+  }
+  assert.equal(biome.cosmosWorldId, 4321);
+  assert.ok(biome.galaxyId >= 1 && biome.galaxyId <= 100);
+});
+
+test('hatched cosmos bloodlines resolve into playable Puffle character definitions', () => {
+  const puffle = getSpecies('cosmos.bloodline.123456');
+  assert.equal(puffle.id, 'cosmos.bloodline.123456');
+  assert.ok(puffle.name);
+  assert.ok(puffle.body.length >= 2);
+  assert.ok(puffle.ability);
+  assert.equal(puffle.cosmicBloodline, true);
+  assert.ok(puffle.familyId > 0);
+});
+
+test('all 400 generated dishes are in the live food pickup pool with supported power effects', () => {
+  const dishes = FOODS.filter(food => Number.isInteger(food.dishId));
+  assert.equal(dishes.length, 400);
+  assert.equal(new Set(dishes.map(food => food.id)).size, 400);
+  for (const dish of dishes) {
+    assert.ok(dish.power);
+    assert.ok(POWERUPS[dish.power.kind], 'unsupported dish power: ' + dish.power.kind);
+    assert.ok(dish.power.duration >= 6 && dish.power.duration <= 12);
+  }
 });
