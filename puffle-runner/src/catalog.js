@@ -362,3 +362,14 @@ export const CURRENCY_NAME = { coins: 'coins', blossoms: 'blossoms', keys: 'toke
 
 export const PRICE_LABEL = (item) =>
   item.price === 0 ? 'Free' : `${item.price} ${CURRENCY_NAME[item.currency] || item.currency}`;
+
+// Procedural Puffle Rush cosmos: generated on demand, not stored as million-row arrays.
+export {
+  COSMOS_COUNTS,
+  cosmosBloodline,
+  cosmosGalaxy,
+  cosmosWorld,
+  cosmosDish,
+  cosmosPowerUpForWorld,
+  scanCosmosBloodlines,
+} from './cosmos-catalog.js';
