@@ -18,7 +18,7 @@ import {
 } from './catalog.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { RUSH_VARIANTS, getVariant, luckyDropPrize } from './rush-features.js';
-import { PUFFLE_GLITCH, isCompanionKey } from './companion-puffles.js';
+import { PUFFLE_GLITCH, isCompanionKey, MASTERED_DRIPPLE_ID } from './companion-puffles.js';
 import { cosmosBloodline, COSMOS_COUNTS } from './cosmos-catalog.js';
 
 // The eight Orb-pack Puffles, owned from the start.
@@ -824,6 +824,7 @@ export class Save {
     if (!PUFFLE_GLITCH.canDuet(key, young, this.data.companionFriendship || {}, mastered)) return null;
     const bonusCoins = PUFFLE_GLITCH.duetBonusCoins();
     this.data.masteredCompanions = [...mastered, key];
+    if (key.startsWith('dripple_') && !this.data.species.includes(MASTERED_DRIPPLE_ID)) this.data.species.push(MASTERED_DRIPPLE_ID);
     this.data.coins = (this.data.coins || 0) + bonusCoins;
     this.persist();
     return { key, stamp: PUFFLE_GLITCH.masteredStamp(key), bonusCoins };

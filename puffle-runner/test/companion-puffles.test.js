@@ -125,3 +125,26 @@ test('the nest hint is friendly when no pair is ready', () => {
   assert.ok(ready.includes('Static Duet is ready'));
   assert.equal(GLITCH_NEST.kind, 'bonus-room');
 });
+
+test('buying bonds a young companion and team XP raises its friendship', () => {
+  const save = new Save();
+  const key = companionKey('dripple', 'classic');
+  const pet = SPECIES.find((s) => s.companionKey === key);
+  assert.ok(pet);
+  save.data.coins = 1000;
+  assert.equal(save.buy('species', pet), true);
+  assert.ok(save.data.youngCompanions.includes(key));
+  save.addPetXp(pet.id, 75);
+  assert.equal(save.companionFriendshipPoints(key), 75);
+  save.addPetXp(pet.id, 50);
+  assert.equal(save.companionFriendshipPoints(key), PUFFLE_GLITCH.MAX_FRIENDSHIP);
+});
+
+test('a Dripple Static Duet unlocks the approved Mastered Dripple', () => {
+  const save = new Save();
+  const key = companionKey('dripple', 'frozen');
+  save.raiseCompanion(key, PUFFLE_GLITCH.MAX_FRIENDSHIP);
+  save.bondYoungCompanion(key);
+  assert.ok(save.performStaticDuet(key));
+  assert.ok(save.data.species.includes(MASTERED_DRIPPLE_ID));
+});
