@@ -18,6 +18,7 @@ import {
 } from './catalog.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { RUSH_VARIANTS, getVariant, luckyDropPrize } from './rush-features.js';
+import { cosmosBloodline, COSMOS_COUNTS } from './cosmos-catalog.js';
 
 // The eight Orb-pack Puffles, owned from the start.
 const ORB_STARTERS = ORB_PACK.map((t) => `${t.id}.common`);
@@ -91,13 +92,14 @@ const fresh = () => ({
   // free from the Plinko board.
   unlockedRealms: [0, 1, 2],
   startRealm: 0,
+  cosmosWorldId: 0,
   courseMode: 'rolling',
   courseModeVersion: 1,
   // The pastel look for every level: 'auto' keeps each stage on its own look.
   pastelLook: 'auto',
   team: [],
   pets: {},
-  eggs: { common: 0, rare: 0, epic: 0, legendary: 0 },
+  eggs: { common: 0, rare: 0, epic: 0, legendary: 0, cosmos: 0 },
   habitatLevel: 0,
   couple: null,
   furniture: { owned: [], placed: [] },
@@ -210,6 +212,9 @@ export class Save {
       d.seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : {};
       d.boxesOpened = Math.max(0, Math.floor(Number(saved.boxesOpened) || 0));
       d.eggFragments = Math.max(0, Math.floor(Number(saved.eggFragments) || 0));
+      d.eggs = { ...fresh().eggs, ...(saved.eggs && typeof saved.eggs === 'object' ? saved.eggs : {}) };
+      d.eggs.cosmos = Math.max(0, Math.floor(Number(d.eggs.cosmos) || 0));
+      d.cosmosWorldId = Math.max(0, Math.min(COSMOS_COUNTS.worlds, Math.floor(Number(saved.cosmosWorldId) || 0)));
       const maxLegacyRealm = Math.min(BIOMES.length - 1, Math.max(0, Math.floor(Number(saved.realm) || 0)));
       // Older saves kept every realm open: keep that, and let new players open
       // the trail with cherry blossoms or a Plinko drop.
@@ -797,9 +802,33 @@ export class Save {
       rare: ['rare', 'epic'],
       epic: ['epic', 'legendary'],
       legendary: ['legendary', 'mythic', 'ancient', 'divine', 'cosmic', 'celestial', 'hollowborn', 'eternal', 'creator'],
+      cosmos: ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'ancient', 'divine', 'cosmic', 'celestial'],
     };
     const rarities = rarityPools[tier];
     if (!rarities || !this.data.eggs[tier]) return null;
+    if (tier === 'cosmos' || Math.random() < 0.3) {
+      const cosmicRarities={common:['common','uncommon'],rare:['rare','epic'],epic:['epic','legendary','mythic'],legendary:['legendary','mythic','ancient','divine','cosmic','celestial'],cosmos:['common','uncommon','rare','epic','legendary','mythic','ancient','divine','cosmic','celestial']}[tier];
+      let bloodline=null;
+      for(let attempt=0;attempt<120;attempt+=1){
+        const candidate=cosmosBloodline(1+Math.floor(Math.random()*COSMOS_COUNTS.bloodlines));
+        if(cosmicRarities.includes(candidate.rarity)&&!this.data.species.includes(candidate.id)){bloodline=candidate;break;}
+      }
+      if(!bloodline)bloodline=cosmosBloodline(1+Math.floor(Math.random()*COSMOS_COUNTS.bloodlines));
+      this.data.eggs[tier]-=1;
+      const isNew=!this.data.species.includes(bloodline.id);
+      const duplicateCoins=50+(RARITIES[bloodline.rarity]?.tier||1)*25;
+      if(isNew){
+        this.data.species.push(bloodline.id);
+        this.data.genomes ||= {};
+        this.data.genomes[bloodline.id]={genes:{shell:bloodline.body[0],core:bloodline.crystal,locomotion:bloodline.skill,pigment:bloodline.element,mutation:bloodline.accessory},
+          phenotype:{roll:bloodline.skill,aura:bloodline.aura,colour:bloodline.body[0],accent:bloodline.body[1]},rarity:bloodline.rarity};
+      }else{
+        this.data.wild[bloodline.id]=(this.data.wild[bloodline.id]||0)+1;
+        this.data.coins+=duplicateCoins;
+      }
+      this.persist();
+      return {id:bloodline.id,name:bloodline.name,isNew,genome:this.data.genomes?.[bloodline.id]||null,tier,cosmos:true,bloodline,duplicateCoins:isNew?0:duplicateCoins};
+    }
     // A tier opens a random egg from the hundred-egg catalog whose variant fits
     // the tier, so what hatches is a real egg from a real realm.
     const eggPool = EGGS.filter((e) => rarities.includes(e.rarity));

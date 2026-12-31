@@ -28,6 +28,7 @@ import { entryLaunchStyle } from './entry-launch.js';
 import { ziplineCableLift } from './zipline-route.js';
 import { GroundTrail } from './ground-trail.js';
 import { RUSH_MODE } from './rush-features.js';
+import { cosmosBiome } from './cosmos-catalog.js';
 
 /* What each thing smacks you with when you bump into it. Pure cosmetics: the
  * splats never hurt, they just cover the screen for a moment. */
@@ -358,13 +359,13 @@ export class Game {
 
   /** Entering a realm hands over that realm's own cap. */
   applyRealmCap(index, { announce = false } = {}) {
-    const biome = BIOMES[index % BIOMES.length];
+    const biome = this.world?.biome || BIOMES[index % BIOMES.length];
     this.applyCap(capForRealm(biome.id, index).id, { announce });
   }
 
   /** The realm's native Puffle: its colour, speed, hop and roll. */
   applyRealmPuffle() {
-    const biome = BIOMES[this.biome];
+    const biome = this.world?.biome || BIOMES[this.biome];
     const preset = REALM_PUFFLES[biome.id] || {};
     this.realmSkill = {
       name: preset.name || `${biome.name.split(' ')[0]} Puffle`,
@@ -565,11 +566,12 @@ export class Game {
   /* ── run lifecycle ─────────────────────────────────────────── */
 
   resetRun({ ghost = true } = {}) {
-    const startRealm = Math.min(this.save.d.startRealm || 0, BIOMES.length - 1);
+    this.cosmosWorldId = Math.max(0, Math.min(10000, Math.floor(Number(this.save.d.cosmosWorldId) || 0)));
+    const startRealm = this.cosmosWorldId ? 0 : Math.min(this.save.d.startRealm || 0, BIOMES.length - 1);
     this.biome = startRealm;
     // The plan stage this run starts on, for the stage name and the jump feel.
     this.stage = isStageRealm(startRealm) ? stageForRealm(startRealm) : null;
-    this.world.setBiome(startRealm);
+    this.world.setBiome(startRealm, this.cosmosWorldId ? cosmosBiome(this.cosmosWorldId) : null);
     this.applyRealmCap(startRealm);
     this.applyRealmPuffle();
     this.world.setCourseMode(this.save.d.courseMode);
@@ -647,7 +649,7 @@ export class Game {
     this.realm = startRealm;
     // The HUD level number is the realm you are actually in, not the count of
     // gates cleared, so starting from level 55 says LEVEL 55.
-    this.stageNo = startRealm + 1;
+    this.stageNo = this.cosmosWorldId ? BIOMES.length + this.cosmosWorldId : startRealm + 1;
     this.save.noteEntry(this.stageNo, this.save.d.selectedSpecies);
     this.weather = null;
     this.weatherT = 0;
@@ -728,7 +730,7 @@ export class Game {
     if (this.zipBar) this.zipBar.visible = false;
 
     this.save.visitRealm(startRealm);
-    this.onBiome?.(BIOMES[startRealm], true);
+    this.onBiome?.(this.world.biome, true);
     // The theme settles once the run mode and stage are set, so a rolling run
     // or a picked look shows its own sky from the first frame.
     this.themeSettle?.();
@@ -810,8 +812,8 @@ export class Game {
       stageName: this.stage
         ? this.stage.name
         : this.save.d.courseMode === 'rolling'
-          ? `Rolling Rush · ${BIOMES[this.biome].name}`
-          : BIOMES[this.biome].name,
+          ? `Rolling Rush · ${this.world.biome.name}`
+          : this.world.biome.name,
       stageProgress: THREE.MathUtils.clamp((this.player.s - this.levelStartS) / length, 0, 1),
       portalDist: Math.max(0, Math.ceil(end - this.player.s)),
       floorName: this.world.sectionSkin?.name || '',
@@ -822,10 +824,10 @@ export class Game {
     this.audio.init();
     this.audio.resume();
     this.resetRun();
-    this.audio.playBiomeMusic(BIOMES[this.biome], 0);
+    this.audio.playBiomeMusic(this.world.biome, 0);
     // Each world gets a short signature launch, so entering a level feels
     // like travelling into that biome rather than simply starting to run.
-    this.launchStyle = entryLaunchStyle(BIOMES[this.biome]?.id, this.stageNo);
+    this.launchStyle = entryLaunchStyle(this.world.biome?.id, this.stageNo);
     this.launchT = 0;
     this.launchBlast = false;
     this.launchBurst = false;
@@ -848,7 +850,7 @@ export class Game {
     this.slideQueued = false;
     this.move.state = 'run';
     this.move.t = 0;
-    this.ui.toast(`LEVEL ${this.stageNo} · ${BIOMES[this.biome].name.toUpperCase()}`, 'good');
+    this.ui.toast(`LEVEL ${this.stageNo} · ${this.world.biome.name.toUpperCase()}`, 'good');
     // A quick tap on PLAY can beat the idle pet build; finish it here.
     if (!this.pets) this.buildPets();
     this.snapCamera();
@@ -4280,7 +4282,7 @@ export class Game {
 
     if (pk.kind === 'egg') {
       const tiers = ['common', 'rare', 'epic', 'legendary'];
-      let tier = pk.tier || 'common';
+      let tier = this.cosmosWorldId ? 'cosmos' : (pk.tier || 'common');
       const index = tiers.indexOf(tier);
       if (index >= 0 && index < tiers.length - 1 && Math.random() < this.save.d.habitatLevel * 0.035) {
         tier = tiers[index + 1];
@@ -4765,7 +4767,7 @@ export class Game {
       const nextGate = this.world.gates.find((gate) => !gate.passed && gate.s > g.s);
       this.levelLength = nextGate ? nextGate.s - g.s : STAGE_LENGTH;
       this.blossoms += 3;
-      const cleared = BIOMES[this.biome];
+      const cleared = this.world.biome || BIOMES[this.biome];
       this.save.d.mastery = this.save.d.mastery || {};
       this.save.d.mastery[cleared.id] = (this.save.d.mastery[cleared.id] || 0) + 1;
       // Clearing a level hands over its collectible badge the first time.
@@ -4959,6 +4961,27 @@ export class Game {
 
   /** Step through an open portal: same run, new level, straight into it. */
   enterLevel(index, badge = null) {
+    if (this.cosmosWorldId) {
+      this.cosmosWorldId = this.cosmosWorldId >= 10000 ? 1 : this.cosmosWorldId + 1;
+      this.save.d.cosmosWorldId = this.cosmosWorldId;
+      this.save.persist();
+      this.biome = 0;
+      this.realm = 0;
+      this.stage = null;
+      this.stageNo = BIOMES.length + this.cosmosWorldId;
+      this.save.noteEntry(this.stageNo, this.save.d.selectedSpecies);
+      this.world.setBiome(0, cosmosBiome(this.cosmosWorldId));
+      this.applyRealmCap(0, { announce: true });
+      this.applyRealmPuffle();
+      this.onBiome?.(this.world.biome, true);
+      this.audio.playBiomeMusic(this.world.biome, 0);
+      this.ui.toast('GALAXY ' + Math.ceil(this.cosmosWorldId / 100) + ' · WORLD ' + this.cosmosWorldId + ' · ' + this.world.biome.name.toUpperCase(), 'good');
+      this.particles.burst(this.player.x,this.player.y+1.1,this.player.z,30,{
+        colors:[new THREE.Color(this.world.biome.crystal).getHex(),0xffffff,new THREE.Color(this.world.biome.grass).getHex()],
+        speed:5,size:0.9,life:1.05,gravity:-1.4,
+      });
+      return;
+    }
     this.biome = index;
     this.stage = isStageRealm(index) ? stageForRealm(index) : null;
     this.realm = index;
@@ -5141,7 +5164,7 @@ export class Game {
         deathReason: this.deathReason,
         // The run ended on this one level: the results name it and nothing else.
         level: this.stageNo,
-        levelName: BIOMES[this.biome].name,
+        levelName: this.world.biome.name,
       });
       this.ui.refreshWallet(this.save.d);
     }
@@ -5156,7 +5179,7 @@ export class Game {
       this.weatherT = 0;
       return;
     }
-    const realm = BIOMES[this.biome % BIOMES.length];
+    const realm = this.world.biome || BIOMES[this.biome % BIOMES.length];
     const list = realm.weather?.length ? realm.weather : Object.keys(WEATHERS);
     if (!this.weather) {
       // Every level opens under its own random sky.
