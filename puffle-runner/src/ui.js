@@ -2514,13 +2514,14 @@ export class UI {
       { id: 'rare', label: tr(d.language, 'rareEgg'), color: '#66b8ed', pool: tr(d.language, 'rarePool') },
       { id: 'epic', label: tr(d.language, 'epicEgg'), color: '#a47ae8', pool: tr(d.language, 'epicPool') },
       { id: 'legendary', label: tr(d.language, 'legendaryEgg'), color: '#edaf36', pool: tr(d.language, 'legendaryPool') },
+      { id: 'cosmos', label: 'Cosmos Bloodline Egg', color: '#a98be8', pool: 'Guaranteed hatch from 1,000,000 generated Puffle bloodlines' },
     ];
     const total = Object.values(d.eggs || {}).reduce((sum, count) => sum + count, 0);
     this.el.panelBody.innerHTML = `<div class="sheet-note">${tr(d.language, 'runEggHint')} ${formatCopy(d.language, 'eggReadyCount', { n: total })}. Every egg can also hatch a unique playable Puffle from one of 1,000,000 stable bloodlines.</div>
       <div class="egg-grid">${tiers.map((egg) => {
         const count = d.eggs?.[egg.id] || 0;
         return `<div class="egg-card" style="--egg:${egg.color}">
-          <div class="egg-art egg-tier-art tier-${egg.id}" aria-hidden="true"><span>${egg.id === 'common' ? '✿' : egg.id === 'rare' ? '✦' : egg.id === 'epic' ? '◆' : '♛'}</span></div>
+          <div class="egg-art egg-tier-art tier-${egg.id}" aria-hidden="true"><span>${egg.id === 'cosmos' ? '✧' : egg.id === 'common' ? '✿' : egg.id === 'rare' ? '✦' : egg.id === 'epic' ? '◆' : '♛'}</span></div>
           <span class="rarity">${egg.label}</span>
           <div class="name">${count} ready</div>
           <div class="blurb">${egg.pool}</div>

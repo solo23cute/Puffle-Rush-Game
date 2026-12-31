@@ -4282,7 +4282,7 @@ export class Game {
 
     if (pk.kind === 'egg') {
       const tiers = ['common', 'rare', 'epic', 'legendary'];
-      let tier = pk.tier || 'common';
+      let tier = this.cosmosWorldId ? 'cosmos' : (pk.tier || 'common');
       const index = tiers.indexOf(tier);
       if (index >= 0 && index < tiers.length - 1 && Math.random() < this.save.d.habitatLevel * 0.035) {
         tier = tiers[index + 1];

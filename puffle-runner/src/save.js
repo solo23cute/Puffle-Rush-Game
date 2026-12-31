@@ -99,7 +99,7 @@ const fresh = () => ({
   pastelLook: 'auto',
   team: [],
   pets: {},
-  eggs: { common: 0, rare: 0, epic: 0, legendary: 0 },
+  eggs: { common: 0, rare: 0, epic: 0, legendary: 0, cosmos: 0 },
   habitatLevel: 0,
   couple: null,
   furniture: { owned: [], placed: [] },
@@ -212,6 +212,8 @@ export class Save {
       d.seen = saved.seen && typeof saved.seen === 'object' ? saved.seen : {};
       d.boxesOpened = Math.max(0, Math.floor(Number(saved.boxesOpened) || 0));
       d.eggFragments = Math.max(0, Math.floor(Number(saved.eggFragments) || 0));
+      d.eggs = { ...fresh().eggs, ...(saved.eggs && typeof saved.eggs === 'object' ? saved.eggs : {}) };
+      d.eggs.cosmos = Math.max(0, Math.floor(Number(d.eggs.cosmos) || 0));
       d.cosmosWorldId = Math.max(0, Math.min(COSMOS_COUNTS.worlds, Math.floor(Number(saved.cosmosWorldId) || 0)));
       const maxLegacyRealm = Math.min(BIOMES.length - 1, Math.max(0, Math.floor(Number(saved.realm) || 0)));
       // Older saves kept every realm open: keep that, and let new players open
@@ -800,11 +802,12 @@ export class Save {
       rare: ['rare', 'epic'],
       epic: ['epic', 'legendary'],
       legendary: ['legendary', 'mythic', 'ancient', 'divine', 'cosmic', 'celestial', 'hollowborn', 'eternal', 'creator'],
+      cosmos: ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'ancient', 'divine', 'cosmic', 'celestial'],
     };
     const rarities = rarityPools[tier];
     if (!rarities || !this.data.eggs[tier]) return null;
-    if (Math.random() < 0.3) {
-      const cosmicRarities={common:['common','uncommon'],rare:['rare','epic'],epic:['epic','legendary','mythic'],legendary:['legendary','mythic','ancient','divine','cosmic','celestial']}[tier];
+    if (tier === 'cosmos' || Math.random() < 0.3) {
+      const cosmicRarities={common:['common','uncommon'],rare:['rare','epic'],epic:['epic','legendary','mythic'],legendary:['legendary','mythic','ancient','divine','cosmic','celestial'],cosmos:['common','uncommon','rare','epic','legendary','mythic','ancient','divine','cosmic','celestial']}[tier];
       let bloodline=null;
       for(let attempt=0;attempt<120;attempt+=1){
         const candidate=cosmosBloodline(1+Math.floor(Math.random()*COSMOS_COUNTS.bloodlines));
