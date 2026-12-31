@@ -299,6 +299,21 @@ export class Save {
       d.rushMode = saved.rushMode === true;
       d.luckyDropDate = typeof saved.luckyDropDate === 'string' ? saved.luckyDropDate : '';
       d.luckyStreak = Math.max(0, Math.floor(Number(saved.luckyStreak) || 0));
+      const cf = saved.companionFriendship && typeof saved.companionFriendship === 'object' && !Array.isArray(saved.companionFriendship)
+        ? saved.companionFriendship
+        : {};
+      d.companionFriendship = {};
+      for (const [key, value] of Object.entries(cf)) {
+        if (!isCompanionKey(key)) continue;
+        const points = Math.max(0, Math.min(PUFFLE_GLITCH.MAX_FRIENDSHIP, Math.floor(Number(value) || 0)));
+        if (points > 0) d.companionFriendship[key] = points;
+      }
+      d.youngCompanions = Array.isArray(saved.youngCompanions)
+        ? [...new Set(saved.youngCompanions.filter((key) => typeof key === 'string' && isCompanionKey(key)))]
+        : [];
+      d.masteredCompanions = Array.isArray(saved.masteredCompanions)
+        ? [...new Set(saved.masteredCompanions.filter((key) => typeof key === 'string' && isCompanionKey(key)))]
+        : [];
       // A poisoned (NaN) best must never stick: it would block every
       // future high score and soft-lock progression checks.
       d.best = Math.max(0, Math.floor(Number(saved.best) || 0));
@@ -753,7 +768,8 @@ export class Save {
    */
   claimLuckyDrop(rng = Math.random, today = missionDateKey()) {
     if (!this.luckyDropReady(today)) return { kind: 'cooldown' };
-    const yesterday = missionDateKey(new Date(Date.parse(today) - 86400000));
+    const [y, m, day] = String(today).split('-').map(Number);
+    const yesterday = missionDateKey(new Date(y, (m || 1) - 1, (day || 1) - 1));
     this.data.luckyStreak = this.data.luckyDropDate === yesterday ? (this.data.luckyStreak || 0) + 1 : 1;
     this.data.luckyDropDate = today;
     const prize = luckyDropPrize(rng, this.data.rushVariants || [], this.data.trails || []);
@@ -826,6 +842,7 @@ export class Save {
     this.data.masteredCompanions = [...mastered, key];
     if (key.startsWith('dripple_') && !this.data.species.includes(MASTERED_DRIPPLE_ID)) this.data.species.push(MASTERED_DRIPPLE_ID);
     this.data.coins = (this.data.coins || 0) + bonusCoins;
+    this.data.totalCoins = (this.data.totalCoins || 0) + bonusCoins;
     this.persist();
     return { key, stamp: PUFFLE_GLITCH.masteredStamp(key), bonusCoins };
   }
