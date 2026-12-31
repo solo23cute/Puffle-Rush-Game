@@ -37,6 +37,7 @@ import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { STAGES as PLAN_STAGES } from './stages.js';
 import { translate as tr, normalizeLanguage, missionCopy, runtimeCopy, formatCopy } from './localization.js';
 import { localizeStyleCopy } from './style-localization.js';
+import { PUFFLE_GLITCH, companionPetByKey } from './companion-puffles.js';
 
 /* Level pictures shown behind the start screen. Tapping LEVELS cycles
    to the next picture every tap; tapping a stage card uses its picture. */
@@ -468,6 +469,13 @@ export class UI {
       const customEquip = e.target.closest('[data-custom-equip]');
       if (customEquip) {
         this.handlers.customPuffleEquip?.(customEquip.dataset.customEquip);
+        this.renderPanel();
+        return;
+      }
+      const staticDuet = e.target.closest('[data-static-duet]');
+      if (staticDuet) {
+        const result = this.save.performStaticDuet(staticDuet.dataset.staticDuet);
+        if (result) this.toast(result.stamp.toUpperCase() + ' · +' + result.bonusCoins + ' BONUS COINS', 'good');
         this.renderPanel();
         return;
       }
@@ -2048,6 +2056,9 @@ export class UI {
     if (f.search) { const q = f.search.toLowerCase(); list = list.filter((s) => `${s.name} ${s.bookName || ''} ${s.bookFamilyName || ''} ${s.bookTier || ''}`.toLowerCase().includes(q)); }
     if (f.owned) list = list.filter((s) => d.species.includes(s.id));
     const shown = list.slice(0, this.limit);
+    const companionReady = PUFFLE_GLITCH.duetReadyKeys(d.youngCompanions || [], d.companionFriendship || {}, d.masteredCompanions || []);
+    const companionOwned = (d.species || []).map((id) => getSpecies(id)).filter((s) => s?.companion);
+    const companionNest = '<section class="sheet-note companion-nest"><b>⚡ THE GLITCH NEST</b><div>' + companionOwned.length + ' Companion Puffles owned · ' + Object.keys(d.companionFriendship || {}).filter((key) => (d.companionFriendship[key] || 0) >= PUFFLE_GLITCH.MAX_FRIENDSHIP).length + ' fully raised</div><p>' + PUFFLE_GLITCH.hintFor(d.youngCompanions || [], d.companionFriendship || {}, d.masteredCompanions || []) + '</p>' + companionReady.map((key) => { const pet = companionPetByKey(key); return '<button class="cta" data-static-duet="' + key + '">PLAY STATIC DUET · ' + (pet?.name || key) + '</button>'; }).join('') + '</section>';
     const chips = [{ id: 'all', name: 'All types' }, ...TYPES.filter((t) => !t.bookPuffle).map((t) => ({ id: t.id, name: t.name.replace(' Puffle', '') }))]
       .map((t) => `<button class="chip-btn ${f.type === t.id ? 'on' : ''}" data-filter="${t.id}">${t.name}</button>`)
       .join('');
@@ -2061,6 +2072,7 @@ export class UI {
       .map((t) => `<button class="chip-btn ${f.set === t.id ? 'on' : ''}" data-set="${t.id}">${t.name}</button>`)
       .join('');
     this.el.panelBody.innerHTML = `
+      ${companionNest}
       <div class="filter-row">${setChips}</div>
       <div class="filter-row"><input type="search" data-collect-search placeholder="Search puffles, families, tiers…" value="${(f.search || '').replace(/"/g, '&quot;')}" aria-label="Search collection"></div>
       <div class="filter-row">${chips}<button class="chip-btn ${f.owned ? 'on' : ''}" data-owned="1">Owned only</button></div>

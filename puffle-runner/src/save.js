@@ -18,6 +18,7 @@ import {
 } from './catalog.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { RUSH_VARIANTS, getVariant, luckyDropPrize } from './rush-features.js';
+import { PUFFLE_GLITCH, isCompanionKey, MASTERED_DRIPPLE_ID } from './companion-puffles.js';
 import { cosmosBloodline, COSMOS_COUNTS } from './cosmos-catalog.js';
 
 // The eight Orb-pack Puffles, owned from the start.
@@ -99,6 +100,9 @@ const fresh = () => ({
   pastelLook: 'auto',
   team: [],
   pets: {},
+  companionFriendship: {},
+  youngCompanions: [],
+  masteredCompanions: [],
   eggs: { common: 0, rare: 0, epic: 0, legendary: 0, cosmos: 0 },
   habitatLevel: 0,
   couple: null,
@@ -295,6 +299,21 @@ export class Save {
       d.rushMode = saved.rushMode === true;
       d.luckyDropDate = typeof saved.luckyDropDate === 'string' ? saved.luckyDropDate : '';
       d.luckyStreak = Math.max(0, Math.floor(Number(saved.luckyStreak) || 0));
+      const cf = saved.companionFriendship && typeof saved.companionFriendship === 'object' && !Array.isArray(saved.companionFriendship)
+        ? saved.companionFriendship
+        : {};
+      d.companionFriendship = {};
+      for (const [key, value] of Object.entries(cf)) {
+        if (!isCompanionKey(key)) continue;
+        const points = Math.max(0, Math.min(PUFFLE_GLITCH.MAX_FRIENDSHIP, Math.floor(Number(value) || 0)));
+        if (points > 0) d.companionFriendship[key] = points;
+      }
+      d.youngCompanions = Array.isArray(saved.youngCompanions)
+        ? [...new Set(saved.youngCompanions.filter((key) => typeof key === 'string' && isCompanionKey(key)))]
+        : [];
+      d.masteredCompanions = Array.isArray(saved.masteredCompanions)
+        ? [...new Set(saved.masteredCompanions.filter((key) => typeof key === 'string' && isCompanionKey(key)))]
+        : [];
       // A poisoned (NaN) best must never stick: it would block every
       // future high score and soft-lock progression checks.
       d.best = Math.max(0, Math.floor(Number(saved.best) || 0));
@@ -437,6 +456,10 @@ export class Save {
     if (list.includes(item.id)) return false;
     if (!this.spend(item.price, item.currency)) return false;
     list.push(item.id);
+    if (kind === 'species' && item.companionKey) {
+      if (!Array.isArray(this.data.youngCompanions)) this.data.youngCompanions = [];
+      if (!this.data.youngCompanions.includes(item.companionKey)) this.data.youngCompanions.push(item.companionKey);
+    }
     this.select(kind, item.id);
     this.persist();
     return true;
@@ -745,7 +768,8 @@ export class Save {
    */
   claimLuckyDrop(rng = Math.random, today = missionDateKey()) {
     if (!this.luckyDropReady(today)) return { kind: 'cooldown' };
-    const yesterday = missionDateKey(new Date(Date.parse(today) - 86400000));
+    const [y, m, day] = String(today).split('-').map(Number);
+    const yesterday = missionDateKey(new Date(y, (m || 1) - 1, (day || 1) - 1));
     this.data.luckyStreak = this.data.luckyDropDate === yesterday ? (this.data.luckyStreak || 0) + 1 : 1;
     this.data.luckyDropDate = today;
     const prize = luckyDropPrize(rng, this.data.rushVariants || [], this.data.trails || []);
@@ -768,6 +792,61 @@ export class Save {
     return { ...prize, streak: this.data.luckyStreak };
   }
 
+  /* ── Companion Puffles: raising, young bonds and the Static Duet ──
+     Friendship is the raising track for companions (playing, feeding
+     and adventuring together). The Glitch Nest rules are the design's
+     kind rules: a duet never takes a puffle away, never costs anything,
+     and a companion key can only be Mastered once. */
+
+  companionFriendshipPoints(key) {
+    return this.data.companionFriendship?.[key] || 0;
+  }
+
+  raiseCompanion(key, points) {
+    if (!isCompanionKey(key)) return this.companionFriendshipPoints(key);
+    if (!this.data.companionFriendship) this.data.companionFriendship = {};
+    const next = Math.min(
+      PUFFLE_GLITCH.MAX_FRIENDSHIP,
+      Math.max(0, this.companionFriendshipPoints(key) + Math.floor(points || 0)),
+    );
+    this.data.companionFriendship[key] = next;
+    this.persist();
+    return next;
+  }
+
+  bondYoungCompanion(key) {
+    if (!isCompanionKey(key)) return false;
+    if (!Array.isArray(this.data.youngCompanions)) this.data.youngCompanions = [];
+    if (this.data.youngCompanions.includes(key)) return false;
+    this.data.youngCompanions.push(key);
+    this.persist();
+    return true;
+  }
+
+  isCompanionMastered(key) {
+    return Array.isArray(this.data.masteredCompanions) && this.data.masteredCompanions.includes(key);
+  }
+
+  /**
+   * Play the Static Duet in the Glitch Nest for one companion key.
+   * Returns { key, stamp, bonusCoins } on success, null when no young +
+   * fully-raised pair can duet. On success both puffles keep everything
+   * they had — the young bond and the friendship stay — the key gains
+   * its Mastered stamp, and the Mastered Sparkle drops bonus coins.
+   */
+  performStaticDuet(key) {
+    const young = Array.isArray(this.data.youngCompanions) ? this.data.youngCompanions : [];
+    const mastered = Array.isArray(this.data.masteredCompanions) ? this.data.masteredCompanions : [];
+    if (!PUFFLE_GLITCH.canDuet(key, young, this.data.companionFriendship || {}, mastered)) return null;
+    const bonusCoins = PUFFLE_GLITCH.duetBonusCoins();
+    this.data.masteredCompanions = [...mastered, key];
+    if (key.startsWith('dripple_') && !this.data.species.includes(MASTERED_DRIPPLE_ID)) this.data.species.push(MASTERED_DRIPPLE_ID);
+    this.data.coins = (this.data.coins || 0) + bonusCoins;
+    this.data.totalCoins = (this.data.totalCoins || 0) + bonusCoins;
+    this.persist();
+    return { key, stamp: PUFFLE_GLITCH.masteredStamp(key), bonusCoins };
+  }
+
   petXp(id) {
     return this.data.pets[id]?.xp || 0;
   }
@@ -775,6 +854,15 @@ export class Save {
   addPetXp(id, amount) {
     if (!this.data.pets[id]) this.data.pets[id] = { xp: 0 };
     this.data.pets[id].xp += amount;
+    const companion = getSpecies(id);
+    if (companion?.companionKey) {
+      const key = companion.companionKey;
+      if (!Array.isArray(this.data.youngCompanions)) this.data.youngCompanions = [];
+      if (!this.data.youngCompanions.includes(key)) this.data.youngCompanions.push(key);
+      if (!this.data.companionFriendship) this.data.companionFriendship = {};
+      const points = Math.max(0, Math.floor(Number(amount) || 0));
+      this.data.companionFriendship[key] = Math.min(PUFFLE_GLITCH.MAX_FRIENDSHIP, (this.data.companionFriendship[key] || 0) + points);
+    }
     this.persist();
     return this.data.pets[id].xp;
   }
