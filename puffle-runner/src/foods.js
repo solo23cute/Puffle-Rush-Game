@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { cosmosDish } from './cosmos-catalog.js';
 
 /**
  * Fast-food and sweets pickups. Each one is a little 3D model that spins and
  * bobs along the track. Collecting it pays coins and points, and most give a
  * short power-up so a food run feels different from a coin run.
  */
-export const FOODS = [
+const BASE_FOODS = [
   { id: 'donut', name: 'Sprinkle Donut', coins: 40, points: 120, power: null, color: 0xff7ab8 },
   { id: 'burger', name: 'Cheese Burger', coins: 25, points: 160, power: { kind: 'shield', duration: 4 }, color: 0xd98b3a },
   { id: 'fries', name: 'Golden Fries', coins: 20, points: 110, power: { kind: 'magnet', duration: 4 }, color: 0xffd257 },
@@ -13,8 +14,15 @@ export const FOODS = [
   { id: 'lollipop', name: 'Swirl Lollipop', coins: 30, points: 130, power: null, color: 0xff9fd6 },
   { id: 'gumdrop', name: 'Gumdrop Bounce', coins: 30, points: 150, power: { kind: 'spring', duration: 4 }, color: 0x8ff0a8 },
 ];
-
-export const FOOD_BY_ID = Object.fromEntries(FOODS.map((f) => [f.id, f]));
+const COSMOS_COLORS={star:0xffd75e,moon:0xb39dff,crystal:0x8fe4f0,void:0x8068c8,frost:0xbdefff,ember:0xff8a5c,tide:0x5aa9e6,grove:0x8fd98f,storm:0x8bc8ff,prism:0xff9ec4};
+const COSMOS_FOODS=Array.from({length:400},(_,index)=>{
+ const dish=cosmosDish(index+1);
+ const element=['star','moon','crystal','void','frost','ember','tide','grove','storm','prism'][(dish.galaxyId-1)%10];
+ return {id:'cosmos-dish-'+String(dish.id).padStart(3,'0'),name:dish.name,coins:18+dish.potency*5,points:80+dish.potency*25,
+  power:{kind:dish.effect,duration:dish.duration},color:COSMOS_COLORS[element]||0xff9ec4,dishId:dish.id,worldId:dish.worldId,galaxyId:dish.galaxyId};
+});
+export const FOODS=[...BASE_FOODS,...COSMOS_FOODS];
+export const FOOD_BY_ID=Object.fromEntries(FOODS.map((f)=>[f.id,f]));
 
 /** A pickup kind for a food item, e.g. 'food:burger'. */
 export const foodKind = (id) => `food:${id}`;

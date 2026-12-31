@@ -142,6 +142,26 @@ export function cosmosDish(id) {
 export function cosmosPowerUpForWorld(worldId) {
   return cosmosDish(cosmosWorld(worldId).dishId);
 }
+export function cosmosBiome(worldId) {
+  const world = cosmosWorld(worldId);
+  const palettes = {
+    star:['#d8c0ff','#a98be8','#5b477f','#b89af0','#7254b8','#ffd6f0','#bda7ff','#fff0c8','#b58aff','#e5d8ff'],
+    moon:['#b8c7f4','#91a6dc','#53618c','#a8b9ee','#6479b6','#c8d8ff','#8ba4df','#f0eaff','#b5c8ff','#d9e2ff'],
+    crystal:['#b9f1f5','#8fdde8','#4b8b9c','#9ee8f0','#4f9aaa','#d8fbff','#81d8e8','#ffffff','#8fe4f0','#dffaff'],
+    void:['#7770a8','#57507f','#29243f','#7666aa','#40365f','#b5a8e8','#7866bd','#e1d8ff','#9b83e8','#c9bfff'],
+    frost:['#d6f3ff','#a9dced','#668ba5','#bcecff','#719dbb','#e8fbff','#8fd8ff','#ffffff','#a8e8ff','#e2f8ff'],
+    ember:['#ffc08f','#e78a61','#8e4b38','#e99b70','#984b38','#ffcf9f','#ed704b','#fff0d8','#ff9a62','#ffe0c0'],
+    tide:['#8fe0e8','#60bacd','#326b82','#70c8d8','#285d78','#b9f5f4','#58d4df','#e8ffff','#65d5e8','#d5fbff'],
+    grove:['#a9e6a0','#79c57e','#426d4d','#8ecb85','#3e7048','#d8f2b8','#65b879','#f3ffe0','#8edb9c','#dff7d0'],
+    storm:['#9bb6db','#6c8dbb','#344a6b','#7596c4','#354e78','#c6e9ff','#5aa9e6','#eff8ff','#80c8ef','#d8efff'],
+    prism:['#ffc3e5','#d49ae8','#77558f','#d2a5f0','#8058a8','#ffe2f6','#b48bff','#fff0fc','#e4a8ff','#f8dcff'],
+  };
+  const c=palettes[world.element]||palettes.prism;
+  return {id:world.key.replaceAll('.','-'),name:world.name,biome:world.galaxy+' · '+world.element.toUpperCase()+' WORLD',
+    blurb:'Playable cosmos world in Galaxy '+world.galaxyId+'. '+world.weather+'.',weather:[world.weather,'Starfall','Aurora Winds'],
+    grass:c[0],grassAlt:c[1],dirt:c[2],rock:c[3],rockDark:c[4],leaf:c[5],leafDark:c[6],blossom:c[7],crystal:c[8],sky:c[9],fog:c[9],
+    cosmosWorldId:world.id,galaxyId:world.galaxyId,element:world.element};
+}
 
 /**
  * Bounded collection scanner. It returns a cursor so UI pagination never

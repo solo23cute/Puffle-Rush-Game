@@ -372,4 +372,5 @@ export {
   cosmosDish,
   cosmosPowerUpForWorld,
   scanCosmosBloodlines,
+  cosmosBiome,
 } from './cosmos-catalog.js';

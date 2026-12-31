@@ -7,6 +7,7 @@
 
 import { CANDY_CHARACTERS, CANDY_MODEL_COATS } from './candyCharacters.js';
 import { createEggGenome } from './egg-genetics.js';
+import { cosmosBloodline } from './cosmos-catalog.js';
 import { PET_PUFFLES, PET_3D_PUFFLES, ALIEN_PUFFLES } from './puffle-pets.js';
 import { BOOK_PUFFLES } from './spritehollow-puffles.js';
 import { WILD_PUFFLES } from './spritehollow-wilds.js';
@@ -2688,7 +2689,21 @@ export const SPECIES = (() => {
   return list;
 })();
 
-export const getSpecies = (id) => (id ? getPuffle(id) : SPECIES[0]);
+const cosmosPuffleCache = new Map();
+function getCosmosPuffle(id) {
+  if (cosmosPuffleCache.has(id)) return cosmosPuffleCache.get(id);
+  const bloodline=cosmosBloodline(Number(String(id).slice('cosmos.bloodline.'.length)));
+  const base=getPuffle('nature.common');
+  const ability=({ember:'fire',frost:'ice',storm:'electric',void:'shadow',moon:'shadow',tide:'ice',grove:'nature',crystal:'rainbow',star:'rainbow',prism:'rainbow'})[bloodline.element]||'rainbow';
+  const puffle={...base,id:bloodline.id,name:bloodline.name,rarity:bloodline.rarity,type:'cosmos',element:bloodline.element,
+    body:bloodline.body,fluff:bloodline.fluff,belly:bloodline.belly,cheek:bloodline.cheek,crystal:bloodline.crystal,
+    aura:bloodline.aura,iris:bloodline.iris,accessory:bloodline.accessory,skill:bloodline.skill,ability,special:true,
+    cosmicBloodline:true,bloodlineId:bloodline.bloodlineId,familyId:bloodline.familyId,galaxyId:bloodline.galaxyId,
+    worldId:bloodline.worldId,price:0,currency:'coins',blurb:'Hatched bloodline Puffle from Galaxy '+bloodline.galaxyId+', World '+bloodline.worldId+'.',
+    puffleModel:'',model:'',model3d:false};
+  cosmosPuffleCache.set(id,puffle);return puffle;
+}
+export const getSpecies = (id) => !id ? SPECIES[0] : String(id).startsWith('cosmos.bloodline.') ? getCosmosPuffle(id) : getPuffle(id);
 
 /** Weighted wild roll: realms bias the type, luck biases the rarity. */
 export function rollWild(realmIndex = 0, rng = Math.random, luck = 1) {
