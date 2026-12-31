@@ -1924,8 +1924,9 @@ export class World {
     }
   }
 
-  setBiome(index) {
-    const raw = BIOMES[index % BIOMES.length];
+  setBiome(index, biomeOverride = null) {
+    const raw = biomeOverride || BIOMES[index % BIOMES.length];
+    this.customBiomeOverride = biomeOverride;
     const transitionFrom = this.biomeId && this.biomeId !== raw.id
       ? captureBiomePalette(this)
       : null;
@@ -1938,7 +1939,7 @@ export class World {
     this.biomeRaw = raw;
     this.biome = b;
     // One of the plan stages owns its own sky, track and rails.
-    this.stage = isStageRealm(index) ? stageForRealm(index) : null;
+    this.stage = biomeOverride ? null : (isStageRealm(index) ? stageForRealm(index) : null);
     // Painted stages show their painted art as the level: the 3D deck, the
     // melt floor and the roadside scenery stay hidden so the painting shows.
     const wasPainted = this.paintedLevel;
@@ -2180,7 +2181,7 @@ export class World {
     this.pastelLookId = id || 'auto';
     this.pastel = id === 'auto' ? null : pastelLook(id);
     if (this.biome) {
-      this.setBiome(this.biomeIndex || 0);
+      this.setBiome(this.biomeIndex || 0, this.customBiomeOverride || null);
     }
   }
 

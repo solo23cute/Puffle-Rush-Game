@@ -26,6 +26,8 @@ import {
   ABILITIES,
   RUSH_VARIANTS,
   biomeTheme,
+  cosmosWorld,
+  cosmosGalaxy,
 } from './catalog.js';
 import { currentSeason, HABITAT_UPGRADES, realmUnlockPrice } from './save.js';
 import { BODY_COLORS } from './skin-wearer.js';
@@ -490,6 +492,18 @@ export class UI {
       const hatch = e.target.closest('[data-hatch]');
       if (hatch) {
         this.handlers.hatchEgg?.(hatch.dataset.hatch);
+        this.renderPanel();
+        return;
+      }
+      const cosmosStep = e.target.closest('[data-cosmos-world]');
+      if (cosmosStep) {
+        this.handlers.cosmosWorldStep?.(Number(cosmosStep.dataset.cosmosWorld));
+        this.renderPanel();
+        return;
+      }
+      const cosmosStart = e.target.closest('[data-cosmos-start]');
+      if (cosmosStart) {
+        this.handlers.startCosmosWorld?.(Number(cosmosStart.dataset.cosmosStart));
         this.renderPanel();
         return;
       }
@@ -2017,7 +2031,8 @@ export class UI {
       return;
     }
     const f = this.filter;
-    let list = SPECIES;
+    const ownedCosmos = (d.species || []).filter((id) => String(id).startsWith('cosmos.bloodline.')).map((id) => getSpecies(id));
+    let list = [...SPECIES, ...ownedCosmos];
     if (f.type !== 'all') list = list.filter((s) => s.type === f.type || s.id.includes(f.type));
     if (f.set === 'outoftime') list = list.filter((s) => s.outOfTime);
     else if (f.set === 'special') list = list.filter((s) => s.special);
@@ -2195,10 +2210,34 @@ export class UI {
     ${this.realmPrizeCard(i)}
     ${nextIndex < BIOMES.length ? this.realmPrizeCard(nextIndex, { next: true }) : ''}
     <div class="sheet-note">Tap a level in the list to start your next run there. The portal at the end of the level carries you onward.</div>`;
+    // The procedural cosmos is a paged set of 10,000 playable worlds, not 10,000 DOM cards.
+    this.el.panelBody.insertAdjacentHTML('beforeend', this.cosmosPortalCard(d));
     // The level select list sits under the level cards.
     this.el.panelBody.insertAdjacentHTML('beforeend', this.levelListSection(d));
     // The pastel look picker sits on this page too, so it shows on every tab.
     this.el.panelBody.insertAdjacentHTML('beforeend', this.pastelLookPicker(d));
+  }
+
+  cosmosPortalCard(d) {
+    const id = Math.max(1, Math.min(10000, Number(d.cosmosWorldId) || 1));
+    const world = cosmosWorld(id);
+    const galaxy = cosmosGalaxy(world.galaxyId);
+    return `<div class="section-heading">Millionfold Cosmos · 10,000 Playable Worlds</div>
+      <div class="realm-card cosmos-realm-card" style="--a:#bda7ff;--b:#6c55a8;--c:#8fe4f0">
+        <div class="realm-swatch"><span></span><i></i><b></b></div>
+        <div class="realm-info">
+          <span class="realm-idx">GALAXY ${galaxy.id} OF 100 · WORLD ${world.id} OF 10,000</span>
+          <h3>${world.name}</h3>
+          <p>${galaxy.name} · ${world.element.toUpperCase()} · ${world.weather}</p>
+          <div class="realm-progress">100 WORLDS PER GALAXY · THE NEXT PORTAL CONTINUES THE COSMOS</div>
+        </div>
+        <div class="filter-row">
+          <button class="chip-btn" data-cosmos-world="-1" ${id <= 1 ? 'disabled' : ''}>PREVIOUS</button>
+          <button class="chip-btn" data-cosmos-world="1" ${id >= 10000 ? 'disabled' : ''}>NEXT WORLD</button>
+          <button class="cta" data-cosmos-start="${world.id}">PLAY THIS WORLD</button>
+        </div>
+      </div>
+      <div class="sheet-note">The 10,000 worlds are generated as needed. Each portal advances to the next world; the last loops back to World 1.</div>`;
   }
 
   /** The four newest levels, every level, and the list check line. */
@@ -2477,7 +2516,7 @@ export class UI {
       { id: 'legendary', label: tr(d.language, 'legendaryEgg'), color: '#edaf36', pool: tr(d.language, 'legendaryPool') },
     ];
     const total = Object.values(d.eggs || {}).reduce((sum, count) => sum + count, 0);
-    this.el.panelBody.innerHTML = `<div class="sheet-note">${tr(d.language, 'runEggHint')} ${formatCopy(d.language, 'eggReadyCount', { n: total })}.</div>
+    this.el.panelBody.innerHTML = `<div class="sheet-note">${tr(d.language, 'runEggHint')} ${formatCopy(d.language, 'eggReadyCount', { n: total })}. Every egg can also hatch a unique playable Puffle from one of 1,000,000 stable bloodlines.</div>
       <div class="egg-grid">${tiers.map((egg) => {
         const count = d.eggs?.[egg.id] || 0;
         return `<div class="egg-card" style="--egg:${egg.color}">

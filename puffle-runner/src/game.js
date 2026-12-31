@@ -28,6 +28,7 @@ import { entryLaunchStyle } from './entry-launch.js';
 import { ziplineCableLift } from './zipline-route.js';
 import { GroundTrail } from './ground-trail.js';
 import { RUSH_MODE } from './rush-features.js';
+import { cosmosBiome } from './cosmos-catalog.js';
 
 /* What each thing smacks you with when you bump into it. Pure cosmetics: the
  * splats never hurt, they just cover the screen for a moment. */
@@ -565,11 +566,12 @@ export class Game {
   /* ── run lifecycle ─────────────────────────────────────────── */
 
   resetRun({ ghost = true } = {}) {
-    const startRealm = Math.min(this.save.d.startRealm || 0, BIOMES.length - 1);
+    this.cosmosWorldId = Math.max(0, Math.min(10000, Math.floor(Number(this.save.d.cosmosWorldId) || 0)));
+    const startRealm = this.cosmosWorldId ? 0 : Math.min(this.save.d.startRealm || 0, BIOMES.length - 1);
     this.biome = startRealm;
     // The plan stage this run starts on, for the stage name and the jump feel.
     this.stage = isStageRealm(startRealm) ? stageForRealm(startRealm) : null;
-    this.world.setBiome(startRealm);
+    this.world.setBiome(startRealm, this.cosmosWorldId ? cosmosBiome(this.cosmosWorldId) : null);
     this.applyRealmCap(startRealm);
     this.applyRealmPuffle();
     this.world.setCourseMode(this.save.d.courseMode);
@@ -647,7 +649,7 @@ export class Game {
     this.realm = startRealm;
     // The HUD level number is the realm you are actually in, not the count of
     // gates cleared, so starting from level 55 says LEVEL 55.
-    this.stageNo = startRealm + 1;
+    this.stageNo = this.cosmosWorldId ? BIOMES.length + this.cosmosWorldId : startRealm + 1;
     this.save.noteEntry(this.stageNo, this.save.d.selectedSpecies);
     this.weather = null;
     this.weatherT = 0;
@@ -728,7 +730,7 @@ export class Game {
     if (this.zipBar) this.zipBar.visible = false;
 
     this.save.visitRealm(startRealm);
-    this.onBiome?.(BIOMES[startRealm], true);
+    this.onBiome?.(this.world.biome, true);
     // The theme settles once the run mode and stage are set, so a rolling run
     // or a picked look shows its own sky from the first frame.
     this.themeSettle?.();
@@ -822,10 +824,10 @@ export class Game {
     this.audio.init();
     this.audio.resume();
     this.resetRun();
-    this.audio.playBiomeMusic(BIOMES[this.biome], 0);
+    this.audio.playBiomeMusic(this.world.biome, 0);
     // Each world gets a short signature launch, so entering a level feels
     // like travelling into that biome rather than simply starting to run.
-    this.launchStyle = entryLaunchStyle(BIOMES[this.biome]?.id, this.stageNo);
+    this.launchStyle = entryLaunchStyle(this.world.biome?.id, this.stageNo);
     this.launchT = 0;
     this.launchBlast = false;
     this.launchBurst = false;
@@ -4959,6 +4961,27 @@ export class Game {
 
   /** Step through an open portal: same run, new level, straight into it. */
   enterLevel(index, badge = null) {
+    if (this.cosmosWorldId) {
+      this.cosmosWorldId = this.cosmosWorldId >= 10000 ? 1 : this.cosmosWorldId + 1;
+      this.save.d.cosmosWorldId = this.cosmosWorldId;
+      this.save.persist();
+      this.biome = 0;
+      this.realm = 0;
+      this.stage = null;
+      this.stageNo = BIOMES.length + this.cosmosWorldId;
+      this.save.noteEntry(this.stageNo, this.save.d.selectedSpecies);
+      this.world.setBiome(0, cosmosBiome(this.cosmosWorldId));
+      this.applyRealmCap(0, { announce: true });
+      this.applyRealmPuffle();
+      this.onBiome?.(this.world.biome, true);
+      this.audio.playBiomeMusic(this.world.biome, 0);
+      this.ui.toast('GALAXY ' + Math.ceil(this.cosmosWorldId / 100) + ' · WORLD ' + this.cosmosWorldId + ' · ' + this.world.biome.name.toUpperCase(), 'good');
+      this.particles.burst(this.player.x,this.player.y+1.1,this.player.z,30,{
+        colors:[new THREE.Color(this.world.biome.crystal).getHex(),0xffffff,new THREE.Color(this.world.biome.grass).getHex()],
+        speed:5,size:0.9,life:1.05,gravity:-1.4,
+      });
+      return;
+    }
     this.biome = index;
     this.stage = isStageRealm(index) ? stageForRealm(index) : null;
     this.realm = index;

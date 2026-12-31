@@ -30,6 +30,7 @@ import { mountHome } from './home3d.js';
 import { getSpecies, getTrail, getBoard, getFloor, getVariant, FLOOR_SKIN_NAMES, BIOMES, ABILITIES, ABILITY_IDS, TYPES, RARITY_KEYS, SHINIES, SPECIALS, ORB_PACK } from './catalog.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { stageForRealm, isStageRealm, nextStage, STAGES as PLAN_STAGES } from './stages.js';
+import { cosmosBiome, cosmosWorld } from './cosmos-catalog.js';
 import { setPaintedScenery } from './dream-world.js';
 import { graphicsPixelRatioCap, graphicsFrameIntervalMs, graphicsParticleBudget } from './graphics-budget.js';
 import { DEFAULT_PUFFLE_MODEL, CHARACTER_MODEL_ASSETS } from './character-model-assets.js';
@@ -11709,7 +11710,7 @@ const setBiomeTheme = (biome) => {
   // A plan stage paints its own sky: its three colours, its fog and its sun.
   // Every other level wears the pastel look the player picked.
   const realmIndex = BIOMES.indexOf(biome);
-  activeStage = isStageRealm(realmIndex) ? stageForRealm(realmIndex) : null;
+  activeStage = realmIndex >= 0 && isStageRealm(realmIndex) ? stageForRealm(realmIndex) : null;
   lastWeather = null;
   // Every level entry rolls a fresh sky from the whole gallery. The realm's own
   // painted sky stays in the pool with a small weight, so it still turns up on
@@ -11775,7 +11776,7 @@ const setBiomeTheme = (biome) => {
 /** The pastel look a level wears: its own stage look, or the picked one. */
 const pastelLookFor = (biome) => {
   const realm = BIOMES.indexOf(biome);
-  if (isStageRealm(realm)) return null;
+  if (realm < 0 || isStageRealm(realm)) return null;
   // Candy Critter Kingdom keeps its own sunny meadow sky instead of the
   // shared dark pastel sky.
   if (biome.id === 'critterkingdom' || biome.id === 'skycity') return null;
@@ -12266,6 +12267,22 @@ ui.handlers.team = (id) => {
   return ok;
 };
 
+ui.handlers.cosmosWorldStep = (delta) => {
+  const current = Math.max(1, Math.min(10000, Number(save.d.cosmosWorldId) || 1));
+  save.d.cosmosWorldId = Math.max(1, Math.min(10000, current + delta));
+  save.persist();
+};
+ui.handlers.startCosmosWorld = (id) => {
+  const worldId = Math.max(1, Math.min(10000, Math.floor(Number(id) || 1)));
+  save.d.cosmosWorldId = worldId;
+  save.d.startRealm = 0;
+  save.persist();
+  const info = cosmosWorld(worldId);
+  setBiomeTheme(cosmosBiome(worldId));
+  ui.toast('GALAXY ' + info.galaxyId + ' · WORLD ' + worldId + ' READY', 'good');
+  ui.showTitle(game.titleState());
+};
+
 ui.handlers.hatchEgg = (tier) => {
   const result = save.hatchEgg(tier);
   if (!result) {
@@ -12302,6 +12319,7 @@ ui.handlers.pickPlanStage = (n) => {
   const list = save.d.unlockedRealms || (save.d.unlockedRealms = []);
   for (const i of [0, 1, 2, 3, realm]) if (!list.includes(i)) list.push(i);
   list.sort((a, b) => a - b);
+  save.d.cosmosWorldId = 0;
   save.d.startRealm = realm;
   save.persist();
   setBiomeTheme(BIOMES[realm]);
@@ -12310,6 +12328,7 @@ ui.handlers.pickPlanStage = (n) => {
 };
 
 ui.handlers.startRealm = (i) => {
+  save.d.cosmosWorldId = 0;
   const newest = BIOMES[i] ? NEW_LEVEL_IDS.includes(BIOMES[i].id) : false;
   // The four newest picture levels open from the level list on any save, so
   // the newest content can be played before the long unlock trail reaches it.
