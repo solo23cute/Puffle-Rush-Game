@@ -18,6 +18,7 @@ import {
 } from './catalog.js';
 import { ACHIEVEMENTS, achievementTier } from './achievements.js';
 import { RUSH_VARIANTS, getVariant, luckyDropPrize } from './rush-features.js';
+import { PUFFLE_GLITCH, isCompanionKey } from './companion-puffles.js';
 import { cosmosBloodline, COSMOS_COUNTS } from './cosmos-catalog.js';
 
 // The eight Orb-pack Puffles, owned from the start.
@@ -99,6 +100,9 @@ const fresh = () => ({
   pastelLook: 'auto',
   team: [],
   pets: {},
+  companionFriendship: {},
+  youngCompanions: [],
+  masteredCompanions: [],
   eggs: { common: 0, rare: 0, epic: 0, legendary: 0, cosmos: 0 },
   habitatLevel: 0,
   couple: null,
@@ -766,6 +770,59 @@ export class Save {
     this.data[prize.kind] = (this.data[prize.kind] || 0) + prize.amount;
     this.persist();
     return { ...prize, streak: this.data.luckyStreak };
+  }
+
+  /* ── Companion Puffles: raising, young bonds and the Static Duet ──
+     Friendship is the raising track for companions (playing, feeding
+     and adventuring together). The Glitch Nest rules are the design's
+     kind rules: a duet never takes a puffle away, never costs anything,
+     and a companion key can only be Mastered once. */
+
+  companionFriendshipPoints(key) {
+    return this.data.companionFriendship?.[key] || 0;
+  }
+
+  raiseCompanion(key, points) {
+    if (!isCompanionKey(key)) return this.companionFriendshipPoints(key);
+    if (!this.data.companionFriendship) this.data.companionFriendship = {};
+    const next = Math.min(
+      PUFFLE_GLITCH.MAX_FRIENDSHIP,
+      Math.max(0, this.companionFriendshipPoints(key) + Math.floor(points || 0)),
+    );
+    this.data.companionFriendship[key] = next;
+    this.persist();
+    return next;
+  }
+
+  bondYoungCompanion(key) {
+    if (!isCompanionKey(key)) return false;
+    if (!Array.isArray(this.data.youngCompanions)) this.data.youngCompanions = [];
+    if (this.data.youngCompanions.includes(key)) return false;
+    this.data.youngCompanions.push(key);
+    this.persist();
+    return true;
+  }
+
+  isCompanionMastered(key) {
+    return Array.isArray(this.data.masteredCompanions) && this.data.masteredCompanions.includes(key);
+  }
+
+  /**
+   * Play the Static Duet in the Glitch Nest for one companion key.
+   * Returns { key, stamp, bonusCoins } on success, null when no young +
+   * fully-raised pair can duet. On success both puffles keep everything
+   * they had — the young bond and the friendship stay — the key gains
+   * its Mastered stamp, and the Mastered Sparkle drops bonus coins.
+   */
+  performStaticDuet(key) {
+    const young = Array.isArray(this.data.youngCompanions) ? this.data.youngCompanions : [];
+    const mastered = Array.isArray(this.data.masteredCompanions) ? this.data.masteredCompanions : [];
+    if (!PUFFLE_GLITCH.canDuet(key, young, this.data.companionFriendship || {}, mastered)) return null;
+    const bonusCoins = PUFFLE_GLITCH.duetBonusCoins();
+    this.data.masteredCompanions = [...mastered, key];
+    this.data.coins = (this.data.coins || 0) + bonusCoins;
+    this.persist();
+    return { key, stamp: PUFFLE_GLITCH.masteredStamp(key), bonusCoins };
   }
 
   petXp(id) {
