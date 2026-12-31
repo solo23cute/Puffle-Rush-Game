@@ -15,6 +15,10 @@ export const COSMOS_COUNTS = Object.freeze({
 const STEMS = ['Star', 'Moon', 'Nova', 'Void', 'Frost', 'Ember', 'Tide', 'Grove', 'Storm', 'Prism'];
 const MIDDLES = ['whisper', 'bloom', 'spark', 'drift', 'glimmer', 'song', 'flare', 'dream', 'dancer', 'keeper'];
 const ENDINGS = ['ling', 'puff', 'kin', 'let', 'wing', 'tail', 'heart', 'glow', 'sprite', 'bound'];
+const SUFFIX_A = ['', 'a', 'ion', 'is', 'yx', 'ora', 'ine', 'ath', 'ul', 'eth'];
+const SUFFIX_B = ['en', 'ar', 'um', 'elle', 'oth', 'ix', 'une', 'ael', 'ys', 'or'];
+const SUFFIX_C = ['ic', 'al', 'ine', 'or', 'ara', 'eon', 'ith', 'us', 'ym', 'ath'];
+const token = (index, suffixes) => STEMS[Math.floor(index / 10)] + suffixes[index % 10];
 const ELEMENTS = ['star', 'moon', 'crystal', 'void', 'frost', 'ember', 'tide', 'grove', 'storm', 'prism'];
 const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic', 'ancient', 'divine', 'cosmic', 'celestial'];
 const COLORS = ['#ffd75e', '#b39dff', '#8fe4f0', '#8fd98f', '#ff9ec4', '#ff8a5c', '#5aa9e6', '#c6a8ff', '#dfe9ff', '#fff6c9'];
@@ -51,7 +55,8 @@ export function cosmosBloodline(id) {
   const elementIndex = (bloodlineId - 1) % ELEMENTS.length;
   const worldId = Math.floor((bloodlineId - 1) / COSMOS_COUNTS.bloodlinesPerWorld) + 1;
   const galaxyId = Math.floor((worldId - 1) / COSMOS_COUNTS.worldsPerGalaxy) + 1;
-  const name = `${STEMS[(seed >>> 1) % STEMS.length]} ${MIDDLES[(seed >>> 7) % MIDDLES.length]} ${ENDINGS[(seed >>> 13) % ENDINGS.length]}`;
+  const n = bloodlineId - 1;
+  const name = token(n % 100, SUFFIX_A) + ' ' + token(Math.floor(n / 100) % 100, SUFFIX_B) + ' ' + token(Math.floor(n / 10_000) % 100, SUFFIX_C);
   const body = [colorAt(seed), colorAt(seed, 5)];
   return {
     id: `cosmos.bloodline.${bloodlineId}`,
@@ -88,7 +93,7 @@ export function cosmosGalaxy(id) {
   return {
     id: galaxyId,
     key: `cosmos.galaxy.${galaxyId}`,
-    name: `${STEMS[(galaxyId - 1) % STEMS.length]} ${MIDDLES[(seed >>> 5) % MIDDLES.length]} Spiral`,
+    name: `${STEMS[(galaxyId - 1) % STEMS.length]} ${MIDDLES[(seed >>> 5) % MIDDLES.length]} Spiral ${galaxyId}`,
     element,
     worldStart: (galaxyId - 1) * COSMOS_COUNTS.worldsPerGalaxy + 1,
     worldEnd: galaxyId * COSMOS_COUNTS.worldsPerGalaxy,
@@ -108,7 +113,7 @@ export function cosmosWorld(id) {
   return {
     id: worldId,
     key: `cosmos.world.${worldId}`,
-    name: `${STEMS[(seed >>> 2) % STEMS.length]} ${WORLD_SUFFIXES[(seed >>> 8) % WORLD_SUFFIXES.length]}`,
+    name: `${STEMS[(seed >>> 2) % STEMS.length]} ${WORLD_SUFFIXES[(seed >>> 8) % WORLD_SUFFIXES.length]} ${worldId}`,
     galaxyId,
     galaxy: galaxy.name,
     element: ELEMENTS[(worldId - 1) % ELEMENTS.length],

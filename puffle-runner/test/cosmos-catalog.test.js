@@ -128,3 +128,10 @@ test('all 400 generated dishes are in the live food pickup pool with supported p
     assert.ok(dish.power.duration >= 6 && dish.power.duration <= 12);
   }
 });
+
+test('generated bloodline and world names remain unique across a broad sample', () => {
+  const bloodlineNames = new Set(Array.from({length:10000},(_,i)=>cosmosBloodline(i+1).name));
+  const worldNames = new Set(Array.from({length:10000},(_,i)=>cosmosWorld(i+1).name));
+  assert.equal(bloodlineNames.size,10000);
+  assert.equal(worldNames.size,10000);
+});
