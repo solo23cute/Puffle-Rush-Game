@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { POWERUPS, getSpecies } from '../src/hollow.js';
 import { FOODS } from '../src/foods.js';
+import { Save } from '../src/save.js';
 import {
   COSMOS_COUNTS,
   cosmosBloodline,
@@ -134,4 +135,17 @@ test('generated bloodline and world names remain unique across a broad sample', 
   const worldNames = new Set(Array.from({length:10000},(_,i)=>cosmosWorld(i+1).name));
   assert.equal(bloodlineNames.size,10000);
   assert.equal(worldNames.size,10000);
+});
+
+test('a Cosmos Bloodline Egg hatches and saves a playable Puffle character', () => {
+  const save = new Save();
+  save.data.eggs.cosmos = 1;
+  const result = save.hatchEgg('cosmos');
+  assert.ok(result);
+  assert.equal(result.cosmos, true);
+  assert.equal(result.isNew, true);
+  assert.equal(save.data.eggs.cosmos, 0);
+  assert.ok(save.data.species.includes(result.id));
+  assert.equal(getSpecies(result.id).id, result.id);
+  assert.ok(save.data.genomes[result.id]);
 });
