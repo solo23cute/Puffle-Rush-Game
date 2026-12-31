@@ -12267,6 +12267,10 @@ ui.handlers.team = (id) => {
   return ok;
 };
 
+ui.handlers.cosmosWorldSelect = (id) => {
+  save.d.cosmosWorldId = Math.max(1, Math.min(10000, Math.floor(Number(id) || 1)));
+  save.persist();
+};
 ui.handlers.cosmosWorldStep = (delta) => {
   const current = Math.max(1, Math.min(10000, Number(save.d.cosmosWorldId) || 1));
   save.d.cosmosWorldId = Math.max(1, Math.min(10000, current + delta));

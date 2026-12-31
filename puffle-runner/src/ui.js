@@ -501,6 +501,13 @@ export class UI {
         this.renderPanel();
         return;
       }
+      const cosmosJump = e.target.closest('[data-cosmos-jump]');
+      if (cosmosJump) {
+        const value = this.el.panelBody.querySelector('[data-cosmos-world-input]')?.value;
+        this.handlers.cosmosWorldSelect?.(Number(value));
+        this.renderPanel();
+        return;
+      }
       const cosmosStart = e.target.closest('[data-cosmos-start]');
       if (cosmosStart) {
         this.handlers.startCosmosWorld?.(Number(cosmosStart.dataset.cosmosStart));
@@ -2232,6 +2239,8 @@ export class UI {
           <div class="realm-progress">100 WORLDS PER GALAXY · THE NEXT PORTAL CONTINUES THE COSMOS</div>
         </div>
         <div class="filter-row">
+          <label class="cosmos-world-picker">WORLD <input type="number" min="1" max="10000" step="1" value="${id}" data-cosmos-world-input aria-label="Choose cosmos world"></label>
+          <button class="chip-btn" data-cosmos-jump="1">LOAD WORLD</button>
           <button class="chip-btn" data-cosmos-world="-1" ${id <= 1 ? 'disabled' : ''}>PREVIOUS</button>
           <button class="chip-btn" data-cosmos-world="1" ${id >= 10000 ? 'disabled' : ''}>NEXT WORLD</button>
           <button class="cta" data-cosmos-start="${world.id}">PLAY THIS WORLD</button>
