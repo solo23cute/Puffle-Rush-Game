@@ -359,13 +359,13 @@ export class Game {
 
   /** Entering a realm hands over that realm's own cap. */
   applyRealmCap(index, { announce = false } = {}) {
-    const biome = BIOMES[index % BIOMES.length];
+    const biome = this.world?.biome || BIOMES[index % BIOMES.length];
     this.applyCap(capForRealm(biome.id, index).id, { announce });
   }
 
   /** The realm's native Puffle: its colour, speed, hop and roll. */
   applyRealmPuffle() {
-    const biome = BIOMES[this.biome];
+    const biome = this.world?.biome || BIOMES[this.biome];
     const preset = REALM_PUFFLES[biome.id] || {};
     this.realmSkill = {
       name: preset.name || `${biome.name.split(' ')[0]} Puffle`,
@@ -812,8 +812,8 @@ export class Game {
       stageName: this.stage
         ? this.stage.name
         : this.save.d.courseMode === 'rolling'
-          ? `Rolling Rush · ${BIOMES[this.biome].name}`
-          : BIOMES[this.biome].name,
+          ? `Rolling Rush · ${this.world.biome.name}`
+          : this.world.biome.name,
       stageProgress: THREE.MathUtils.clamp((this.player.s - this.levelStartS) / length, 0, 1),
       portalDist: Math.max(0, Math.ceil(end - this.player.s)),
       floorName: this.world.sectionSkin?.name || '',
@@ -850,7 +850,7 @@ export class Game {
     this.slideQueued = false;
     this.move.state = 'run';
     this.move.t = 0;
-    this.ui.toast(`LEVEL ${this.stageNo} · ${BIOMES[this.biome].name.toUpperCase()}`, 'good');
+    this.ui.toast(`LEVEL ${this.stageNo} · ${this.world.biome.name.toUpperCase()}`, 'good');
     // A quick tap on PLAY can beat the idle pet build; finish it here.
     if (!this.pets) this.buildPets();
     this.snapCamera();
@@ -4767,7 +4767,7 @@ export class Game {
       const nextGate = this.world.gates.find((gate) => !gate.passed && gate.s > g.s);
       this.levelLength = nextGate ? nextGate.s - g.s : STAGE_LENGTH;
       this.blossoms += 3;
-      const cleared = BIOMES[this.biome];
+      const cleared = this.world.biome || BIOMES[this.biome];
       this.save.d.mastery = this.save.d.mastery || {};
       this.save.d.mastery[cleared.id] = (this.save.d.mastery[cleared.id] || 0) + 1;
       // Clearing a level hands over its collectible badge the first time.
@@ -5164,7 +5164,7 @@ export class Game {
         deathReason: this.deathReason,
         // The run ended on this one level: the results name it and nothing else.
         level: this.stageNo,
-        levelName: BIOMES[this.biome].name,
+        levelName: this.world.biome.name,
       });
       this.ui.refreshWallet(this.save.d);
     }
@@ -5179,7 +5179,7 @@ export class Game {
       this.weatherT = 0;
       return;
     }
-    const realm = BIOMES[this.biome % BIOMES.length];
+    const realm = this.world.biome || BIOMES[this.biome % BIOMES.length];
     const list = realm.weather?.length ? realm.weather : Object.keys(WEATHERS);
     if (!this.weather) {
       // Every level opens under its own random sky.
