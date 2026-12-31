@@ -441,6 +441,10 @@ export class Save {
     if (list.includes(item.id)) return false;
     if (!this.spend(item.price, item.currency)) return false;
     list.push(item.id);
+    if (kind === 'species' && item.companionKey) {
+      if (!Array.isArray(this.data.youngCompanions)) this.data.youngCompanions = [];
+      if (!this.data.youngCompanions.includes(item.companionKey)) this.data.youngCompanions.push(item.companionKey);
+    }
     this.select(kind, item.id);
     this.persist();
     return true;
@@ -832,6 +836,15 @@ export class Save {
   addPetXp(id, amount) {
     if (!this.data.pets[id]) this.data.pets[id] = { xp: 0 };
     this.data.pets[id].xp += amount;
+    const companion = getSpecies(id);
+    if (companion?.companionKey) {
+      const key = companion.companionKey;
+      if (!Array.isArray(this.data.youngCompanions)) this.data.youngCompanions = [];
+      if (!this.data.youngCompanions.includes(key)) this.data.youngCompanions.push(key);
+      if (!this.data.companionFriendship) this.data.companionFriendship = {};
+      const points = Math.max(0, Math.floor(Number(amount) || 0));
+      this.data.companionFriendship[key] = Math.min(PUFFLE_GLITCH.MAX_FRIENDSHIP, (this.data.companionFriendship[key] || 0) + points);
+    }
     this.persist();
     return this.data.pets[id].xp;
   }
